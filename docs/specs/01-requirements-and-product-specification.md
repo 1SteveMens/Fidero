@@ -5,7 +5,7 @@ Business requirements (BRD), product requirements (PRD) and software requirement
 | Item | Value |
 |---|---|
 | Document | 01 of 6 in `docs/specs/` |
-| Version | 0.24, working draft |
+| Version | 0.25, working draft |
 | Date | 3 December 2026 |
 | Owner | Founder, acting as product owner |
 | Status | For review. Not yet baselined |
@@ -18,6 +18,7 @@ Every figure in this document is a working assumption, not verified data. Unknow
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 31 October 2026 | First draft |
+| 0.25 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-travel-allowance.md`: travel by trotro and shared taxi has no receipt, so it is paid as a fixed allowance per job from a fare table in the country configuration, measured from the professional's last check-in that day (or their registered base for the first job), and due only when the job has a check-in at the site. Adds RUL-38, FR-PRO-011 to FR-PRO-013 and Q-36; amends FR-PRO-004 (receipts for ride-hailing and other costs; a hired taxi approved before the trip), F-37, FR-CTY-001 and the entities in C5.1. |
 | 0.24 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-task-chat.md`: a chat between the client and the errand agent or carer, open only while the step or visit is under way. Adds F-38, RUL-37, module CHT (FR-CHT-001 to FR-CHT-006) and Q-35 on calls with hidden numbers. FR-CTY-001 adds the chat lists to country configuration. B8 now names the task chat as the only direct chat. |
 | 0.23 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-own-set-aside-pots.md`: a client can create a commitment of their own inside their account, with a name, a purpose, and an optional target and date. Adds FR-ESC-029. RUL-34 and FR-ESC-027 now name client-made commitments. |
 | 0.22 | 18 November 2026 | Clarification, no new IDs: FR-MOB-001 also names lawyers and quantity surveyors. A lawyer's assigned case steps and a quantity surveyor's site measurement for a bill of quantities (FR-BLD-002) are field work in Tenmina Field; a paper document is photographed with the app's camera (RUL-08). |
@@ -355,7 +356,7 @@ Anyone abroad can get anything done at home, from buying land to paying a parent
 | F-34 | Events and ceremonies with vendors paid against evidence | P-01, P-15 | R3 | Could | EVT |
 | F-35 | Unified home dashboard: everything a client has running at home in one view | All clients | R1 | Should | ACC |
 | F-36 | Client mobile app on the App Store and Google Play: home dashboard, orders, tracking, reports, approvals, statements and notifications | P-01, P-02, P-13, P-15, P-16 | R2 | Must | APP |
-| F-37 | Professional payments: rate cards, payables for accepted work, expenses, payment runs and statements | P-05, P-06, P-07, P-09, P-17, P-14 | R1 | Must | PRO |
+| F-37 | Professional payments: rate cards, payables for accepted work, travel allowances, expenses, payment runs and statements | P-05, P-06, P-07, P-09, P-17, P-14 | R1 | Must | PRO |
 | F-38 | Task chat: the client and the errand agent or carer can message each other while a step or visit is under way, with blocked contact details, payment requests and offensive words | P-01, P-15, P-17 | R2 | Should | CHT |
 
 ## B6. Key user journeys
@@ -489,6 +490,7 @@ The system must enforce these rules. Each is tested in document 05.
 | RUL-35 | Tenmina takes no margin on currency exchange. Before a client deposits, and again before a release or refund converts money, the client sees the reference rate and its source, the rate offered, the margin as a percentage, every fee, and the amount in local currency the payee will receive. Prices and payments to payees in each country follow its currency law: in Ghana, cedis (Foreign Exchange Act 2006, Act 723; Q-32). Any payment Tenmina receives from an exchange or transfer partner is disclosed to the client. Tenmina says "best rate" only when the day's comparison (FR-ESC-024) shows it: providers are ranked by the amount the payee receives after all fees, and only on a day when every provider in the comparison was collected. |
 | RUL-36 | The client chooses when foreign currency is converted: on deposit, which is the default and fixes the local-currency amount, or at release. Holding foreign currency until release needs a buffer of `[TO VERIFY]`% above the local-currency amount due. A held amount with no price converts each payment when it is made, with no buffer. A shortfall at release blocks the release until the client tops up; if it is found when the instruction is due, the instruction is not sent, the release clock pauses and shows the shortfall, and the approvals stand for `[5 working days, TO VERIFY]`, after which the release needs approving again; anything unused is refunded to its source (RUL-29). Money converted on deposit and refunded to a foreign account is converted back at a quote the client accepts (RUL-35), or, if the client asks, paid in local currency to an account in their own name through the RUL-29 exception path. |
 | RUL-37 | A client and an errand agent or carer contact each other through Tenmina only: in the task chat while a step or visit is under way (FR-CHT-001), otherwise through the case manager. A message carrying a phone number, bank or mobile money account details, a request to pay anyone directly, or offensive words is not sent. Tenmina never asks a client to pay an agent or carer directly. |
+| RUL-38 | Travel by public transport and shared taxi, which has no receipt, is paid as a fixed allowance from the country's fare table for the distance from the professional's last check-in that day to the job's site, never as an amount the professional states. A job with no check-in at its site earns no travel allowance. A ride-hailing trip or a hired taxi is paid at cost only under FR-PRO-012. |
 
 ## B8. Out of scope for this specification
 
@@ -536,6 +538,7 @@ The system must enforce these rules. Each is tested in document 05.
 | Q-33 | What written programme rate will the partner bank give Tenmina deals (margin over the reference rate, per currency and amount band)? Which licensed money transfer services can deliver into the escrow's cedi account, with what limits per transfer and what source-of-funds checks? | Founder with partner bank and transfer partners | Before R1 escrow go-live |
 | Q-34 | Which candidate lines from diaspora habits come next: household bills paid directly, a family pot (several relatives paying into one held amount, each refund to its own source), home watch, a funeral package, a trip home bundle, repeat prescriptions and NHIS renewal, inheritance and family property, religious giving against proof, or farm watch? The last three also suit diasporas from other countries. The R0 survey (validation plan section 4b) informs the choice; each line then follows the gates. | Founder | Day-90 review |
 | Q-35 | Should the task chat add calls through the app with hidden numbers, and which provider in each country, at what cost per minute `[TO VERIFY]`? Left out of R2 by the founder on 3 December 2026. | Founder | After R2 launch |
+| Q-36 | What trotro and shared taxi fares apply to each distance band in Greater Accra and the first districts outside it, how many bands, and who reviews the table and how often (proposed: each quarter and whenever official fares change)? Every amount is `[TO VERIFY]` until checked on the routes. | Operations lead | Before R2 launch |
 
 ---
 
@@ -895,13 +898,16 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 | FR-PRO-001 | The system shall hold a signed agreement and a rate card for each contracted professional, by country and role: per report, per site visit, per inspection, per bill of quantities, per errand, or a monthly fee. Rate cards are versioned with a start date, and a change needs a second administrator. | Must | R1 | BR-23 |
 | FR-PRO-002 | The system shall create a payable only when the work is accepted: a legal or surveyor's section signed and passed second review, an inspection checklist submitted, a bill of quantities accepted, an errand document checked, or a runner's month closed. | Must | R1 | BR-23, RUL-26 |
 | FR-PRO-003 | The system shall not allow a rate that varies by verdict, inspection outcome or any other result of the professional's work. | Must | R1 | RUL-26 |
-| FR-PRO-004 | The system shall let professionals claim expenses (official search fees, travel, approved costs) with a receipt photo, within limits set per country and role. A claim above the limit or without a receipt needs a second staff approval. | Should | R1 | BR-23 |
+| FR-PRO-004 | The system shall let professionals claim expenses (official search fees, ride-hailing trips under FR-PRO-012, approved costs) with a receipt photo or the provider's trip receipt, within limits set per country and role. A claim above the limit or without a receipt needs a second staff approval. Travel by public transport and shared taxi is paid as an allowance under FR-PRO-011, not claimed; until Tenmina Field records check-ins (R2), it is claimed here within the limit. | Should | R1 | BR-23 |
 | FR-PRO-005 | The system shall group approved payables and expenses into a payment run, prepared by one staff member and approved by a different one with payment rights, and produce a bulk payment file for Tenmina's bank or mobile money provider. | Must | R1 | BR-23, RUL-27 |
 | FR-PRO-006 | The system shall pay professionals only from Tenmina's operating account, to an account verified in the professional's own name. Professional payables and client escrow are kept in separate records with no transfer between them. | Must | R1 | RUL-27, RUL-22 |
 | FR-PRO-007 | The system shall apply withholding tax and other deductions set in each country's configuration, and produce a remittance advice per payment and a yearly statement per professional. | Must | R1 | BR-23, Q-25 |
 | FR-PRO-008 | The system shall pay accepted work within a configurable period (10 working days, assumption) and alert operations when a payable is overdue. | Should | R1 | BR-23 |
 | FR-PRO-009 | The system shall reconcile each payment run against the bank's or provider's confirmation and list failed or unconfirmed lines for a staff member to resolve. | Should | R1 | BR-23 |
 | FR-PRO-010 | The system shall fill each case's cost record (FR-CASE-011) from its accepted payables and expenses, so cost per report is measured, not estimated. | Should | R1 | BR-16 |
+| FR-PRO-011 | The system shall pay each field professional a travel allowance for each job from the country's fare table: the amount for the distance band between the job's site and the professional's last check-in that day, or their registered base for the first job of the day. It is due only when the job has a check-in at its site (FR-MOB-012). The app shows the band, where it was measured from and the amount; the professional confirms it and does not type an amount. The fare table is versioned country configuration with a start date, and a change needs a second administrator. A registered base is checked by staff when it changes. Travel is part of the job's quoted fee and is never charged to the client on top. | Should | R2 | BR-23, RUL-38 |
+| FR-PRO-012 | The system shall let a professional claim travel above the band at cost where the job needs it (no public transport on the route, a late finish, a load to carry): a ride-hailing trip with the trip receipt from the provider's app, up to a limit per country, or a hired taxi approved by the case manager before the trip. A hired taxi, and any trip above the limit, needs a second staff approval (FR-PRO-004). A claim at cost replaces the allowance for that trip. | Should | R2 | BR-23, RUL-38 |
+| FR-PRO-013 | The system shall flag travel for review before the payment run: a professional whose travel runs well above others' for the same bands `[threshold TO VERIFY]`, a registered base that moves further from the jobs, a full trip from base claimed for jobs next to each other, and a site check-in outside the radius. Staff clear or reject each flagged item; nothing flagged joins a run until cleared. | Should | R2 | BR-23, RUL-38 |
 
 ### C4.21 Payments to institutions (FEE)
 
@@ -977,7 +983,7 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 
 | ID | Requirement | Priority | Release | Source |
 |---|---|---|---|---|
-| FR-CTY-001 | The system shall hold country as configuration: templates, scope statement, overlay layers, currency, partners, professional licence bodies, legal texts, holiday calendar, errand catalogue, task chat lists (FR-CHT-003) and data location. Every case, payment, listing and user belongs to one country. | Must | R1 | BR-14 |
+| FR-CTY-001 | The system shall hold country as configuration: templates, scope statement, overlay layers, currency, partners, professional licence bodies, legal texts, holiday calendar, errand catalogue, task chat lists (FR-CHT-003), fare table for travel (FR-PRO-011) and data location. Every case, payment, listing and user belongs to one country. | Must | R1 | BR-14 |
 | FR-CTY-004 | The system shall let an administrator open a new country by copying another country's configuration and editing it, without code changes other than new integrations. | Must | R2 | BR-14 |
 | FR-CTY-002 | The system shall keep each country's data in the location its law requires. | Must | R2 | BR-14 |
 | FR-CTY-003 | The system shall report all metrics by country. | Must | R1 | BR-14 |
@@ -1036,7 +1042,9 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 | Event | Client, budget, vendors, payments |
 | Rate card | Professional, country, role, unit, rate, currency, start date, version |
 | Payable | Professional, case or project, work item, amount, tax, status, payment run |
-| Expense claim | Professional, case, amount, receipt, approver, status |
+| Expense claim | Professional, case, kind, amount, receipt, approver, status |
+| Fare table | Country, version, start date, distance bands with an amount each, approvers |
+| Travel allowance | Professional, job, site check-in, measured from (last check-in or registered base), distance, band, amount, flags, status |
 | Payment run | Payables, preparer, approver, file, bank confirmation, status |
 | Country | Code, currency, configuration version, data location, holiday calendar |
 

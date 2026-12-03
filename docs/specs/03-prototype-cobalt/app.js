@@ -719,18 +719,27 @@
   def('f-pay', { product: 'field', group: 'Pay', name: 'Pay' }, () => phone({ tab: 'f-pay', body: `
     <h1 class="h1">Pay</h1>
     <div class="panel" style="margin-top:16px"><div class="small mut">December so far</div><div class="amount" style="font-size:36px">GH₵ 3,450</div><div class="small mut">12 jobs · paid every Friday to MTN MoMo ••• 552</div></div>
-    <div class="row" style="gap:8px;margin-top:12px"><button class="pill lime" style="flex:1" data-go="f-claim">${ic('car', 16)}Claim travel</button><button class="pill" style="flex:1" data-act="toast" data-v="Statements list every job and payment by month.">Statements</button></div>
+    <div class="row" style="gap:8px;margin-top:12px"><button class="pill lime" style="flex:1" data-go="f-claim">${ic('car', 16)}Travel and expenses</button><button class="pill" style="flex:1" data-act="toast" data-v="Statements list every job and payment by month.">Statements</button></div>
     <div class="label">Recent</div>
     <ul class="list">${[['Roof inspection · Kasoa', '3 Dec', 'GH₵ 350'], ['Care visit · Dansoman', '28 Nov', 'GH₵ 200'], ['Walls inspection · Kasoa', '26 Nov', 'GH₵ 350'], ['Errand · Lands Commission', '25 Nov', 'GH₵ 150']].map(([a, b, c]) => item({ tag: 'div', icon: icoBox('bag'), t: a, s: b, right: `<span class="b num">${c}</span>` })).join('')}</ul>` }));
 
-  def('f-claim', { product: 'field', group: 'Pay', name: 'Claim travel' }, () => phone({ body: `
-    ${topBar('Claim travel', 'Roof inspection · Build at Kasoa')}
-    <label class="field" for="cl-amt" style="margin-top:18px"><span>Amount in cedis</span><input id="cl-amt" class="input num" inputmode="decimal" value="85"></label>
-    <label class="field" for="cl-what"><span>What was it for?</span><input id="cl-what" class="input" value="Trotro and taxi, Accra to Kasoa and back"></label>
-    <div class="label">Receipt</div>
-    <button class="pill" style="width:100%">${ic('camera', 16)}Take a photo of the receipt</button>
-    <div class="small mut" style="margin-top:10px">A Tenmina staff member checks claims before Friday's pay.</div>`,
-    foot: '<button class="btn" data-act="claim">Send the claim</button>' }));
+  def('f-claim', { product: 'field', group: 'Pay', name: 'Travel and expenses' }, () => {
+    const trip = (t, from, band, amt, done) => `<li class="row" style="padding:14px 0;gap:12px;align-items:flex-start;border-bottom:1px solid var(--a-line)">${icoBox('car')}<div style="flex:1;min-width:0"><div class="b">${t}</div><div class="small mut" style="margin-top:2px">${from}</div><div class="small mut">${band}</div></div><div style="text-align:right"><div class="b num">GH₵ ${amt}</div>${done ? `<span class="chip soft" style="margin-top:6px">${tick(12)}Confirmed</span>` : ''}</div></li>`;
+    return phone({ body: `
+    ${topBar('Travel and expenses', 'Today · 3 Dec')}
+    <div class="panel fill small" style="margin-top:14px;padding:12px;line-height:1.45">Travel is worked out from the fare table, from your last check-in to each site. You confirm it; there's nothing to type and no receipt needed for trotro or taxi.</div>
+    <ul style="list-style:none;margin:6px 0 0;padding:0">
+      ${trip('Roof inspection · Kasoa', 'From your base, Madina (first job today)', 'Band C · 25 to 45 km', '45', true)}
+      ${trip('Errand · Lands Commission', 'From your last check-in: Kasoa, 11:05', 'Band B · 10 to 25 km', '30', st.travelOk)}
+    </ul>
+    <div class="xs mut" style="margin-top:8px">Sample bands and fares. Real amounts are set from fares on the routes [TO VERIFY].</div>
+    <div class="label">Trip cost more?</div>
+    <ul class="list">${item({ tag: 'button', icon: icoBox('phone'), t: 'I used Uber or Bolt', s: "Attach the trip receipt from the app. Paid at cost, up to the limit.", chev: true }).replace('<button', '<button data-act="toast" data-v="Pick the trip in the Uber or Bolt app and share its receipt here. It replaces the band amount for that trip."')}${item({ tag: 'button', icon: icoBox('car'), t: 'Hired taxi', s: 'Ask your case manager before the trip', chev: true }).replace('<button', '<button data-act="toast" data-v="Request sent to your case manager. Once approved, take the taxi and claim it here."')}</ul>
+    <div class="label">Other expenses</div>
+    <button class="pill" style="width:100%" data-act="toast" data-v="Official fees and agreed costs need a photo of the receipt.">${ic('camera', 16)}Photo of a receipt</button>
+    <div class="small mut" style="margin-top:10px">No check-in at a site means no travel for that job. Staff check unusual travel before Thursday's pay run.</div>`,
+    foot: st.travelOk ? '<button class="btn soft" data-back>Done</button>' : '<button class="btn" data-act="claim">Confirm GH₵ 30 travel</button>' });
+  });
 
   def('f-account', { product: 'field', group: 'Account', name: 'Account' }, () => phone({ tab: 'f-account', body: `
     <div class="row" style="gap:14px"><span class="ico round lime" style="width:56px;height:56px;border-radius:28px;font-size:18px;font-weight:800">KM</span><div><h1 class="h1" style="font-size:22px">Kofi Mensah</h1><div class="small mut">Inspector · Greater Accra</div></div></div>
@@ -942,7 +951,7 @@
     shoot: () => { const v = frame.querySelector('.view'); const s = document.createElement('div'); s.className = 'overlay center'; s.innerHTML = '<div class="faceid sealing" role="status" style="width:160px;height:120px">' + ic('lock', 40, 1.8) + '<div>Sealing…</div></div>'; v.appendChild(s); setTimeout(() => { st.stacks.field[st.stacks.field.length - 1] = 'f-sealed'; render(); }, 1100); },
     usePhoto: () => { st.photos = Math.min(7, st.photos + 1); st.queue += 1; const s = st.stacks.field; while (s.length && s[s.length - 1] !== 'f-inspect') s.pop(); if (!s.length) s.push('f-jobs', 'f-inspect'); render(); toast('Photo added. It uploads when you have signal.'); },
     backToJobs: () => { st.stacks.field = ['f-jobs']; st.checkedIn = false; render(); },
-    claim: () => { st.stacks.field = ['f-pay']; render(); toast('Claim sent. It is checked before Friday.'); },
+    claim: () => { st.travelOk = true; render(); toast('Travel confirmed. It joins Thursday\'s pay run.'); },
     officeTab: v => { st.office.tab = v; const first = ROWS.find(r => tabOf(r) === v); if (first) st.office.sel = first.id; render(); },
     officeApprove: () => {
       const app = frame.querySelector('.desk'); const ov = document.createElement('div'); ov.className = 'overlay center'; ov.style.zIndex = 40;

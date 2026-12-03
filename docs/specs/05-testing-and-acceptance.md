@@ -8,7 +8,7 @@ Test strategy, test cases, acceptance criteria and traceability for the Tenmina 
 |---|---|
 | Document | 05 of 6 in `docs/specs/` |
 | Title | Testing and acceptance |
-| Version | 0.13 |
+| Version | 0.14 |
 | Date | 3 December 2026 |
 | Status | Draft. For review. Not yet baselined |
 | Owner | QA and test lead (role to be filled), for the founder as product owner |
@@ -32,6 +32,7 @@ Test strategy, test cases, acceptance criteria and traceability for the Tenmina 
 | 0.11 | 17 November 2026 | QA and test architect | Aligned to 01 v0.21, founder decision `docs/decisions/2026-11-17-one-client-account.md`: one Tenmina account per client per country with commitments inside it. New functional tests TC-ESC-025-01 to -03, TC-ESC-026-01 to -03, TC-ESC-027-01 to -05 and TC-ESC-028-01 to -03; TC-ESC-019-01 read on the new structure (each line of the account keeps its own reference and balance). Automated in `api/escrow/tests/test_account.py`. Traceability rows for FR-ESC-025 to FR-ESC-028. |
 | 0.12 | 3 December 2026 | QA and test architect | Aligned to 01 v0.23, founder decision `docs/decisions/2026-12-03-own-set-aside-pots.md`: clients can create their own commitments. New functional tests TC-ESC-029-01 to -04. |
 | 0.13 | 3 December 2026 | QA and test architect | Aligned to 01 v0.24, founder decision `docs/decisions/2026-12-03-task-chat.md`: task chat. New functional tests TC-CHT-001-01 to TC-CHT-006-01. |
+| 0.14 | 3 December 2026 | QA and test architect | Aligned to 01 v0.25, founder decision `docs/decisions/2026-12-03-travel-allowance.md`: travel allowances. New tests TC-PRO-011-01 to TC-PRO-011-04, TC-PRO-012-01 to TC-PRO-012-02 and TC-PRO-013-01 to TC-PRO-013-02; TC-PRO-004-01 now claims an official search fee. |
 
 Every figure in this document is a working assumption, not verified data. Unknown numbers are marked `[TO VERIFY]`. Test tooling named here is a proposal. The engineering lead confirms it before R1 build starts.
 
@@ -1127,7 +1128,7 @@ Tests run on both platforms unless the title names one. FR-APP-004 and FR-APP-00
 | TC-PRO-002-05 | FR-PRO-002 | R2 sources | Inspection checklist submitted; bill of quantities accepted; errand document checked | Process each | Payable for the inspector, the quantity surveyor and the agent | P1 | Y | R2 |
 | TC-PRO-003-01 | FR-PRO-003 | Flat rate per unit | Administrator | Create a card with a unit and a scope key from the fixed list | Saved | P1 | Y | R1 |
 | TC-PRO-003-02 | FR-PRO-003 | Result-linked rate refused | Administrator | Add a rate by verdict or outcome | Refused (TC-RUL-26-02) | P1 | Y | R1 |
-| TC-PRO-004-01 | FR-PRO-004 | Claim with receipt within the limit | Runner on an assigned case | Claim travel with a receipt photo; case manager approves | Approved; joins the next run | P2 | Y | R1 |
+| TC-PRO-004-01 | FR-PRO-004 | Claim with receipt within the limit | Runner on an assigned case | Claim an official search fee with a receipt photo; case manager approves | Approved; joins the next run | P2 | Y | R1 |
 | TC-PRO-004-02 | FR-PRO-004 | Over the limit or no receipt | As above | Claim above the limit; another with no receipt; one approval each | Both wait for a second, different staff approval (TC-RUL-27-06) | P2 | Y | R1 |
 | TC-PRO-004-03 | FR-PRO-004 | Reused receipt; self-approval | Receipt already on a paid claim; staff member who is the claimant | Submit; approve own claim | Both refused | P2 | Y | R1 |
 | TC-PRO-005-01 | FR-PRO-005 | Prepare and approve a run | Approved payables and expenses | Case manager prepares to a cut-off; a different person with payment rights approves with MFA | Lines per professional; bulk file in the operating bank's format; SHA-256 stored and shown | P1 | Y | R1 |
@@ -1148,6 +1149,14 @@ Tests run on both platforms unless the title names one. FR-APP-004 and FR-APP-00
 | TC-PRO-009-03 | FR-PRO-009 | Unconfirmed line closed by a bank letter | Line unconfirmed | Staff A records a bank letter | Not confirmed until staff B checks it | P2 | Y | R1 |
 | TC-PRO-010-01 | FR-PRO-010 | Case cost record | Accepted payable and approved expense on a case | Open the case costs | Two entries with amounts and sources; cost per report on the dashboard uses them | P2 | Y | R1 |
 | TC-PRO-010-02 | FR-PRO-010 | No double counting | A failed line moved to the next run | Open the case costs | One entry per source | P2 | Y | R1 |
+| TC-PRO-011-01 | FR-PRO-011, RUL-38 | Allowance from the last check-in | Errand agent with two jobs in one day; fare table with bands; sample distances | Check in at job 1, then at job 2 | Job 1 measured from the registered base, job 2 from the job 1 check-in; each amount equals its band's amount | P2 | Y | R2 |
+| TC-PRO-011-02 | FR-PRO-011, RUL-38 | No check-in, no allowance; no typed amount | Job with no site check-in; API client | Open travel for the job; post a confirm with an amount in the body | No allowance exists; the amount in the body is ignored or rejected | P2 | Y | R2 |
+| TC-PRO-011-03 | FR-PRO-011 | Fare table versions | New fare table version with a later start date | Publish with one administrator; then with a second; check in before and after the start date | One administrator cannot publish; each allowance uses the version in force on its check-in date | P2 | Y | R2 |
+| TC-PRO-011-04 | FR-PRO-011 | Base change checked by staff | Professional proposes a new base | Check in for the first job of the day before staff check it | Measured from the old active base until staff activate the new one | P2 | Y | R2 |
+| TC-PRO-012-01 | FR-PRO-012 | Ride-hailing at cost | Trip receipt from the provider's app within the limit | Claim it for a job; approve | Paid at cost; the job's allowance is marked replaced and not paid twice | P2 | Y | R2 |
+| TC-PRO-012-02 | FR-PRO-012 | Hired taxi needs approval before the trip | No pre-approval; then a pre-approval | Claim a hired taxi | Refused without pre-approval; with it, waits for a second, different staff approval | P2 | Y | R2 |
+| TC-PRO-013-01 | FR-PRO-013 | Outliers flagged | Seeded professional far above others on the same bands; a base moved further away; two next-door jobs both from base; a check-in outside the radius | Run the travel checks | Each item flagged with its reason | P2 | Y | R2 |
+| TC-PRO-013-02 | FR-PRO-013 | Flagged travel held out of the run | One flagged allowance | Prepare a run; clear the flag; prepare again | Left out the first time; included after clearing | P2 | Y | R2 |
 
 ### 4.21 Payments to institutions (FEE)
 
@@ -2594,6 +2603,9 @@ Read each row left to right: business requirement, feature, functional requireme
 | BR-23 | BR-23, RUL-26 | F-37 | FR-PRO-002 | Must | R1 | US-PRO-002 | TC-PRO-002-01, TC-PRO-002-02, TC-PRO-002-03, TC-PRO-002-04, TC-PRO-002-05 | TC-RUL-26-01, TC-RUL-26-03, TC-RUL-26-04, TC-RUL-26-06, TC-SEC-46 |
 | BR-23 | RUL-26 | F-37 | FR-PRO-003 | Must | R1 | US-PRO-003 | TC-PRO-003-01, TC-PRO-003-02 | TC-RUL-26-01, TC-RUL-26-02, TC-RUL-26-05 |
 | BR-23 | BR-23 | F-37 | FR-PRO-004 | Should | R1 | US-PRO-004 | TC-PRO-004-01, TC-PRO-004-02, TC-PRO-004-03 | TC-RUL-27-06 |
+| BR-23 | BR-23 | F-37 | FR-PRO-011 | Should | R2 | US-PRO-011 | TC-PRO-011-01, TC-PRO-011-02, TC-PRO-011-03, TC-PRO-011-04 | — |
+| BR-23 | BR-23 | F-37 | FR-PRO-012 | Should | R2 | US-PRO-012 | TC-PRO-012-01, TC-PRO-012-02 | — |
+| BR-23 | BR-23 | F-37 | FR-PRO-013 | Should | R2 | US-PRO-013 | TC-PRO-013-01, TC-PRO-013-02 | — |
 | BR-23 | BR-23, RUL-27 | F-37 | FR-PRO-005 | Must | R1 | US-PRO-005 | TC-PRO-005-01, TC-PRO-005-02, TC-PRO-005-03, TC-PRO-005-04 | TC-RUL-27-05, TC-SEC-45 |
 | BR-23 | RUL-27, RUL-22 | F-37 | FR-PRO-006 | Must | R1 | US-PRO-006 | TC-PRO-006-01, TC-PRO-006-02, TC-PRO-006-03 | TC-RUL-27-01, TC-RUL-27-02, TC-RUL-27-03, TC-RUL-27-04, TC-SEC-47 |
 | BR-23 | BR-23, Q-25 | F-37 | FR-PRO-007 | Must | R1 | US-PRO-007 | TC-PRO-007-01, TC-PRO-007-02, TC-PRO-007-03, TC-PRO-007-04 | TC-SEC-46 |

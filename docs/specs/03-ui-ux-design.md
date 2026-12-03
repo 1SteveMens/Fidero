@@ -5,7 +5,7 @@ Information architecture, user flows, wireframes, interaction and content rules,
 | Item | Value |
 |---|---|
 | Document | 03 of 6 in `docs/specs/` |
-| Version | 0.18 |
+| Version | 0.19 |
 | Date | 3 December 2026 |
 | Status | Draft. For review. Not yet baselined |
 | Owner | Product designer, for the founder as product owner |
@@ -23,6 +23,7 @@ Every figure in this document is a working assumption, not verified data. Unknow
 | 0.2 | 1 November 2026 | Redesign for 01 v0.3 and the decision record `docs/decisions/2026-11-01-diaspora-platform.md`: Tenmina is the diaspora's trusted agent at home. Adds the principles "Pay the institution, not the relative" and "Country is configuration"; the unified home dashboard (F-35) as the portal home with sections for Property, Family, and Projects and errands; a country selector at onboarding; screens SCR-PTL-36 to SCR-PTL-54, SCR-BO-27 to SCR-BO-32 and SCR-MOB-14 to SCR-MOB-18; flows for J-09 to J-12 with error states; wireframes W-25 to W-36; content rules for who gets paid (RUL-22), rent (RUL-24) and insurer products (RUL-25); components CMP-25 to CMP-32; prototype flows G and H. Client approval added to the escrow flow and tracker (01 v0.2 Escrow state model). Section 11.2 refreshed against 01 v0.3: I-01, I-02, I-03, I-04, I-06, I-07, I-08, I-09, I-10, I-12, I-13 and I-14 closed; I-17 to I-24 added. Design assumptions DA-07 to DA-10 added; DA-06 retired. |
 | 0.3 | 1 November 2026 | Aligned to 01 v0.4: runner cash route removed (DA-10, SCR-BO-30, J-09 flow, W-26, W-28, CMP-25, CMP-30 and content rules now show "not eligible for direct payment"; runners only collect invoices and deliver receipts); standing approvals for care visits and errand steps (W-29, W-34, J-10, J-12); 72-hour reviewer decision, second-person check of call confirmations and code lockout (J-10, W-31, SCR-BO-28); owner's written mandate for rent statement lines (J-11, SCR-PTL-46); premium route stated; "amount held at the bank" wording; issues I-02, I-15, I-18, I-20, I-21 and I-23 closed, I-11 partly closed. Prototype updated to match. |
 | 0.4 | 7 November 2026 | Aligned to 01 v0.6: both app stores, React Native, client app. The field app becomes Tenmina Field (iOS and Android); the client app Tenmina is added (F-36, FR-APP-001 to FR-APP-006). Adds the client app map with the portal's tabs (2.3a), platform conventions for iOS and Android (2.4a), screens SCR-APP-01 to SCR-APP-06 (push permission explained first, biometric set-up and unlock, account deletion that says what is kept and why, update required, paying Tenmina's fee in the app), wireframes W-37 to W-39, a React Native column in the component library, iOS targets and Dynamic Type in the accessibility rules, DA-11 and DA-12, DQ-18 to DQ-20, and issues I-25 to I-27. Prototype flow F relabelled "Tenmina Field (iOS and Android)". |
+| 0.19 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-travel-allowance.md`, aligned to 01 v0.25: SCR-MOB-21 becomes Claim travel and expenses, with the job's travel allowance to confirm (band, measured from, amount) and claims at cost for ride-hailing and a hired taxi; SCR-BO-38 adds flagged travel; new SCR-BO-47 Fare table. |
 | 0.18 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-task-chat.md`, aligned to 01 v0.24: task chat (F-38, RUL-37, FR-CHT-001 to FR-CHT-006). New SCR-PTL-60 Chat during an errand or visit and SCR-MOB-24 Task chat in Tenmina Field; section 6.1f describes the chat. |
 | 0.17 | 3 December 2026 | Founder decisions `docs/decisions/2026-12-03-cobalt-and-lime.md` and `docs/decisions/2026-12-03-own-set-aside-pots.md`, aligned to 01 v0.23. New section 6.1f, cobalt and lime, which wins over 6.1a to 6.1e (Dusk is replaced the same day it was chosen). Client app and portal tabs renamed Money, Property, Family, Errands, You (2.3a, 2.4); screens and IDs unchanged. New SCR-PTL-58 New commitment (FR-ESC-029) and SCR-PTL-59 Statements (monthly PDFs, FR-ESC-014). Companion prototype `03-prototype-cobalt/`. |
 | 0.16 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-dusk-redesign.md`: all four front ends are redesigned in the style of Dusk, the founder's smart-home app, translated to money. New section 6.1e, which wins over 6.1a to 6.1d (Bloc, kept as a record): mostly black with a light mode; sand only for money held at the bank; a small pistachio touch for proof and the current tab; white for selection, the main action and the one "Needs you" card; verdict colours only on verdict chips. Rounded type (Nunito in the apps, the system rounded font on the web), big light numbers, 28-point cards, pill tabs, a floating tab bar, bottom sheets. Appearance setting: Automatic, Dark or Light. Flows, screens, wording and rules are unchanged. |
@@ -220,7 +221,8 @@ backoffice
 │   └── Statements .......................... SCR-BO-36
 ├── Professional payments
 │   ├── Agreements and rate cards ........... SCR-BO-37
-│   ├── Payables and expense claims ......... SCR-BO-38
+│   ├── Payables, expenses and travel ....... SCR-BO-38
+│   ├── Fare table .......................... SCR-BO-47
 │   ├── Payment run preparation ............. SCR-BO-39
 │   ├── Payment run approval ................ SCR-BO-40
 │   └── Payment run reconciliation .......... SCR-BO-41
@@ -264,7 +266,7 @@ Tenmina Field (iOS and Android)
 ├── My pay (contracted professionals; carers are paid from the client's held funds)
 │   ├── Earnings: jobs and pay .............. SCR-MOB-19
 │   ├── Payable detail ...................... SCR-MOB-20
-│   ├── Claim an expense .................... SCR-MOB-21
+│   ├── Claim travel and expenses ........... SCR-MOB-21
 │   └── Statements .......................... SCR-MOB-22
 ├── Upload queue ............................ SCR-MOB-08
 ├── Account, storage, help .................. SCR-MOB-13
@@ -475,7 +477,7 @@ Release follows 01. "Roles" uses 01 C2 role names.
 | SCR-BO-35 | Claim an expense | Kind, amount, date, case; receipt photo from the phone camera or a file; the limit for the role and kind; what happens over the limit or without a receipt; claim status | Same | R1 | FR-PRO-004 |
 | SCR-BO-36 | My statements | Remittance advice for each payment, yearly statement for each tax year, the agreement and current rate card, the account Tenmina pays (last four digits) | Same | R1 | FR-PRO-001, FR-PRO-006, FR-PRO-007 |
 | SCR-BO-37 | Agreements and rate cards | Agreements with the signed document and the verified payee; rate card versions by country, role, unit and scope with start dates; draft a version; a second administrator approves | Administrator; case manager for agreements | R1 | FR-PRO-001, FR-PRO-003, FR-PRO-006, RUL-26 |
-| SCR-BO-38 | Payables and expense claims | Payables queue, overdue first; close a runner's month; hold or release a payable for a fraud or misconduct review; expense claims to approve, with a second approval for exceptions | Case manager, reviewer | R1 | FR-PRO-002, FR-PRO-004, FR-PRO-008, RUL-26 |
+| SCR-BO-38 | Payables, expenses and travel | Payables queue, overdue first; close a runner's month; hold or release a payable for a fraud or misconduct review; expense claims to approve; from R2, travel allowances flagged by FR-PRO-013 to clear or reject, a hired taxi to approve before the trip, and proposed bases to check; with a second approval for exceptions | Case manager, reviewer | R1; travel from R2 | FR-PRO-002, FR-PRO-004, FR-PRO-008, FR-PRO-012, FR-PRO-013, RUL-26, RUL-38 |
 | SCR-BO-39 | Payment run preparation | Pick a cut-off; one line per professional with payables, expenses, tax and net; items left out and why (payee not verified, held, exception not yet approved); totals; send for approval | Case manager, reviewer (preparer) | R1 | FR-PRO-005, FR-PRO-006, RUL-27 |
 | SCR-BO-40 | Payment run approval | A different person with payment rights checks totals, lines and payees and approves with the second factor; then downloads the bulk file, with its hash shown for the upload to the bank's portal | Reviewer or administrator with payment rights | R1 | FR-PRO-005, FR-PRO-006, FR-PRO-007, RUL-26, RUL-27 |
 | SCR-BO-41 | Payment run reconciliation | Import the bank's or provider's confirmation; lines confirmed, failed or unconfirmed; resolve each (next run, cancel, or a bank letter checked by a second person); remittance advices sent | Case manager, reviewer | R1 | FR-PRO-009, FR-PRO-007 |
@@ -484,6 +486,7 @@ Release follows 01. "Roles" uses 01 C2 role names.
 | SCR-BO-44 | Party identity checks | One line per seller, grantor, consenting party and individual payee: status from the national identity system through IF-03 (Not started, Checking, Passed, Failed, Service unavailable), the check reference and time, who ran it. Never a photo or scan of the card, and no biometric data. Blocked states say what waits: "Report cannot be released: the grantor's identity check failed." "Payee cannot be verified until this check passes." | Case manager, reviewer | R1 | FR-ACC-013, IF-03, RUL-31 |
 | SCR-BO-45 | Re-check queue | This month's random sample of released reports and closed release conditions (share from RUL-32 `[5%, TO VERIFY]`); assign each to a licensed professional with no link to the case (the system lists only eligible people); due date; result (Confirmed, Failed); a failed re-check opens an incident, starts the client notice of any correction, and freezes releases on affected open escrows | Reviewer, administrator | R1 | FR-RPT-012, FR-RPT-010, RUL-32 |
 | SCR-BO-46 | Client account | One client's Tenmina account: the pay-in details the client sees, the balance per currency against the bank's latest figures (per account and per commitment, mismatch flagged), every commitment with what is set aside, paid out and still to set aside, its sub-ledger, payees and bank figure, the free balance lines and finished commitments. Read only | Case manager, reviewer, administrator | R1 | FR-ESC-019, FR-ESC-025, FR-ESC-026, RUL-34 |
+| SCR-BO-47 | Fare table | The country's travel fare table: distance bands with an amount each, start date and version history; a change prepared by one administrator and approved by a second; when it was last reviewed against fares on the routes | Administrator | R2 | FR-PRO-011, FR-CTY-001, RUL-38 |
 
 #### Field app, Tenmina Field (iOS and Android)
 
@@ -509,7 +512,7 @@ Release follows 01. "Roles" uses 01 C2 role names.
 | SCR-MOB-18 | Property inspection | Condition inspection or repair inspection with check-in, checklist and photos | Inspector | R2 | FR-PMG-001, FR-PMG-005, FR-MOB-012, J-11 |
 | SCR-MOB-19 | Earnings | My jobs and pay, as SCR-BO-33, with this month's totals and the next payment run date; readable offline from the last sync, marked with its time | Runner, surveyor, inspector, quantity surveyor, errand agent; lawyers if they use the app | R2 | F-37, FR-PRO-002, FR-PRO-003, FR-PRO-008, RUL-26 |
 | SCR-MOB-20 | Payable detail | As SCR-BO-34 | Same | R2 | FR-PRO-002, FR-PRO-007 |
-| SCR-MOB-21 | Claim an expense | Receipt photo with the in-app camera only; kind, amount, case or errand; limit shown; queued offline like evidence | Same | R2 | FR-PRO-004, FR-MOB-002 |
+| SCR-MOB-21 | Claim travel and expenses | Per job: the travel allowance to confirm, showing the band, where it was measured from (the last check-in, or the registered base for the first job) and the amount, with no amount to type; "I used Uber or Bolt" attaches the trip receipt; a hired taxi only once the case manager approved it. Other expenses: receipt photo with the in-app camera only; kind, amount, case or errand; limit shown. Queued offline like evidence | Same | R2 | FR-PRO-004, FR-PRO-011, FR-PRO-012, FR-MOB-002, RUL-38 |
 | SCR-MOB-22 | Statements | Remittance advices and the yearly statement, as SCR-BO-36 | Same | R2 | FR-PRO-007 |
 
 #### Client app, Tenmina (iOS and Android)
@@ -2383,7 +2386,7 @@ Annotation keys: **Content**, **Actions**, **States**, **Rules**, **Satisfies**.
 ```
 
 - **Content.** Month totals, the next payment run date, the account Tenmina pays and "from its own account". Jobs by work type and reference, with amount and status. No verdict, result or risk colour anywhere (5.6b). The same content is SCR-BO-33 in the back office web app in R1 (DA-13).
-- **Actions.** Open a job (SCR-MOB-20); claim an expense with a receipt photo (SCR-MOB-21); statements (SCR-MOB-22); see the rate card that applies.
+- **Actions.** Open a job (SCR-MOB-20); confirm the travel allowance or claim an expense (SCR-MOB-21); statements (SCR-MOB-22); see the rate card that applies.
 - **States.** Offline: "Shown from your last sync at 07:40." Held: the reason in plain words, never the result. Failed: "Your bank returned the payment on 27 May. We will pay it in the next run. Check your account details >". Empty: "No accepted jobs yet this month."
 - **Rules.** RUL-26: the amount is the same whatever the verdict. RUL-27: always "from Tenmina's own account", never client money. A professional sees only their own pay.
 - **Satisfies.** FR-PRO-002, FR-PRO-003, FR-PRO-008, RUL-26, RUL-27.
@@ -3432,7 +3435,7 @@ Screen to requirement to journey. Rules (`RUL-`) follow the FR IDs where a scree
 | SCR-BO-35 | FR-PRO-004 | None (F-37) | - |
 | SCR-BO-36 | FR-PRO-001, FR-PRO-006, FR-PRO-007 | None (F-37) | - |
 | SCR-BO-37 | FR-PRO-001, FR-PRO-003, FR-PRO-006; RUL-26 | None (F-37) | - |
-| SCR-BO-38 | FR-PRO-002, FR-PRO-004, FR-PRO-008; RUL-26 | None (F-37) | - |
+| SCR-BO-38 | FR-PRO-002, FR-PRO-004, FR-PRO-008, FR-PRO-012, FR-PRO-013; RUL-26, RUL-38 | None (F-37) | - |
 | SCR-BO-39 | FR-PRO-005, FR-PRO-006; RUL-27 | None (F-37) | - |
 | SCR-BO-40 | FR-PRO-005, FR-PRO-006, FR-PRO-007; RUL-26, RUL-27 | None (F-37) | W-41 |
 | SCR-BO-41 | FR-PRO-009, FR-PRO-007 | None (F-37) | - |
@@ -3441,6 +3444,7 @@ Screen to requirement to journey. Rules (`RUL-`) follow the FR IDs where a scree
 | SCR-BO-44 | FR-ACC-013; RUL-31 | J-01, J-02, J-08 | - |
 | SCR-BO-45 | FR-RPT-012, FR-RPT-010; RUL-32 | J-01, J-02 | - |
 | SCR-BO-46 | FR-ESC-019, FR-ESC-025, FR-ESC-026; RUL-34 | J-02, J-09 | - |
+| SCR-BO-47 | FR-PRO-011, FR-CTY-001; RUL-38 | None (F-37) | - |
 | SCR-MOB-01 | FR-MOB-001, FR-MOB-004 | J-03, J-10, J-12 | - |
 | SCR-MOB-02 | FR-MOB-001 | J-03 | - |
 | SCR-MOB-03 | FR-BLD-005 | J-03 | - |
@@ -3461,7 +3465,7 @@ Screen to requirement to journey. Rules (`RUL-`) follow the FR IDs where a scree
 | SCR-MOB-18 | FR-PMG-001, FR-PMG-005, FR-MOB-012 | J-11 | - |
 | SCR-MOB-19 | FR-PRO-002, FR-PRO-003, FR-PRO-008; RUL-26 | None (F-37) | W-40 |
 | SCR-MOB-20 | FR-PRO-002, FR-PRO-007 | None (F-37) | - |
-| SCR-MOB-21 | FR-PRO-004, FR-MOB-002 | None (F-37) | - |
+| SCR-MOB-21 | FR-PRO-004, FR-PRO-011, FR-PRO-012, FR-MOB-002; RUL-38 | None (F-37) | - |
 | SCR-MOB-22 | FR-PRO-007 | None (F-37) | - |
 | SCR-MOB-23 | FR-APP-001, FR-ESC-016; RUL-11, RUL-28 (client app, DA-14) | J-02, J-09 | W-42 |
 | SCR-MOB-24 | FR-CHT-001, FR-CHT-002, FR-CHT-003, FR-CHT-006; RUL-37 | J-10, J-12 | - |

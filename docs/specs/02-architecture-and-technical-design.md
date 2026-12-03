@@ -5,7 +5,7 @@ System, database, API, security and infrastructure design for the Tenmina platfo
 | Item | Value |
 |---|---|
 | Document | 02 of 6 in `docs/specs/` |
-| Version | 0.13, working draft |
+| Version | 0.14, working draft |
 | Date | 3 December 2026 |
 | Owner | Product and engineering lead (to be hired; founder acts until then) `[TO VERIFY]` |
 | Status | Draft. For review. Not yet baselined |
@@ -40,6 +40,7 @@ Every figure in this document is a working assumption, not verified data. Unknow
 | 0.11 | 17 November 2026 | Aligned to 01 v0.21 (decision `docs/decisions/2026-11-17-one-client-account.md`): one Tenmina account per client per country. New table `esc_client_account` (client, country, bank, the client's one pay-in reference `virtual_account_ref`, status; one per client and country; no balance column). Every `esc_escrow` row gets `account_id`: the `held_funds` rows are the account's free balance (one per currency, sharing the account's pay-in reference, with foreign currencies on `esc_fx_account` under the same reference), every other kind is a commitment with its own sub-ledger reference at the bank. Instruction kinds `commitment_fund` (free balance to a commitment) and `commitment_return` (a cancelled commitment's money kept in the account) with `to_escrow_id`; they pay nobody, so `approval_request_id` is null for them only and the client's own approval with a second factor is required instead (FR-ESC-027, FR-ESC-028). Bank event kinds `commitment_debit` and `commitment_credit`: one bank confirmation gives both legs; `esc_confirmed_funds` counts them per line and gains `account_id`. Triggers: every line belongs to its own client's account in its country; a move only between the free balance and an open commitment of the same account, a return only from a cancelled commitment; a commitment's refund may name a deposit into the same account's free balance (RUL-29); the RUL-05 check is skipped only for the two move kinds. ADR-18 and ADR-26 notes. Endpoints `GET, POST /v1/account`, `GET, POST /v1/account/commitments`, `GET /v1/account/commitments/{id}`, `POST /v1/account/commitments/{id}/keep-in-account`, `GET /v1/accounts`, `GET /v1/accounts/{id}`. Migration `escrow.0004_client_account` creates an account for every existing client and country and links every escrow to it; no bank fact is changed. | Product and engineering lead (acting) |
 | 0.12 | 3 December 2026 | Aligned to 01 v0.23 (decision `docs/decisions/2026-12-03-own-set-aside-pots.md`): a client can create a commitment of their own (FR-ESC-029). `esc_escrow` gains kind `own` with `name`, `purpose` and `target_date`; an own commitment needs no asset and its `agreed_amount` is an optional target. New endpoints to create one, add a payee to it and move its money back to the free balance, and for monthly statement PDFs built from bank-confirmed lines (FR-ESC-014). |
 | 0.13 | 3 December 2026 | Aligned to 01 v0.24 (decision `docs/decisions/2026-12-03-task-chat.md`): task chat, module CHT. New tables `cht_thread`, `cht_message` and `cht_report`; the block lists live in country configuration (`adm_config_version` kind `chat_lists`). New endpoints for threads, messages, reports and mute; messages reach the apps by push and a websocket while the thread is open. RUL-37 is enforced on the server before a message is stored as sent. |
+| 0.14 | 3 December 2026 | Aligned to 01 v0.25 (decision `docs/decisions/2026-12-03-travel-allowance.md`): travel allowances. New tables `pro_fare_band`, `pro_base` and `pro_travel_allowance` in 6.14; expense claim kinds `ride_hailing` and `hired_taxi`, with approval before a hired taxi; `fare_table` configuration kind; endpoints for allowances, bases and the fare table; threat model row extended (FR-PRO-011 to FR-PRO-013, RUL-38). | Product and engineering lead (acting) |
 
 ### Release staging of the architecture
 
@@ -309,7 +310,7 @@ Status: superseded by ADR-16 in version 0.2. Kept for history; the `country_code
 | Decision | A separate module PRO (`profpay`) holds agreements, versioned rate cards, payables, expense claims, payment runs and their lines, remittance advices and yearly statements (6.14). (1) Money source: a payment run debits only an `adm_partner` of kind `operating_bank` or `operating_mobile_money`, Tenmina's own account. PRO has no foreign key to, and no import of, any escrow, held-funds, release-instruction, bank-event, standing-approval or statement table or service. The one shared record is the verified payee registry `esc_payee`, read through a payee-only selector, with a new kind `contracted_professional` that only PRO may pay and that `esc.payee_kind_for_subject()` maps to no release subject. (2) Pay independent of results: a payable is created only from a `work.accepted` event whose schema carries the work item, the professional, the unit and the dates, never a verdict, outcome or risk field. The rate comes from the rate card in force when the work was assigned, before any result existed. A rate card has one flat amount per unit and a scope key from a fixed list of things known at assignment; no column can hold a result or a rule. (3) Two people: a run is prepared by one staff member and approved by a different one with payment rights, through `core_approval_request` (subject `pro_payment_run`) with MFA step-up. Rate card versions and expense exceptions use the same table. (4) Bank channel: R1 produces a bulk payment file in the format of Tenmina's operating bank or mobile money provider (Q-26, TQ-27). A named staff member uploads it in the bank's own portal, under the bank's own dual authorisation where offered `[TO VERIFY]`. The confirmation file is imported for reconciliation. No bank API is needed in R1. |
 | Consequences | Professionals see their jobs, payables, expenses and statements (7.4). Each case's cost record fills from accepted payables and expenses (FR-PRO-010). Withholding tax and other deductions come from the country configuration, so a new country is configuration (G-05); the rules themselves wait for Q-25. A runner can now be a payee, but only of kind `contracted_professional`, which no release instruction can name, so the rule that a runner is never paid client money (FR-FEE-006) still holds. The operating account's credentials are separate from release instruction keys (10.5, document 06). |
 | Alternatives rejected | Paying professionals from escrow or held funds as a cost of the case (breaks RUL-27 and C-01). A Tenmina ledger of what each professional is owed, settled later (a second money system with no bank mirror; payables tied to accepted work and bank-confirmed runs replace it). A rate table keyed by verdict or outcome, or a free-form rate rule (breaks RUL-26). One-person runs with the bank's dual control as the only check (the platform could not show who approved). |
-| Traces | BR-23, F-37, RUL-26, RUL-27, RUL-22, FR-PRO-001 to FR-PRO-010, FR-TSK-002, FR-TSK-003, FR-CASE-011, Q-25, Q-26 |
+| Traces | BR-23, F-37, RUL-26, RUL-27, RUL-22, RUL-38, FR-PRO-001 to FR-PRO-013, FR-TSK-002, FR-TSK-003, FR-CASE-011, Q-25, Q-26 |
 
 ### ADR-24 Payee lock with cooling-off, and refund to source
 
@@ -2167,7 +2168,7 @@ CREATE TABLE safety.incident (
 | `ptr_usage_event` | client, endpoint, result class, billed flag | FR-PTR-004 |
 | `ntf_message` | recipient, channel (`email`, `sms`, `whatsapp`, `push`), template version, status, provider ref | FR-NTF-005 |
 | `ntf_push_device` | person, app (`client`, `field`), platform (`ios`, `android`), push token (encrypted), provider (`apns`, `fcm`), app version, OS version, last seen, revoked at. One row per app install. Revoked at sign-out, account deletion or when the provider reports the token invalid | FR-APP-002, FR-NTF-001 |
-| `adm_config_version` | kind, `country_id`, product line, version, JSON content, content hash, state, schema version. Kinds now include `errand_catalogue`, `care_plan_template`, `vetting_checklist`, `institution_types`, `holiday_calendar` | FR-ADM-001, FR-TSK-001, FR-CTY-001 |
+| `adm_config_version` | kind, `country_id`, product line, version, JSON content, content hash, state, schema version. Kinds now include `fare_table`, `errand_catalogue`, `care_plan_template`, `vetting_checklist`, `institution_types`, `holiday_calendar` | FR-ADM-001, FR-TSK-001, FR-CTY-001 |
 | `adm_locked_text_version` | kind (`scope_statement`, `terms`, `privacy_notice`, `escrow_terms`), country, text, approvals, lawyer and insurer approval evidence | FR-ADM-004 |
 | `adm_setting` | key, `country_id`, value, changed by, `approval_request_id` (required for keys flagged `affects_release`, FR-ADM-005 version 0.2); keys include `fresh_search_window_days` (14, `[TO VERIFY]`, counted from the date on the registry's result, RUL-07), `listing_report_max_age_days`, `badge_validity_days`, `plot_buffer_m`, `device_time_gap_s`, `dispute_deadlines`, `client_approval_reminder_days`, `ntf_amount_threshold`, `prj_enhanced_check_amount`, `checkin_radius_m`, `visit_confirm_hours`, `rent_grace_days`, `receipt_target_days`, `min_app_version` (per app and platform, FR-APP-006; a raise needs a second administrator, as it locks out older installs), `app_fee_payment_mode` (per country and platform: `in_app_provider` or `web`, FR-APP-005; `web` until Q-23 is answered), `payee_cooling_off_hours` (72, `[TO VERIFY]`, RUL-28; flagged `affects_release`; a change applies only to changes applied after it), `recheck_sample_pct` (5, `[TO VERIFY]`, RUL-32; flagged `affects_release`), `search_result_overdue_days` (`[TO VERIFY]`), `release_bank_pay_working_days` (2, `[TO VERIFY]`, NFR-PERF-06; flagged `affects_release`), `release_median_target_working_days` (5, `[TO VERIFY]`, NFR-PERF-06; flagged `affects_release`; a reporting target, not a deadline), `fx_hold_buffer_pct` (`[TO VERIFY]`, RUL-36; flagged `affects_release`; copied to an escrow when its client chooses conversion at release, so a change applies to later choices only), `fx_comparison_providers` (per country and corridor: the IF-14 and IF-15 partners compared with the bank's programme rate, at least `[3, TO VERIFY]`, FR-ESC-024; changed by two administrators, because it changes what clients are told), `fx_comparison_amounts` (send amounts per corridor for the comparison bands, `[TO VERIFY]`), `fx_rate_stale_hours` (`[TO VERIFY]`; a reference rate older than this cannot back a quote), `fx_quote_valid_minutes` (`[TO VERIFY]`), `fx_delivery_tolerance` (rounding allowed between a transfer partner's quoted and delivered amount, `[TO VERIFY]`). The programme margin is not a setting: it comes from the bank's written agreement in `esc_programme_rate` (6.17). There is no setting for a wait after the last approval (RUL-33). The 72-hour visit review and the 5-attempt code lockout are fixed by FR-CARE-004, not settings | FR-ADM-005 |
 | `dpr_request` | requester, type (access, correction, deletion), source (`portal`, `app`, `staff`), due date, status, export evidence; for deletion, the kept-data statement shown to the user (classes kept, reason, until when) and the open money matters that delay completion | FR-DPR-003, FR-APP-004 |
@@ -2832,7 +2833,7 @@ CREATE TABLE cht_report (
 
 State models for these entities are proposed here because 01 C8 has none for them (I-23).
 
-### 6.14 Professional payments (PRO; FR-PRO-001 to FR-PRO-010, RUL-26, RUL-27, ADR-23)
+### 6.14 Professional payments (PRO; FR-PRO-001 to FR-PRO-013, RUL-26, RUL-27, RUL-38, ADR-23)
 
 PRO pays the professionals Tenmina contracts from Tenmina's operating account, out of fee income. Its tables never reference an escrow, held-funds, release-instruction, bank-event, standing-approval or statement table. The only money-related record it shares with ESC is the verified payee registry (`esc_payee`, kind `contracted_professional`).
 
@@ -3008,7 +3009,10 @@ CREATE TABLE pro_expense_claim (                      -- FR-PRO-004
   case_id            uuid REFERENCES case_case(id),
   project_id         uuid REFERENCES bld_project(id),
   errand_id          uuid REFERENCES tsk_errand(id),                     -- added with TSK in R2
-  kind               text NOT NULL CHECK (kind IN ('official_search_fee','travel','approved_cost')),
+  kind               text NOT NULL CHECK (kind IN ('official_search_fee','travel','ride_hailing','hired_taxi','approved_cost')),
+                                                                         -- 'travel' in R1 only; from R2 public transport is pro_travel_allowance
+  pre_approved_by    uuid REFERENCES acc_person(id),                     -- FR-PRO-012: a hired taxi is approved before the trip
+  travel_allowance_id uuid,                                              -- the allowance a claim at cost replaces (FK below)
   description        text NOT NULL,
   amount             numeric(18,2) NOT NULL CHECK (amount > 0),
   currency           char(3) NOT NULL,
@@ -3027,12 +3031,68 @@ CREATE TABLE pro_expense_claim (                      -- FR-PRO-004
   CHECK (status NOT IN ('approved','in_run','paid') OR approved_by IS NOT NULL),
   CHECK (status NOT IN ('approved','in_run','paid') OR NOT needs_second_approval
          OR approval_request_id IS NOT NULL),
-  CHECK (status NOT IN ('in_run','paid') OR payment_line_id IS NOT NULL)
+  CHECK (status NOT IN ('in_run','paid') OR payment_line_id IS NOT NULL),
+  CHECK (kind <> 'hired_taxi' OR pre_approved_by IS NOT NULL)
 );
+-- needs_second_approval is also true for kind 'hired_taxi' (trigger pro.expense_exception(), FR-PRO-012).
 -- Trigger pro.expense_approver(): approved_by is staff and not the claimant; the exception approval in
 -- core_approval is by a different staff member again. A claim must name a case, project or errand the claimant
 -- was assigned to, unless its kind is 'approved_cost' agreed in advance. Reimbursed expenses carry no withholding
 -- until the country's rules say otherwise (Q-25, I-39).
+
+CREATE TABLE pro_fare_band (                          -- FR-PRO-011, RUL-38; part of the 'fare_table' configuration
+  id                 uuid PRIMARY KEY,
+  country_id         uuid NOT NULL REFERENCES cty_country(id),
+  country_config_id  uuid NOT NULL REFERENCES cty_country_config(id),  -- versioned, start date, second administrator
+  name               text NOT NULL,                                      -- e.g. 'Within the city', 'Accra to Kasoa'
+  min_km             numeric(6,1) NOT NULL CHECK (min_km >= 0),
+  max_km             numeric(6,1),                                       -- NULL: no upper end
+  amount             numeric(18,2) NOT NULL CHECK (amount > 0),          -- [TO VERIFY] per band, Q-36
+  currency           char(3) NOT NULL,
+  CHECK (max_km IS NULL OR max_km > min_km),
+  EXCLUDE USING gist (country_config_id WITH =, numrange(min_km, max_km) WITH &&)   -- bands never overlap
+);
+
+CREATE TABLE pro_base (                               -- FR-PRO-011: the registered base for the first job of the day
+  id                 uuid PRIMARY KEY,
+  agreement_id       uuid NOT NULL REFERENCES pro_agreement(id),
+  area_name          text NOT NULL,
+  position           geography(Point, 4326) NOT NULL,
+  valid_from         date NOT NULL,
+  checked_by         uuid REFERENCES acc_person(id),                     -- staff, not the professional
+  status             text NOT NULL CHECK (status IN ('proposed','active','rejected','replaced')),
+  CHECK (status <> 'active' OR checked_by IS NOT NULL)
+);
+
+CREATE TABLE pro_travel_allowance (                   -- FR-PRO-011 to FR-PRO-013, RUL-38
+  id                 uuid PRIMARY KEY,
+  country_id         uuid NOT NULL REFERENCES cty_country(id),
+  agreement_id       uuid NOT NULL REFERENCES pro_agreement(id),
+  checkin_id         uuid NOT NULL UNIQUE REFERENCES mob_checkin(id),    -- the site check-in; one allowance per job visit
+  origin_kind        text NOT NULL CHECK (origin_kind IN ('last_checkin','registered_base')),
+  origin_checkin_id  uuid REFERENCES mob_checkin(id),                    -- the last check-in earlier the same day
+  origin_base_id     uuid REFERENCES pro_base(id),
+  distance_km        numeric(8,2) NOT NULL,                              -- straight line; bands are set in straight-line km
+  fare_band_id       uuid NOT NULL REFERENCES pro_fare_band(id),
+  amount             numeric(18,2) NOT NULL,                             -- copied from the band, never typed
+  currency           char(3) NOT NULL,
+  confirmed_at       timestamptz,                                        -- the professional confirms in Tenmina Field
+  flags              text[] NOT NULL DEFAULT '{}',                       -- FR-PRO-013
+  reviewed_by        uuid REFERENCES acc_person(id),
+  payment_line_id    uuid REFERENCES pro_payment_line(id),
+  status             text NOT NULL CHECK (status IN ('pending_confirmation','confirmed','flagged','approved','rejected','replaced','in_run','paid')),
+  CHECK ((origin_kind = 'last_checkin') = (origin_checkin_id IS NOT NULL)),
+  CHECK ((origin_kind = 'registered_base') = (origin_base_id IS NOT NULL)),
+  CHECK (status NOT IN ('approved','in_run','paid') OR confirmed_at IS NOT NULL),
+  CHECK (status NOT IN ('approved','in_run','paid') OR cardinality(flags) = 0 OR reviewed_by IS NOT NULL),
+  CHECK (status NOT IN ('in_run','paid') OR payment_line_id IS NOT NULL)
+);
+-- Created on `checkin.recorded` (job `profpay.create_travel_allowance`): the check-in is kind 'checkin', its
+-- person is the agreement's professional, and the subject is an assigned job. The origin is that person's latest
+-- 'checkin' row earlier the same local day, else their active pro_base. amount = the band's amount in the fare
+-- table version in force on the check-in's date. A check-in outside the radius adds flag 'outside_radius'.
+-- 'replaced' when a claim at cost (FR-PRO-012) names this allowance.
+ALTER TABLE pro_expense_claim ADD FOREIGN KEY (travel_allowance_id) REFERENCES pro_travel_allowance(id);
 
 CREATE TABLE pro_document (                           -- FR-PRO-007: remittance advices and yearly statements
   id                 uuid PRIMARY KEY,
@@ -3060,7 +3120,7 @@ CREATE UNIQUE INDEX one_statement_per_year
 | Payees | `esc.payee_kind_for_subject()` maps no release subject to `contracted_professional`, and `pro.line_payee()` accepts no other kind. A release cannot pay a professional, and a payment run cannot pay a seller, institution, contractor, carer, supplier, vendor or agency. |
 | Live data | An hourly invariant check (document 06, 8.6) finds any release instruction naming a `contracted_professional` payee, or any payment line naming another kind. |
 
-**States (proposed, I-36).** Payable: approved, held (a reviewer, for fraud or misconduct review, or automatically while the payee is not verified), in run, paid, cancelled; a failed line returns its payables from in run to approved. Expense claim: submitted, approved (a second approval when over the limit or without a receipt), rejected, in run, paid, cancelled. Payment run: draft, pending approval, approved, file issued, partly confirmed, confirmed, closed; draft or pending approval to withdrawn; any line change after approval back to draft.
+**States (proposed, I-36).** Payable: approved, held (a reviewer, for fraud or misconduct review, or automatically while the payee is not verified), in run, paid, cancelled; a failed line returns its payables from in run to approved. Expense claim: submitted, approved (a second approval when over the limit, without a receipt, or for a hired taxi), rejected, in run, paid, cancelled. Travel allowance: pending confirmation, confirmed, flagged, approved, rejected, replaced (by a claim at cost), in run, paid. Payment run: draft, pending approval, approved, file issued, partly confirmed, confirmed, closed; draft or pending approval to withdrawn; any line change after approval back to draft.
 
 **Sources by release.** In R1, `work.accepted` comes from RPT when a lawyer's or surveyor's section is signed and passes second review. Where an agreement pays per site visit, PRO creates one `site_visit` payable for each completed visit task of that case at the same time. A case manager closes each runner's month (`runner_month.closed`). RPT sends `work.accepted` with work kind `recheck` when a re-check result is recorded, at the same flat rate whether it confirms or fails the original work (RUL-26, RUL-32). From R2, BLD sends submitted inspections and accepted bills of quantities, PMG sends property inspections, and TSK sends errands whose document Tenmina has checked (FR-TSK-003, FR-TSK-004).
 
@@ -3927,6 +3987,9 @@ Roles: CL client, SE seller, DV developer, CM case manager, RV reviewer, LW lawy
 | GET | `/v1/me/pro/jobs` | My accepted and pending work with the rate that applies; never the verdict or outcome | PR own | FR-PRO-002, FR-PRO-003 |
 | GET | `/v1/me/pro/payables`, `/v1/me/pro/payables/{id}` | My payables: gross, tax withheld, net, due date, run and status | PR own | FR-PRO-002, FR-PRO-007, FR-PRO-008 |
 | GET, POST | `/v1/me/pro/expense-claims` | Claim an expense with a receipt photo; see the limit and the claim's status | PR own | FR-PRO-004 |
+| GET | `/v1/me/pro/travel-allowances` | Travel allowances for my jobs: band, where measured from, amount, status | PR own | FR-PRO-011 |
+| POST | `/v1/me/pro/travel-allowances/{id}/confirm` | Confirm the allowance shown; no amount in the body | PR own | FR-PRO-011, RUL-38 |
+| GET, POST | `/v1/me/pro/base` | See my registered base or propose a new one; a staff check activates it | PR own | FR-PRO-011 |
 | GET | `/v1/me/pro/statements`, `/v1/me/pro/statements/{id}/pdf` | Remittance advices and yearly statements | PR own | FR-PRO-007 |
 | GET | `/v1/me/pro/agreement` | My agreement, current rate card and verified payee account (last four digits) | PR own | FR-PRO-001, FR-PRO-006 |
 | GET, POST | `/v1/admin/pro/agreements`, `/v1/admin/pro/agreements/{id}` | Agreements with the signed document and payee link | AD, CM | FR-PRO-001, FR-PRO-006 |
@@ -3937,6 +4000,9 @@ Roles: CL client, SE seller, DV developer, CM case manager, RV reviewer, LW lawy
 | POST | `/v1/pro/payables/{id}/holds`, `/v1/pro/payables/{id}/hold-releases` | Hold for a fraud or misconduct review, or release the hold; never for a result | RV | FR-PRO-002, RUL-26 |
 | POST | `/v1/pro/expense-claims/{id}/decisions` | Approve or reject a claim; over the limit or without a receipt opens a second approval | CM, RV (not the claimant) | FR-PRO-004 |
 | POST | `/v1/pro/expense-claims/{id}/approvals` | Second staff approval of an exception claim | CM, RV (a different person), MFA | FR-PRO-004 |
+| POST | `/v1/pro/expense-claims/{id}/pre-approval` | Approve a hired taxi before the trip | CM | FR-PRO-012 |
+| POST | `/v1/pro/travel-allowances/{id}/decisions` | Clear or reject a flagged allowance | CM, RV | FR-PRO-013 |
+| POST | `/v1/pro/bases/{id}/decisions` | Check and activate or reject a proposed base | CM, RV | FR-PRO-011 |
 | GET, POST | `/v1/pro/payment-runs`, `/v1/pro/payment-runs/{id}` | Prepare a run to a cut-off from approved payables and expenses; lines, totals and excluded items with reasons | CM, RV (preparer) | FR-PRO-005, FR-PRO-006 |
 | POST | `/v1/pro/payment-runs/{id}/approvals` | Approve the run; the approver is not the preparer | PY, MFA | FR-PRO-005 |
 | GET | `/v1/pro/payment-runs/{id}/file` | Download the bulk payment file after approval; every download logged | PY, preparer | FR-PRO-005 |
@@ -4641,7 +4707,7 @@ The rent account belongs to the owner, not to Tenmina. Tenmina reads only the ba
 | Push | Information disclosure | Lock-screen notification shows an amount, a report finding or a family member's details | Generic push text; details load after unlock; FR-NTF-004 limits applied to push | FR-APP-002, FR-NTF-004 |
 | Account deletion | Repudiation and loss | A user deletes their account while an escrow is open, or deletion removes records the law requires | Preview of what is kept and why; legal holds and retention classes respected; open money matters closed under their terms before deletion completes | FR-APP-004, FR-DPR-004 |
 | Professional pay | Tampering | Rate tampering: an administrator raises a rate, back-dates a card, or links pay to the verdict | Rate cards versioned and immutable once approved; a second administrator for every version (`pro_rate_card_change`); the rate is taken from the card in force at assignment; no column or scope key can hold a result (`pro_scope` seeded by migration, CI test); a rate card change in production alerts (document 06) | FR-PRO-001, FR-PRO-003, RUL-26 |
-| Professional pay | Spoofing | Fake expense claim: a reused receipt, a gallery photo, an inflated amount, or a claim for a case not worked | Receipt hash unique across claims; in-app camera capture from R2; claim tied to an assigned case, project or errand; over the limit or without a receipt needs a second staff approval; the approver is never the claimant; unusual claim volume alerts | FR-PRO-004 |
+| Professional pay | Spoofing | Fake expense claim: a reused receipt, a gallery photo, an inflated amount, or a claim for a case not worked | Receipt hash unique across claims; in-app camera capture from R2; claim tied to an assigned case, project or errand; over the limit or without a receipt needs a second staff approval; the approver is never the claimant; unusual claim volume alerts. Travel without a receipt is never an amount typed: the allowance comes from the fare table, needs a signed site check-in and is measured from the last check-in; a base change is checked by staff; FR-PRO-013 flags hold outliers out of the run | FR-PRO-004, FR-PRO-011, FR-PRO-013, RUL-38 |
 | Professional pay | Tampering | Duplicate payable for the same work: a replayed event, a second signer, or a re-run after a failed line | One payable per work kind, work reference and period (unique index); a payable sits in one line at a time; a failed line returns its payables, never copies them; confirmation import matches by line | FR-PRO-002, FR-PRO-009 |
 | Professional pay | Elevation and theft | Paying a non-verified account: a professional's account swapped to a relative's or a staff member's, or a line edited after approval | The payee must be the agreement's verified `contracted_professional` record with a matched name, checked at approval and again at file build; any payee change resets verification (6.11); a line change withdraws the run's approval; the file hash is stored and shown at upload | FR-PRO-006, RUL-22 |
 | Professional pay | Elevation of privilege | A preparer approves their own run, or a professional approves a run that pays them | CHECK `approved_by <> prepared_by`; `core.approval_not_preparer`; payment rights never granted with a contracted role (`acc.no_money_roles`) | FR-PRO-005 |
@@ -5137,7 +5203,7 @@ Every FR ID in document 01 version 0.15 appears below, one row per module, so a 
 | CHT | FR-CHT-001, FR-CHT-002, FR-CHT-003, FR-CHT-004, FR-CHT-005, FR-CHT-006 | `chat`; portal, backoffice, both apps | `cht_thread`, `cht_message`, `cht_report`, `adm_config_version` (chat_lists), `evd_evidence` (seals) | `/v1/chats*`, `/v1/mobile/chats*` | 6.13 |
 | INS | FR-INS-001, FR-INS-002, FR-INS-003, FR-INS-004 | `insurance`; portal, backoffice | `ins_product`, `ins_application`, `ins_policy`, `ins_premium`, `ins_claim`, shared `esc_payee` (insurer) | `/v1/insurance/*` | 6.12, 7.12, IF-11 |
 | EVT | FR-EVT-001, FR-EVT-002, FR-EVT-003 | `events`; portal, backoffice | `evt_event`, `evt_vendor`, `evt_vendor_payment`, shared `esc_payee`, `esc_escrow` (event), `case_case` (vendor_verification), `care_confirmation` | `/v1/events*`, `/v1/vendor-payments/*` | 6.13, ADR-20 |
-| PRO | FR-PRO-001, FR-PRO-002, FR-PRO-003, FR-PRO-004, FR-PRO-005, FR-PRO-006, FR-PRO-007, FR-PRO-008, FR-PRO-009, FR-PRO-010 | `profpay`; backoffice (professionals' My pay and staff screens), Tenmina Field from R2 | `pro_agreement`, `pro_scope`, `pro_rate_card`, `pro_payable`, `pro_expense_claim`, `pro_payment_run`, `pro_payment_line`, `pro_document`, shared `esc_payee` (kind `contracted_professional`), `core_approval_request`, `case_cost_item`, `adm_partner` (operating account) | `/v1/me/pro/*`, `/v1/admin/pro/*`, `/v1/pro/*` | ADR-23, 5.11, 6.14, 7.4, 7.12, 8.8, 10.2, 10.4, 10.5 |
+| PRO | FR-PRO-001, FR-PRO-002, FR-PRO-003, FR-PRO-004, FR-PRO-005, FR-PRO-006, FR-PRO-007, FR-PRO-008, FR-PRO-009, FR-PRO-010, FR-PRO-011, FR-PRO-012, FR-PRO-013 | `profpay`; backoffice (professionals' My pay and staff screens), Tenmina Field from R2 | `pro_agreement`, `pro_scope`, `pro_rate_card`, `pro_payable`, `pro_expense_claim`, `pro_payment_run`, `pro_payment_line`, `pro_document`, shared `esc_payee` (kind `contracted_professional`), `core_approval_request`, `case_cost_item`, `adm_partner` (operating account) | `/v1/me/pro/*`, `/v1/admin/pro/*`, `/v1/pro/*` | ADR-23, 5.11, 6.14, 7.4, 7.12, 8.8, 10.2, 10.4, 10.5 |
 
 Business rules: RUL-01 (ADR-03, 6.4), RUL-02 (6.5), RUL-03 (ADR-12, 5.2), RUL-04 (6.5, ADR-11), RUL-05 (6.3, 6.5), RUL-06 (6.5, with `release_part` for a held-back share), RUL-07 (6.5 trigger, `fresh_search_window_days` 14 `[TO VERIFY]` counted from `case_search_request.registry_result_date`, 6.15), RUL-08 (8.1, 8.8), RUL-09 (6.5, 6.6), RUL-10 (6.6), RUL-11 (6.5, 6.11 `esc_standing_approval`, 10.4), RUL-12 and RUL-13 (6.6, 7.12), RUL-14 (5.5), RUL-15 (6.5), RUL-16 (5.6, 6.7), RUL-17 (6.5, 6.7, 10.9), RUL-18 (5.4, 7.12), RUL-19 (6.8), RUL-20 (6.5), RUL-21 (6.8, 6.11 payee kind supplier only), RUL-22 (ADR-17, 6.5 trigger, 6.11 `esc_payee`, 9.2), RUL-23 (6.5 trigger, 6.12 `care_visit` and `care_confirmation`, 6.13 `tsk_errand_step`, ADR-20), RUL-24 (6.4 `acc_bank_account`, 6.13 `pmg_managed_property` trigger, 9.3), RUL-25 (6.12 `ins_policy`, `ins_premium`, `ins_claim`; no `premium` purpose in `pay_fee_payment`), RUL-26 (ADR-23, 6.14 `pro_scope`, `pro_rate_card`, `pro_payable`, the `work.accepted` schema), RUL-27 (ADR-23, 6.11 payee kind `contracted_professional`, 6.14 separation table, 10.2, 10.5), RUL-28 (ADR-24, 5.12, 6.5 trigger, 6.11 `account_version` and `cooling_off_until`, 6.15 `esc_payee_change` and `esc_escrow_payee`, 10.2), RUL-29 (ADR-24, 6.5 `refund_source_event_id` and trigger, 6.8 `esc_bank_event` source account and `pay_refund`, 6.15, 9.1), RUL-30 (ADR-25, 6.5 and 6.6 triggers, 6.15 `case_search_request`, 9.5, 10.4, 10.5), RUL-31 (ADR-25, 6.11 `esc.payee_identity()`, 6.15 `acc_national_id_check` and `case_party`, 9.4), RUL-32 (ADR-25, 6.14 unit `recheck`, 6.15 `rpt_recheck_draw`, `rpt_recheck`, `rpt_incident`, `esc_incident_freeze`, 7.12), RUL-33 (ADR-26, 5.3, 6.5 release clock columns, 6.16, 7.12 `escrow.dispatch_instruction` and `escrow.release_clock_watch`, 9.1), RUL-34 (ADR-26, 6.5 `programme_account_id`, `virtual_account_ref` and trigger, 6.8 `esc_bank_event.virtual_account_ref`, 6.16 `esc_programme_account`, `esc_bank_position`, `esc_confirmed_funds`, 9.1, 10.2; from 01 v0.15 per currency with `esc_fx_account`, 6.17), RUL-35 (ADR-27, 6.5 `esc.price_currency()`, 6.17 `esc_fx_quote` with `tenmina_margin` fixed at zero, `esc_programme_rate`, `esc_fx_conversion`, `esc_fx_comparison_run`, 9.1, 9.6, 10.2), RUL-36 (ADR-27, 5.3, 6.5 `conversion_choice`, `fx_buffer_pct`, instruction kind `conversion`, shortfall blocker and `esc.unused_funds()`, 6.17, 7.12 `escrow.fx_buffer_watch` and `escrow.unused_funds`).
 

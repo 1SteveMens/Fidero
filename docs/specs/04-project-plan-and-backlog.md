@@ -9,7 +9,7 @@ Every figure in this document is a working assumption, not verified data. That i
 | Item | Value |
 |---|---|
 | Document | 04 of 6 in `docs/specs/` |
-| Version | 0.15 |
+| Version | 0.16 |
 | Date | 3 December 2026 |
 | Status | Draft. For review by the founder as product owner |
 | Owner | Product and engineering lead (once hired). Until then, the founder |
@@ -21,6 +21,7 @@ Every figure in this document is a working assumption, not verified data. That i
 
 | Version | Date | Change | By |
 |---|---|---|---|
+| 0.16 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-travel-allowance.md` (01 v0.25): travel allowances. EP-PRO adds US-PRO-011 (5), US-PRO-012 (3) and US-PRO-013 (3), all Should in R2: 11 points. US-PRO-004 now covers official fees, ride-hailing trips and approved costs. No R1 story moves. The capacity tables are not recounted, per the 12 November note on building with Claude. | Founder |
 | 0.15 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-task-chat.md` (01 v0.24): task chat. New epic EP-CHT with US-CHT-001 to US-CHT-006, 22 points in R2 (Must 11, Should 11). No R1 story moves. The capacity tables are not recounted, per the 12 November note on building with Claude. | Founder |
 | 0.14 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-own-set-aside-pots.md` (01 v0.23): clients can create their own commitments. New story US-ESC-029 (3 points, Should, R2, with the client app). No R1 story moves. The R2 Should total grows by 3 points; the capacity tables are not recounted, per the 12 November note on building with Claude. | Founder |
 | 0.13 | 17 November 2026 | Founder decision `docs/decisions/2026-11-17-one-client-account.md` (01 v0.21): one Tenmina account per client per country, with commitments inside it. Four new stories in EP-ESC: US-ESC-025 (one account and one set of pay-in details), US-ESC-026 (commitments inside the account), US-ESC-027 (set money aside from the free balance) and US-ESC-028 (keep a cancelled commitment's money in the account), 16 points, all Must in R1 and built with S10 and S11 (the code is in the `escrow` module, migration 0004). US-ESC-003, US-ESC-014 and US-ESC-019 are read on the new structure: the client pays into the account, the free balance is the amount held for family payments, and each commitment keeps its own confirmed balance at the bank. No release, gate or other story moves. | Founder |
@@ -528,7 +529,7 @@ Size: S up to 15 points, M 16 to 30, L 31 to 55, XL over 55.
 | EP-EVT | Events and ceremonies | Verified vendors paid against invoices and delivery evidence | F-34 | FR-EVT-001 to 003 | R3 | Could | 3 | 13 | S |
 | EP-REC | Records programme | Digitise authority records and use them in searches | F-25 | FR-REC-001 to 004 | R3 | Should | 4 | 26 | M |
 | EP-CTY | Multi-country | Country as configuration from R1; data kept where each law requires and new countries by copying, in R2 | F-28 | FR-CTY-001 to 004 | R1 basic, R2 full | Must | 6 | 32 | L |
-| EP-PRO | Professional payments | Pay the professionals Tenmina contracts from its own account for accepted work, never from client money, with two-person payment runs and tax per country | F-37 | FR-PRO-001 to 010 | R1 | Must | 10 | 42 | L |
+| EP-PRO | Professional payments | Pay the professionals Tenmina contracts from its own account for accepted work, never from client money, with two-person payment runs and tax per country | F-37 | FR-PRO-001 to 013 | R1; 011 to 013 in R2 | Must | 13 | 53 | L |
 | EP-PLAT | Platform and enablers | Infrastructure, CI/CD, observability, security, performance, accessibility, spikes, R0 tooling, country field teams, app store set-up | NFRs | None (NFR-…, Q-…, AS-…) | R0 to R3 | Must | 82 items | 175 | XL |
 
 ## 7. Product backlog
@@ -1888,7 +1889,7 @@ Acceptance criteria:
 
 ### EP-PRO: Professional payments
 
-10 stories, 42 points. New in version 0.5 for 01 v0.8 (BR-23, F-37, RUL-26, RUL-27). Inspector, quantity surveyor and errand agent payables arrive with EP-BLD, EP-PMG and EP-TSK in R2 and reuse US-PRO-002; they need no story of their own.
+13 stories, 53 points. US-PRO-011 to US-PRO-013 (travel allowances, 11 points, R2 Should) were added in version 0.16. New in version 0.5 for 01 v0.8 (BR-23, F-37, RUL-26, RUL-27). Inspector, quantity surveyor and errand agent payables arrive with EP-BLD, EP-PMG and EP-TSK in R2 and reuse US-PRO-002; they need no story of their own.
 
 | Story | As a … I want … so that … | Priority | Release | Points | Depends on |
 |---|---|---|---|---|---|
@@ -1898,10 +1899,13 @@ Acceptance criteria:
 | US-PRO-006 | As a reviewer (P-04), I want professionals paid only from Tenmina's operating account, to an account verified in the professional's own name, with no link between their pay and client escrow, so that client money can never pay Tenmina's costs (RUL-27). | Must | R1 | 3 | US-ESC-015, US-ADM-003 |
 | US-PRO-007 | As a surveyor (P-06), I want withholding tax and other deductions applied as my country requires, a remittance advice for each payment and a yearly statement, so that my tax affairs are in order. | Must | R1 | 5 | US-PRO-002, US-CTY-001a, EN-79 |
 | US-PRO-005 | As a case manager (P-03), I want to group approved payables and expenses into a payment run that a different person with payment rights approves, and get a bulk payment file for Tenmina's bank or mobile money provider, so that professionals are paid together and no one person can pay out alone. | Must | R1 | 8 | US-PRO-002, US-PRO-006, US-ACC-003, EN-78 |
-| US-PRO-004 | As a runner (P-07), I want to claim an expense such as an official search fee or travel with a photo of the receipt, within the limit for my role, so that I am paid back what I spent on Tenmina's work. | Should | R1 | 5 | US-PRO-001, US-EVD-001 |
+| US-PRO-004 | As a runner (P-07), I want to claim an expense such as an official search fee, a ride-hailing trip or, until R2, travel with a photo of the receipt, within the limit for my role, so that I am paid back what I spent on Tenmina's work. | Should | R1 | 5 | US-PRO-001, US-EVD-001 |
 | US-PRO-009 | As a case manager (P-03), I want each payment run reconciled against the bank's or provider's confirmation, with failed or unconfirmed lines listed for me to resolve, so that no professional is left unpaid without anyone noticing. | Should | R1 | 5 | US-PRO-005 |
 | US-PRO-008 | As a surveyor (P-06), I want accepted work paid within a set period (10 working days, assumption) and operations alerted when a payment is overdue, so that I can rely on being paid on time. | Should | R1 | 2 | US-PRO-002, US-NTF-003 |
 | US-PRO-010 | As a case manager (P-03), I want each case's cost record filled from its accepted payables and expenses, so that cost per report is measured, not estimated (BR-16). | Should | R1 | 2 | US-PRO-002, US-CASE-011 |
+| US-PRO-011 | As an errand agent (P-17), I want the travel for each job worked out from the fare table, measured from my last check-in that day, so that I am paid for trotro and taxi trips that have no receipt without arguing about the amount. | Should | R2 | 5 | US-PRO-001, US-MOB-012, US-CTY-001 |
+| US-PRO-012 | As a surveyor (P-06), I want to claim a ride-hailing trip or a pre-approved hired taxi at cost when no public transport serves the site, so that the allowance does not leave me out of pocket. | Should | R2 | 3 | US-PRO-004, US-PRO-011 |
+| US-PRO-013 | As a reviewer (P-04), I want unusual travel flagged before the payment run, so that inflated or invented trips are caught without checking every claim. | Should | R2 | 3 | US-PRO-011 |
 
 Acceptance criteria:
 
@@ -1949,6 +1953,17 @@ Acceptance criteria:
 - **US-PRO-010** (implements FR-PRO-010)
   1. Given an accepted payable or an approved expense linked to a case, then the case's cost record gains an entry with its amount and source.
   2. Given the dashboard's cost per report, then it uses these entries, not an estimate.
+- **US-PRO-011** (implements FR-PRO-011, RUL-38)
+  1. Given a check-in at a job's site, when it is my second job of the day, then the allowance is the fare table's amount for the band between my previous check-in and this site; for my first job, it is measured from my registered base.
+  2. Given the allowance shown, when I confirm it, then it joins the next run after approval; there is no field to type an amount.
+  3. Given a job with no check-in at its site, then no allowance is created.
+  4. Given a fare table change, then it needs a second administrator and applies only from its start date.
+- **US-PRO-012** (implements FR-PRO-012)
+  1. Given a ride-hailing trip receipt within the limit, when it is approved, then it is paid at cost and the allowance for that trip is replaced.
+  2. Given a hired taxi, when it was not approved before the trip, then the claim cannot be sent; when it was, it still needs a second staff approval.
+- **US-PRO-013** (implements FR-PRO-013)
+  1. Given travel well above others' for the same bands, a base moved further from the jobs, a full trip from base for jobs next to each other, or a check-in outside the radius, then the item is flagged.
+  2. Given a flagged item, then it does not join a run until a staff member clears it.
 
 ### EP-PLAT: Platform and enablers
 
