@@ -1,0 +1,206 @@
+<title>Tenmina Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<style>
+/* Layout: a frame on the left shows one product at true size (scaled to fit); a panel on the right lists its screens.
+   Chrome tokens follow the viewer's theme. App tokens (--a-*) are the product's own light design and stay fixed. */
+:root {
+  --bg: #EEEEF3; --fg: #13141F; --muted: #5F6274; --panel: #FFFFFF; --line: #E2E3EA; --focus: #2A62E8;
+  --a-cob: #2A62E8; --a-cob-t: #1E4FCC; --a-cob-tint: #E8EEFD; --a-lime: #C6EA4B; --a-lime-d: #557300; --a-lime-tr: #EAF2CF;
+  --a-ink: #13141F; --a-mut: #5F6274; --a-surf: #F2F2F7; --a-line: #EDEDF3; --a-line-2: #E2E3EA; --a-page: #FFFFFF;
+  --a-gold: #E9B949; --a-gold-bg: #FBF1D6; --a-gold-t: #6B4E06; --a-red: #B4232A; --a-red-bg: #FBE9E9;
+  --v-green: #1D6B35; --v-green-bg: #E2F1E6; --v-amber: #7A5200; --v-amber-bg: #FFF0C2; --v-red: #A3191F; --v-red-bg: #FCE4E4;
+  --font: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0E0F15; --fg: #ECEDF3; --muted: #A2A4B5; --panel: #181922; --line: #2A2B36; --focus: #7EA2FF; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #0E0F15; --fg: #ECEDF3; --muted: #A2A4B5; --panel: #181922; --line: #2A2B36; --focus: #7EA2FF; color-scheme: dark }
+html, body { height: 100% }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); box-sizing: border-box }
+*, *::before, *::after { box-sizing: border-box }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; text-align: inherit }
+a { color: inherit }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px }
+
+/* ---------- page chrome ---------- */
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding-block: 16px 12px; max-width: 1400px; margin: 0 auto }
+.brand { font-size: 20px; font-weight: 800; letter-spacing: -0.4px }
+.brand span { color: var(--muted); font-weight: 600; font-size: 14px; letter-spacing: 0; margin-left: 6px }
+.switch { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line) }
+.switch button { height: 34px; padding: 0 14px; border-radius: 10px; font-weight: 700; color: var(--muted) }
+.switch button[aria-pressed="true"] { background: var(--a-cob); color: #FFFFFF }
+.samples { margin-left: auto; font-size: 12.5px; color: var(--muted) }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; max-width: 1400px; margin: 0 auto; padding-bottom: 24px }
+.stage > * { min-width: 0 }
+.frame-wrap { display: flex; justify-content: center; align-items: flex-start }
+.frame-box { position: relative; flex: none }
+.frame { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: var(--a-page); color: var(--a-ink); border-radius: 36px; overflow: hidden; outline: 1px solid var(--line); font-family: var(--font) }
+.frame.wide { border-radius: 14px }
+.side { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; align-self: start }
+.side h2 { margin: 0; font-size: 15px; font-weight: 800 }
+.side p { margin: 6px 0 0; color: var(--muted); line-height: 1.45; font-size: 13px }
+.side ol { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px }
+.side li button { width: 100%; text-align: left; padding: 7px 10px; border-radius: 9px; font-size: 13.5px; font-weight: 600 }
+.side li button:hover { background: var(--bg) }
+.side li button[aria-current="true"] { background: var(--a-cob); color: #FFFFFF }
+.side .group { margin-top: 12px; font-size: 11.5px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--muted) }
+.side .tip { margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: var(--bg); font-size: 12.5px; line-height: 1.45 }
+@media (max-width: 900px) { .stage { grid-template-columns: minmax(0, 1fr) } .samples { margin-left: 0; width: 100% } }
+
+/* ---------- app (fixed light design) ---------- */
+.app { position: absolute; inset: 0; background: var(--a-page); color: var(--a-ink); overflow: hidden; display: flex; flex-direction: column; font-size: 14px }
+.scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 54px 18px 24px }
+.scroll.flush { padding: 0 }
+.row { display: flex; align-items: center; gap: 12px }
+.between { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.mut { color: var(--a-mut) }
+.small { font-size: 12.5px }
+.xs { font-size: 11.5px }
+.b { font-weight: 700 }
+.bb { font-weight: 800 }
+.num { font-variant-numeric: tabular-nums }
+.h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.6px }
+.h2 { margin: 0; font-size: 17px; font-weight: 800 }
+.label { font-size: 12.5px; font-weight: 800; color: var(--a-mut); margin: 18px 0 6px }
+.amount { font-size: 44px; font-weight: 800; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; line-height: 1.1 }
+.circle-btn { width: 44px; height: 44px; border-radius: 22px; background: var(--a-surf); display: grid; place-items: center; flex: none; position: relative }
+.dot { position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 5px; background: var(--a-gold); box-shadow: 0 0 0 2px var(--a-surf) }
+.chip { height: 26px; padding: 0 10px; border-radius: 13px; display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; white-space: nowrap }
+.chip.gold { background: var(--a-gold-bg); color: var(--a-gold-t) }
+.chip.lime { background: var(--a-lime); color: var(--a-ink) }
+.chip.soft { background: var(--a-surf); color: var(--a-ink); font-weight: 700 }
+.chip.ok { background: var(--a-lime-tr); color: var(--a-lime-d) }
+.chip.cob { background: var(--a-cob-tint); color: var(--a-cob-t) }
+.chip.red { background: var(--a-red-bg); color: var(--a-red) }
+.pill { height: 46px; border-radius: 23px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; font-weight: 700; background: var(--a-surf); padding: 0 16px; white-space: nowrap }
+.pill.lime { background: var(--a-lime); font-weight: 800 }
+.btn { height: 54px; width: 100%; border-radius: 18px; background: var(--a-cob); color: #FFFFFF; font-size: 16px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center }
+.btn.soft { background: var(--a-surf); color: var(--a-ink) }
+.btn.ink { background: var(--a-ink) }
+.btn[disabled] { opacity: .45; cursor: default }
+.foot { padding: 12px 18px 30px; display: flex; flex-direction: column; gap: 8px; background: var(--a-page) }
+.foot .hint { text-align: center; font-size: 12.5px; color: var(--a-mut) }
+.link { color: var(--a-cob-t); font-weight: 700; text-decoration: underline; text-underline-offset: 2px }
+.list { list-style: none; margin: 0; padding: 0 }
+.list > li { border-bottom: 1px solid var(--a-line) }
+.list > li:last-child { border-bottom: 0 }
+.item { display: flex; align-items: center; gap: 12px; padding: 12px 0; width: 100%; text-align: left }
+.item .grow { flex: 1; min-width: 0 }
+.item .t { display: block; font-size: 15px; font-weight: 700 }
+.item .s { display: block; font-size: 12.5px; color: var(--a-mut); margin-top: 1px }
+.ico { width: 42px; height: 42px; border-radius: 14px; background: var(--a-surf); display: grid; place-items: center; flex: none }
+.ico.round { border-radius: 21px }
+.ico.lime { background: var(--a-lime) }
+.ico.cob { background: var(--a-cob-tint) }
+.panel { border-radius: 20px; box-shadow: inset 0 0 0 1px var(--a-line-2); padding: 16px }
+.panel.fill { background: var(--a-surf); box-shadow: none }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: 16px; background: var(--a-surf) }
+.seg button { height: 38px; border-radius: 12px; font-weight: 600; color: var(--a-mut); text-align: center; transition: background-color .2s ease, color .2s ease }
+.seg button[aria-selected="true"], .seg button[aria-checked="true"] { background: #FFFFFF; color: var(--a-ink); font-weight: 800 }
+.seg.cob button[aria-checked="true"] { background: var(--a-cob); color: #FFFFFF }
+.dl { display: grid; grid-template-columns: auto 1fr; font-size: 14px; margin: 0 }
+.dl dt { color: var(--a-mut); padding: 10px 0; border-bottom: 1px solid var(--a-line) }
+.dl dd { margin: 0; text-align: right; font-weight: 600; padding: 10px 0; border-bottom: 1px solid var(--a-line) }
+.dl dt:nth-last-of-type(1), .dl dd:last-of-type { border-bottom: 0 }
+.okt { color: var(--a-lime-d); font-weight: 700; display: inline-flex; align-items: center; gap: 4px }
+.steps { display: flex; gap: 6px }
+.steps > span { flex: 1 }
+.steps i { display: block; height: 6px; border-radius: 3px; background: var(--a-line-2) }
+.steps i.on { background: var(--a-cob) }
+.steps i.done { background: var(--a-lime-d) }
+.steps b { display: block; font-size: 12px; margin-top: 5px }
+.steps em { font-style: normal; display: block; font-size: 12px; color: var(--a-mut); margin-top: 5px }
+.tabbar { flex: none; height: 82px; border-top: 1px solid var(--a-line); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 9px 10px 0; background: var(--a-page) }
+.tabbar button { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--a-mut) }
+.tabbar button[aria-current="page"] { color: var(--a-cob-t); font-weight: 800 }
+.tabbar svg { stroke: currentColor }
+.input { display: block; width: 100%; height: 50px; border-radius: 14px; border: 1.5px solid var(--a-line-2); padding: 0 14px; font: inherit; font-size: 15px; color: var(--a-ink); background: #FFFFFF }
+.input:focus { outline: none; border-color: var(--a-cob) }
+.field { display: block; margin-top: 12px }
+.field > span { display: block; font-size: 12.5px; font-weight: 700; color: var(--a-mut); margin-bottom: 6px }
+.photo { border-radius: 12px; background: #DCDDE6; position: relative; overflow: hidden }
+.photo svg.scene { position: absolute; inset: 0; width: 100%; height: 100% }
+.seal { position: absolute; left: 6px; bottom: 6px; height: 20px; padding: 0 7px; border-radius: 10px; background: var(--a-lime); display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 800; color: var(--a-ink) }
+.seal.mini { width: 16px; padding: 0; justify-content: center; height: 16px }
+.verdict { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; font-size: 13px; font-weight: 800 }
+.verdict.green { background: var(--v-green-bg); color: var(--v-green) }
+.verdict.amber { background: var(--v-amber-bg); color: var(--v-amber) }
+.verdict.red { background: var(--v-red-bg); color: var(--v-red) }
+.toast { position: absolute; left: 18px; right: 18px; bottom: 100px; background: var(--a-ink); color: #FFFFFF; border-radius: 14px; padding: 12px 14px; font-weight: 700; font-size: 13.5px; z-index: 30 }
+.flash { animation: flashIn .25s ease-out }
+@keyframes flashIn { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+
+/* account card: the only place the card shape is used */
+.acard { border-radius: 24px; padding: 20px 22px; color: #FFFFFF; position: relative; overflow: hidden; display: flex; flex-direction: column; background: var(--a-cob) }
+.acard::before { content: ""; position: absolute; inset: 0; background: repeating-radial-gradient(circle at 115% 120%, rgba(255,255,255,0) 0 14px, rgba(255,255,255,.07) 14px 15px); pointer-events: none }
+.acard > * { position: relative }
+.mcard { width: 44px; height: 30px; border-radius: 6px; background: var(--a-cob); flex: none; position: relative; overflow: hidden }
+.mcard::before { content: ""; position: absolute; inset: 0; background: repeating-radial-gradient(circle at 115% 120%, rgba(255,255,255,0) 0 5px, rgba(255,255,255,.12) 5px 6px) }
+.mcard::after { content: "tenmina"; position: absolute; left: 5px; top: 4px; font-size: 7px; font-weight: 800; color: #FFFFFF }
+
+/* hold to approve: fills only while pressed */
+.hold { width: 100%; height: 60px; border-radius: 18px; background: var(--a-ink); color: #FFFFFF; position: relative; overflow: hidden; display: block; touch-action: none; user-select: none; -webkit-user-select: none }
+.hold .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--a-cob); transition: width .25s ease-out }
+.hold.holding .fill { width: 100%; transition: width 1.5s linear }
+.hold .lbl { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; height: 60px; font-size: 16px; font-weight: 800 }
+.flow-v { width: 2px; height: 40px; background: repeating-linear-gradient(180deg, var(--a-cob) 0 5px, transparent 5px 10px) }
+.app.holding-now .flow-v { animation: flowV .7s linear infinite }
+@keyframes flowV { to { background-position: 0 10px } }
+
+/* overlays */
+.overlay { position: absolute; inset: 0; background: rgba(19,20,31,.45); z-index: 20; display: flex; align-items: flex-end }
+.overlay.center { align-items: center; justify-content: center }
+.sheet { background: #FFFFFF; width: 100%; border-radius: 28px 28px 0 0; padding: 12px 20px 30px }
+.grab { display: block; width: 40px; height: 5px; border-radius: 3px; background: #D5D6E0; margin: 0 auto 12px }
+.faceid { width: 150px; height: 150px; border-radius: 34px; background: rgba(255,255,255,.96); display: grid; place-items: center; text-align: center; font-weight: 700; font-size: 13px }
+.faceid svg { stroke: var(--a-cob) }
+.faceid.done svg { stroke: var(--a-lime-d) }
+.scan { animation: scanPulse .9s ease-in-out infinite alternate }
+@keyframes scanPulse { from { opacity: .45 } to { opacity: 1 } }
+.code { display: flex; gap: 8px; justify-content: center; margin-top: 14px }
+.code span { width: 42px; height: 52px; border-radius: 12px; background: var(--a-surf); display: grid; place-items: center; font-size: 22px; font-weight: 800 }
+.spin { animation: spin .9s ease-in-out }
+@keyframes spin { to { transform: rotate(360deg) } }
+.sealing { animation: scanPulse .5s ease-in-out infinite alternate }
+
+/* camera */
+.cam { position: absolute; inset: 0; background: #0D0E14; color: #FFFFFF; display: flex; flex-direction: column }
+.cam .view { flex: 1; position: relative; margin: 54px 0 0; overflow: hidden }
+.shutter { width: 74px; height: 74px; border-radius: 37px; border: 4px solid #FFFFFF; display: grid; place-items: center }
+.shutter i { width: 58px; height: 58px; border-radius: 29px; background: #FFFFFF; display: block }
+
+/* desktop apps */
+.desk { position: absolute; inset: 0; display: flex; background: #F7F7FA; color: var(--a-ink); font-size: 13.5px }
+.desk aside.nav { width: 230px; flex: none; background: #FFFFFF; border-right: 1px solid var(--a-line); padding: 24px 14px; display: flex; flex-direction: column }
+.desk .navlink { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-radius: 11px; font-size: 14px; font-weight: 600; width: 100% }
+.desk .navlink[aria-current="page"] { background: var(--a-cob-tint); color: var(--a-cob-t); font-weight: 800 }
+.desk .navlink[disabled] { color: #9A9CAD; cursor: default }
+.desk main { flex: 1; min-width: 0; padding: 28px 32px; overflow: auto }
+.box { border-radius: 22px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--a-line); padding: 18px 22px }
+table.t { width: 100%; border-collapse: collapse }
+table.t th { font-size: 11.5px; color: var(--a-mut); font-weight: 700; text-align: left; padding: 10px 10px }
+table.t td { padding: 11px 10px; border-top: 1px solid var(--a-line); vertical-align: middle }
+table.t tr.sel td { background: #F4F7FF }
+table.t tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--a-cob) }
+table.t tr[data-row] { cursor: pointer }
+table.t tr[data-row]:hover td { background: #F9FAFE }
+.nw { white-space: nowrap }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+</style>
+
+<header class="top">
+  <div class="brand">tenmina <span>Prototype · cobalt and lime</span></div>
+  <div class="switch" role="group" aria-label="Product">
+    <button type="button" data-product="client" aria-pressed="true">Tenmina app</button>
+    <button type="button" data-product="field" aria-pressed="false">Tenmina Field</button>
+    <button type="button" data-product="portal" aria-pressed="false">Client portal</button>
+    <button type="button" data-product="office" aria-pressed="false">Back office</button>
+  </div>
+  <div class="samples">All names, amounts, banks and references are samples.</div>
+</header>
+<div class="stage">
+  <div class="frame-wrap" id="frameWrap"><div class="frame-box" id="frameBox"><div class="frame" id="frame"></div></div></div>
+  <aside class="side" id="side" aria-label="Screens"></aside>
+</div>
+
+<script src="app.js"></script>

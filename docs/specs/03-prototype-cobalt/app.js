@@ -1,0 +1,627 @@
+/* Tenmina prototype, cobalt and lime. All names, amounts, banks and references are samples.
+   Screens are plain functions that return HTML. Navigation uses data attributes:
+   data-go (open a screen), data-back, data-tab (switch tab), data-act (an action). */
+(function () {
+  'use strict';
+
+  /* ---------------- icons ---------------- */
+  const svg = (d, s = 20, w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const P = {
+    back: '<path d="M15 6l-6 6 6 6"/>', close: '<path d="M6 6l12 12M18 6 6 18"/>', chev: '<path d="m9 6 6 6-6 6"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>', tick: '<path d="m5 12 5 5 9-10"/>',
+    shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/>', shieldTick: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+    money: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/>', home: '<path d="M4 20V9l8-5 8 5v11"/>',
+    heart: '<path d="M19 14c1.5-1.4 3-3.2 3-5.5A5.5 5.5 0 0 0 12 5.5 5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.1 3 5.5l7 7Z"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', grid: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
+    inbox: '<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6Z"/>', pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/>',
+    doc: '<path d="M6 3h9l4 4v14H6Z"/><path d="M9 12h7M9 16h5"/>', camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/>',
+    video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>', sync: '<path d="M21 12a9 9 0 0 1-15.5 6.2M3 12a9 9 0 0 1 15.5-6.2"/><path d="M3 20v-4h4M21 4v4h-4"/>',
+    queue: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/>', bag: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    face: '<path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2"/><path d="M9 9v1M15 9v1M9.5 15a3.5 3.5 0 0 0 5 0"/>',
+    lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/>', out: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>', key: '<circle cx="8" cy="14" r="4"/><path d="m11 11 9-9M17 5l2 2M15 7l2 2"/>',
+    car: '<path d="M5 16h14M6 16l1.5-5h9L18 16M7 16v3M17 16v3"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/>', circle: '<circle cx="12" cy="12" r="8"/>',
+  };
+  const ic = (n, s, w) => svg(P[n], s, w);
+  const tick = (s = 14, c = 'var(--a-lime-d)') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none">${P.tick}</svg>`;
+  const ring = (p, label, s = 44) => `<svg width="${s}" height="${s}" viewBox="0 0 44 44" role="img" aria-label="${label}" style="flex:none"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--a-lime-tr)" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="var(--a-lime-d)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${Math.round(113 * p)} 113" transform="rotate(-90 22 22)"/></svg>`;
+  const scene = '<svg class="scene" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44 L30 26 L52 38 L72 22 L100 40 L100 60 L0 60Z" fill="#C4C6D3"/><circle cx="80" cy="14" r="6" fill="#ECEDF3"/></svg>';
+  const roof = '<svg class="scene" viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="390" height="300" fill="#CFDAEC"/><path d="M0 250 H390 V300 H0Z" fill="#B9BBA6"/><path d="M70 250 V150 H320 V250Z" fill="#E9E4DA"/><path d="M40 156 L195 60 L350 156Z" fill="#5C6E8A"/><path d="M60 156 H330" stroke="#8A97AC" stroke-width="6"/><rect x="170" y="186" width="50" height="64" fill="#9C8B76"/><rect x="96" y="176" width="44" height="34" fill="#A8B8CF"/><rect x="252" y="176" width="44" height="34" fill="#A8B8CF"/></svg>';
+  const photo = (label, time, h = 96, mini = false) => `<div class="photo" style="height:${h}px" role="img" aria-label="${label}${time ? ', sealed ' + time : ''}">${scene}${label && !mini ? `<span style="position:absolute;left:7px;top:6px;font-size:10.5px;font-weight:700">${label}</span>` : ''}${mini ? `<span class="seal mini">${tick(9, 'var(--a-ink)')}</span>` : `<span class="seal">${tick(10, 'var(--a-ink)')}Sealed ${time}</span>`}</div>`;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---------------- state ---------------- */
+  const fresh = () => ({
+    product: 'client',
+    stacks: { client: ['c-home'], field: ['f-jobs'], portal: ['p-home'], office: ['o-approvals'] },
+    homeTab: 'commit', roofApproved: false, portalApproved: false,
+    setAside: 1000, payIn: '2,000',
+    checks: [true, true, true], result: 'pass', photos: 4, queue: 4, checkedIn: false,
+    office: { sel: 'R-2412', tab: 'me', done: {} },
+  });
+  let st = fresh();
+
+  /* ---------------- shared pieces ---------------- */
+  const backBtn = (label = 'Back') => `<button class="circle-btn" data-back aria-label="${label}">${ic('back', 18, 2.2)}</button>`;
+  const topBar = (title, sub, right = '') => `<div class="row" style="align-items:center">${backBtn()}<div style="flex:1;min-width:0"><h1 class="h2" style="font-size:19px">${title}</h1>${sub ? `<div class="small mut">${sub}</div>` : ''}</div>${right}</div>`;
+  const phone = ({ body, foot = '', tab = null, flush = false, extra = '' }) => `<div class="app" id="app"><div class="scroll${flush ? ' flush' : ''}">${body}</div>${foot ? `<div class="foot">${foot}</div>` : ''}${tab ? tabbar(tab) : ''}${extra}</div>`;
+  const CLIENT_TABS = [['c-home', 'money', 'Money'], ['c-property', 'home', 'Property'], ['c-family', 'heart', 'Family'], ['c-you', 'user', 'You']];
+  const FIELD_TABS = [['f-jobs', 'bag', 'Jobs'], ['f-queue', 'queue', 'Queue'], ['f-pay', 'money', 'Pay'], ['f-account', 'user', 'Account']];
+  function tabbar(active) {
+    const tabs = active.startsWith('f-') ? FIELD_TABS : CLIENT_TABS;
+    return `<nav class="tabbar" aria-label="Main">${tabs.map(([id, i, l]) => `<button data-tab="${id}"${id === active ? ' aria-current="page"' : ''}>${ic(i, 22, id === active ? 2.1 : 1.9)}${l}</button>`).join('')}</nav>`;
+  }
+  const holdBlock = (done, foot = 'Then Face ID') => `<button class="hold" data-hold data-done="${done}" aria-label="Hold to approve, then Face ID"><span class="fill" aria-hidden="true"></span><span class="lbl">${ic('face', 20)}Hold to approve</span></button><div class="hint">${foot} · <button class="link" data-act="code" data-done="${done}">Use a code instead</button></div>`;
+  const item = ({ go, icon = '', t, s = '', right = '', chev = false, tag = 'button' }) => `<li><${tag} class="item"${go ? ` data-go="${go}"` : ''}>${icon}<span class="grow"><span class="t">${t}</span>${s ? `<span class="s">${s}</span>` : ''}</span>${right}${chev ? `<span class="mut">${ic('chev', 16, 2.4)}</span>` : ''}</${tag}></li>`;
+  const icoBox = (n, cls = '') => `<span class="ico ${cls}">${ic(n, 20, 1.9)}</span>`;
+  const stepsBar = (steps) => `<div class="steps">${steps.map(([label, state]) => `<span><i class="${state}"></i>${state === 'on' ? `<b>${label}</b>` : state === 'done' ? `<b class="okt">${tick(11)}${label}</b>` : `<em>${label}</em>`}</span>`).join('')}</div>`;
+  const doneMark = `<div style="width:84px;height:84px;border-radius:42px;background:var(--a-lime);display:grid;place-items:center;margin:40px auto 0">${tick(40, 'var(--a-ink)')}</div>`;
+
+  /* ================= CLIENT APP ================= */
+  const S = {};
+  const def = (id, meta, render, after) => { S[id] = Object.assign({ id, render, after }, meta); };
+
+  def('c-home', { product: 'client', group: 'Money', name: 'Home' }, () => {
+    const commit = st.homeTab === 'commit';
+    const roofChip = st.roofApproved ? '<span class="chip cob" style="margin-top:3px;height:22px;font-size:11.5px">Roof payment with Tenmina staff</span>' : '<span class="chip gold" style="margin-top:3px;height:22px;font-size:11.5px">Roof payment needs you</span>';
+    const commitments = `<ul class="list">
+      ${item({ go: 'c-build', icon: ring(.6, '60 percent released'), t: 'Build at Kasoa', s: roofChip, right: '<span class="b num">$9,500</span>' })}
+      ${item({ go: 'c-check', icon: ring(.5, 'Land check half done'), t: 'Plot at Aburi', s: 'Land check · 2 of 4 steps', right: '<span class="b num">$3,000</span>' })}
+      ${item({ go: 'c-receipt', icon: ring(.33, 'One term of three paid'), t: "Esi's school fees", s: 'Paid to Ridge School · term 1', right: '<span class="b num">$2,750</span>' })}</ul>`;
+    const activity = `<ul class="list">
+      ${st.roofApproved ? item({ go: 'c-approved', icon: icoBox('clock', 'cob'), t: 'Roof payment approved by you', s: 'With Tenmina staff · today', right: '<span class="b num mut">$1,240</span>' }) : ''}
+      ${item({ go: 'c-build', icon: icoBox('home'), t: 'Paid to Kwame Builders Ltd', s: 'Walls · 28 Nov', right: '<span class="b num">−$3,980</span>' })}
+      ${item({ go: 'c-statement', icon: icoBox('plus', 'lime'), t: 'Pay in from Barclays UK', s: '26 Nov', right: '<span class="b num">+$5,000</span>' })}
+      ${item({ go: 'c-receipt', icon: icoBox('doc'), t: 'Paid to Ridge School', s: 'Term 1 · 14 Nov', right: '<span class="b num">−$1,375</span>' })}
+      ${item({ go: 'c-check', icon: icoBox('pin'), t: 'Land check fee', s: 'Plot at Aburi · 25 Nov', right: '<span class="b num">−$180</span>' })}</ul>`;
+    return phone({ tab: 'c-home', body: `
+      <div class="between"><div><div class="small mut">Welcome back</div><h1 class="h1" style="font-size:24px">Ama Owusu</h1></div>
+        <button class="circle-btn" data-go="c-notifs" aria-label="Notifications, 1 needs you">${ic('bell', 19, 1.9)}${st.roofApproved ? '' : '<span class="dot"></span>'}</button></div>
+      <section class="acard" aria-label="Your Tenmina account" style="margin-top:18px;height:210px">
+        <div class="between"><span style="font-size:17px;font-weight:800;letter-spacing:-.3px">tenmina</span><span class="chip lime" style="font-size:11.5px">${ic('shield', 12, 2.2)}Held at GCB Bank</span></div>
+        <div style="margin-top:16px"><div class="small" style="opacity:.8">Balance</div><div class="num" style="font-size:38px;font-weight:800;letter-spacing:-1.2px;line-height:1.1">$18,400.00</div></div>
+        <div style="margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><div class="xs" style="opacity:.75">Free to use</div><div class="num b" style="font-size:16px">$3,150.00</div></div><div><div class="xs" style="opacity:.75">Set aside</div><div class="num b" style="font-size:16px">$15,250.00</div></div></div>
+      </section>
+      <div class="row" style="gap:8px;margin-top:14px"><button class="pill lime" style="flex:1" data-go="c-payin">${ic('plus', 16, 2.4)}Pay in</button><button class="pill" style="flex:1" data-go="c-setaside">Set aside</button><button class="pill" style="flex:1" data-go="c-statement">Statement</button></div>
+      <div class="seg" role="tablist" aria-label="Show" style="margin-top:18px"><button role="tab" data-act="homeTab" data-v="commit" aria-selected="${commit}">Commitments</button><button role="tab" data-act="homeTab" data-v="activity" aria-selected="${!commit}">Activity</button></div>
+      <div style="margin-top:4px">${commit ? commitments : activity}</div>` });
+  });
+
+  def('c-notifs', { product: 'client', group: 'Money', name: 'Notifications' }, () => phone({ body: `
+    ${topBar('Notifications')}
+    <ul class="list" style="margin-top:10px">
+      ${st.roofApproved ? '' : item({ go: 'c-approve', icon: `<span class="ico" style="background:var(--a-gold-bg);color:var(--a-gold-t)">${ic('bell', 20)}</span>`, t: 'The roof payment needs you', s: 'Build at Kasoa · GH₵ 18,600 · today 10:40', chev: true })}
+      ${item({ go: 'c-check', icon: icoBox('pin'), t: 'Site visit today at 13:30', s: 'Plot at Aburi · the surveyor and our inspector', chev: true })}
+      ${item({ go: 'c-bill', icon: icoBox('clock', 'cob'), t: 'Hospital bill: with Tenmina staff', s: 'Auntie Efua · you approved on 2 Dec', chev: true })}
+      ${item({ go: 'c-receipt', icon: icoBox('doc'), t: 'Receipt from Ridge School', s: 'Term 1 · sealed photo of the receipt', chev: true })}
+      ${item({ go: 'c-statement', icon: icoBox('plus', 'lime'), t: 'GCB Bank received $5,000', s: 'Pay in from Barclays UK · 26 Nov', chev: true })}
+    </ul>` }));
+
+  def('c-payin', { product: 'client', group: 'Money', name: 'Pay in' }, () => phone({ body: `
+    ${topBar('Pay in')}
+    <label class="field" for="payin-amt" style="margin-top:22px"><span>How much are you sending?</span></label>
+    <div class="row" style="gap:6px"><span class="amount mut" style="font-size:40px">$</span><input id="payin-amt" class="input num" inputmode="decimal" value="${esc(st.payIn)}" style="height:64px;font-size:34px;font-weight:800;border-width:0;padding:0;background:transparent" aria-label="Amount in US dollars"></div>
+    <div class="panel fill" style="margin-top:14px"><div class="row">${icoBox('globe')}<span class="small" style="line-height:1.45">Send it with your own bank or a money transfer service. <b>Tenmina does not move money across borders.</b> It lands in your account at GCB Bank.</span></div></div>
+    <div class="label">You usually send from</div>
+    <ul class="list">${item({ icon: icoBox('money'), t: 'Barclays · ••• 2231', s: 'United Kingdom · in your name', right: tick(16), tag: 'div' })}</ul>`,
+    foot: '<button class="btn" data-go="c-payin-details">Show the bank details</button>' }), root => {
+    const i = root.querySelector('#payin-amt'); i.addEventListener('input', () => { st.payIn = i.value; });
+  });
+
+  def('c-payin-details', { product: 'client', group: 'Money', name: 'Pay in: bank details' }, () => phone({ body: `
+    ${topBar('Bank details', 'Send $' + esc(st.payIn) + ' here')}
+    <dl class="dl" style="margin-top:16px">
+      <dt>Bank</dt><dd>GCB Bank Ltd, Accra</dd>
+      <dt>Account name</dt><dd>GCB client escrow · Tenmina</dd>
+      <dt>Account number</dt><dd class="num">1021 3300 0000</dd>
+      <dt>SWIFT code</dt><dd>GCBXGHAC</dd>
+      <dt>Your reference</dt><dd><span class="row" style="justify-content:flex-end;gap:8px"><b class="num">TNM-4821</b><button class="chip soft" data-act="copy" data-v="TNM-4821">${ic('copy', 13)}Copy</button></span></dd>
+    </dl>
+    <div class="panel fill" style="margin-top:14px"><span class="small" style="line-height:1.45">Always add your reference, so GCB Bank knows the money is yours. The bank holds it under a three-party agreement; Tenmina can never take it out.</span></div>`,
+    foot: '<button class="btn" data-act="sentPayIn">I have sent it</button><div class="hint">We tell you when GCB Bank receives it.</div>' }));
+
+  def('c-setaside', { product: 'client', group: 'Money', name: 'Set aside' }, () => phone({ body: `
+    ${topBar('Set aside', 'Move free money into a commitment')}
+    <div class="label">For</div>
+    <div class="seg cob" role="radiogroup" aria-label="Commitment" style="grid-auto-flow:row;grid-auto-rows:46px;gap:4px">
+      <button role="radio" aria-checked="true" style="height:46px;text-align:left;padding:0 14px">Build at Kasoa</button>
+      <button role="radio" aria-checked="false" data-act="radio" style="height:46px;text-align:left;padding:0 14px">Plot at Aburi</button>
+      <button role="radio" aria-checked="false" data-act="radio" style="height:46px;text-align:left;padding:0 14px">Esi's school fees</button>
+    </div>
+    <label class="field" for="sa-amt"><span>Amount in US dollars</span><input id="sa-amt" class="input num" inputmode="decimal" value="${st.setAside}"></label>
+    <div class="between" style="margin-top:12px"><span class="mut">Free to use after this</span><b class="num" id="sa-left">$${(3150 - st.setAside).toLocaleString('en-US')}.00</b></div>
+    <div class="small mut" style="margin-top:12px;line-height:1.45">Set-aside money stays in your account at GCB Bank. It can only be paid out for this commitment, against proof, after you and two Tenmina staff approve.</div>`,
+    foot: `<button class="btn" id="sa-go" data-act="setAside">Set aside $${st.setAside.toLocaleString('en-US')}</button>` }), root => {
+    const i = root.querySelector('#sa-amt'), left = root.querySelector('#sa-left'), go = root.querySelector('#sa-go');
+    root.querySelectorAll('[role=radio]').forEach(b => b.addEventListener('click', () => root.querySelectorAll('[role=radio]').forEach(x => x.setAttribute('aria-checked', String(x === b)))));
+    i.addEventListener('input', () => {
+      const v = Math.max(0, Math.round(Number(i.value.replace(/[^0-9.]/g, '')) || 0)); st.setAside = v;
+      const ok = v > 0 && v <= 3150; left.textContent = ok ? '$' + (3150 - v).toLocaleString('en-US') + '.00' : 'More than you have free';
+      left.style.color = ok ? '' : 'var(--a-red)'; go.disabled = !ok; go.textContent = 'Set aside $' + v.toLocaleString('en-US');
+    });
+  });
+
+  def('c-statement', { product: 'client', group: 'Money', name: 'Statement' }, () => {
+    const rows = [['28 Nov', 'Paid to Kwame Builders Ltd', 'Walls · Build at Kasoa', '−3,980.00', '18,400.00'], ['26 Nov', 'Pay in from Barclays UK', 'Reference TNM-4821', '+5,000.00', '22,380.00'], ['25 Nov', 'Land check fee', 'Plot at Aburi', '−180.00', '17,380.00'], ['14 Nov', 'Paid to Ridge School', "Esi's school fees · term 1", '−1,375.00', '17,560.00'], ['3 Nov', 'Pay in from Barclays UK', 'Reference TNM-4821', '+8,000.00', '18,935.00']];
+    return phone({ body: `${topBar('Statement', 'From GCB Bank · US dollar account')}
+      <div class="row" style="gap:6px;margin-top:16px"><span class="chip cob">November 2026</span><span class="chip soft">October</span><span class="chip soft">September</span></div>
+      <div class="between" style="margin-top:14px"><span class="mut">Opening balance</span><b class="num">$10,935.00</b></div>
+      <ul class="list" style="margin-top:6px;border-top:1px solid var(--a-line)">${rows.map(r => `<li><div class="item"><span class="xs mut num" style="width:44px;flex:none">${r[0]}</span><span class="grow"><span class="t" style="font-size:14px">${r[1]}</span><span class="s">${r[2]}</span></span><span style="text-align:right"><b class="num">${r[3]}</b><span class="s num">${r[4]}</span></span></div></li>`).join('')}</ul>
+      <div class="between" style="margin-top:6px"><span class="mut">Closing balance</span><b class="num">$18,400.00</b></div>
+      <div class="small mut" style="margin-top:14px">The bank issues this statement. Tenmina shows it to you.</div>` });
+  });
+
+  def('c-build', { product: 'client', group: 'Money', name: 'Build at Kasoa' }, () => {
+    const roofState = st.roofApproved ? '<span class="chip cob">With Tenmina staff</span>' : '<span class="chip gold">Needs you</span>';
+    const stage = (n, t, s, right, go) => `<li><button class="item"${go ? ` data-go="${go}"` : ''}><span class="ico${n <= 2 ? ' lime' : ''}" style="font-weight:800">${n <= 2 ? tick(18, 'var(--a-ink)') : n}</span><span class="grow"><span class="t">${t}</span><span class="s">${s}</span></span>${right}</button></li>`;
+    return phone({ body: `${topBar('Build at Kasoa', 'Plot 14, Kasoa New Town · Kwame Builders Ltd')}
+      <div class="panel" style="margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <div><div class="xs mut">Set aside</div><div class="b num" style="font-size:17px">$9,500</div></div><div><div class="xs mut">Paid out</div><div class="b num" style="font-size:17px">$14,250</div></div><div><div class="xs mut">Budget</div><div class="b num" style="font-size:17px">$38,000</div></div>
+        <div style="grid-column:1/-1;margin-top:6px">${stepsBar([['Foundation', 'done'], ['Walls', 'done'], ['Roof', 'on'], ['Windows', ''], ['Finishing', '']])}</div></div>
+      <div class="label">Stages</div>
+      <ul class="list">${stage(1, 'Foundation', 'Passed 10 Oct · paid 12 Oct', '<span class="b num mut">$5,200</span>')}${stage(2, 'Walls', 'Passed 26 Nov · paid 28 Nov', '<span class="b num mut">$3,980</span>')}${stage(3, 'Roof', 'Passed inspection 3 Dec · GH₵ 18,600', roofState, st.roofApproved ? 'c-approved' : 'c-approve')}${stage(4, 'Windows and doors', 'Next · about January', '')}${stage(5, 'Finishing', 'Later', '')}</ul>
+      <div class="between" style="margin-top:14px"><span class="label" style="margin:0">Latest proof</span><button class="link small" data-go="c-proof">See all</button></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px"><button data-go="c-proof">${photo('Roof', '3 Dec', 84, true)}</button><button data-go="c-proof">${photo('Walls', '26 Nov', 84, true)}</button><button data-go="c-proof">${photo('Walls', '26 Nov', 84, true)}</button></div>` });
+  });
+
+  const moneyBox = (fromT, toT, toS, bank = 'GCB Bank') => `<section class="panel" aria-label="Where the money goes" style="margin-top:22px;padding:18px">
+      <div class="row" style="gap:14px"><span class="mcard" aria-hidden="true"></span><span class="grow" style="flex:1;min-width:0"><span class="xs b mut" style="display:block">From</span><span class="b" style="display:block;font-size:15px">${fromT}</span></span></div>
+      <div class="row" style="gap:14px;padding:6px 0"><span style="width:44px;display:flex;justify-content:center;flex:none"><span class="flow-v" aria-hidden="true"></span></span><span class="chip soft" style="font-weight:600;color:var(--a-mut)">Sent by ${bank}, not Tenmina</span></div>
+      <div class="row" style="gap:14px"><span class="ico round lime" style="width:44px;height:44px;border-radius:22px;font-size:14px;font-weight:800" aria-hidden="true">${toT.split(' ').map(w => w[0]).slice(0, 2).join('')}</span><span style="flex:1;min-width:0"><span class="xs b mut" style="display:block">To</span><span class="b" style="display:block;font-size:15px">${toT}</span><span class="small mut row" style="gap:5px">${toS} · <span class="okt">${tick(13)}name matched</span></span></span></div></section>`;
+
+  def('c-approve', { product: 'client', group: 'Money', name: 'Pay for the roof' }, () => phone({ body: `
+    <div class="between">${backBtn()}<span class="chip gold" style="height:28px">Needs you</span></div>
+    <h1 style="margin:20px 0 0;font-size:15px;font-weight:600;color:var(--a-mut)">Pay for the roof</h1>
+    <div class="amount" style="font-size:46px">GH₵ 18,600</div>
+    <div class="small mut" style="font-size:13px">About $1,240 · rate confirmed before it moves</div>
+    ${moneyBox('Your account · Kasoa build', 'Kwame Builders Ltd', 'Ecobank ••• 4410', 'GCB Bank')}
+    <dl class="dl" style="margin-top:16px">
+      <dt>Proof</dt><dd><button class="okt" data-go="c-proof">${tick(14)}Roof inspected · 4 sealed photos</button></dd>
+      <dt>Approvals</dt><dd>You, then 2 Tenmina staff</dd>
+    </dl>`, foot: holdBlock('c-approved') }));
+
+  def('c-proof', { product: 'client', group: 'Money', name: 'Proof: sealed photos' }, () => phone({ body: `
+    ${topBar('Proof for the roof', 'Kofi Mensah, inspector · 3 Dec')}
+    <div class="photo" style="height:210px;margin-top:16px;border-radius:18px" role="img" aria-label="Roof, north face">${roof}<span class="seal" style="left:10px;bottom:10px;height:26px;font-size:12px;padding:0 10px">${tick(12, 'var(--a-ink)')}Sealed 10:14 · inside the plot</span></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px">${photo('North', '', 60, true)}${photo('East', '', 60, true)}${photo('Gutters', '', 60, true)}${photo('Ridge', '', 60, true)}</div>
+    <div class="label">What the seal shows</div>
+    <ul class="list">
+      ${item({ tag: 'div', icon: icoBox('clock'), t: 'Taken 3 Dec, 10:14 to 10:24', s: 'Time from the phone and the network' })}
+      ${item({ tag: 'div', icon: icoBox('pin'), t: 'Inside the plot boundary', s: 'Plot 14, Kasoa New Town · within 6 m' })}
+      ${item({ tag: 'div', icon: icoBox('lock'), t: 'Not changed since it was taken', s: 'Seal code a3f9 7c21 e04b 9d10' })}
+    </ul>
+    <div class="label">Inspector's checklist</div>
+    <ul class="list">${['Roof covering complete', 'Fascia and gutters fixed', 'No leaks after the water test'].map(t => `<li><div class="item" style="padding:9px 0">${tick(16)}<span class="grow">${t}</span></div></li>`).join('')}</ul>` }));
+
+  def('c-approved', { product: 'client', group: 'Money', name: 'Approved' }, () => phone({ body: `
+    ${doneMark}
+    <h1 class="h1" style="text-align:center;margin-top:18px">You approved GH₵ 18,600</h1>
+    <p class="mut" style="text-align:center;line-height:1.5;margin:8px 12px 0">for the roof at Kasoa. Nothing moves yet. A Tenmina reviewer checks it, then an approver releases it, and GCB Bank sends it to Kwame Builders Ltd.</p>
+    <div class="panel" style="margin-top:22px">${stepsBar([['You · 10:52', 'done'], ['Reviewer · now', 'on'], ['Approver', '']])}</div>
+    <div class="small mut" style="margin-top:14px;text-align:center">We tell you when it is paid, with the bank's reference.</div>`,
+    foot: '<button class="btn" data-tab="c-home">Done</button>' }));
+
+  /* ---- property ---- */
+  def('c-property', { product: 'client', group: 'Property', name: 'Property' }, () => phone({ tab: 'c-property', body: `
+    <h1 class="h1">Property</h1>
+    <div class="small mut">Land checks before you buy, and your building projects.</div>
+    <button class="panel" data-go="c-check" style="display:block;width:100%;text-align:left;margin-top:18px">
+      <div class="between"><span class="chip cob">Land check in progress</span><span class="mut">${ic('chev', 16, 2.4)}</span></div>
+      <div class="h2" style="margin-top:10px;font-size:19px">Plot at Aburi</div><div class="small mut">Akuapem South · ordered 25 Nov</div>
+      <div style="margin-top:12px">${stepsBar([['Documents', 'done'], ['Lands Commission', 'done'], ['Site visit', 'on'], ['Report', '']])}</div>
+    </button>
+    <button class="pill lime" style="width:100%;margin-top:12px;height:50px" data-go="c-order1">${ic('plus', 16, 2.4)}Order a land check</button>
+    <div class="label">Checked</div>
+    <ul class="list">${item({ go: 'c-report', icon: icoBox('pin'), t: 'Plot 14, Kasoa New Town', s: 'Checked 14 Mar 2026', right: '<span class="verdict green" style="height:26px;font-size:12px">' + ic('shieldTick', 13, 2.2) + 'Green</span>', chev: true })}</ul>
+    <div class="label">Building</div>
+    <ul class="list">${item({ go: 'c-build', icon: ring(.6, '60 percent released'), t: 'Build at Kasoa', s: 'Stage 3 of 5 · Roof', chev: true })}</ul>` }));
+
+  def('c-check', { product: 'client', group: 'Property', name: 'Land check: Plot at Aburi' }, () => {
+    const s = (state, t, sub) => `<li style="display:flex;gap:12px;padding:10px 0"><span style="width:28px;height:28px;border-radius:14px;flex:none;display:grid;place-items:center;background:${state === 'done' ? 'var(--a-lime-tr)' : state === 'on' ? 'var(--a-cob-tint)' : 'var(--a-surf)'}">${state === 'done' ? tick(14) : state === 'on' ? '<span style="width:8px;height:8px;border-radius:4px;background:var(--a-cob)"></span>' : ''}</span><span><span class="b" style="display:block">${t}</span><span class="small mut">${sub}</span></span></li>`;
+    return phone({ body: `${topBar('Plot at Aburi', 'Land check · Akuapem South')}
+      <div class="panel fill" style="margin-top:16px"><div class="between"><span class="b">Report expected</span><span class="b">by 12 Dec</span></div><div class="small mut" style="margin-top:4px">Ordered 25 Nov · fee $180 paid</div></div>
+      <ul class="list" style="margin-top:10px">
+        ${s('done', 'Documents received', 'Site plan and indenture · 26 Nov')}
+        ${s('done', 'Search at the Lands Commission', 'Official search fee paid with receipt · 2 Dec')}
+        ${s('on', 'Site visit with the surveyor', 'Today at 13:30 · boundary walk and photos')}
+        ${s('', 'Your report', 'A verdict with reasons, signed by the people who checked')}
+      </ul>
+      <div class="panel" style="margin-top:12px;box-shadow:inset 0 0 0 1.5px var(--a-gold)"><span class="b">Do not pay the seller yet.</span> <span class="small">Wait for the report. If you buy, the price can be held by GCB Bank until the title is transferred.</span></div>` });
+  });
+
+  def('c-order1', { product: 'client', group: 'Property', name: 'Order a check: where' }, () => phone({ body: `
+    ${topBar('Order a land check', 'Step 1 of 3 · Where is the plot?')}
+    <div style="margin-top:14px">${stepsBar([['Where', 'on'], ['Documents', ''], ['Pay', '']])}</div>
+    <label class="field" for="o-reg"><span>Region</span><input id="o-reg" class="input" value="Eastern"></label>
+    <label class="field" for="o-dis"><span>District</span><input id="o-dis" class="input" value="Akuapem South"></label>
+    <label class="field" for="o-town"><span>Town or area</span><input id="o-town" class="input" value="Aburi"></label>
+    <label class="field" for="o-how"><span>How do we find it?</span><textarea id="o-how" class="input" style="height:76px;padding:12px 14px;resize:none">Near the Methodist school, second plot on the left after the junction.</textarea></label>
+    <button class="pill" style="margin-top:12px">${ic('pin', 16)}Drop a pin on the map</button>`,
+    foot: '<button class="btn" data-go="c-order2">Continue</button>' }));
+
+  def('c-order2', { product: 'client', group: 'Property', name: 'Order a check: documents' }, () => phone({ body: `
+    ${topBar('Order a land check', 'Step 2 of 3 · Documents and seller')}
+    <div style="margin-top:14px">${stepsBar([['Where', 'done'], ['Documents', 'on'], ['Pay', '']])}</div>
+    <div class="label">Documents you have</div>
+    <ul class="list">${item({ tag: 'div', icon: icoBox('doc'), t: 'Site plan.pdf', s: '1.2 MB · added', right: tick(16) })}${item({ tag: 'div', icon: icoBox('doc'), t: 'Indenture.jpg', s: '2.8 MB · added', right: tick(16) })}</ul>
+    <button class="pill" style="width:100%;margin-top:8px">${ic('plus', 16, 2.4)}Add a document</button>
+    <div class="label">The seller</div>
+    <label class="field" for="o-sel" style="margin-top:0"><span>Name</span><input id="o-sel" class="input" value="Kwabena Addo"></label>
+    <label class="field" for="o-ph"><span>Phone</span><input id="o-ph" class="input" value="+233 24 000 0000"></label>
+    <div class="small mut" style="margin-top:10px">We contact the seller only to arrange the site visit.</div>`,
+    foot: '<button class="btn" data-go="c-order3">Continue</button>' }));
+
+  def('c-order3', { product: 'client', group: 'Property', name: 'Order a check: pay' }, () => phone({ body: `
+    ${topBar('Order a land check', 'Step 3 of 3 · Check and pay')}
+    <div style="margin-top:14px">${stepsBar([['Where', 'done'], ['Documents', 'done'], ['Pay', 'on']])}</div>
+    <dl class="dl" style="margin-top:12px"><dt>Plot</dt><dd>Aburi · Akuapem South</dd><dt>Documents</dt><dd>2 added</dd><dt>Seller</dt><dd>Kwabena Addo</dd><dt>Report by</dt><dd>about 14 days</dd></dl>
+    <div class="label">The report covers</div>
+    <ul class="list">${['Search at the Lands Commission', 'Site visit and boundary check', 'Disputes and court cases', 'Planning zone and government acquisition'].map(t => `<li><div class="item" style="padding:8px 0">${tick(15)}<span class="grow small" style="font-size:14px">${t}</span></div></li>`).join('')}</ul>
+    <div class="panel fill" style="margin-top:12px"><div class="between"><span class="b">Tenmina's fee</span><b class="num" style="font-size:18px">$180</b></div><div class="small mut" style="margin-top:4px">Paid by card through our payment partner. This is our fee, not money held for you.</div></div>`,
+    foot: '<button class="btn" data-go="c-order-done">Pay $180</button>' }));
+
+  def('c-order-done', { product: 'client', group: 'Property', name: 'Order placed' }, () => phone({ body: `
+    ${doneMark}<h1 class="h1" style="text-align:center;margin-top:18px">Your check has started</h1>
+    <p class="mut" style="text-align:center;margin:6px 0 0">Receipt TNM-R-0192 · $180 paid</p>
+    <div class="label" style="margin-top:26px">What happens next</div>
+    <ul class="list">${[['Today', 'We read your documents.'], ['This week', 'We search at the Lands Commission.'], ['Next week', 'The surveyor and our inspector visit the plot.'], ['In about 14 days', 'You get the report with a verdict.']].map(([a, b]) => `<li><div class="item" style="padding:9px 0"><span class="b" style="width:110px;flex:none">${a}</span><span class="grow">${b}</span></div></li>`).join('')}</ul>`,
+    foot: '<button class="btn" data-tab="c-property">Done</button>' }));
+
+  def('c-report', { product: 'client', group: 'Property', name: 'Report with a verdict' }, () => {
+    const sec = (t, r) => `<li><div class="item"><span class="grow"><span class="t" style="font-size:14.5px">${t}</span><span class="s">${r}</span></span>${tick(16)}</div></li>`;
+    return phone({ body: `${topBar('Plot 14, Kasoa New Town', 'Land check report · 14 Mar 2026')}
+      <div class="panel" style="margin-top:16px"><span class="verdict green">${ic('shieldTick', 15, 2.2)}Green · no problems found</span>
+        <p class="small" style="line-height:1.5;margin:10px 0 0">We found nothing that should stop you buying this plot. The report is valid for 90 days from the date above.</p></div>
+      <div class="label">Section by section</div>
+      <ul class="list">${sec('Search at the Lands Commission', 'Title registered to the seller · no other claims')}${sec('Site visit', 'Boundaries match the site plan · pillars in place')}${sec('Disputes and court cases', 'None found at the High Court registry')}${sec('Planning zone', 'Residential')}${sec('Government acquisition', 'Not affected')}</ul>
+      <div class="label">Signed by</div>
+      <ul class="list">${item({ tag: 'div', icon: icoBox('user'), t: 'Adom Surveys', s: 'Licensed surveyor' })}${item({ tag: 'div', icon: icoBox('user'), t: 'Ama Boateng', s: 'Lawyer' })}</ul>
+      <button class="pill" style="width:100%;margin-top:10px" data-act="toast" data-v="In the app this opens the signed report file.">${ic('doc', 16)}Open the signed report file</button>
+      <div class="small mut" style="margin-top:12px;line-height:1.45">A verdict is always one of Green, Amber or Red, shown with its word and this shield. These colours are used for nothing else.</div>` });
+  });
+
+  /* ---- family ---- */
+  def('c-family', { product: 'client', group: 'Family', name: 'Family' }, () => phone({ tab: 'c-family', body: `
+    <h1 class="h1">Family</h1>
+    <div class="small mut">Bills and fees paid straight to the school or hospital. Never as cash.</div>
+    <div class="row" style="gap:10px;margin-top:18px">
+      <div class="panel" style="flex:1;padding:14px"><span class="ico round lime" style="width:40px;height:40px;font-weight:800">E</span><div class="b" style="margin-top:8px">Esi</div><div class="xs mut">Ridge School · Year 4</div></div>
+      <div class="panel" style="flex:1;padding:14px"><span class="ico round cob" style="width:40px;height:40px;font-weight:800;color:var(--a-cob-t)">AE</span><div class="b" style="margin-top:8px">Auntie Efua</div><div class="xs mut">Dansoman · care visits</div></div></div>
+    <div class="label">Payments</div>
+    <ul class="list">
+      ${item({ go: 'c-bill', icon: icoBox('doc'), t: 'Hospital bill · Auntie Efua', s: 'Korle Bu Teaching Hospital · GH₵ 4,850', right: '<span class="chip cob">With staff</span>' })}
+      ${item({ go: 'c-receipt', icon: icoBox('doc'), t: 'Term 1 fees · Esi', s: 'Ridge School · paid 14 Nov', right: '<span class="chip ok">Paid</span>' })}
+      ${item({ icon: icoBox('clock'), t: 'Term 2 fees · Esi', s: 'Invoice expected by 20 Dec', tag: 'div' })}
+    </ul>
+    <div class="label">Visits</div>
+    <ul class="list">${item({ go: 'c-care', icon: icoBox('heart'), t: 'Care visit · Auntie Efua', s: 'Visited 28 Nov · next 28 Dec', chev: true })}</ul>` }));
+
+  def('c-bill', { product: 'client', group: 'Family', name: 'Hospital bill' }, () => phone({ body: `
+    <div class="between">${backBtn()}<span class="chip cob" style="height:28px">With Tenmina staff</span></div>
+    <h1 style="margin:20px 0 0;font-size:15px;font-weight:600;color:var(--a-mut)">Hospital bill · Auntie Efua</h1>
+    <div class="amount">GH₵ 4,850</div><div class="small mut">About $323 · you approved on 2 Dec</div>
+    ${moneyBox("Your account · Auntie Efua's care", 'Korle Bu Teaching Hospital', 'GCB ••• 7730')}
+    <div class="label">Approvals</div>
+    <div class="panel">${stepsBar([['You · 2 Dec', 'done'], ['Reviewer · 2 Dec', 'done'], ['Approver · today', 'on']])}<div class="small mut" style="margin-top:10px">Clears today at 16:30 if the approver signs.</div></div>
+    <div class="label">Checked</div>
+    <ul class="list">${['Invoice from the hospital, sealed', 'Patient name matches Auntie Efua', 'Paid to the hospital only, never as cash'].map(t => `<li><div class="item" style="padding:9px 0">${tick(16)}<span class="grow">${t}</span></div></li>`).join('')}</ul>` }));
+
+  def('c-care', { product: 'client', group: 'Family', name: 'Care visit report' }, () => phone({ body: `
+    ${topBar('Care visit · Auntie Efua', '28 Nov · Akosua Darko, care visitor')}
+    <div class="panel fill" style="margin-top:16px"><p style="margin:0;line-height:1.5">Auntie Efua was well and in good spirits. Her blood pressure tablets will run out in about 10 days. She asked for a new mattress.</p></div>
+    <div class="label">Checked</div>
+    <ul class="list">${['Medicines in the house', 'Food in the house', 'House clean and safe'].map(t => `<li><div class="item" style="padding:9px 0">${tick(16)}<span class="grow">${t}</span></div></li>`).join('')}
+      <li><div class="item" style="padding:9px 0"><span class="chip gold" style="height:22px">Asked for</span><span class="grow">A new mattress</span></div></li></ul>
+    <div class="label">Photos · 3 sealed</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${photo('Kitchen', '10:02', 84)}${photo('Medicines', '10:05', 84)}${photo('Bedroom', '10:09', 84)}</div>
+    <div class="small mut" style="margin-top:12px">Next visit 28 Dec.</div>` }));
+
+  def('c-receipt', { product: 'client', group: 'Family', name: 'Receipt' }, () => phone({ body: `
+    ${topBar('Receipt', "Esi's school fees · term 1")}
+    <div style="text-align:center;margin-top:24px"><span class="chip ok">Paid</span><div class="amount" style="margin-top:8px">GH₵ 20,625</div><div class="small mut">$1,375 · 14 Nov 2026</div></div>
+    <dl class="dl" style="margin-top:20px">
+      <dt>From</dt><dd>Your account · school fees</dd><dt>To</dt><dd>Ridge School · Stanbic ••• 0921</dd><dt>Sent by</dt><dd>GCB Bank</dd><dt>Bank reference</dt><dd class="num">GCB-TRX-88213</dd>
+      <dt>Approved by</dt><dd>You, Abena Asante, Yaw Darko</dd><dt>School's receipt</dt><dd><span class="okt">${tick(14)}Sealed photo</span></dd></dl>
+    <div style="margin-top:14px">${photo("School's receipt", '15 Nov', 120)}</div>` }));
+
+  def('c-you', { product: 'client', group: 'You', name: 'You' }, () => phone({ tab: 'c-you', body: `
+    <div class="row" style="gap:14px"><span class="ico round lime" style="width:56px;height:56px;border-radius:28px;font-size:18px;font-weight:800">AO</span><div><h1 class="h1" style="font-size:22px">Ama Owusu</h1><div class="small mut">London · +44 ••• 812</div></div></div>
+    <div class="label">Security</div>
+    <ul class="list">${item({ tag: 'div', icon: icoBox('face'), t: 'Face ID for approvals', right: '<span class="chip ok">On</span>' })}${item({ tag: 'div', icon: icoBox('lock'), t: 'Code from an authenticator app', s: 'Used on the portal and as a backup', right: '<span class="chip ok">On</span>' })}${item({ tag: 'div', icon: icoBox('phone'), t: 'Trusted phones', s: 'iPhone 15 · this phone', right: '<span class="b">1</span>' })}</ul>
+    <div class="label">Account</div>
+    <ul class="list">${item({ tag: 'div', icon: icoBox('globe'), t: 'Home country', s: 'Ghana', chev: true })}${item({ tag: 'div', icon: icoBox('money'), t: 'Show amounts in', s: 'US dollars and cedis', chev: true })}${item({ tag: 'div', icon: icoBox('bell'), t: 'Notifications', s: 'Needs you, payments, visits', chev: true })}</ul>
+    <div class="label">Help</div>
+    <ul class="list">${item({ tag: 'div', icon: icoBox('help'), t: 'Talk to us', s: 'Chat or call, 8:00 to 20:00 Ghana time', chev: true })}${item({ tag: 'div', icon: icoBox('shield'), t: 'How your money is kept safe', chev: true })}${item({ tag: 'div', icon: icoBox('out'), t: 'Sign out' })}</ul>` }));
+
+  /* ================= TENMINA FIELD ================= */
+  def('f-jobs', { product: 'field', group: 'Jobs', name: 'Jobs' }, () => phone({ tab: 'f-jobs', body: `
+    <div class="between"><div><div class="small mut">Wednesday 3 December · Kofi</div><h1 class="h1" style="font-size:28px">Jobs</h1></div>
+      <button class="chip soft" style="height:32px;font-size:12.5px" data-act="sync" aria-label="Sync now">${'<span class="sync-i" style="display:inline-flex">' + ic('sync', 14, 2.2) + '</span>'}${st.queue ? 'Synced 08:12' : 'Synced now'}</button></div>
+    <button data-go="${st.checkedIn ? 'f-inspect' : 'f-checkin'}" aria-label="Next job: roof inspection at Build at Kasoa, 10:00" style="margin-top:16px;display:block;width:100%;text-align:left;border-radius:20px;background:var(--a-surf);overflow:hidden">
+      <div style="height:92px;position:relative;background:#E4E5EC">
+        <svg width="100%" height="92" viewBox="0 0 354 92" preserveAspectRatio="none" role="img" aria-label="Route to the site, 14 km"><path d="M0 30 L354 18 M0 70 L354 80 M90 0 L120 92 M250 0 L230 92" stroke="#FFFFFF" stroke-width="7" fill="none"/><path d="M0 52 L354 48 M175 0 L182 92" stroke="#F4F4F8" stroke-width="4" fill="none"/><path d="M46 66 C 100 66, 120 30, 180 40 S 280 30, 300 34" stroke="var(--a-cob)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="6 4" fill="none"/><circle cx="46" cy="66" r="7" fill="var(--a-lime)" stroke="var(--a-ink)" stroke-width="2"/><path d="M300 34 m-9 -10 a9 9 0 1 1 18 0 c0 7 -9 15 -9 15 s-9 -8 -9 -15z" fill="var(--a-cob)"/><circle cx="300" cy="24" r="3.2" fill="#FFFFFF"/></svg>
+        <span class="chip" style="position:absolute;left:10px;top:10px;height:24px;background:#FFFFFF;font-weight:700;font-size:11.5px">14 km · about 35 min</span></div>
+      <div style="display:flex;align-items:stretch;padding:14px 16px"><div style="width:62px;flex:none;border-right:1.5px dashed #C9CAD6;padding-right:12px;display:flex;flex-direction:column;justify-content:center"><span class="xs b mut">Next</span><span class="num" style="font-size:22px;font-weight:800;letter-spacing:-.5px">10:00</span></div>
+        <div style="flex:1;min-width:0;padding-left:14px"><span class="chip lime" style="height:22px;font-size:11px">Inspection</span><div style="font-size:19px;font-weight:800;letter-spacing:-.3px;margin-top:4px">Roof inspection</div><div class="small mut">Build at Kasoa · Stage 3 of 5</div></div></div>
+      <div style="padding:0 16px 16px"><span class="btn" style="height:46px;border-radius:14px;font-size:15px">${st.checkedIn ? 'Continue the inspection' : 'Start · check in at the site'}</span></div></button>
+    <div class="label" style="margin-top:20px">Later today</div>
+    <ul class="list">${item({ tag: 'div', icon: icoBox('pin'), t: 'Boundary walk · Plot at Aburi', s: 'Site visit with the surveyor', right: '<span class="b num">13:30</span>' })}${item({ tag: 'div', icon: icoBox('doc'), t: 'Errand · Lands Commission', s: 'Official search fee and receipt', right: '<span class="b num">15:00</span>' })}${item({ tag: 'div', icon: icoBox('heart'), t: 'Care visit · Dansoman', s: 'Monthly visit for the Owusu family', right: '<span class="b num">16:30</span>' })}</ul>
+    ${st.queue ? `<button class="panel fill" data-tab="f-queue" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:12px;padding:12px 14px">${ring(.33, '2 of 6 uploaded', 40)}<span><span class="b" style="display:block">${st.queue} captures waiting to upload</span><span class="small mut">Sealed on this phone. They upload when you have signal.</span></span></button>` : ''}` }));
+
+  def('f-checkin', { product: 'field', group: 'Jobs', name: 'Check in at the site' }, () => phone({ body: `
+    ${topBar('Check in', 'Roof inspection · Build at Kasoa')}
+    <div style="margin-top:16px;height:300px;border-radius:20px;background:#E4E5EC;position:relative;overflow:hidden">
+      <svg width="100%" height="300" viewBox="0 0 354 300" preserveAspectRatio="none" role="img" aria-label="Map: you are inside the plot boundary"><path d="M0 60 L354 40 M0 240 L354 260 M70 0 L100 300 M280 0 L260 300" stroke="#FFFFFF" stroke-width="10" fill="none"/><path d="M120 90 L245 80 L258 205 L128 214Z" fill="rgba(42,98,232,.12)" stroke="var(--a-cob)" stroke-width="2.5" stroke-dasharray="7 5"/><circle cx="188" cy="150" r="22" fill="rgba(198,234,75,.35)"/><circle cx="188" cy="150" r="8" fill="var(--a-lime)" stroke="var(--a-ink)" stroke-width="2.5"/></svg>
+      <span class="chip" style="position:absolute;left:12px;top:12px;background:#FFFFFF">Plot 14 boundary</span></div>
+    <div class="panel" style="margin-top:12px"><div class="row">${tick(18)}<span><span class="b" style="display:block">You are inside the plot</span><span class="small mut">Location accurate to 6 m · 10:06</span></span></div></div>
+    <div class="small mut" style="margin-top:12px;line-height:1.45">Your check-in time and place are sealed with every photo you take here.</div>`,
+    foot: '<button class="btn" data-act="checkin">Check in</button>' }));
+
+  def('f-inspect', { product: 'field', group: 'Jobs', name: 'Roof inspection' }, () => {
+    const names = ['Roof covering complete', 'Fascia and gutters fixed', 'No leaks after the water test'];
+    const times = ['10:14', '10:17', '10:21', '10:24', '10:31', '10:33', '10:35'];
+    const labels = ['North face', 'East face', 'Gutters', 'Ridge', 'Gutters close', 'South face', 'Valley'];
+    return phone({ body: `${topBar('Roof inspection', 'Build at Kasoa · Stage 3 of 5 · checked in 10:06')}
+      <div class="panel fill small" style="margin-top:14px;padding:10px 12px;line-height:1.4">The milestone is not paid until it passes. The client and two Tenmina staff see your result and photos.</div>
+      <div class="label">Checklist</div>
+      <ul class="list">${names.map((n, i) => `<li><button class="item" style="padding:9px 0" data-act="check" data-v="${i}" role="checkbox" aria-checked="${st.checks[i]}"><span style="width:22px;height:22px;border-radius:7px;flex:none;display:grid;place-items:center;${st.checks[i] ? 'background:var(--a-lime-tr)' : 'box-shadow:inset 0 0 0 1.5px #C9CAD6'}">${st.checks[i] ? tick(14) : ''}</span><span class="grow">${n}</span></button></li>`).join('')}</ul>
+      <div class="between" style="margin-top:12px"><span class="label" style="margin:0">Photos · ${st.photos} sealed</span><span class="xs mut">GPS within the plot</span></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px">${Array.from({ length: st.photos }, (_, i) => photo(labels[i] || 'Photo', times[i] || '10:40', 96)).join('')}
+        <button data-go="f-camera" style="border-radius:12px;height:96px;box-shadow:inset 0 0 0 1.5px #D5D6E0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700">${ic('camera', 22)}Photo</button>
+        <button data-act="toast" data-v="Recording works the same way: up to 60 seconds, sealed when you stop." style="border-radius:12px;height:96px;box-shadow:inset 0 0 0 1.5px #D5D6E0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700">${ic('video', 22)}Video</button></div>
+      <div class="label">Result</div>
+      <div class="seg cob" role="radiogroup" aria-label="Result" style="grid-template-columns:1fr 1.4fr 1fr;grid-auto-flow:row;gap:6px;background:none;padding:0">${[['pass', 'Pass'], ['defects', 'Pass with defects'], ['fail', 'Fail']].map(([v, l]) => `<button role="radio" data-act="result" data-v="${v}" aria-checked="${st.result === v}" style="height:44px;border-radius:14px;${st.result === v ? '' : 'background:var(--a-surf);color:var(--a-ink)'}">${l}</button>`).join('')}</div>
+      ${st.result === 'pass' && st.checks.includes(false) ? '<div class="small" style="color:var(--a-red);margin-top:8px">A pass needs every checklist item ticked.</div>' : ''}`,
+      foot: `<button class="btn" data-go="f-done"${st.result === 'pass' && st.checks.includes(false) ? ' disabled' : ''}>Submit result</button><div class="hint">No signal? It is saved here and sent later.</div>` });
+  });
+
+  def('f-camera', { product: 'field', group: 'Jobs', name: 'Camera' }, () => `<div class="app" id="app"><div class="cam">
+      <div class="between" style="position:absolute;left:18px;right:18px;top:54px;z-index:2"><button class="circle-btn" data-back aria-label="Close the camera" style="background:rgba(255,255,255,.16);color:#FFFFFF">${ic('close', 16, 2.4)}</button><span class="chip lime">${ic('pin', 12, 2.2)}Inside the plot · 6 m</span></div>
+      <div class="view" style="margin-top:0">${roof.replace('class="scene"', 'class="scene" style="opacity:.92"')}<span style="position:absolute;inset:22% 14%;border:2px solid rgba(255,255,255,.7);border-radius:14px"></span></div>
+      <div style="padding:20px 0 40px;display:flex;flex-direction:column;align-items:center;gap:10px;background:#0D0E14"><span class="small" style="opacity:.8">Gutters, close up</span><button class="shutter" data-act="shoot" aria-label="Take the photo"><i></i></button></div>
+    </div></div>`);
+
+  def('f-sealed', { product: 'field', group: 'Jobs', name: 'Sealed photo' }, () => phone({ body: `
+    ${topBar('Check this capture')}
+    <div class="photo" style="height:300px;margin-top:16px;border-radius:18px">${roof}<span class="seal" style="left:10px;bottom:10px;height:26px;font-size:12px;padding:0 10px">${tick(12, 'var(--a-ink)')}Sealed 10:31</span></div>
+    <dl class="dl" style="margin-top:14px"><dt>Taken</dt><dd>3 Dec, 10:31</dd><dt>Place</dt><dd>Inside Plot 14 · 6 m</dd><dt>Seal code</dt><dd class="num">e81c 04d2 77ab 31f0</dd></dl>`,
+    foot: '<button class="btn" data-act="usePhoto">Use this photo</button><button class="btn soft" data-go="f-camera">Take it again</button>' }));
+
+  def('f-done', { product: 'field', group: 'Jobs', name: 'Result saved' }, () => phone({ body: `
+    ${doneMark}<h1 class="h1" style="text-align:center;margin-top:18px">Result saved</h1>
+    <p class="mut" style="text-align:center;margin:6px 16px 0;line-height:1.5">Roof inspection · ${st.result === 'pass' ? 'Pass' : st.result === 'fail' ? 'Fail' : 'Pass with defects'} · ${st.photos} sealed photos. Sending now. The client and two Tenmina staff will see it.</p>`,
+    foot: '<button class="btn" data-act="backToJobs">Back to jobs</button>' }));
+
+  def('f-queue', { product: 'field', group: 'Queue', name: 'Queue' }, () => phone({ tab: 'f-queue', body: `
+    <h1 class="h1">Queue</h1><div class="small mut">Captures are sealed on this phone first, then upload.</div>
+    ${st.queue ? `<ul class="list" style="margin-top:12px">${[['North face', '10:14', '2.1 MB'], ['East face', '10:17', '1.9 MB'], ['Gutters', '10:21', '2.4 MB'], ['Ridge', '10:24', '2.0 MB']].slice(0, st.queue).map(([a, b, c]) => `<li><div class="item"><span style="width:52px;flex:none">${photo(a, b, 52, true)}</span><span class="grow"><span class="t">${a}</span><span class="s">Roof inspection · ${b} · ${c}</span></span><span class="chip soft">Waiting</span></div></li>`).join('')}</ul>`
+      : `<div class="panel fill" style="margin-top:16px;text-align:center;padding:28px 16px">${tick(28)}<div class="b" style="margin-top:8px">Everything is uploaded</div><div class="small mut">Nothing is waiting on this phone.</div></div>`}`,
+    foot: st.queue ? '<button class="btn" data-act="sync">Tap to sync now</button><div class="hint">The first sync needs signal. After that, your jobs stay on this phone.</div>' : '', tab: 'f-queue' }));
+
+  def('f-pay', { product: 'field', group: 'Pay', name: 'Pay' }, () => phone({ tab: 'f-pay', body: `
+    <h1 class="h1">Pay</h1>
+    <div class="panel" style="margin-top:16px"><div class="small mut">December so far</div><div class="amount" style="font-size:36px">GH₵ 3,450</div><div class="small mut">12 jobs · paid every Friday to MTN MoMo ••• 552</div></div>
+    <div class="row" style="gap:8px;margin-top:12px"><button class="pill lime" style="flex:1" data-go="f-claim">${ic('car', 16)}Claim travel</button><button class="pill" style="flex:1" data-act="toast" data-v="Statements list every job and payment by month.">Statements</button></div>
+    <div class="label">Recent</div>
+    <ul class="list">${[['Roof inspection · Kasoa', '3 Dec', 'GH₵ 350'], ['Care visit · Dansoman', '28 Nov', 'GH₵ 200'], ['Walls inspection · Kasoa', '26 Nov', 'GH₵ 350'], ['Errand · Lands Commission', '25 Nov', 'GH₵ 150']].map(([a, b, c]) => item({ tag: 'div', icon: icoBox('bag'), t: a, s: b, right: `<span class="b num">${c}</span>` })).join('')}</ul>` }));
+
+  def('f-claim', { product: 'field', group: 'Pay', name: 'Claim travel' }, () => phone({ body: `
+    ${topBar('Claim travel', 'Roof inspection · Build at Kasoa')}
+    <label class="field" for="cl-amt" style="margin-top:18px"><span>Amount in cedis</span><input id="cl-amt" class="input num" inputmode="decimal" value="85"></label>
+    <label class="field" for="cl-what"><span>What was it for?</span><input id="cl-what" class="input" value="Trotro and taxi, Accra to Kasoa and back"></label>
+    <div class="label">Receipt</div>
+    <button class="pill" style="width:100%">${ic('camera', 16)}Take a photo of the receipt</button>
+    <div class="small mut" style="margin-top:10px">A Tenmina staff member checks claims before Friday's pay.</div>`,
+    foot: '<button class="btn" data-act="claim">Send the claim</button>' }));
+
+  def('f-account', { product: 'field', group: 'Account', name: 'Account' }, () => phone({ tab: 'f-account', body: `
+    <div class="row" style="gap:14px"><span class="ico round lime" style="width:56px;height:56px;border-radius:28px;font-size:18px;font-weight:800">KM</span><div><h1 class="h1" style="font-size:22px">Kofi Mensah</h1><div class="small mut">Inspector · Greater Accra</div></div></div>
+    <div class="label">You</div>
+    <ul class="list">${item({ tag: 'div', icon: icoBox('phone'), t: 'Phone', s: '+233 ••• 552', chev: true })}${item({ tag: 'div', icon: icoBox('money'), t: 'Paid to', s: 'MTN MoMo ••• 552', chev: true })}${item({ tag: 'div', icon: icoBox('lock'), t: 'Sign-in', s: 'Face ID on this phone', chev: true })}</ul>
+    <div class="label">Help</div>
+    <ul class="list">${item({ tag: 'div', icon: icoBox('help'), t: 'Call the field desk', s: '7:00 to 19:00', chev: true })}${item({ tag: 'div', icon: icoBox('out'), t: 'Sign out' })}${item({ tag: 'div', icon: `<span class="ico" style="background:var(--a-red-bg);color:var(--a-red)">${ic('close', 18)}</span>`, t: '<span style="color:var(--a-red)">Delete my account</span>' })}</ul>` }));
+
+  /* ================= CLIENT PORTAL ================= */
+  const deskNav = (items, active, title, sub) => `<aside class="nav"><div style="padding:0 12px"><div style="font-size:22px;font-weight:800;letter-spacing:-.5px;color:var(--a-cob-t)">tenmina</div>${sub ? `<div class="xs b mut">${sub}</div>` : ''}</div>
+    <nav aria-label="Main" style="display:flex;flex-direction:column;gap:3px;margin-top:24px">${items.map(([i, l, c]) => `<button class="navlink"${l === active ? ' aria-current="page"' : ' disabled title="Not in this prototype"'}>${i ? ic(i, 19, 2) : ''}${l}${c ? `<span style="margin-left:auto" class="chip ${l === active ? 'cob' : 'soft'}">${c}</span>` : ''}</button>`).join('')}</nav>${title}</aside>`;
+
+  def('p-home', { product: 'portal', group: 'Portal', name: 'Money', wide: true }, () => {
+    const rows = [['Build at Kasoa', 'Construction · stage 3 of 5', .6, st.portalApproved || st.roofApproved ? '<span class="chip cob">Roof payment with Tenmina staff</span>' : '<span class="chip gold">Roof payment needs you</span>', '$9,500', '$14,250'], ['Plot at Aburi', 'Land check · 2 of 4 steps', .5, '<span class="small mut">Site visit today</span>', '$3,000', '$0'], ["Esi's school fees", 'Paid to Ridge School', .33, `<span class="okt small">${tick(13)}Term 1 receipt in</span>`, '$2,750', '$1,375']];
+    const needs = !(st.portalApproved || st.roofApproved);
+    return `<div class="desk">${deskNav([['money', 'Money'], ['home', 'Property'], ['heart', 'Family'], ['grid', 'Projects'], ['inbox', 'Inbox', needs ? '1' : ''], ['user', 'Account']], 'Money', `<div style="margin-top:auto;display:flex;align-items:center;gap:10px;padding:0 12px"><span class="ico round lime" style="width:36px;height:36px;font-size:13px;font-weight:800">AO</span><span><span class="b" style="display:block">Ama Owusu</span><span class="xs mut">London · GMT</span></span></div>`)}
+      <main>
+        <div class="between"><div><div class="mut">Wednesday 3 December</div><h1 class="h1" style="font-size:30px">Welcome back, Ama</h1></div><div class="row" style="gap:8px"><button class="pill lime">${ic('plus', 16, 2.4)}Pay in</button><button class="pill" style="background:#FFFFFF;box-shadow:inset 0 0 0 1px var(--a-line-2)">Set aside</button><button class="pill" style="background:#FFFFFF;box-shadow:inset 0 0 0 1px var(--a-line-2)">Statement</button></div></div>
+        <div style="display:grid;grid-template-columns:360px 1fr;gap:20px;margin-top:22px">
+          <section class="acard" aria-label="Your Tenmina account" style="height:232px"><div class="between"><span style="font-size:18px;font-weight:800">tenmina</span><span class="chip lime" style="font-size:11.5px">${ic('shield', 12, 2.2)}Held at GCB Bank</span></div><div style="margin-top:18px"><div style="opacity:.8">Balance</div><div class="num" style="font-size:42px;font-weight:800;letter-spacing:-1.3px;line-height:1.1">$18,400.00</div></div><div style="margin-top:auto;display:grid;grid-template-columns:1fr 1fr"><div><div class="xs" style="opacity:.75">Free to use</div><div class="b num" style="font-size:17px">$3,150.00</div></div><div><div class="xs" style="opacity:.75">Set aside</div><div class="b num" style="font-size:17px">$15,250.00</div></div></div></section>
+          ${needs ? `<section class="box" aria-label="Needs you" style="display:flex;gap:22px;padding:22px 24px"><div style="flex:1;min-width:0"><span class="chip gold">Needs you</span><h2 style="margin:12px 0 0;font-size:15px;font-weight:600;color:var(--a-mut)">Pay for the roof · Build at Kasoa</h2><div class="num" style="font-size:36px;font-weight:800;letter-spacing:-1.2px;line-height:1.15">GH₵ 18,600</div><div class="small mut">About $1,240 · to Kwame Builders Ltd, Ecobank ••• 4410</div><div class="row" style="gap:10px;margin-top:18px"><button class="btn" style="width:auto;height:46px;padding:0 18px;border-radius:16px;font-size:14.5px" data-go="p-approve">Review and approve</button><button class="pill" style="border-radius:16px" data-act="toast" data-v="Questions go to your Tenmina case manager.">Ask us</button></div></div>
+            <ul class="list" style="width:220px;border-left:1px solid var(--a-line);padding-left:22px;display:flex;flex-direction:column;justify-content:center;gap:12px"><li style="border:0;display:flex;gap:8px">${tick(15)}<span><b>Roof inspected</b><br><span class="small mut">4 sealed photos · 3 Dec 10:24</span></span></li><li style="border:0;display:flex;gap:8px">${tick(15)}<span><b>Name matched by the bank</b><br><span class="small mut">Kwame Builders Ltd</span></span></li><li style="border:0;display:flex;gap:8px"><span class="mut">${ic('circle', 15, 2.4)}</span><span><b>You, then 2 Tenmina staff</b><br><span class="small mut">Nothing moves until all three approve</span></span></li></ul></section>`
+        : `<section class="box" style="display:flex;align-items:center;gap:18px;padding:22px 24px"><span style="width:56px;height:56px;border-radius:28px;background:var(--a-lime);display:grid;place-items:center;flex:none">${tick(26, 'var(--a-ink)')}</span><div><div class="h2">Nothing needs you right now</div><div class="mut" style="margin-top:4px">You approved the roof payment. A Tenmina reviewer is checking it, then an approver releases it.</div><div style="margin-top:12px;max-width:420px">${stepsBar([['You', 'done'], ['Reviewer · now', 'on'], ['Approver', '']])}</div></div></section>`}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;margin-top:20px">
+          <section class="box"><h2 class="h2">Commitments</h2><table class="t" style="margin-top:6px"><thead><tr><th style="padding-left:0">Commitment</th><th>Status</th><th style="text-align:right">Set aside</th><th style="text-align:right;padding-right:0">Paid out</th></tr></thead><tbody>${rows.map(r => `<tr><td style="padding-left:0"><div class="row" style="gap:12px">${ring(r[2], 'progress', 30)}<div><div class="b">${r[0]}</div><div class="small mut">${r[1]}</div></div></div></td><td>${r[3]}</td><td class="b num" style="text-align:right">${r[4]}</td><td class="num mut" style="text-align:right;padding-right:0">${r[5]}</td></tr>`).join('')}</tbody></table></section>
+          <section class="box"><h2 class="h2">Activity</h2><ul class="list" style="margin-top:4px">${[['Paid to Kwame Builders Ltd', 'Walls · 28 Nov', '−$3,980'], ['Pay in from Barclays UK', '26 Nov', '+$5,000'], ['Land check fee', 'Plot at Aburi · 25 Nov', '−$180'], ['Paid to Ridge School', 'Term 1 · 14 Nov', '−$1,375']].map(([a, b, c]) => `<li><div class="between" style="padding:10px 0"><span><span class="b" style="display:block">${a}</span><span class="small mut">${b}</span></span><b class="num">${c}</b></div></li>`).join('')}</ul></section>
+        </div>
+      </main></div>`;
+  });
+
+  def('p-approve', { product: 'portal', group: 'Portal', name: 'Approve on a laptop', wide: true }, () => `<div class="desk" style="display:block">${S['p-home'].render().replace('<div class="desk">', '<div class="desk" aria-hidden="true">')}
+      <div class="overlay center app" id="app" style="position:absolute;inset:0;background:rgba(19,20,31,.45)"><div style="width:460px;background:#FFFFFF;border-radius:28px;padding:22px 24px 24px">
+        <div class="between"><span class="chip gold" style="height:28px">Needs you</span><button class="circle-btn" data-back aria-label="Close">${ic('close', 16, 2.4)}</button></div>
+        <h2 style="margin:14px 0 0;font-size:15px;font-weight:600;color:var(--a-mut)">Pay for the roof</h2><div class="amount">GH₵ 18,600</div><div class="small mut">About $1,240 · rate confirmed before it moves</div>
+        ${moneyBox('Your account · Kasoa build', 'Kwame Builders Ltd', 'Ecobank ••• 4410')}
+        <dl class="dl" style="margin-top:12px"><dt>Proof</dt><dd><span class="okt">${tick(14)}Roof inspected · 4 sealed photos</span></dd><dt>Approvals</dt><dd>You, then 2 Tenmina staff</dd></dl>
+        <div class="foot" style="padding:14px 0 0">${holdBlock('p-home', 'Then the code from your authenticator app').replace('Use a code instead', 'Enter the code now')}</div></div></div></div>`);
+
+  /* ================= BACK OFFICE ================= */
+  const ROWS = [
+    { id: 'R-2412', name: 'Roof · Kasoa build', client: 'Ama Owusu', payee: 'Kwame Builders Ltd', acct: 'Ecobank · ••• 4410', amt: 'GH₵ 18,600', proof: '4 photos', role: 'approver', reviewer: ['Abena Asante', '11:40'], clientAt: '11:02', clock: 'Clears 14:00', by: 'Kofi Mensah, inspector · 3 Dec 10:24', title: 'Roof payment, stage 3 of 5' },
+    { id: 'R-2409', name: 'Term 2 fees · Esi', client: 'Ama Owusu', payee: 'Ridge School', acct: 'Stanbic · ••• 0921', amt: 'GH₵ 20,625', proof: 'Invoice', role: 'reviewer', clientAt: '09:15', clock: '—', by: 'Invoice from Ridge School · sealed 2 Dec', title: 'School fees, term 2' },
+    { id: 'R-2407', name: 'Hospital · Auntie Efua', client: 'Ama Owusu', payee: 'Korle Bu Hospital', acct: 'GCB · ••• 7730', amt: 'GH₵ 4,850', proof: 'Invoice', role: 'approver', reviewer: ['Kwesi Boateng', '2 Dec'], clientAt: '2 Dec', clock: 'Clears 16:30', by: 'Invoice from the hospital · sealed 1 Dec', title: 'Hospital bill' },
+    { id: 'R-2405', name: 'Survey · Aburi plot', client: 'Ama Owusu', payee: 'Adom Surveys', acct: 'CalBank · ••• 1182', amt: 'GH₵ 2,400', proof: 'Report', role: 'reviewer', clientAt: '08:50', clock: '—', by: 'Survey report · sealed 2 Dec', title: 'Survey fee' },
+    { id: 'R-2398', name: 'Plumbing · Dansoman', client: 'Kojo Asare', payee: 'Mensah Plumbing', acct: 'Fidelity · ••• 3307', amt: 'GH₵ 7,200', proof: '6 photos', role: 'client', clock: 'Waiting for client', by: 'Kofi Mensah, inspector · 2 Dec', title: 'Plumbing, first fix' },
+    { id: 'R-2396', name: 'Electricity · Dansoman', client: 'Kojo Asare', payee: 'ECG prepaid', acct: 'Meter ••• 4471', amt: 'GH₵ 900', proof: 'Bill', role: 'released', reviewer: ['Abena Asante', '08:40'], clientAt: '08:10', clock: 'Released 09:12', by: 'Bill from ECG · sealed 1 Dec', title: 'Electricity top-up' },
+  ];
+  const rowState = r => { const d = st.office.done[r.id]; if (d === 'released') return 'released'; if (d === 'reviewed') return 'reviewed'; return r.role; };
+  const tabOf = r => { const s = rowState(r); return s === 'released' ? 'released' : s === 'client' ? 'client' : s === 'reviewed' ? 'others' : 'me'; };
+
+  def('o-approvals', { product: 'office', group: 'Back office', name: 'Approvals', wide: true }, () => {
+    const o = st.office; const shown = ROWS.filter(r => tabOf(r) === o.tab || (o.tab === 'me' && false));
+    const counts = { me: ROWS.filter(r => tabOf(r) === 'me').length, client: ROWS.filter(r => tabOf(r) === 'client').length, others: ROWS.filter(r => tabOf(r) === 'others').length, released: ROWS.filter(r => tabOf(r) === 'released').length };
+    const sel = ROWS.find(r => r.id === o.sel) || shown[0] || ROWS[0];
+    const mark = (k) => k === 'ok' ? tick(14) : k === 'you' ? '<span class="chip cob" style="height:20px;font-size:11px;padding:0 7px">You</span>' : `<span class="mut">${ic('circle', 14, 2.6)}</span>`;
+    const cells = r => { const s = rowState(r); const c = s === 'client' ? 'wait' : 'ok'; const rev = s === 'reviewer' ? 'you' : (s === 'client' ? 'wait' : 'ok'); const app = s === 'approver' ? 'you' : s === 'released' ? 'ok' : 'wait'; return [c, rev, app]; };
+    const ss = rowState(sel);
+    const step = (state, who, what, when) => `<li style="display:flex;gap:10px;padding:7px 0"><span style="width:22px;height:22px;border-radius:11px;flex:none;display:grid;place-items:center;background:${state === 'ok' ? 'var(--a-lime-tr)' : state === 'you' ? 'var(--a-cob-tint)' : 'var(--a-surf)'}">${state === 'ok' ? tick(13) : state === 'you' ? '<span style="width:8px;height:8px;border-radius:4px;background:var(--a-cob)"></span>' : ''}</span><span style="flex:1"><b style="display:block">${who}</b><span class="xs mut">${what}</span></span><span class="xs mut">${when}</span></li>`;
+    const steps = [
+      step(ss === 'client' ? 'wait' : 'ok', sel.client + ', client', ss === 'client' ? 'Has not approved yet' : 'Approved with Face ID', sel.clientAt || ''),
+      ss === 'reviewer' ? step('you', 'You, reviewer', 'Check the proof and the payee', 'Now') : ss === 'reviewed' ? step('ok', 'You, reviewer', 'Reviewed', 'Just now') : ss === 'client' ? step('wait', 'Reviewer', 'After the client', '') : step('ok', sel.reviewer[0] + ', reviewer', 'Checked the proof and the payee', sel.reviewer[1]),
+      ss === 'approver' ? step('you', 'You, approver', 'Your approval releases the money', 'Now') : ss === 'released' ? step('ok', (st.office.done[sel.id] ? 'You' : 'Yaw Darko') + ', approver', 'Released · GCB Bank sent it', st.office.done[sel.id] ? 'Just now' : '09:12') : step('wait', 'Approver', ss === 'reviewed' ? 'Someone other than you' : 'After the reviewer', ''),
+    ].join('');
+    const actions = ss === 'approver' ? `<button class="btn" style="flex:1;height:46px;border-radius:14px;font-size:14.5px" data-act="officeApprove">Approve release</button><button class="pill" style="border-radius:14px" data-act="toast" data-v="Returned items go back to the reviewer with your comment.">Return</button>`
+      : ss === 'reviewer' ? `<button class="btn" style="flex:1;height:46px;border-radius:14px;font-size:14.5px" data-act="officeReview">Mark as reviewed</button><button class="pill" style="border-radius:14px" data-act="toast" data-v="Returned items go back to the case owner with your comment.">Return</button>`
+      : ss === 'reviewed' ? '<div class="small mut" style="line-height:1.45">You reviewed this, so a different person must approve it.</div>'
+      : ss === 'client' ? '<div class="small mut" style="line-height:1.45">Waiting for the client. Silence is never approval, so nothing moves until they approve.</div>'
+      : `<div class="small okt">${tick(14)}Released. GCB Bank reference GCB-TRX-${sel.id.slice(2)}9</div>`;
+    return `<div class="desk">${deskNav([['', 'Cases', '12'], ['', 'Approvals', String(counts.me)], ['', 'Payments'], ['', 'Escrow'], ['', 'Construction'], ['', 'Field', '3'], ['', 'Payees'], ['', 'Disputes', '1'], ['', 'Audit']], 'Approvals', '<div style="margin-top:auto;padding:0 12px" class="small"><b style="display:block">Yaw Darko</b><span class="mut">Reviewer and approver · signed in with a key</span></div>', 'Back office · Ghana').replace('<aside class="nav">', '<aside class="nav" style="width:196px">')}
+      <main style="display:flex;gap:18px;padding:24px">
+        <div style="flex:1;min-width:0">
+          <h1 class="h1">Approvals</h1>
+          <div class="seg" role="tablist" style="display:inline-grid;margin-top:14px;background:#ECECF2">${[['me', 'For me'], ['others', 'For others'], ['client', 'For the client'], ['released', 'Released today']].map(([k, l]) => `<button role="tab" data-act="officeTab" data-v="${k}" aria-selected="${o.tab === k}" style="padding:0 14px;height:32px;border-radius:9px;white-space:nowrap">${l} · ${counts[k]}</button>`).join('')}</div>
+          <div class="box" style="margin-top:14px;padding:0;overflow:hidden"><table class="t"><thead><tr><th style="padding-left:14px">Release</th><th>Payee</th><th style="text-align:right">Amount</th><th style="text-align:center">Client</th><th style="text-align:center">Reviewer</th><th style="text-align:center">Approver</th><th>Clock</th></tr></thead>
+            <tbody>${shown.length ? shown.map(r => { const [a, b, c] = cells(r); return `<tr data-row="${r.id}" class="${r.id === sel.id ? 'sel' : ''}" tabindex="0"><td style="padding-left:14px"><div class="b nw">${r.name}</div><div class="xs mut">${r.id}</div></td><td>${r.payee}</td><td class="b num nw" style="text-align:right">${r.amt}</td><td style="text-align:center">${mark(a)}</td><td style="text-align:center">${mark(b)}</td><td style="text-align:center">${mark(c)}</td><td class="mut nw">${rowState(r) === 'released' && st.office.done[r.id] ? 'Released just now' : r.clock}</td></tr>`; }).join('') : '<tr><td colspan="7" style="padding:28px;text-align:center" class="mut">Nothing here.</td></tr>'}</tbody></table></div>
+          <div class="xs mut" style="margin-top:10px">Order: the client first, then a reviewer, then an approver. One person cannot fill two places. Silence is never approval.</div>
+        </div>
+        <aside class="box" aria-label="Selected release" style="width:316px;flex:none;padding:20px;display:flex;flex-direction:column">
+          <div class="xs b mut">${sel.id} · ${sel.client}</div><h2 class="h2" style="margin-top:4px;font-size:18px">${sel.title}</h2><div class="num" style="font-size:32px;font-weight:800;letter-spacing:-1px;margin-top:4px">${sel.amt}</div>
+          <dl class="dl" style="margin-top:8px;font-size:13px"><dt>Payee</dt><dd class="b">${sel.payee}</dd><dt>Account</dt><dd class="b">${sel.acct}</dd><dt>Name check</dt><dd><span class="okt">${tick(13)}Matched by the bank</span></dd><dt>Escrow</dt><dd class="b">GCB Bank · enough held</dd></dl>
+          <div class="xs bb mut" style="margin-top:10px">Proof · ${sel.by}</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px">${photo('', '', 60, true)}${photo('', '', 60, true)}${photo('', '', 60, true)}${photo('', '', 60, true)}</div>
+          <ul class="list" style="margin-top:10px;font-size:13px">${steps}</ul>
+          <div style="margin-top:auto;display:flex;gap:8px;padding-top:12px">${actions}</div>
+        </aside>
+      </main></div>`;
+  });
+
+  /* ---------------- product meta and tips ---------------- */
+  const PRODUCTS = {
+    client: { label: 'Tenmina app', start: 'c-home', w: 390, h: 844, tip: 'Try: open <b>Build at Kasoa</b>, then the roof payment. Press and hold <b>Hold to approve</b> for about 1.5 seconds. While you hold, the dashed money line flows.' },
+    field: { label: 'Tenmina Field', start: 'f-jobs', w: 390, h: 844, tip: 'Try: start the roof job, check in, untick a checklist item, take a photo and watch it seal, then sync the queue.' },
+    portal: { label: 'Client portal', start: 'p-home', w: 1280, h: 800, tip: 'Try: <b>Review and approve</b>. On a laptop there is no Face ID, so the hold is followed by the code from an authenticator app. The portal has the same sections as the app; this prototype shows Money.' },
+    office: { label: 'Back office', start: 'o-approvals', w: 1280, h: 800, tip: 'Try: approve the roof release, then mark the school fees as reviewed. You cannot then approve what you reviewed. Other menu items are not in this prototype.' },
+  };
+
+  /* ---------------- rendering ---------------- */
+  const frame = document.getElementById('frame'), box = document.getElementById('frameBox'), wrap = document.getElementById('frameWrap'), side = document.getElementById('side');
+  const cur = () => { const s = st.stacks[st.product]; return s[s.length - 1]; };
+  let toastTimer;
+  function render() {
+    const id = cur(), scr = S[id];
+    frame.innerHTML = scr.render();
+    frame.classList.toggle('wide', !!scr.wide);
+    if (scr.after) scr.after(frame);
+    document.querySelectorAll('[data-product]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.product === st.product)));
+    renderSide(); fit();
+    if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+    const sc = frame.querySelector('.scroll'); if (sc) sc.scrollTop = 0;
+  }
+  function renderSide() {
+    const p = PRODUCTS[st.product]; const groups = {};
+    Object.values(S).filter(s => s.product === st.product).forEach(s => (groups[s.group] = groups[s.group] || []).push(s));
+    side.innerHTML = `<h2>${p.label}</h2><p>Every screen is clickable. Jump straight to one here.</p>${Object.entries(groups).map(([g, list]) => `<div class="group">${g}</div><ol>${list.map(s => `<li><button type="button" data-jump="${s.id}" aria-current="${s.id === cur()}">${s.name}</button></li>`).join('')}</ol>`).join('')}<div class="tip">${p.tip}</div><div class="tip">Motion happens only when you act: holding to approve, sealing a photo, syncing. Nothing moves on its own.</div><button type="button" class="tip" data-reset style="width:100%;text-align:left;font-weight:700">Start again with the sample data</button>`;
+  }
+  function fit() {
+    const p = PRODUCTS[st.product]; const availW = wrap.clientWidth; const availH = Math.max(420, window.innerHeight - wrap.getBoundingClientRect().top - 24);
+    const s = Math.min(1, availW / p.w, p.w > 500 ? 10 : availH / p.h);
+    frame.style.width = p.w + 'px'; frame.style.height = p.h + 'px'; frame.style.transform = `scale(${s})`;
+    box.style.width = (p.w * s) + 'px'; box.style.height = (p.h * s) + 'px';
+  }
+  function go(id) { const prod = S[id].product; if (prod !== st.product) st.product = prod; st.stacks[prod].push(id); render(); }
+  function tab(id) { const prod = S[id].product; st.product = prod; st.stacks[prod] = [id]; render(); }
+  function back() { const s = st.stacks[st.product]; if (s.length > 1) s.pop(); render(); }
+  function toast(msg) { const app = frame.querySelector('#app') || frame.firstElementChild; const old = frame.querySelector('.toast'); if (old) old.remove(); const t = document.createElement('div'); t.className = 'toast flash'; t.setAttribute('role', 'status'); t.textContent = msg; app.appendChild(t); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2600); }
+  function later(fn, msg) { setTimeout(() => { fn(); if (msg) toast(msg); }, 0); }
+
+  /* ---------------- approval: hold, Face ID, code ---------------- */
+  let holdTimer = null, holdBtn = null;
+  function startHold(btn) { if (holdTimer) return; holdBtn = btn; btn.classList.add('holding'); const app = frame.querySelector('#app'); if (app) app.classList.add('holding-now'); holdTimer = setTimeout(() => { holdTimer = null; finishHold(btn); }, 1500); }
+  function cancelHold() { if (!holdBtn) return; clearTimeout(holdTimer); holdTimer = null; holdBtn.classList.remove('holding'); const app = frame.querySelector('#app'); if (app) app.classList.remove('holding-now'); holdBtn = null; }
+  function finishHold(btn) {
+    const done = btn.dataset.done; holdBtn = null; const app = frame.querySelector('#app'); if (app) app.classList.remove('holding-now');
+    if (st.product === 'portal') { showCode(done); return; }
+    const ov = document.createElement('div'); ov.className = 'overlay center'; ov.innerHTML = `<div class="faceid" role="status"><div>${ic('face', 64, 1.6).replace('class=', 'class=')}<div class="scan" style="margin-top:6px">Face ID</div></div></div>`;
+    ov.querySelector('svg').classList.add('scan'); app.appendChild(ov);
+    setTimeout(() => { const f = ov.querySelector('.faceid'); f.classList.add('done'); f.innerHTML = `<div>${tick(64)}<div style="margin-top:6px">Approved</div></div>`; }, 1000);
+    setTimeout(() => complete(done), 1600);
+  }
+  function showCode(done) {
+    const app = frame.querySelector('#app'); const ov = document.createElement('div'); ov.className = 'overlay'; ov.style.zIndex = 40;
+    ov.innerHTML = `<div class="sheet" role="dialog" aria-label="Enter your code"><span class="grab"></span><div class="h2" style="text-align:center">Enter the code from your authenticator app</div><div class="code" aria-label="Code 482 107"><span>4</span><span>8</span><span>2</span><span>1</span><span>0</span><span>7</span></div><div class="small mut" style="text-align:center;margin-top:10px">Sample code, filled in for the prototype.</div><div style="display:flex;gap:8px;margin-top:18px"><button class="btn soft" data-close>Cancel</button><button class="btn" data-confirm>Confirm</button></div></div>`;
+    if (st.product === 'portal') { ov.style.alignItems = 'center'; ov.style.justifyContent = 'center'; ov.querySelector('.sheet').style.cssText = 'width:420px;border-radius:24px;padding:20px 22px'; }
+    app.appendChild(ov);
+    ov.querySelector('[data-close]').onclick = () => ov.remove();
+    ov.querySelector('[data-confirm]').onclick = () => complete(done);
+  }
+  function complete(done) {
+    if (done === 'c-approved') { st.roofApproved = true; st.stacks.client = ['c-home', 'c-approved']; render(); return; }
+    if (done === 'p-home') { st.portalApproved = true; st.roofApproved = true; st.stacks.portal = ['p-home']; render(); toast('You approved GH₵ 18,600. A Tenmina reviewer checks it next.'); return; }
+    go(done);
+  }
+
+  /* ---------------- actions ---------------- */
+  const ACT = {
+    homeTab: v => { st.homeTab = v; render(); },
+    code: (v, el) => showCode(el.dataset.done),
+    copy: v => { const done = () => toast('Reference ' + v + ' copied'); try { navigator.clipboard.writeText(v).then(done, () => toast('Copy did not work here. The reference is ' + v)); } catch (e) { toast('The reference is ' + v); } },
+    sentPayIn: () => { st.stacks.client = ['c-home']; render(); toast("Thanks. We'll tell you when GCB Bank receives it."); },
+    setAside: () => { const v = st.setAside; st.stacks.client = ['c-home']; render(); toast('Set aside $' + v.toLocaleString('en-US') + ' for Build at Kasoa'); },
+    toast: v => toast(v),
+    radio: () => {},
+    sync: (v, el) => { const i = frame.querySelector('.sync-i'); if (i) { i.classList.remove('spin'); void i.offsetWidth; i.classList.add('spin'); } const had = st.queue; setTimeout(() => { st.queue = 0; render(); toast(had ? 'Uploaded ' + had + ' sealed captures' : 'Everything is up to date'); }, 900); },
+    checkin: () => { st.checkedIn = true; st.stacks.field = ['f-jobs', 'f-inspect']; render(); toast('Checked in at 10:06'); },
+    check: v => { st.checks[+v] = !st.checks[+v]; render(); },
+    result: v => { st.result = v; render(); },
+    shoot: () => { const v = frame.querySelector('.view'); const s = document.createElement('div'); s.className = 'overlay center'; s.innerHTML = '<div class="faceid sealing" role="status" style="width:160px;height:120px">' + ic('lock', 40, 1.8) + '<div>Sealing…</div></div>'; v.appendChild(s); setTimeout(() => { st.stacks.field[st.stacks.field.length - 1] = 'f-sealed'; render(); }, 1100); },
+    usePhoto: () => { st.photos = Math.min(7, st.photos + 1); st.queue += 1; const s = st.stacks.field; while (s.length && s[s.length - 1] !== 'f-inspect') s.pop(); if (!s.length) s.push('f-jobs', 'f-inspect'); render(); toast('Photo added. It uploads when you have signal.'); },
+    backToJobs: () => { st.stacks.field = ['f-jobs']; st.checkedIn = false; render(); },
+    claim: () => { st.stacks.field = ['f-pay']; render(); toast('Claim sent. It is checked before Friday.'); },
+    officeTab: v => { st.office.tab = v; const first = ROWS.find(r => tabOf(r) === v); if (first) st.office.sel = first.id; render(); },
+    officeApprove: () => {
+      const app = frame.querySelector('.desk'); const ov = document.createElement('div'); ov.className = 'overlay center'; ov.style.zIndex = 40;
+      ov.innerHTML = `<div class="box" role="status" style="width:360px;text-align:center;padding:26px"><div style="color:var(--a-cob)" class="scan">${ic('key', 44, 1.8)}</div><div class="h2" style="margin-top:10px">Touch your security key</div><div class="small mut" style="margin-top:4px">Every release needs your key.</div></div>`;
+      app.appendChild(ov);
+      setTimeout(() => { const id = st.office.sel; st.office.done[id] = 'released'; if (id === 'R-2412') st.roofApproved = true; render(); toast(id + ' released. GCB Bank sends it now.'); }, 1200);
+    },
+    officeReview: () => { const id = st.office.sel; st.office.done[id] = 'reviewed'; render(); toast(id + ' reviewed. It now waits for a different approver.'); },
+  };
+
+  /* ---------------- events ---------------- */
+  frame.addEventListener('click', e => {
+    const t = e.target.closest('[data-go],[data-back],[data-tab],[data-act],[data-row]'); if (!t || t.disabled) return;
+    if (t.hasAttribute('data-hold')) return;
+    if (t.dataset.go) return go(t.dataset.go);
+    if (t.hasAttribute('data-back')) return back();
+    if (t.dataset.tab) return tab(t.dataset.tab);
+    if (t.dataset.row) { st.office.sel = t.dataset.row; return render(); }
+    const fn = ACT[t.dataset.act]; if (fn) fn(t.dataset.v, t);
+  });
+  frame.addEventListener('keydown', e => {
+    const row = e.target.closest('[data-row]'); if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); st.office.sel = row.dataset.row; render(); }
+    const h = e.target.closest('[data-hold]'); if (h && (e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); startHold(h); }
+  });
+  frame.addEventListener('keyup', e => { if (e.target.closest('[data-hold]') && (e.key === ' ' || e.key === 'Enter')) cancelHold(); });
+  frame.addEventListener('pointerdown', e => { const h = e.target.closest('[data-hold]'); if (h) { e.preventDefault(); startHold(h); } });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => frame.addEventListener(ev, e => { if (holdBtn && (ev !== 'pointerleave' || !e.relatedTarget || !holdBtn.contains(e.relatedTarget))) cancelHold(); }, true));
+  frame.addEventListener('contextmenu', e => { if (e.target.closest('[data-hold]')) e.preventDefault(); });
+  document.querySelector('.switch').addEventListener('click', e => { const b = e.target.closest('[data-product]'); if (!b) return; st.product = b.dataset.product; render(); });
+  side.addEventListener('click', e => {
+    const j = e.target.closest('[data-jump]'); if (j) { const id = j.dataset.jump; const prod = S[id].product; const start = PRODUCTS[prod].start; st.stacks[prod] = id === start ? [start] : [start, id]; render(); return; }
+    if (e.target.closest('[data-reset]')) { const p = st.product; st = fresh(); st.product = p; render(); }
+  });
+  window.addEventListener('resize', fit);
+  function fromHash() { const id = location.hash.slice(1); if (S[id]) { const prod = S[id].product; const start = PRODUCTS[prod].start; st.product = prod; if (cur() !== id || st.product !== prod) st.stacks[prod] = id === start ? [start] : [start, id]; } render(); }
+  window.addEventListener('hashchange', () => { if (location.hash.slice(1) !== cur()) fromHash(); });
+  fromHash();
+})();
