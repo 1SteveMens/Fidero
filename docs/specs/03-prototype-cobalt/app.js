@@ -610,30 +610,48 @@
     <div class="small mut" style="margin-top:14px;line-height:1.45">The policy is the insurer's. Tenmina takes no premium into its own account and does not decide claims.</div>` }));
 
   /* ---- task chat (FR-CHT, RUL-37) ---- */
-  // Sample word lists for the prototype only. Real lists are country configuration, one per language, checked by native speakers (FR-CHT-003).
-  // Strong words are blocked anywhere inside a word ("fucking", "bullshit"); mild words only when aimed at someone ("you are useless").
-  const CHAT_STRONG = ['fuck', 'fuk', 'fck', 'fvck', 'phuck', 'cunt', 'shit', 'bitch', 'bastard', 'asshole', 'arsehole', 'dickhead', 'motherf', 'wank', 'whore', 'slut', 'nigga', 'nigger', 'twat', 'pussy', 'kwasia'];
-  const CHAT_MILD = ['idiot', 'stupid', 'fool', 'useless', 'nonsense', 'dumb', 'moron', 'lazy', 'thief', 'liar', 'ugly', 'ass', 'dick', 'prick'];
-  const CHAT_SHORT = ['wtf', 'stfu', 'fu', 'fk', 'fyou'];
-  const CHAT_ALLOW = ['shitake', 'shiitake', 'scunthorpe', 'cocktail', 'titbit']; // real words that contain a listed one
+  // Sample word lists for the prototype only. Real lists are country configuration, one per language, written and checked by
+  // native speakers (FR-CHT-003, Q-37). Every message is checked against every language of the country, because people mix
+  // languages in one message. Per language: `inside` words are blocked anywhere in a word ("bullshit"); `whole` words only as a
+  // whole word (short Twi words sit inside ordinary ones); `aimed` words only after "you" ("you are useless", "wo yɛ aboa");
+  // `phrases` as written; `allow` keeps real words that contain a listed one.
+  const CHAT_LANGS = {
+    en: { name: 'English', inside: ['fuck', 'fuk', 'fck', 'fvck', 'phuck', 'cunt', 'shit', 'bitch', 'bastard', 'asshole', 'arsehole', 'dickhead', 'motherf', 'wank', 'whore', 'slut', 'nigga', 'nigger', 'twat', 'pussy'],
+      whole: ['wtf', 'stfu', 'fu', 'fk', 'fyou'],
+      aimed: ['idiot', 'stupid', 'fool', 'useless', 'nonsense', 'dumb', 'moron', 'lazy', 'thief', 'liar', 'ugly', 'ass', 'dick', 'prick'],
+      you: ['you', 'u', 'ya', 'ur', 'youre', 'your', 'yu'], link: ['are', 'r', 're', 'is', 'so', 'such', 'very', 'a', 'an', 'the', 'big', 'bloody', 'fucking'],
+      phrases: [], allow: ['shitake', 'shiitake', 'scunthorpe', 'cocktail', 'titbit'] },
+    tw: { name: 'Twi', // seed words, every one [TO VERIFY] by native speakers
+      inside: [], whole: ['kwasia', 'kwasea', 'gyimi', 'etwe', 'kote'],
+      aimed: ['aboa', 'kwasia', 'kwasea', 'gyimi'], // "aboa" is "animal": blocked only when aimed at a person
+      you: ['wo', 'woye', 'wone'], link: ['ye', 'y', 'ne', 'se'],
+      phrases: ['wo maame twe', 'wo na twe'], allow: [] },
+    fat: { name: 'Fante', // empty until a native speaker writes it; many Twi words are shared but spelled differently
+      inside: [], whole: [], aimed: [], you: [], link: [], phrases: [], allow: [] },
+  };
   const LEET = { '0': 'o', '1': 'i', '!': 'i', '|': 'i', '3': 'e', '4': 'a', '@': 'a', '5': 's', '$': 's', '7': 't', '+': 't', '8': 'b' };
-  const squash = w => w.replace(/(.)\1+/g, '$1'); // "fuuuck" -> "fuck"; lists are squashed the same way
+  const squash = w => w.replace(/(.)\1+/g, '$1'); // "fuuuck" -> "fuck", "gyimii" -> "gyimi"; lists are squashed the same way
+  const akan = t => t.replace(/[ɛƐ]/g, 'e').replace(/[ɔƆ]/g, 'o').replace(/[ŋŊ]/g, 'ng'); // people often type ɛ as e or 3, ɔ as o
   function isOffensive(t) {
-    let x = t.toLowerCase().replace(/[01!|34@5$7+8]/g, c => LEET[c]);
+    let x = akan(t.toLowerCase()).replace(/[!|.?,]+(?=\s|$)/g, '').replace(/[01!|34@5$7+8]/g, c => LEET[c]); // "kwasea!": end punctuation is not a letter
     x = x.replace(/\b(\w)([\s._*-]+\w\b)+/g, m => m.replace(/[\s._*-]+/g, '')); // "f u c k", "f.u.c.k" -> "fuck"
-    const raw = x.split(/\s+/).filter(Boolean);
-    const words = raw.map(w => w.replace(/[^a-z*]/g, '')).filter(Boolean);
-    const strong = CHAT_STRONG.map(squash), mild = CHAT_MILD.map(squash);
-    for (const w of words) {
-      if (w.includes('*')) { const re = new RegExp('^' + w.replace(/\*+/g, '[a-z]{0,3}') + '$'); if (strong.some(r => re.test(r) || re.test(r + 'ing') || re.test(r + 'er'))) return true; }
-      const z = squash(w.replace(/\*/g, ''));
-      if (CHAT_ALLOW.map(squash).includes(z)) continue;
-      if (strong.some(r => z.includes(r))) return true;
-      if (CHAT_SHORT.includes(z)) return true;
+    const words = x.split(/\s+/).map(w => w.replace(/[^a-z*]/g, '')).filter(Boolean);
+    const plain = ' ' + words.map(w => squash(w.replace(/\*/g, ''))).join(' ') + ' ';
+    for (const L of Object.values(CHAT_LANGS)) {
+      const inside = L.inside.map(squash), whole = L.whole.map(squash), allow = L.allow.map(squash);
+      for (const w of words) {
+        if (w.includes('*')) { const re = new RegExp('^' + w.replace(/\*+/g, '[a-z]{0,3}') + '$'); if (inside.some(r => re.test(r) || re.test(r + 'ing') || re.test(r + 'er'))) return true; }
+        const z = squash(w.replace(/\*/g, ''));
+        if (allow.includes(z)) continue;
+        if (inside.some(r => z.includes(r)) || whole.includes(z)) return true;
+      }
+      if (L.phrases.some(ph => plain.includes(' ' + squash(ph) + ' '))) return true;
+      if (L.aimed.length) {
+        const A = L.aimed.map(squash).join('|'), Y = L.you.join('|'), K = L.link.join('|');
+        if (new RegExp(` (${Y})( (${K}))* (${A})(s|ic|er)? | (${A}) (${Y}) `).test(plain)) return true;
+      }
     }
-    const plain = words.map(w => squash(w.replace(/\*/g, ''))).join(' ');
-    const aimed = new RegExp('\\b(you|u|ya|ur|youre|your|yu)\\b( (are|r|re|is|so|such|very|a|an|the|big|bloody|fucking))* (' + mild.join('|') + ')(s|ic|er)?\\b|\\b(' + mild.join('|') + ') (you|u|ya)\\b');
-    return aimed.test(plain);
+    return false;
   }
   function blockReason(t) {
     const x = t.toLowerCase();
@@ -855,7 +873,7 @@
 
   /* ---------------- product meta and tips ---------------- */
   const PRODUCTS = {
-    client: { label: 'Tenmina app', start: 'c-home', w: 390, h: 844, tip: 'Try: open <b>Build at Kasoa</b>, then the roof payment. Press and hold <b>Hold to approve</b> for about 1.5 seconds. Also try <b>Set aside</b> then <b>New commitment</b>, <b>Statements</b>, and the <b>Errands</b> tab: open the birth certificate errand and chat with Yaw. Try sending a phone number, "MoMo me the fee" or a rude word.' },
+    client: { label: 'Tenmina app', start: 'c-home', w: 390, h: 844, tip: 'Try: open <b>Build at Kasoa</b>, then the roof payment. Press and hold <b>Hold to approve</b> for about 1.5 seconds. Also try <b>Set aside</b> then <b>New commitment</b>, <b>Statements</b>, and the <b>Errands</b> tab: open the birth certificate errand and chat with Yaw. Try sending a phone number, "MoMo me the fee" or a rude word in English or Twi.' },
     field: { label: 'Tenmina Field', start: 'f-jobs', w: 390, h: 844, tip: 'Try: start the roof job, check in, untick a checklist item, take a photo and watch it seal, then sync the queue. Open <b>Errand · Lands Commission</b> to see the task chat as the agent sees it.' },
     portal: { label: 'Client portal', start: 'p-home', w: 1280, h: 800, tip: 'Try: <b>Review and approve</b>. On a laptop there is no Face ID, so the hold is followed by a code sent by text message. The portal has the same sections as the app; this prototype shows Money.' },
     office: { label: 'Back office', start: 'o-approvals', w: 1280, h: 800, tip: 'Try: approve the roof release, then mark the school fees as reviewed. You cannot then approve what you reviewed. Other menu items are not in this prototype.' },
