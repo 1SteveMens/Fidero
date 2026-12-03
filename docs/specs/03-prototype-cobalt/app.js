@@ -23,6 +23,8 @@
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/>', out: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
     copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>', key: '<circle cx="8" cy="14" r="4"/><path d="m11 11 9-9M17 5l2 2M15 7l2 2"/>',
+    down: '<path d="M12 5v14M6 13l6 6 6-6"/>', swap: '<path d="M7 4v14M3 14l4 4 4-4M17 20V6M13 10l4-4 4 4"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    cake: '<path d="M4 21h16v-8H4ZM4 16c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5M12 13V9M12 6.5V6"/>', bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7Z"/>', tool: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4Z"/>', list: '<path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>',
     car: '<path d="M5 16h14M6 16l1.5-5h9L18 16M7 16v3M17 16v3"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/>', circle: '<circle cx="12" cy="12" r="8"/>',
   };
   const ic = (n, s, w) => svg(P[n], s, w);
@@ -38,7 +40,8 @@
     product: 'client',
     stacks: { client: ['c-home'], field: ['f-jobs'], portal: ['p-home'], office: ['o-approvals'] },
     homeTab: 'commit', roofApproved: false, portalApproved: false,
-    setAside: 1000, payIn: '2,000',
+    setAside: 1000, payIn: '2,000', free: 3150, setAsideTo: 'kasoa', potSel: null, stmtF: 'all', stmtQ: '', txnSel: null, errSel: 'birth', flags: {},
+    pots: [{ id: 'kasoa', name: 'Build at Kasoa', go: 'c-build', ring: .6, amt: 9500, target: 0 }, { id: 'aburi', name: 'Plot at Aburi', go: 'c-check', ring: .5, sub: 'Land check · 2 of 4 steps', amt: 3000 }, { id: 'school', name: "Esi's school fees", go: 'c-receipt', ring: .33, sub: 'Paid to Ridge School · term 1', amt: 2750 }],
     checks: [true, true, true], result: 'pass', photos: 4, queue: 4, checkedIn: false,
     office: { sel: 'R-2412', tab: 'me', done: {} },
   });
@@ -48,13 +51,13 @@
   const backBtn = (label = 'Back') => `<button class="circle-btn" data-back aria-label="${label}">${ic('back', 18, 2.2)}</button>`;
   const topBar = (title, sub, right = '') => `<div class="row" style="align-items:center">${backBtn()}<div style="flex:1;min-width:0"><h1 class="h2" style="font-size:19px">${title}</h1>${sub ? `<div class="small mut">${sub}</div>` : ''}</div>${right}</div>`;
   const phone = ({ body, foot = '', tab = null, flush = false, extra = '' }) => `<div class="app" id="app"><div class="scroll${flush ? ' flush' : ''}">${body}</div>${foot ? `<div class="foot">${foot}</div>` : ''}${tab ? tabbar(tab) : ''}${extra}</div>`;
-  const CLIENT_TABS = [['c-home', 'money', 'Money'], ['c-property', 'home', 'Property'], ['c-family', 'heart', 'Family'], ['c-you', 'user', 'You']];
+  const CLIENT_TABS = [['c-home', 'money', 'Money'], ['c-property', 'home', 'Property'], ['c-family', 'heart', 'Family'], ['c-errands', 'list', 'Errands'], ['c-you', 'user', 'You']];
   const FIELD_TABS = [['f-jobs', 'bag', 'Jobs'], ['f-queue', 'queue', 'Queue'], ['f-pay', 'money', 'Pay'], ['f-account', 'user', 'Account']];
   function tabbar(active) {
     const tabs = active.startsWith('f-') ? FIELD_TABS : CLIENT_TABS;
     return `<nav class="tabbar" aria-label="Main">${tabs.map(([id, i, l]) => `<button data-tab="${id}"${id === active ? ' aria-current="page"' : ''}>${ic(i, 22, id === active ? 2.1 : 1.9)}${l}</button>`).join('')}</nav>`;
   }
-  const holdBlock = (done, foot = 'Then Face ID') => `<button class="hold" data-hold data-done="${done}" aria-label="Hold to approve, then Face ID"><span class="fill" aria-hidden="true"></span><span class="lbl">${ic('face', 20)}Hold to approve</span></button><div class="hint">${foot} · <button class="link" data-act="code" data-done="${done}">Use a code instead</button></div>`;
+  const holdBlock = (done, o = {}) => { if (typeof o === 'string') o = { foot: o }; const foot = o.foot || 'Then Face ID', label = o.label || 'Hold to approve'; return `<button class="hold" data-hold data-done="${done}"${o.msg ? ` data-msg="${esc(o.msg)}"` : ''}${o.flag ? ` data-flag="${o.flag}"` : ''} aria-label="${label}, then Face ID"><span class="fill" aria-hidden="true"></span><span class="lbl">${ic('face', 20)}${label}</span></button><div class="hint">${foot} · <button class="link" data-act="code" data-done="${done}">Use a code instead</button></div>`; };
   const item = ({ go, icon = '', t, s = '', right = '', chev = false, tag = 'button' }) => `<li><${tag} class="item"${go ? ` data-go="${go}"` : ''}>${icon}<span class="grow"><span class="t">${t}</span>${s ? `<span class="s">${s}</span>` : ''}</span>${right}${chev ? `<span class="mut">${ic('chev', 16, 2.4)}</span>` : ''}</${tag}></li>`;
   const icoBox = (n, cls = '') => `<span class="ico ${cls}">${ic(n, 20, 1.9)}</span>`;
   const stepsBar = (steps) => `<div class="steps">${steps.map(([label, state]) => `<span><i class="${state}"></i>${state === 'on' ? `<b>${label}</b>` : state === 'done' ? `<b class="okt">${tick(11)}${label}</b>` : `<em>${label}</em>`}</span>`).join('')}</div>`;
@@ -64,28 +67,52 @@
   const S = {};
   const def = (id, meta, render, after) => { S[id] = Object.assign({ id, render, after }, meta); };
 
+  const fmt = (n, cents = false) => '$' + Math.abs(n).toLocaleString('en-US', cents ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : {});
+  const potById = id => st.pots.find(p => p.id === id);
+  const freeNow = () => st.free - st.pots.reduce((a, p) => a + (p.pending || 0), 0);
+  const asideNow = () => st.pots.reduce((a, p) => a + p.amt, 0);
+  const pendChip = p => p.pending ? `<span class="chip soft" style="margin-top:3px;height:22px;font-size:11.5px">${fmt(p.pending)} pending at GCB Bank</span>` : '';
+  function potRow(p) {
+    let sub, ringP = p.ring || 0;
+    if (p.id === 'kasoa') sub = st.roofApproved ? '<span class="chip cob" style="margin-top:3px;height:22px;font-size:11.5px">Roof payment with Tenmina staff</span>' : '<span class="chip gold" style="margin-top:3px;height:22px;font-size:11.5px">Roof payment needs you</span>';
+    else if (p.own) { ringP = p.target ? Math.min(1, p.amt / p.target) : 0; sub = p.target ? `${fmt(p.amt)} of ${fmt(p.target)}${p.by ? ' · by ' + esc(p.by) : ''}` : esc(p.purpose) + ' · made by you'; }
+    else sub = p.sub;
+    if (p.pending) sub = pendChip(p);
+    return `<li><button class="item" data-act="pot" data-v="${p.id}">${ring(ringP, esc(p.name))}<span class="grow"><span class="t">${esc(p.name)}</span><span class="s">${sub}</span></span><span class="b num">${fmt(p.amt)}</span></button></li>`;
+  }
+  const TX = [
+    { id: 't9', d: 'Monday 1 December', t: '09:12', n: 'Ghana Water Ltd', s: 'Bills at home · Auntie Efua', a: -10, k: 'out', ini: 'GW', ghs: 'GH₵ 150', from: 'Free balance', acct: 'GCB · ••• 1190', ref: 'GCB-TRX-88702', proof: 'Water bill, sealed 29 Nov' },
+    { id: 't8', d: 'Friday 28 November', t: '14:05', n: 'Kwame Builders Ltd', s: 'Walls · Build at Kasoa', a: -3980, k: 'out', ini: 'KB', ghs: 'GH₵ 59,700', from: 'Build at Kasoa', acct: 'Ecobank · ••• 4410', ref: 'GCB-TRX-88514', proof: 'Walls inspected · 6 sealed photos', proofGo: 'c-proof' },
+    { id: 't7', d: 'Friday 28 November', t: '11:30', n: 'Akosua Darko', s: 'Care visit · Auntie Efua', a: -27, k: 'out', ini: 'AD', ghs: 'GH₵ 400', from: 'Free balance', acct: 'MTN MoMo · ••• 318 · ID checked', ref: 'GCB-TRX-88498', proof: 'Visit report · 3 sealed photos', proofGo: 'c-care' },
+    { id: 't6', d: 'Wednesday 26 November', t: '16:40', n: 'Set aside for Build at Kasoa', s: 'From your free balance', a: 4000, k: 'move', ref: 'GCB-MOV-30211' },
+    { id: 't5', d: 'Wednesday 26 November', t: '08:02', n: 'Pay in from Barclays UK', s: 'Reference TNM-4821', a: 5000, k: 'in', ref: 'GCB-TRX-88401' },
+    { id: 't4', d: 'Friday 14 November', t: '10:15', n: 'Ridge School', s: "Term 1 · Esi's school fees", a: -1375, k: 'out', ini: 'RS', ghs: 'GH₵ 20,625', from: "Esi's school fees", acct: 'Stanbic · ••• 0921', ref: 'GCB-TRX-88213', proof: "School's receipt, sealed", proofGo: 'c-receipt' },
+    { id: 't3', d: 'Monday 10 November', t: '15:20', n: 'ECG prepaid', s: 'Bills at home · Auntie Efua', a: -60, k: 'out', ini: 'EC', ghs: 'GH₵ 900', from: 'Free balance', acct: 'Meter ••• 4471', ref: 'GCB-TRX-88155', proof: 'Token receipt, sealed' },
+    { id: 't2', d: 'Monday 3 November', t: '07:55', n: 'Pay in from Barclays UK', s: 'Reference TNM-4821', a: 8000, k: 'in', ref: 'GCB-TRX-87920' },
+  ];
+  const txAvatar = (x, z = 42) => { const sz = `width:${z}px;height:${z}px;border-radius:${z / 2}px;`; return x.k === 'in' ? `<span class="ico round cob" style="${sz}color:var(--a-cob-t)">${ic('down', z * .43, 2.2)}</span>` : x.k === 'move' ? `<span class="ico round" style="${sz}">${ic('swap', z * .43, 2)}</span>` : `<span class="ico round" style="${sz}font-size:${Math.round(z * .31)}px;font-weight:800">${x.ini}</span>`; };
+  const txAmt = x => x.k === 'in' ? `<b class="num" style="color:var(--a-cob-t)">+${fmt(x.a, true)}</b>` : x.k === 'move' ? `<b class="num mut">${fmt(x.a, true)}</b>` : `<b class="num">−${fmt(x.a, true)}</b>`;
+  const txRow = x => `<li data-k="${x.k}" data-q="${esc((x.n + ' ' + x.s).toLowerCase())}"><button class="item" data-act="txn" data-v="${x.id}">${txAvatar(x)}<span class="grow"><span class="t" style="font-size:14.5px">${esc(x.n)}</span><span class="s">${esc(x.s)}</span></span><span style="text-align:right">${txAmt(x)}<span class="s">${x.ghs || (x.k === 'move' ? 'Moved' : x.t)}</span></span></button></li>`;
+  const pendingTx = () => {
+    const out = [];
+    if (st.roofApproved) out.push({ id: 'pr', n: 'Kwame Builders Ltd', s: 'Roof · waiting for Tenmina staff', a: -1240, k: 'out', ini: 'KB', ghs: 'GH₵ 18,600', pend: true, from: 'Build at Kasoa', acct: 'Ecobank · ••• 4410', proof: 'Roof inspected · 4 sealed photos', proofGo: 'c-proof' });
+    st.pots.filter(p => p.pending).forEach(p => out.push({ id: 'pm-' + p.id, n: 'Set aside for ' + p.name, s: 'Waiting for GCB Bank to confirm', a: p.pending, k: 'move', pend: true }));
+    return out;
+  };
+
   def('c-home', { product: 'client', group: 'Money', name: 'Home' }, () => {
     const commit = st.homeTab === 'commit';
-    const roofChip = st.roofApproved ? '<span class="chip cob" style="margin-top:3px;height:22px;font-size:11.5px">Roof payment with Tenmina staff</span>' : '<span class="chip gold" style="margin-top:3px;height:22px;font-size:11.5px">Roof payment needs you</span>';
-    const commitments = `<ul class="list">
-      ${item({ go: 'c-build', icon: ring(.6, '60 percent released'), t: 'Build at Kasoa', s: roofChip, right: '<span class="b num">$9,500</span>' })}
-      ${item({ go: 'c-check', icon: ring(.5, 'Land check half done'), t: 'Plot at Aburi', s: 'Land check · 2 of 4 steps', right: '<span class="b num">$3,000</span>' })}
-      ${item({ go: 'c-receipt', icon: ring(.33, 'One term of three paid'), t: "Esi's school fees", s: 'Paid to Ridge School · term 1', right: '<span class="b num">$2,750</span>' })}</ul>`;
-    const activity = `<ul class="list">
-      ${st.roofApproved ? item({ go: 'c-approved', icon: icoBox('clock', 'cob'), t: 'Roof payment approved by you', s: 'With Tenmina staff · today', right: '<span class="b num mut">$1,240</span>' }) : ''}
-      ${item({ go: 'c-build', icon: icoBox('home'), t: 'Paid to Kwame Builders Ltd', s: 'Walls · 28 Nov', right: '<span class="b num">−$3,980</span>' })}
-      ${item({ go: 'c-statement', icon: icoBox('plus', 'lime'), t: 'Pay in from Barclays UK', s: '26 Nov', right: '<span class="b num">+$5,000</span>' })}
-      ${item({ go: 'c-receipt', icon: icoBox('doc'), t: 'Paid to Ridge School', s: 'Term 1 · 14 Nov', right: '<span class="b num">−$1,375</span>' })}
-      ${item({ go: 'c-check', icon: icoBox('pin'), t: 'Land check fee', s: 'Plot at Aburi · 25 Nov', right: '<span class="b num">−$180</span>' })}</ul>`;
+    const commitments = `<ul class="list">${st.pots.map(potRow).join('')}</ul><button class="link small" data-go="c-newpot" style="margin-top:10px;display:inline-flex;align-items:center;gap:6px">${ic('plus', 14, 2.4)}New commitment</button>`;
+    const activity = `<ul class="list">${pendingTx().concat(TX.slice(0, 5)).map(txRow).join('')}</ul><button class="link small" data-go="c-statement" style="margin-top:10px">See the full statement</button>`;
     return phone({ tab: 'c-home', body: `
       <div class="between"><div><div class="small mut">Welcome back</div><h1 class="h1" style="font-size:24px">Ama Owusu</h1></div>
-        <button class="circle-btn" data-go="c-notifs" aria-label="Notifications, 1 needs you">${ic('bell', 19, 1.9)}${st.roofApproved ? '' : '<span class="dot"></span>'}</button></div>
+        <button class="circle-btn" data-go="c-notifs" aria-label="Notifications${st.roofApproved ? '' : ', 1 needs you'}">${ic('bell', 19, 1.9)}${st.roofApproved ? '' : '<span class="dot"></span>'}</button></div>
       <section class="acard" aria-label="Your Tenmina account" style="margin-top:18px;height:210px">
         <div class="between"><span style="font-size:17px;font-weight:800;letter-spacing:-.3px">tenmina</span><span class="chip lime" style="font-size:11.5px">${ic('shield', 12, 2.2)}Held at GCB Bank</span></div>
         <div style="margin-top:16px"><div class="small" style="opacity:.8">Balance</div><div class="num" style="font-size:38px;font-weight:800;letter-spacing:-1.2px;line-height:1.1">$18,400.00</div></div>
-        <div style="margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><div class="xs" style="opacity:.75">Free to use</div><div class="num b" style="font-size:16px">$3,150.00</div></div><div><div class="xs" style="opacity:.75">Set aside</div><div class="num b" style="font-size:16px">$15,250.00</div></div></div>
+        <div style="margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><div class="xs" style="opacity:.75">Free to use</div><div class="num b" style="font-size:16px">${fmt(freeNow(), true)}</div></div><div><div class="xs" style="opacity:.75">Set aside</div><div class="num b" style="font-size:16px">${fmt(asideNow(), true)}</div></div></div>
       </section>
-      <div class="row" style="gap:8px;margin-top:14px"><button class="pill lime" style="flex:1" data-go="c-payin">${ic('plus', 16, 2.4)}Pay in</button><button class="pill" style="flex:1" data-go="c-setaside">Set aside</button><button class="pill" style="flex:1" data-go="c-statement">Statement</button></div>
+      <div class="row" style="gap:8px;margin-top:14px"><button class="pill lime" style="flex:1" data-go="c-payin">${ic('plus', 16, 2.4)}Pay in</button><button class="pill" style="flex:1" data-act="setAsideFor" data-v="">Set aside</button><button class="pill" style="flex:1" data-go="c-statement">Statement</button></div>
       <div class="seg" role="tablist" aria-label="Show" style="margin-top:18px"><button role="tab" data-act="homeTab" data-v="commit" aria-selected="${commit}">Commitments</button><button role="tab" data-act="homeTab" data-v="activity" aria-selected="${!commit}">Activity</button></div>
       <div style="margin-top:4px">${commit ? commitments : activity}</div>` });
   });
@@ -123,35 +150,98 @@
     <div class="panel fill" style="margin-top:14px"><span class="small" style="line-height:1.45">Always add your reference, so GCB Bank knows the money is yours. The bank holds it under a three-party agreement; Tenmina can never take it out.</span></div>`,
     foot: '<button class="btn" data-act="sentPayIn">I have sent it</button><div class="hint">We tell you when GCB Bank receives it.</div>' }));
 
-  def('c-setaside', { product: 'client', group: 'Money', name: 'Set aside' }, () => phone({ body: `
-    ${topBar('Set aside', 'Move free money into a commitment')}
+  def('c-setaside', { product: 'client', group: 'Money', name: 'Set aside' }, () => {
+    const to = potById(st.setAsideTo) || st.pots[0];
+    return phone({ body: `
+    ${topBar('Set aside', 'Keep money apart for one thing')}
     <div class="label">For</div>
-    <div class="seg cob" role="radiogroup" aria-label="Commitment" style="grid-auto-flow:row;grid-auto-rows:46px;gap:4px">
-      <button role="radio" aria-checked="true" style="height:46px;text-align:left;padding:0 14px">Build at Kasoa</button>
-      <button role="radio" aria-checked="false" data-act="radio" style="height:46px;text-align:left;padding:0 14px">Plot at Aburi</button>
-      <button role="radio" aria-checked="false" data-act="radio" style="height:46px;text-align:left;padding:0 14px">Esi's school fees</button>
+    <div role="radiogroup" aria-label="Commitment" style="display:flex;flex-direction:column;gap:6px">
+      ${st.pots.map(p => `<button role="radio" data-act="pickPot" data-v="${p.id}" aria-checked="${p.id === to.id}" class="row" style="height:52px;padding:0 14px;border-radius:14px;gap:10px;${p.id === to.id ? 'background:var(--a-cob);color:#FFFFFF' : 'background:var(--a-surf)'}"><span class="b" style="flex:1;text-align:left">${esc(p.name)}</span><span class="small num" style="opacity:.8">${fmt(p.amt)} now</span></button>`).join('')}
+      <button data-go="c-newpot" class="row" style="height:52px;padding:0 14px;border-radius:14px;gap:10px;border:1.5px dashed #C9CAD6">${ic('plus', 16, 2.4)}<span class="b">New commitment</span></button>
     </div>
     <label class="field" for="sa-amt"><span>Amount in US dollars</span><input id="sa-amt" class="input num" inputmode="decimal" value="${st.setAside}"></label>
-    <div class="between" style="margin-top:12px"><span class="mut">Free to use after this</span><b class="num" id="sa-left">$${(3150 - st.setAside).toLocaleString('en-US')}.00</b></div>
-    <div class="small mut" style="margin-top:12px;line-height:1.45">Set-aside money stays in your account at GCB Bank. It can only be paid out for this commitment, against proof, after you and two Tenmina staff approve.</div>`,
-    foot: `<button class="btn" id="sa-go" data-act="setAside">Set aside $${st.setAside.toLocaleString('en-US')}</button>` }), root => {
-    const i = root.querySelector('#sa-amt'), left = root.querySelector('#sa-left'), go = root.querySelector('#sa-go');
-    root.querySelectorAll('[role=radio]').forEach(b => b.addEventListener('click', () => root.querySelectorAll('[role=radio]').forEach(x => x.setAttribute('aria-checked', String(x === b)))));
-    i.addEventListener('input', () => {
+    <div class="between" style="margin-top:12px"><span class="mut">Free to use after this</span><b class="num" id="sa-left"></b></div>
+    <div class="small mut" style="margin-top:12px;line-height:1.45">The money stays in your account at GCB Bank. It can only be paid to ${to.own ? 'payees you add to this commitment' : 'this commitment\'s payee'}, against proof, after you and two Tenmina staff approve. It counts once the bank confirms the move.</div>`,
+    foot: holdBlock('setaside', { label: 'Hold to set aside' }) });
+  }, root => {
+    const i = root.querySelector('#sa-amt'), left = root.querySelector('#sa-left'), h = root.querySelector('[data-hold]');
+    const to = potById(st.setAsideTo) || st.pots[0];
+    const upd = () => {
       const v = Math.max(0, Math.round(Number(i.value.replace(/[^0-9.]/g, '')) || 0)); st.setAside = v;
-      const ok = v > 0 && v <= 3150; left.textContent = ok ? '$' + (3150 - v).toLocaleString('en-US') + '.00' : 'More than you have free';
-      left.style.color = ok ? '' : 'var(--a-red)'; go.disabled = !ok; go.textContent = 'Set aside $' + v.toLocaleString('en-US');
-    });
+      const room = to.target ? to.target - to.amt - (to.pending || 0) : Infinity;
+      const ok = v > 0 && v <= freeNow() && v <= room;
+      left.textContent = v > freeNow() ? 'More than you have free' : v > room ? 'More than the target needs' : fmt(freeNow() - v, true);
+      left.style.color = ok ? '' : 'var(--a-red)'; h.disabled = !ok; h.querySelector('.lbl').lastChild.textContent = 'Hold to set aside ' + fmt(v);
+    };
+    i.addEventListener('input', upd); upd();
+  });
+
+  def('c-newpot', { product: 'client', group: 'Money', name: 'New commitment' }, () => phone({ body: `
+    ${topBar('New commitment', 'Money you keep apart for one thing')}
+    <label class="field" for="np-name" style="margin-top:18px"><span>Name it</span><input id="np-name" class="input" placeholder="For example, Mum's bills" maxlength="32"></label>
+    <div class="label">What is it for?</div>
+    <div role="radiogroup" aria-label="Purpose" style="display:flex;flex-wrap:wrap;gap:6px">${['Household bills', 'School fees', 'Medical', 'Event', 'Building', 'Emergencies', 'Something else'].map((l, i) => `<button role="radio" class="chip ${i === 0 ? 'cob' : 'soft'}" style="height:36px;padding:0 14px;font-size:13.5px" aria-checked="${i === 0}" data-purpose="${l}">${l}</button>`).join('')}</div>
+    <div class="row" style="gap:10px"><label class="field" for="np-target" style="flex:1"><span>Target <span class="mut">· optional</span></span><input id="np-target" class="input num" inputmode="decimal" placeholder="$"></label><label class="field" for="np-by" style="flex:1"><span>By <span class="mut">· optional</span></span><input id="np-by" class="input" placeholder="March 2027"></label></div>
+    <div class="panel fill" style="margin-top:16px"><div class="row" style="align-items:flex-start">${icoBox('shieldTick')}<span class="small" style="line-height:1.45"><b>Who can be paid.</b> Add payees when you know them: a school, a hospital, a utility, a supplier. We check each one first: its registration and a bank account in its name. Nothing is ever paid as cash to a person.</span></div></div>`,
+    foot: '<button class="btn" data-act="createPot" disabled>Create</button><div class="hint">Nothing moves yet. You set money aside next.</div>' }), root => {
+    const n = root.querySelector('#np-name'), b = root.querySelector('[data-act=createPot]');
+    n.addEventListener('input', () => { b.disabled = !n.value.trim(); });
+    root.querySelectorAll('[data-purpose]').forEach(c => c.addEventListener('click', () => root.querySelectorAll('[data-purpose]').forEach(x => { const on = x === c; x.setAttribute('aria-checked', String(on)); x.className = 'chip ' + (on ? 'cob' : 'soft'); })));
+  });
+
+  def('c-pot', { product: 'client', group: 'Money', name: 'Your own commitment' }, () => {
+    const p = potById(st.potSel) || st.pots.find(x => x.own) || { name: "Mum's bills", purpose: 'Household bills', amt: 0, payees: [], own: true, id: 'none' };
+    const prog = p.target ? Math.min(1, p.amt / p.target) : 0;
+    return phone({ body: `${topBar(esc(p.name), esc(p.purpose) + ' · made by you')}
+      <div class="panel" style="margin-top:16px;display:flex;align-items:center;gap:14px">${ring(prog, 'progress', 56)}<div style="flex:1"><div class="xs mut b">Set aside</div><div class="amount" style="font-size:30px">${fmt(p.amt, true)}</div><div class="small mut">${p.target ? 'of ' + fmt(p.target) + (p.by ? ' by ' + esc(p.by) : '') : 'No target'}</div>${pendChip(p)}</div></div>
+      <div class="row" style="gap:8px;margin-top:12px"><button class="pill lime" style="flex:1" data-act="setAsideFor" data-v="${p.id}">${ic('plus', 16, 2.4)}Set aside</button><button class="pill" style="flex:1" data-act="toast" data-v="Moving money back to your free balance needs your Face ID. Nobody is paid, so no staff approve it.">Move back</button></div>
+      <div class="label">Who can be paid</div>
+      ${p.payees.length ? `<ul class="list">${p.payees.map(x => item({ tag: 'div', icon: `<span class="ico round" style="font-size:13px;font-weight:800">${x.ini}</span>`, t: esc(x.name), s: esc(x.sub), right: `<span class="chip ok">${tick(11)}Verified</span>` })).join('')}</ul>` : '<div class="panel fill small" style="line-height:1.45">No payees yet. Nothing can be paid from here until you add one.</div>'}
+      <button class="pill" style="width:100%;margin-top:10px" data-go="c-addpayee">${ic('plus', 16, 2.4)}Add a payee</button>
+      <div class="small mut" style="margin-top:14px;line-height:1.45">Every payment: you approve, then two Tenmina staff. GCB Bank pays the payee directly. A payee, once added, stays locked to this commitment.</div>` });
+  });
+
+  const DIRECTORY = [['EC', 'ECG prepaid', 'Electricity · meter number needed'], ['GW', 'Ghana Water Ltd', 'Water · account number needed'], ['KB', 'Korle Bu Teaching Hospital', 'Hospital · Accra'], ['RS', 'Ridge School', 'School · Accra'], ['NM', 'Nyaho Medical Centre', 'Hospital · Accra'], ['MP', 'Mensah Plumbing', 'Supplier · Dansoman']];
+  def('c-addpayee', { product: 'client', group: 'Money', name: 'Add a payee' }, () => phone({ body: `
+    ${topBar('Add a payee', 'Already checked by Tenmina')}
+    <div style="position:relative;margin-top:16px"><span class="mut" style="position:absolute;left:14px;top:15px">${ic('search', 18)}</span><input id="ap-q" class="input" placeholder="Search schools, hospitals, utilities" style="padding-left:42px" aria-label="Search payees"></div>
+    <ul class="list" id="ap-list" style="margin-top:6px">${DIRECTORY.map(([i, n, s]) => `<li data-q="${n.toLowerCase()} ${s.toLowerCase()}"><button class="item" data-act="addPayee" data-v="${n}">${`<span class="ico round" style="font-size:13px;font-weight:800">${i}</span>`}<span class="grow"><span class="t">${n}</span><span class="s">${s}</span></span><span class="chip ok">${tick(11)}Verified</span></button></li>`).join('')}</ul>
+    <button class="panel fill" data-act="toast" data-v="We check their registration and a bank account in their name first, usually within [TO VERIFY] working days. You can pay them once they pass." style="display:flex;gap:12px;width:100%;text-align:left;margin-top:12px">${icoBox('plus')}<span><b style="display:block">Someone not on the list</b><span class="small mut">We check them before anything can be paid</span></span></button>` }), root => {
+    const q = root.querySelector('#ap-q'); q.addEventListener('input', () => { const v = q.value.toLowerCase(); root.querySelectorAll('#ap-list li').forEach(li => { li.hidden = !li.dataset.q.includes(v); }); });
   });
 
   def('c-statement', { product: 'client', group: 'Money', name: 'Statement' }, () => {
-    const rows = [['28 Nov', 'Paid to Kwame Builders Ltd', 'Walls · Build at Kasoa', '−3,980.00', '18,400.00'], ['26 Nov', 'Pay in from Barclays UK', 'Reference TNM-4821', '+5,000.00', '22,380.00'], ['25 Nov', 'Land check fee', 'Plot at Aburi', '−180.00', '17,380.00'], ['14 Nov', 'Paid to Ridge School', "Esi's school fees · term 1", '−1,375.00', '17,560.00'], ['3 Nov', 'Pay in from Barclays UK', 'Reference TNM-4821', '+8,000.00', '18,935.00']];
-    return phone({ body: `${topBar('Statement', 'From GCB Bank · US dollar account')}
-      <div class="row" style="gap:6px;margin-top:16px"><span class="chip cob">November 2026</span><span class="chip soft">October</span><span class="chip soft">September</span></div>
-      <div class="between" style="margin-top:14px"><span class="mut">Opening balance</span><b class="num">$10,935.00</b></div>
-      <ul class="list" style="margin-top:6px;border-top:1px solid var(--a-line)">${rows.map(r => `<li><div class="item"><span class="xs mut num" style="width:44px;flex:none">${r[0]}</span><span class="grow"><span class="t" style="font-size:14px">${r[1]}</span><span class="s">${r[2]}</span></span><span style="text-align:right"><b class="num">${r[3]}</b><span class="s num">${r[4]}</span></span></div></li>`).join('')}</ul>
-      <div class="between" style="margin-top:6px"><span class="mut">Closing balance</span><b class="num">$18,400.00</b></div>
-      <div class="small mut" style="margin-top:14px">The bank issues this statement. Tenmina shows it to you.</div>` });
+    const pend = pendingTx();
+    const days = []; TX.forEach(x => { let g = days.find(d => d.d === x.d); if (!g) days.push(g = { d: x.d, list: [] }); g.list.push(x); });
+    const day = (h, list) => `<section class="tx-day"><h2 class="label" style="margin:18px 0 2px">${h}</h2><ul class="list">${list.map(txRow).join('')}</ul></section>`;
+    return phone({ body: `${topBar('Statement', 'GCB Bank · US dollar account')}
+      <div class="between" style="margin-top:14px"><span class="mut">Held at GCB Bank</span><b class="num" style="font-size:18px">$18,400.00</b></div>
+      <div style="position:relative;margin-top:12px"><span class="mut" style="position:absolute;left:14px;top:14px">${ic('search', 18)}</span><input id="tx-q" class="input" placeholder="Search payments" value="${esc(st.stmtQ)}" style="padding-left:42px;height:46px;background:var(--a-surf);border-color:transparent" aria-label="Search payments"></div>
+      <div class="row" role="radiogroup" aria-label="Show" style="gap:6px;margin-top:10px;overflow-x:auto">${[['all', 'All'], ['in', 'Money in'], ['out', 'Money out'], ['move', 'Set aside']].map(([k, l]) => `<button role="radio" class="chip ${st.stmtF === k ? 'cob' : 'soft'}" style="height:32px;padding:0 12px;font-size:13px" aria-checked="${st.stmtF === k}" data-act="stmtF" data-v="${k}">${l}</button>`).join('')}</div>
+      ${pend.length ? day('Pending', pend) : ''}${days.map(g => day(g.d, g.list)).join('')}
+      <div class="panel fill small mut" id="tx-none" hidden style="margin-top:16px;text-align:center">No payments match.</div>
+      <button class="pill" style="width:100%;margin-top:18px" data-act="toast" data-v="In the app this opens GCB Bank's monthly statement as a PDF.">${ic('doc', 16)}Monthly statements from GCB Bank</button>
+      <div class="small mut" style="margin-top:12px;line-height:1.45">Only payments GCB Bank has confirmed are listed, plus pending ones marked as such. Tenmina's fees are paid by card and are not taken from this account.</div>` });
+  }, root => {
+    const q = root.querySelector('#tx-q');
+    const apply = () => { const v = st.stmtQ.toLowerCase(); let any = false; root.querySelectorAll('.tx-day').forEach(sec => { let n = 0; sec.querySelectorAll('li').forEach(li => { const ok = (st.stmtF === 'all' || li.dataset.k === st.stmtF) && li.dataset.q.includes(v); li.hidden = !ok; if (ok) n++; }); sec.hidden = !n; if (n) any = true; }); root.querySelector('#tx-none').hidden = any; };
+    q.addEventListener('input', () => { st.stmtQ = q.value; apply(); }); apply();
+  });
+
+  def('c-txn', { product: 'client', group: 'Money', name: 'Payment details' }, () => {
+    const x = pendingTx().concat(TX).find(t => t.id === st.txnSel) || TX[1];
+    const pot = x.k === 'move' ? x.n.replace('Set aside for ', '') : '';
+    const rows = x.k === 'in' ? `<dt>From</dt><dd>Barclays · ••• 2231 · in your name</dd><dt>Your reference</dt><dd class="num">TNM-4821</dd><dt>Received by</dt><dd>GCB Bank · into your free balance</dd>`
+      : x.k === 'move' ? `<dt>From</dt><dd>Your free balance</dd><dt>To</dt><dd>${esc(pot)}</dd><dt>Approved by</dt><dd>You, with Face ID</dd><dt>Staff approval</dt><dd>Not needed · nobody is paid</dd>`
+      : `<dt>From</dt><dd>${esc(x.from)}</dd><dt>To</dt><dd>${esc(x.n)}<br><span class="small mut">${esc(x.acct)}</span></dd><dt>Payee received</dt><dd class="num">${x.ghs}</dd><dt>Approved by</dt><dd>${x.pend ? 'You · now with Tenmina staff' : 'You, Abena Asante, Yaw Darko'}</dd><dt>Proof</dt><dd>${x.proofGo ? `<button class="okt" data-go="${x.proofGo}">${tick(14)}${esc(x.proof)}</button>` : `<span class="okt">${tick(14)}${esc(x.proof)}</span>`}</dd>`;
+    return phone({ body: `${topBar('Payment details')}
+      <div style="text-align:center;margin-top:20px"><div style="display:flex;justify-content:center">${txAvatar(x, 56)}</div>
+        <div class="b" style="margin-top:10px">${esc(x.n)}</div>
+        <div class="amount" style="font-size:38px;margin-top:4px;${x.k === 'in' ? 'color:var(--a-cob-t)' : ''}">${x.k === 'in' ? '+' : x.k === 'out' ? '−' : ''}${fmt(x.a, true)}</div>
+        <div class="small mut">${x.d ? x.d + ' · ' + x.t : 'Today'}</div>
+        <span class="chip ${x.pend ? 'gold' : 'ok'}" style="margin-top:10px">${x.pend ? 'Pending' : tick(11) + 'Completed'}</span></div>
+      <dl class="dl" style="margin-top:20px">${rows}${x.ref ? `<dt>Bank reference</dt><dd class="num">${x.ref}</dd>` : ''}</dl>
+      <div class="row" style="gap:8px;margin-top:18px"><button class="pill" style="flex:1" data-act="toast" data-v="In the app this shares the bank's receipt as a PDF.">${ic('doc', 16)}Receipt</button><button class="pill" style="flex:1" data-act="toast" data-v="A problem with a payment opens a case. If the money has not left, the release is frozen while we look.">${ic('help', 16)}Report a problem</button></div>` });
   });
 
   def('c-build', { product: 'client', group: 'Money', name: 'Build at Kasoa' }, () => {
@@ -216,6 +306,8 @@
     <button class="pill lime" style="width:100%;margin-top:12px;height:50px" data-go="c-order1">${ic('plus', 16, 2.4)}Order a land check</button>
     <div class="label">Checked</div>
     <ul class="list">${item({ go: 'c-report', icon: icoBox('pin'), t: 'Plot 14, Kasoa New Town', s: 'Checked 14 Mar 2026', right: '<span class="verdict green" style="height:26px;font-size:12px">' + ic('shieldTick', 13, 2.2) + 'Green</span>', chev: true })}</ul>
+    <div class="label">Managed for you</div>
+    <ul class="list">${item({ go: 'c-house', icon: icoBox('key'), t: 'House at Tema', s: 'Let · rent GH₵ 4,500 into your account', chev: true })}</ul>
     <div class="label">Building</div>
     <ul class="list">${item({ go: 'c-build', icon: ring(.6, '60 percent released'), t: 'Build at Kasoa', s: 'Stage 3 of 5 · Roof', chev: true })}</ul>` }));
 
@@ -296,6 +388,8 @@
       ${item({ go: 'c-receipt', icon: icoBox('doc'), t: 'Term 1 fees · Esi', s: 'Ridge School · paid 14 Nov', right: '<span class="chip ok">Paid</span>' })}
       ${item({ icon: icoBox('clock'), t: 'Term 2 fees · Esi', s: 'Invoice expected by 20 Dec', tag: 'div' })}
     </ul>
+    <div class="label">Bills and cover</div>
+    <ul class="list">${item({ go: 'c-bills', icon: icoBox('bolt'), t: "Bills at Auntie Efua's house", s: 'ECG and Ghana Water · monthly', right: st.flags.ecgDec ? '' : '<span class="chip gold">Needs you</span>', chev: !!st.flags.ecgDec })}${item({ go: 'c-cover', icon: icoBox('shield'), t: 'Health cover · Auntie Efua', s: 'Sample Insurer Ltd · renews 1 Mar', chev: true })}</ul>
     <div class="label">Visits</div>
     <ul class="list">${item({ go: 'c-care', icon: icoBox('heart'), t: 'Care visit · Auntie Efua', s: 'Visited 28 Nov · next 28 Dec', chev: true })}</ul>` }));
 
@@ -335,6 +429,143 @@
     <ul class="list">${item({ tag: 'div', icon: icoBox('globe'), t: 'Home country', s: 'Ghana', chev: true })}${item({ tag: 'div', icon: icoBox('money'), t: 'Show amounts in', s: 'US dollars and cedis', chev: true })}${item({ tag: 'div', icon: icoBox('bell'), t: 'Notifications', s: 'Needs you, payments, visits', chev: true })}</ul>
     <div class="label">Help</div>
     <ul class="list">${item({ tag: 'div', icon: icoBox('help'), t: 'Talk to us', s: 'Chat or call, 8:00 to 20:00 Ghana time', chev: true })}${item({ tag: 'div', icon: icoBox('shield'), t: 'How your money is kept safe', chev: true })}${item({ tag: 'div', icon: icoBox('out'), t: 'Sign out' })}</ul>` }));
+
+  /* ---- errands and more ---- */
+  const ERRANDS = [
+    { id: 'birth', n: 'Birth certificate', s: 'For a child or a relative', time: 'About 3 weeks', fee: '$45', official: 'GH₵ 250', where: 'Births and Deaths Registry', need: ['Hospital record of the birth or a weighing card', "Parents' Ghana Cards", 'A form signed by a parent'] },
+    { id: 'card', n: 'Ghana Card for a relative', s: 'Book, prepare, go with them', time: 'About 2 weeks', fee: '$35', official: 'Free for a first card', where: 'National Identification Authority', need: ['Birth certificate or passport', 'Proof of address', 'The relative attends in person'] },
+    { id: 'pass', n: 'Passport renewal help', s: 'Forms, booking, collection', time: 'About 6 weeks', fee: '$60', official: 'Set by the Passport Office', where: 'Passport Office', need: ['The old passport', 'Ghana Card', 'The applicant attends for photos'] },
+    { id: 'probate', n: 'Letters of administration', s: "A late relative's estate", time: '3 to 6 months', fee: 'From $250', official: 'Court fees', where: 'High Court probate registry', need: ['Death certificate', 'Family tree affidavit', 'A lawyer, arranged by us'] },
+    { id: 'biz', n: 'Register a business', s: 'Company or sole trader', time: 'About 2 weeks', fee: '$80', official: 'Set by the Registrar', where: 'Office of the Registrar of Companies', need: ['Ghana Cards of the owners', 'A business address', 'The business name'] },
+    { id: 'util', n: 'Connect electricity or water', s: 'For a new or empty house', time: '2 to 4 weeks', fee: '$40', official: 'Set by ECG or Ghana Water', where: 'ECG or Ghana Water', need: ['Proof you own the house', 'Site plan', 'An inspection by the utility'] },
+    { id: 'docs', n: 'Collect and send documents', s: 'Pick up, scan, courier', time: 'About 1 week', fee: '$25', official: 'Courier at cost', where: 'Anywhere in Accra or Kumasi', need: ['Who holds the documents', 'Where they go'] },
+    { id: 'watch', n: 'Check on my house or land', s: 'A visit with sealed photos', time: 'Within a week', fee: '$30 a visit', official: 'None', where: 'Your property', need: ['The address or the plot on a map', 'Anything to look at'] },
+  ];
+  const svc = (go, i, t, s, act) => `<button class="panel" ${act ? `data-act="${act}"` : `data-go="${go}"`} style="text-align:left;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:112px">${icoBox(i)}<span><span class="b" style="display:block;font-size:14px">${t}</span><span class="xs mut">${s}</span></span></button>`;
+  def('c-errands', { product: 'client', group: 'Errands and more', name: 'Errands' }, () => phone({ tab: 'c-errands', body: `
+    <h1 class="h1">Errands</h1>
+    <div class="small mut">Paperwork and tasks done at home, with proof at every step.</div>
+    <button class="panel" data-go="c-errand" style="display:block;width:100%;text-align:left;margin-top:18px">
+      <div class="between"><span class="chip cob">In progress</span><span class="mut">${ic('chev', 16, 2.4)}</span></div>
+      <div class="h2" style="margin-top:10px;font-size:19px">Birth certificate for Esi</div><div class="small mut">Births and Deaths Registry · agent Yaw Mensah</div>
+      <div style="margin-top:12px">${stepsBar([['Documents', 'done'], ['At the registry', 'on'], ['Ready', ''], ['Handed over', '']])}</div></button>
+    <button class="pill lime" style="width:100%;margin-top:12px;height:50px" data-go="c-errand-cat">${ic('plus', 16, 2.4)}Start an errand</button>
+    <div class="label">Coming up</div>
+    <ul class="list">${item({ go: 'c-event', icon: icoBox('cake'), t: "Mum's 70th thanksgiving", s: 'Event · 14 Feb 2027 · 3 vendors', right: '<span class="chip gold">Needs you</span>' })}</ul>
+    <div class="label">Everything we can do at home</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      ${svc('c-order1', 'pin', 'Check land', 'Before you buy')}${svc('c-build', 'home', 'Build in stages', 'Pay each stage on proof')}
+      ${svc('c-house', 'key', 'Manage a house', 'Rent, repairs, visits')}${svc('c-bills', 'bolt', 'Bills at home', 'Electricity, water, rates')}
+      ${svc('c-bill', 'doc', 'School and hospital', 'Paid to them directly')}${svc('c-care', 'heart', 'Care visits', 'Someone checks on them')}
+      ${svc('c-event', 'cake', 'Events', 'Funerals, weddings, birthdays')}${svc('c-cover', 'shield', 'Cover for family', 'Health and funeral cover')}
+    </div>
+    <div class="small mut" style="margin-top:14px;line-height:1.45">Every line pays only checked institutions, suppliers and professionals. Never cash to a person.</div>` }));
+
+  def('c-errand-cat', { product: 'client', group: 'Errands and more', name: 'Start an errand' }, () => phone({ body: `
+    ${topBar('Start an errand', 'Ghana · prices are samples')}
+    <div style="position:relative;margin-top:16px"><span class="mut" style="position:absolute;left:14px;top:15px">${ic('search', 18)}</span><input id="er-q" class="input" placeholder="What do you need done?" style="padding-left:42px" aria-label="Search errands"></div>
+    <ul class="list" id="er-list" style="margin-top:6px">${ERRANDS.map(e => `<li data-q="${(e.n + ' ' + e.s).toLowerCase()}"><button class="item" data-act="errand" data-v="${e.id}">${icoBox(e.id === 'watch' ? 'camera' : 'doc')}<span class="grow"><span class="t">${e.n}</span><span class="s">${e.s} · ${e.time}</span></span><span class="b num small">${e.fee}</span></button></li>`).join('')}</ul>
+    <button class="panel fill" data-act="toast" data-v="Tell us what you need. A case manager replies with the steps, the official fees and our charge before anything starts." style="display:flex;gap:12px;width:100%;text-align:left;margin-top:12px">${icoBox('help')}<span><b style="display:block">Something else</b><span class="small mut">Ask us and we quote first</span></span></button>` }), root => {
+    const q = root.querySelector('#er-q'); q.addEventListener('input', () => { const v = q.value.toLowerCase(); root.querySelectorAll('#er-list li').forEach(li => { li.hidden = !li.dataset.q.includes(v); }); });
+  });
+
+  def('c-errand-item', { product: 'client', group: 'Errands and more', name: 'Errand: what it takes' }, () => {
+    const e = ERRANDS.find(x => x.id === st.errSel) || ERRANDS[0];
+    return phone({ body: `${topBar(e.n, e.where)}
+      <div class="panel" style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><div class="xs mut b">Takes</div><div class="b">${e.time}</div></div><div><div class="xs mut b">Our charge</div><div class="b num">${e.fee}</div></div></div>
+      <div class="label">What we need from you</div>
+      <ul class="list">${e.need.map(t => `<li><div class="item" style="padding:9px 0">${icoBox('doc')}<span class="grow">${t}</span></div></li>`).join('')}</ul>
+      <div class="label">How it works</div>
+      <ul class="list">${['A checked agent does each step and checks in with a sealed photo.', 'Official fees are paid from your account straight to ' + e.where + '. Never in cash.', 'Each receipt and the finished document are added here.', "We finish only when the document is checked and handed over."].map((t, i) => `<li><div class="item" style="padding:9px 0;align-items:flex-start"><span class="ico round" style="width:26px;height:26px;font-size:12px;font-weight:800">${i + 1}</span><span class="grow small" style="font-size:14px;line-height:1.4">${t}</span></div></li>`).join('')}</ul>
+      <dl class="dl" style="margin-top:8px"><dt>Official fee</dt><dd>${e.official} · from your account</dd><dt>Our charge</dt><dd>${e.fee} · by card</dd></dl>`,
+      foot: `<button class="btn" data-act="startErrand">Start · pay ${e.fee.replace('From ', '')} by card</button>` });
+  });
+
+  def('c-errand', { product: 'client', group: 'Errands and more', name: 'Errand in progress' }, () => {
+    const s = (state, t, sub, extra = '') => `<li style="display:flex;gap:12px;padding:10px 0"><span style="width:28px;height:28px;border-radius:14px;flex:none;display:grid;place-items:center;background:${state === 'done' ? 'var(--a-lime-tr)' : state === 'on' ? 'var(--a-cob-tint)' : 'var(--a-surf)'}">${state === 'done' ? tick(14) : state === 'on' ? '<span style="width:8px;height:8px;border-radius:4px;background:var(--a-cob)"></span>' : ''}</span><span style="flex:1"><span class="b" style="display:block">${t}</span><span class="small mut">${sub}</span>${extra}</span></li>`;
+    return phone({ body: `${topBar('Birth certificate for Esi', 'Births and Deaths Registry, Accra')}
+      <div class="panel fill" style="margin-top:16px"><div class="between"><span class="b">Expected</span><span class="b">by 19 Dec</span></div><div class="small mut" style="margin-top:4px">Agent Yaw Mensah · ID checked</div></div>
+      <ul class="list" style="margin-top:10px">
+        ${s('done', 'Documents received', 'Hospital record and Ghana Cards · 24 Nov', `<div style="width:120px;margin-top:8px">${photo('', '24 Nov', 64)}</div>`)}
+        ${s('done', 'Official fee paid to the registry', 'GH₵ 250 from your account · receipt sealed 27 Nov')}
+        ${s('on', 'At the registry', 'Application lodged 2 Dec · agent checked in 09:40')}
+        ${s('', 'Certificate ready', 'We check it against the record')}
+        ${s('', 'Handed over', 'To Ama Boateng, your representative, with a signature')}
+      </ul>
+      <button class="pill" style="width:100%;margin-top:10px" data-act="toast" data-v="Messages go to your case manager and the agent's notes are added here.">${ic('help', 16)}Message your case manager</button>` });
+  });
+
+  def('c-bills', { product: 'client', group: 'Errands and more', name: 'Bills at home' }, () => {
+    const done = st.flags.ecgDec;
+    return phone({ body: `${topBar('Bills at home', "Auntie Efua's house, Dansoman")}
+      ${done ? '' : `<button class="panel" data-go="c-bill-approve" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:16px;box-shadow:inset 0 0 0 1.5px var(--a-gold)"><span class="ico" style="background:var(--a-gold-bg);color:var(--a-gold-t)">${ic('bolt', 20)}</span><span style="flex:1"><b style="display:block">December electricity</b><span class="small mut">ECG prepaid · GH₵ 900 · due 5 Dec</span></span><span class="chip gold">Needs you</span></button>`}
+      <div class="label">Paid each month</div>
+      <ul class="list">
+        ${item({ tag: 'div', icon: `<span class="ico round" style="font-size:13px;font-weight:800">EC</span>`, t: 'ECG prepaid', s: 'Meter ••• 4471 · about GH₵ 900', right: done ? '<span class="chip cob">With staff</span>' : '<span class="chip gold">Needs you</span>' })}
+        ${item({ tag: 'div', icon: `<span class="ico round" style="font-size:13px;font-weight:800">GW</span>`, t: 'Ghana Water Ltd', s: 'Account ••• 1190 · paid 1 Dec', right: '<span class="chip ok">Paid</span>' })}
+        ${item({ tag: 'div', icon: `<span class="ico round" style="font-size:13px;font-weight:800">AM</span>`, t: 'Accra Metropolitan Assembly', s: 'Property rate · yearly in March', right: '<span class="small mut">Later</span>' })}
+      </ul>
+      <button class="pill" style="width:100%;margin-top:10px" data-go="c-addpayee">${ic('plus', 16, 2.4)}Add a bill</button>
+      <div class="small mut" style="margin-top:14px;line-height:1.45">Paid from your free balance, or from a commitment you set aside for it. We remind you before each bill. Nothing is paid until you approve: silence is never approval.</div>` });
+  });
+
+  def('c-bill-approve', { product: 'client', group: 'Errands and more', name: 'Approve a bill' }, () => phone({ body: `
+    <div class="between">${backBtn()}<span class="chip gold" style="height:28px">Needs you</span></div>
+    <h1 style="margin:20px 0 0;font-size:15px;font-weight:600;color:var(--a-mut)">December electricity · Auntie Efua</h1>
+    <div class="amount" style="font-size:46px">GH₵ 900</div>
+    <div class="small mut" style="font-size:13px">About $60 · rate confirmed before it moves</div>
+    ${moneyBox('Your account · free balance', 'ECG prepaid', 'Meter ••• 4471')}
+    <dl class="dl" style="margin-top:16px"><dt>Proof</dt><dd><span class="okt">${tick(14)}Last token receipt, sealed</span></dd><dt>Approvals</dt><dd>You, then 2 Tenmina staff</dd></dl>`,
+    foot: holdBlock('c-bills', { msg: 'You approved GH₵ 900 for ECG. Tenmina staff check it next.', flag: 'ecgDec' }) }));
+
+  def('c-house', { product: 'client', group: 'Errands and more', name: 'Manage a house' }, () => {
+    const q = st.flags.quote;
+    const month = (m, s, ok) => `<div style="text-align:center;flex:1"><div style="height:34px;border-radius:10px;display:grid;place-items:center;background:${ok ? 'var(--a-lime-tr)' : 'var(--a-gold-bg)'}">${ok ? tick(14) : `<span class="xs b" style="color:var(--a-gold-t)">Due</span>`}</div><div class="xs mut" style="margin-top:4px">${m}</div></div>`;
+    return phone({ body: `${topBar('House at Tema', 'Community 25 · 4 bedrooms')}
+      <div class="panel" style="margin-top:16px"><div class="between"><span><span class="xs mut b" style="display:block">Rent</span><span class="amount" style="font-size:26px">GH₵ 4,500</span><span class="small mut"> a month</span></span><span class="chip ok">Let</span></div>
+        <div class="small mut" style="margin-top:6px">Tenant Kweku Annan pays straight into your own account at GCB Bank. Tenmina never receives rent.</div>
+        <div class="row" style="gap:6px;margin-top:12px">${month('Aug', '', 1)}${month('Sep', '', 1)}${month('Oct', '', 1)}${month('Nov', '', 1)}${month('Dec', '', 0)}</div></div>
+      <div class="label">Repairs</div>
+      ${q ? `<ul class="list">${item({ tag: 'div', icon: icoBox('tool'), t: 'Leaking kitchen tap', s: 'Mensah Plumbing chosen · paid after an inspection', right: '<span class="chip cob">Booked</span>' })}</ul>`
+        : `<div class="panel" style="box-shadow:inset 0 0 0 1.5px var(--a-gold)"><div class="between"><b>Leaking kitchen tap</b><span class="chip gold">Choose a quote</span></div><div class="small mut" style="margin-top:2px">Reported by the tenant 29 Nov · 2 quotes from checked plumbers</div>
+          ${[['Mensah Plumbing', 'GH₵ 650 · 2 days · rated 4.6'], ['Nii Fix Ltd', 'GH₵ 820 · 1 day · rated 4.8']].map(([a, b]) => `<button class="item" data-act="quote" data-v="${a}" style="margin-top:6px;border-top:1px solid var(--a-line)"><span class="grow"><span class="t">${a}</span><span class="s">${b}</span></span><span class="pill" style="height:34px;padding:0 12px;font-size:13px">Choose</span></button>`).join('')}</div>`}
+      <div class="label">Inspections</div>
+      <ul class="list">${item({ tag: 'div', icon: icoBox('camera'), t: 'Quarterly inspection', s: '15 Nov · 12 sealed photos · no problems', right: `<span class="okt small">${tick(13)}Done</span>` })}${item({ tag: 'div', icon: icoBox('clock'), t: 'Next inspection', s: 'February 2027' })}</ul>` });
+  });
+
+  def('c-event', { product: 'client', group: 'Errands and more', name: 'Event' }, () => {
+    const paid = st.flags.canopy;
+    const v = (ini, n, s, r) => item({ tag: 'div', icon: `<span class="ico round" style="font-size:13px;font-weight:800">${ini}</span>`, t: n, s, right: r });
+    return phone({ body: `${topBar("Mum's 70th thanksgiving", 'Saturday 14 February 2027 · Kumasi')}
+      <div class="panel" style="margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px"><div><div class="xs mut">Budget</div><div class="b num" style="font-size:17px">$6,000</div></div><div><div class="xs mut">Set aside</div><div class="b num" style="font-size:17px">$4,500</div></div><div><div class="xs mut">Paid</div><div class="b num" style="font-size:17px">$${paid ? '1,150' : '900'}</div></div></div>
+      <div class="label">Vendors · all checked</div>
+      <ul class="list">
+        ${v('AK', "Auntie Ama's Kitchen Ltd", 'Food for 200 · deposit paid on a signed quote', '<span class="chip ok">Deposit paid</span>')}
+        ${v('RR', 'Royal Rentals', 'Canopies and 200 chairs · GH₵ 7,500', paid ? '<span class="chip cob">With staff</span>' : '<button class="chip gold" data-go="c-event-approve">Needs you</button>')}
+        ${v('KP', 'Kofi Photography', 'Photos and video · on the day', '<span class="small mut">After the day</span>')}
+      </ul>
+      ${paid ? '' : '<button class="btn" style="margin-top:14px" data-go="c-event-approve">Review the canopy deposit</button>'}
+      <div class="small mut" style="margin-top:14px;line-height:1.45">Vendors are paid against a signed quote and, after the day, photos and a family confirmation. Every payment has a receipt here.</div>` });
+  });
+
+  def('c-event-approve', { product: 'client', group: 'Errands and more', name: 'Approve a vendor deposit' }, () => phone({ body: `
+    <div class="between">${backBtn()}<span class="chip gold" style="height:28px">Needs you</span></div>
+    <h1 style="margin:20px 0 0;font-size:15px;font-weight:600;color:var(--a-mut)">Canopy deposit · Mum's 70th</h1>
+    <div class="amount" style="font-size:46px">GH₵ 3,750</div>
+    <div class="small mut" style="font-size:13px">About $250 · half of the signed quote</div>
+    ${moneyBox("Your account · Mum's 70th", 'Royal Rentals', 'Absa ••• 6612')}
+    <dl class="dl" style="margin-top:16px"><dt>Proof</dt><dd><span class="okt">${tick(14)}Signed quote, sealed 30 Nov</span></dd><dt>Approvals</dt><dd>You, then 2 Tenmina staff</dd></dl>`,
+    foot: holdBlock('c-event', { msg: 'You approved the canopy deposit. Tenmina staff check it next.', flag: 'canopy' }) }));
+
+  def('c-cover', { product: 'client', group: 'Errands and more', name: 'Cover for family' }, () => phone({ body: `
+    ${topBar('Cover for family', 'Policies from licensed insurers')}
+    <div class="panel" style="margin-top:16px"><div class="between"><span class="chip ok">Active</span><span class="xs mut">Policy ••• 2207</span></div>
+      <div class="h2" style="margin-top:10px">Health cover · Auntie Efua</div><div class="small mut">From Sample Insurer Ltd, a licensed insurer</div>
+      <dl class="dl" style="margin-top:10px"><dt>Premium</dt><dd>GH₵ 380 a month</dd><dt>Paid to</dt><dd>The insurer's account, from yours</dd><dt>Renews</dt><dd>1 March 2027</dd></dl></div>
+    <div class="row" style="gap:8px;margin-top:12px"><button class="pill" style="flex:1" data-act="toast" data-v="In the app this opens the insurer's policy document.">${ic('doc', 16)}Policy</button><button class="pill" style="flex:1" data-act="toast" data-v="We help you start the claim. The insurer decides it, not Tenmina.">Start a claim</button></div>
+    <div class="label">Also available</div>
+    <ul class="list">${item({ tag: 'div', icon: icoBox('shield'), t: 'Funeral cover', s: 'For a parent or relative · get a quote', chev: true })}${item({ tag: 'div', icon: icoBox('heart'), t: 'Health cover for another relative', s: 'Get a quote', chev: true })}</ul>
+    <div class="small mut" style="margin-top:14px;line-height:1.45">The policy is the insurer's. Tenmina takes no premium into its own account and does not decide claims.</div>` }));
 
   /* ================= TENMINA FIELD ================= */
   def('f-jobs', { product: 'field', group: 'Jobs', name: 'Jobs' }, () => phone({ tab: 'f-jobs', body: `
@@ -453,7 +684,7 @@
         <h2 style="margin:14px 0 0;font-size:15px;font-weight:600;color:var(--a-mut)">Pay for the roof</h2><div class="amount">GH₵ 18,600</div><div class="small mut">About $1,240 · rate confirmed before it moves</div>
         ${moneyBox('Your account · Kasoa build', 'Kwame Builders Ltd', 'Ecobank ••• 4410')}
         <dl class="dl" style="margin-top:12px"><dt>Proof</dt><dd><span class="okt">${tick(14)}Roof inspected · 4 sealed photos</span></dd><dt>Approvals</dt><dd>You, then 2 Tenmina staff</dd></dl>
-        <div class="foot" style="padding:14px 0 0">${holdBlock('p-home', 'Then the code from your authenticator app').replace('Use a code instead', 'Enter the code now')}</div></div></div></div>`);
+        <div class="foot" style="padding:14px 0 0">${holdBlock('p-home', 'Then a code by text message').replace('Use a code instead', 'Enter the code now')}</div></div></div></div>`);
 
   /* ================= BACK OFFICE ================= */
   const ROWS = [
@@ -507,9 +738,9 @@
 
   /* ---------------- product meta and tips ---------------- */
   const PRODUCTS = {
-    client: { label: 'Tenmina app', start: 'c-home', w: 390, h: 844, tip: 'Try: open <b>Build at Kasoa</b>, then the roof payment. Press and hold <b>Hold to approve</b> for about 1.5 seconds. While you hold, the dashed money line flows.' },
+    client: { label: 'Tenmina app', start: 'c-home', w: 390, h: 844, tip: 'Try: open <b>Build at Kasoa</b>, then the roof payment. Press and hold <b>Hold to approve</b> for about 1.5 seconds. Also try <b>Set aside</b> then <b>New commitment</b>, the <b>Statement</b> search and filters, and the <b>Errands</b> tab.' },
     field: { label: 'Tenmina Field', start: 'f-jobs', w: 390, h: 844, tip: 'Try: start the roof job, check in, untick a checklist item, take a photo and watch it seal, then sync the queue.' },
-    portal: { label: 'Client portal', start: 'p-home', w: 1280, h: 800, tip: 'Try: <b>Review and approve</b>. On a laptop there is no Face ID, so the hold is followed by the code from an authenticator app. The portal has the same sections as the app; this prototype shows Money.' },
+    portal: { label: 'Client portal', start: 'p-home', w: 1280, h: 800, tip: 'Try: <b>Review and approve</b>. On a laptop there is no Face ID, so the hold is followed by a code sent by text message. The portal has the same sections as the app; this prototype shows Money.' },
     office: { label: 'Back office', start: 'o-approvals', w: 1280, h: 800, tip: 'Try: approve the roof release, then mark the school fees as reviewed. You cannot then approve what you reviewed. Other menu items are not in this prototype.' },
   };
 
@@ -546,7 +777,7 @@
 
   /* ---------------- approval: hold, Face ID, code ---------------- */
   let holdTimer = null, holdBtn = null;
-  function startHold(btn) { if (holdTimer) return; holdBtn = btn; btn.classList.add('holding'); const app = frame.querySelector('#app'); if (app) app.classList.add('holding-now'); holdTimer = setTimeout(() => { holdTimer = null; finishHold(btn); }, 1500); }
+  function startHold(btn) { if (holdTimer || btn.disabled) return; holdBtn = btn; btn.classList.add('holding'); const app = frame.querySelector('#app'); if (app) app.classList.add('holding-now'); holdTimer = setTimeout(() => { holdTimer = null; finishHold(btn); }, 1500); }
   function cancelHold() { if (!holdBtn) return; clearTimeout(holdTimer); holdTimer = null; holdBtn.classList.remove('holding'); const app = frame.querySelector('#app'); if (app) app.classList.remove('holding-now'); holdBtn = null; }
   function finishHold(btn) {
     const done = btn.dataset.done; holdBtn = null; const app = frame.querySelector('#app'); if (app) app.classList.remove('holding-now');
@@ -558,16 +789,24 @@
   }
   function showCode(done) {
     const app = frame.querySelector('#app'); const ov = document.createElement('div'); ov.className = 'overlay'; ov.style.zIndex = 40;
-    ov.innerHTML = `<div class="sheet" role="dialog" aria-label="Enter your code"><span class="grab"></span><div class="h2" style="text-align:center">Enter the code from your authenticator app</div><div class="code" aria-label="Code 482 107"><span>4</span><span>8</span><span>2</span><span>1</span><span>0</span><span>7</span></div><div class="small mut" style="text-align:center;margin-top:10px">Sample code, filled in for the prototype.</div><div style="display:flex;gap:8px;margin-top:18px"><button class="btn soft" data-close>Cancel</button><button class="btn" data-confirm>Confirm</button></div></div>`;
+    ov.innerHTML = `<div class="sheet" role="dialog" aria-label="Enter your code"><span class="grab"></span><div class="h2" style="text-align:center">Enter the code we texted to <span class="nw">+44 ••• 812</span></div><div class="code" aria-label="Code 482 107"><span>4</span><span>8</span><span>2</span><span>1</span><span>0</span><span>7</span></div><div class="small mut" style="text-align:center;margin-top:10px">Sample code, filled in for the prototype.</div><div style="display:flex;gap:8px;margin-top:18px"><button class="btn soft" data-close>Cancel</button><button class="btn" data-confirm>Confirm</button></div></div>`;
     if (st.product === 'portal') { ov.style.alignItems = 'center'; ov.style.justifyContent = 'center'; ov.querySelector('.sheet').style.cssText = 'width:420px;border-radius:24px;padding:20px 22px'; }
     app.appendChild(ov);
     ov.querySelector('[data-close]').onclick = () => ov.remove();
     ov.querySelector('[data-confirm]').onclick = () => complete(done);
   }
   function complete(done) {
+    const hb = frame.querySelector('[data-hold]'); const msg = hb && hb.dataset.msg, flag = hb && hb.dataset.flag;
+    if (flag) st.flags[flag] = true;
+    if (done === 'setaside') {
+      const p = potById(st.setAsideTo) || st.pots[0], v = st.setAside; p.pending = (p.pending || 0) + v;
+      st.stacks.client = ['c-home']; st.homeTab = 'commit'; render(); toast('Sent to GCB Bank. ' + fmt(v) + ' counts for ' + p.name + ' when the bank confirms.');
+      setTimeout(() => { p.pending -= v; p.amt += v; st.free -= v; render(); if (st.product === 'client') toast('GCB Bank confirmed ' + fmt(v) + ' set aside for ' + p.name); }, 5000);
+      return;
+    }
     if (done === 'c-approved') { st.roofApproved = true; st.stacks.client = ['c-home', 'c-approved']; render(); return; }
     if (done === 'p-home') { st.portalApproved = true; st.roofApproved = true; st.stacks.portal = ['p-home']; render(); toast('You approved GH₵ 18,600. A Tenmina reviewer checks it next.'); return; }
-    go(done);
+    const s = st.stacks[st.product], i = s.indexOf(done); if (i >= 0) s.length = i + 1; else s.push(done); render(); if (msg) toast(msg);
   }
 
   /* ---------------- actions ---------------- */
@@ -576,7 +815,27 @@
     code: (v, el) => showCode(el.dataset.done),
     copy: v => { const done = () => toast('Reference ' + v + ' copied'); try { navigator.clipboard.writeText(v).then(done, () => toast('Copy did not work here. The reference is ' + v)); } catch (e) { toast('The reference is ' + v); } },
     sentPayIn: () => { st.stacks.client = ['c-home']; render(); toast("Thanks. We'll tell you when GCB Bank receives it."); },
-    setAside: () => { const v = st.setAside; st.stacks.client = ['c-home']; render(); toast('Set aside $' + v.toLocaleString('en-US') + ' for Build at Kasoa'); },
+    pot: v => { const p = potById(v); if (p.go) return go(p.go); st.potSel = v; go('c-pot'); },
+    setAsideFor: v => { if (v) st.setAsideTo = v; go('c-setaside'); },
+    pickPot: v => { st.setAsideTo = v; render(); },
+    createPot: () => {
+      const n = frame.querySelector('#np-name').value.trim(); if (!n) return;
+      const c = frame.querySelector('[data-purpose][aria-checked="true"]'), pur = c ? c.dataset.purpose : 'Something else';
+      const t = Math.round(Number(frame.querySelector('#np-target').value.replace(/[^0-9.]/g, '')) || 0), by = frame.querySelector('#np-by').value.trim();
+      const id = 'p' + (st.pots.length + 1); st.pots.push({ id, name: n, purpose: pur, target: t, by, amt: 0, payees: [], own: true });
+      st.setAsideTo = id; st.potSel = id; st.setAside = Math.min(st.setAside, freeNow(), t || Infinity);
+      const s = st.stacks.client; s.pop(); if (s[s.length - 1] !== 'c-setaside') s.push('c-setaside'); render(); toast('Created “' + n + '”. Now set money aside for it.');
+    },
+    addPayee: v => {
+      const s = st.stacks.client, prev = s[s.length - 2], d = DIRECTORY.find(x => x[1] === v), p = potById(st.potSel);
+      if (prev === 'c-pot' && p) { if (!p.payees.find(x => x.name === v)) p.payees.push({ ini: d[0], name: v, sub: d[2] }); back(); toast(v + ' added. It stays locked to ' + p.name + '.'); }
+      else { back(); toast(v + ' added. We remind you before each payment.'); }
+    },
+    txn: v => { st.txnSel = v; go('c-txn'); },
+    stmtF: v => { st.stmtF = v; render(); },
+    errand: v => { st.errSel = v; go('c-errand-item'); },
+    startErrand: () => { const e = ERRANDS.find(x => x.id === st.errSel) || ERRANDS[0]; st.stacks.client = ['c-errands']; render(); toast(e.n + ': started. A case manager confirms the steps today.'); },
+    quote: v => { st.flags.quote = v; render(); toast(v + ' chosen. The money is held and paid after an inspection with photos.'); },
     toast: v => toast(v),
     radio: () => {},
     sync: (v, el) => { const i = frame.querySelector('.sync-i'); if (i) { i.classList.remove('spin'); void i.offsetWidth; i.classList.add('spin'); } const had = st.queue; setTimeout(() => { st.queue = 0; render(); toast(had ? 'Uploaded ' + had + ' sealed captures' : 'Everything is up to date'); }, 900); },
