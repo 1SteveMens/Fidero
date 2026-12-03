@@ -40,7 +40,7 @@
     product: 'client',
     stacks: { client: ['c-home'], field: ['f-jobs'], portal: ['p-home'], office: ['o-approvals'] },
     homeTab: 'commit', roofApproved: false, portalApproved: false,
-    setAside: 1000, payIn: '2,000', free: 3150, setAsideTo: 'kasoa', potSel: null, stmtF: 'all', stmtQ: '', txnSel: null, errSel: 'birth', flags: {},
+    setAside: 1000, payIn: '2,000', free: 3150, setAsideTo: 'kasoa', potSel: null, stmtSel: '2026-11', txnSel: 't5', errSel: 'birth', flags: {},
     pots: [{ id: 'kasoa', name: 'Build at Kasoa', go: 'c-build', ring: .6, amt: 9500, target: 0 }, { id: 'aburi', name: 'Plot at Aburi', go: 'c-check', ring: .5, sub: 'Land check · 2 of 4 steps', amt: 3000 }, { id: 'school', name: "Esi's school fees", go: 'c-receipt', ring: .33, sub: 'Paid to Ridge School · term 1', amt: 2750 }],
     checks: [true, true, true], result: 'pass', photos: 4, queue: 4, checkedIn: false,
     office: { sel: 'R-2412', tab: 'me', done: {} },
@@ -103,7 +103,7 @@
   def('c-home', { product: 'client', group: 'Money', name: 'Home' }, () => {
     const commit = st.homeTab === 'commit';
     const commitments = `<ul class="list">${st.pots.map(potRow).join('')}</ul><button class="link small" data-go="c-newpot" style="margin-top:10px;display:inline-flex;align-items:center;gap:6px">${ic('plus', 14, 2.4)}New commitment</button>`;
-    const activity = `<ul class="list">${pendingTx().concat(TX.slice(0, 5)).map(txRow).join('')}</ul><button class="link small" data-go="c-statement" style="margin-top:10px">See the full statement</button>`;
+    const activity = `<ul class="list">${pendingTx().concat(TX.slice(0, 5)).map(txRow).join('')}</ul><button class="link small" data-go="c-statement" style="margin-top:10px">Monthly statements</button>`;
     return phone({ tab: 'c-home', body: `
       <div class="between"><div><div class="small mut">Welcome back</div><h1 class="h1" style="font-size:24px">Ama Owusu</h1></div>
         <button class="circle-btn" data-go="c-notifs" aria-label="Notifications${st.roofApproved ? '' : ', 1 needs you'}">${ic('bell', 19, 1.9)}${st.roofApproved ? '' : '<span class="dot"></span>'}</button></div>
@@ -112,7 +112,7 @@
         <div style="margin-top:16px"><div class="small" style="opacity:.8">Balance</div><div class="num" style="font-size:38px;font-weight:800;letter-spacing:-1.2px;line-height:1.1">$18,400.00</div></div>
         <div style="margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><div class="xs" style="opacity:.75">Free to use</div><div class="num b" style="font-size:16px">${fmt(freeNow(), true)}</div></div><div><div class="xs" style="opacity:.75">Set aside</div><div class="num b" style="font-size:16px">${fmt(asideNow(), true)}</div></div></div>
       </section>
-      <div class="row" style="gap:8px;margin-top:14px"><button class="pill lime" style="flex:1" data-go="c-payin">${ic('plus', 16, 2.4)}Pay in</button><button class="pill" style="flex:1" data-act="setAsideFor" data-v="">Set aside</button><button class="pill" style="flex:1" data-go="c-statement">Statement</button></div>
+      <div class="row" style="gap:8px;margin-top:14px"><button class="pill lime" style="flex:1" data-go="c-payin">${ic('plus', 16, 2.4)}Pay in</button><button class="pill" style="flex:1" data-act="setAsideFor" data-v="">Set aside</button><button class="pill" style="flex:1" data-go="c-statement">Statements</button></div>
       <div class="seg" role="tablist" aria-label="Show" style="margin-top:18px"><button role="tab" data-act="homeTab" data-v="commit" aria-selected="${commit}">Commitments</button><button role="tab" data-act="homeTab" data-v="activity" aria-selected="${!commit}">Activity</button></div>
       <div style="margin-top:4px">${commit ? commitments : activity}</div>` });
   });
@@ -124,7 +124,7 @@
       ${item({ go: 'c-check', icon: icoBox('pin'), t: 'Site visit today at 13:30', s: 'Plot at Aburi · the surveyor and our inspector', chev: true })}
       ${item({ go: 'c-bill', icon: icoBox('clock', 'cob'), t: 'Hospital bill: with Tenmina staff', s: 'Auntie Efua · you approved on 2 Dec', chev: true })}
       ${item({ go: 'c-receipt', icon: icoBox('doc'), t: 'Receipt from Ridge School', s: 'Term 1 · sealed photo of the receipt', chev: true })}
-      ${item({ go: 'c-statement', icon: icoBox('plus', 'lime'), t: 'GCB Bank received $5,000', s: 'Pay in from Barclays UK · 26 Nov', chev: true })}
+      ${item({ go: 'c-txn', icon: icoBox('plus', 'lime'), t: 'GCB Bank received $5,000', s: 'Pay in from Barclays UK · 26 Nov', chev: true })}
     </ul>` }));
 
   def('c-payin', { product: 'client', group: 'Money', name: 'Pay in' }, () => phone({ body: `
@@ -210,22 +210,37 @@
     const q = root.querySelector('#ap-q'); q.addEventListener('input', () => { const v = q.value.toLowerCase(); root.querySelectorAll('#ap-list li').forEach(li => { li.hidden = !li.dataset.q.includes(v); }); });
   });
 
-  def('c-statement', { product: 'client', group: 'Money', name: 'Statement' }, () => {
-    const pend = pendingTx();
-    const days = []; TX.forEach(x => { let g = days.find(d => d.d === x.d); if (!g) days.push(g = { d: x.d, list: [] }); g.list.push(x); });
-    const day = (h, list) => `<section class="tx-day"><h2 class="label" style="margin:18px 0 2px">${h}</h2><ul class="list">${list.map(txRow).join('')}</ul></section>`;
-    return phone({ body: `${topBar('Statement', 'GCB Bank · US dollar account')}
-      <div class="between" style="margin-top:14px"><span class="mut">Held at GCB Bank</span><b class="num" style="font-size:18px">$18,400.00</b></div>
-      <div style="position:relative;margin-top:12px"><span class="mut" style="position:absolute;left:14px;top:14px">${ic('search', 18)}</span><input id="tx-q" class="input" placeholder="Search payments" value="${esc(st.stmtQ)}" style="padding-left:42px;height:46px;background:var(--a-surf);border-color:transparent" aria-label="Search payments"></div>
-      <div class="row" role="radiogroup" aria-label="Show" style="gap:6px;margin-top:10px;overflow-x:auto">${[['all', 'All'], ['in', 'Money in'], ['out', 'Money out'], ['move', 'Set aside']].map(([k, l]) => `<button role="radio" class="chip ${st.stmtF === k ? 'cob' : 'soft'}" style="height:32px;padding:0 12px;font-size:13px" aria-checked="${st.stmtF === k}" data-act="stmtF" data-v="${k}">${l}</button>`).join('')}</div>
-      ${pend.length ? day('Pending', pend) : ''}${days.map(g => day(g.d, g.list)).join('')}
-      <div class="panel fill small mut" id="tx-none" hidden style="margin-top:16px;text-align:center">No payments match.</div>
-      <button class="pill" style="width:100%;margin-top:18px" data-act="toast" data-v="In the app this opens GCB Bank's monthly statement as a PDF.">${ic('doc', 16)}Monthly statements from GCB Bank</button>
-      <div class="small mut" style="margin-top:12px;line-height:1.45">Only payments GCB Bank has confirmed are listed, plus pending ones marked as such. Tenmina's fees are paid by card and are not taken from this account.</div>` });
-  }, root => {
-    const q = root.querySelector('#tx-q');
-    const apply = () => { const v = st.stmtQ.toLowerCase(); let any = false; root.querySelectorAll('.tx-day').forEach(sec => { let n = 0; sec.querySelectorAll('li').forEach(li => { const ok = (st.stmtF === 'all' || li.dataset.k === st.stmtF) && li.dataset.q.includes(v); li.hidden = !ok; if (ok) n++; }); sec.hidden = !n; if (n) any = true; }); root.querySelector('#tx-none').hidden = any; };
-    q.addEventListener('input', () => { st.stmtQ = q.value; apply(); }); apply();
+  const MONTHS = [
+    { id: '2026-11', n: 'November 2026', range: '1 to 30 November', size: '86 KB', open: 10852, close: 18410, rows: [['3 Nov', 'Pay in · Barclays UK · TNM-4821', 8000], ['10 Nov', 'ECG prepaid · meter 4471', -60], ['14 Nov', 'Ridge School · term 1', -1375], ['26 Nov', 'Pay in · Barclays UK · TNM-4821', 5000], ['26 Nov', 'Set aside · Build at Kasoa', 0], ['28 Nov', 'Akosua Darko · care visit', -27], ['28 Nov', 'Kwame Builders Ltd · walls', -3980]] },
+    { id: '2026-10', n: 'October 2026', range: '1 to 31 October', size: '79 KB', open: 7200, close: 10852, rows: [['2 Oct', 'Pay in · Barclays UK · TNM-4821', 9000], ['12 Oct', 'Kwame Builders Ltd · foundation', -5200], ['20 Oct', 'Korle Bu Teaching Hospital', -148]] },
+    { id: '2026-09', n: 'September 2026', range: '1 to 30 September', size: '72 KB', open: 2400, close: 7200, rows: [['5 Sep', 'Pay in · Barclays UK · TNM-4821', 5000], ['18 Sep', 'Ghana Water Ltd', -200]] },
+    { id: '2026-08', n: 'August 2026', range: '14 to 31 August', size: '61 KB', open: 0, close: 2400, rows: [['14 Aug', 'Account opened', 0], ['15 Aug', 'Pay in · Barclays UK · TNM-4821', 2400]] },
+  ];
+  const money = n => (n < 0 ? '−' : '') + fmt(n, true);
+  def('c-statement', { product: 'client', group: 'Money', name: 'Statements' }, () => phone({ body: `
+    ${topBar('Statements', 'From GCB Bank · US dollar account')}
+    <div class="row" role="radiogroup" aria-label="Year" style="gap:6px;margin-top:16px"><button role="radio" aria-checked="true" class="chip cob" style="height:32px;padding:0 14px;font-size:13px">2026</button></div>
+    <ul class="list" style="margin-top:8px">
+      <li><div class="item">${icoBox('clock')}<span class="grow"><span class="t">December 2026</span><span class="s">In progress · ready on 1 January</span></span></div></li>
+      ${MONTHS.map(m => `<li><div class="item"><button data-act="stmt" data-v="${m.id}" class="row" style="flex:1;min-width:0;gap:12px;text-align:left"><span class="ico" style="color:var(--a-cob-t);background:var(--a-cob-tint)">${ic('doc', 20, 1.9)}</span><span class="grow"><span class="t">${m.n}</span><span class="s">${m.range} · PDF · ${m.size}</span></span></button><button class="circle-btn" data-act="dl" data-v="${m.n}" aria-label="Download the ${m.n} statement" style="width:40px;height:40px">${ic('down', 18, 2.2)}</button></div></li>`).join('')}
+    </ul>
+    <button class="pill" style="width:100%;margin-top:16px" data-act="toast" data-v="Choose any start and end date. GCB Bank prepares the PDF and we tell you when it is ready.">${ic('clock', 16)}Statement for dates you choose</button>
+    <div class="small mut" style="margin-top:14px;line-height:1.45">Each statement is issued by GCB Bank, which holds your money. Your recent payments are under <button class="link" data-act="activity">Activity</button> on the home screen.</div>` }));
+
+  def('c-statement-pdf', { product: 'client', group: 'Money', name: 'Statement PDF' }, () => {
+    const m = MONTHS.find(x => x.id === st.stmtSel) || MONTHS[0];
+    return phone({ body: `${topBar(m.n, 'GCB Bank statement · PDF')}
+      <div role="img" aria-label="Preview of the ${m.n} statement" style="margin-top:16px;border:1px solid var(--a-line-2);border-radius:6px;padding:18px 16px;background:#FFFFFF;font-size:10.5px;line-height:1.45">
+        <div class="between" style="align-items:flex-start"><div><div style="font-size:14px;font-weight:800">GCB Bank Ltd</div><div class="mut">Statement of account</div></div><div style="text-align:right" class="mut">Sample<br>Page 1 of 1</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:12px;padding:10px 0;border-top:1px solid var(--a-line);border-bottom:1px solid var(--a-line)">
+          <div><div class="mut">Account holder</div><b>Ama Owusu</b></div><div><div class="mut">Reference</div><b>TNM-4821</b></div>
+          <div><div class="mut">Account</div><b>GCB client escrow · Tenmina</b></div><div><div class="mut">Period</div><b>${m.range} 2026</b></div></div>
+        <table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:10.5px;line-height:1.4"><thead><tr class="mut" style="text-align:left"><th style="padding:4px 0;font-weight:600">Date</th><th style="font-weight:600">Details</th><th style="text-align:right;font-weight:600">Amount</th></tr></thead><tbody>
+          <tr><td style="padding:4px 0" colspan="2"><b>Opening balance</b></td><td style="text-align:right"><b class="num">${fmt(m.open, true)}</b></td></tr>
+          ${m.rows.map(r => `<tr style="border-top:1px solid var(--a-line)"><td style="padding:4px 6px 4px 0;white-space:nowrap">${r[0]}</td><td>${r[1]}</td><td class="num" style="text-align:right;white-space:nowrap">${r[2] ? money(r[2]) : '—'}</td></tr>`).join('')}
+          <tr style="border-top:1.5px solid var(--a-ink)"><td style="padding:5px 0" colspan="2"><b>Closing balance</b></td><td style="text-align:right"><b class="num">${fmt(m.close, true)}</b></td></tr></tbody></table>
+        <div class="mut" style="margin-top:10px">Moves into a commitment stay in your account and do not change the balance.</div></div>`,
+      foot: `<div class="row" style="gap:8px"><button class="btn" style="flex:1" data-act="dl" data-v="${m.n}">${ic('down', 18, 2.2)}Download PDF</button><button class="btn soft" style="flex:1" data-act="toast" data-v="In the app this opens the share sheet, to email or save the PDF.">Share</button></div>` });
   });
 
   def('c-txn', { product: 'client', group: 'Money', name: 'Payment details' }, () => {
@@ -832,7 +847,9 @@
       else { back(); toast(v + ' added. We remind you before each payment.'); }
     },
     txn: v => { st.txnSel = v; go('c-txn'); },
-    stmtF: v => { st.stmtF = v; render(); },
+    stmt: v => { st.stmtSel = v; go('c-statement-pdf'); },
+    dl: v => toast(v + ' statement saved as a PDF (sample).'),
+    activity: () => { st.homeTab = 'activity'; st.stacks.client = ['c-home']; render(); },
     errand: v => { st.errSel = v; go('c-errand-item'); },
     startErrand: () => { const e = ERRANDS.find(x => x.id === st.errSel) || ERRANDS[0]; st.stacks.client = ['c-errands']; render(); toast(e.n + ': started. A case manager confirms the steps today.'); },
     quote: v => { st.flags.quote = v; render(); toast(v + ' chosen. The money is held and paid after an inspection with photos.'); },
