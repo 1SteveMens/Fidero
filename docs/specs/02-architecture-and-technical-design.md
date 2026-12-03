@@ -5,8 +5,8 @@ System, database, API, security and infrastructure design for the Tenmina platfo
 | Item | Value |
 |---|---|
 | Document | 02 of 6 in `docs/specs/` |
-| Version | 0.11, working draft |
-| Date | 17 November 2026 |
+| Version | 0.12, working draft |
+| Date | 3 December 2026 |
 | Owner | Product and engineering lead (to be hired; founder acts until then) `[TO VERIFY]` |
 | Status | Draft. For review. Not yet baselined |
 | Source of truth | `docs/specs/01-requirements-and-product-specification.md` (document 01, version 0.20) |
@@ -38,6 +38,7 @@ Every figure in this document is a working assumption, not verified data. Unknow
 | 0.9 | 17 November 2026 | Aligned to 01 v0.19: Face ID or fingerprint for approvals in the two phone apps (FR-ACC-014, `docs/decisions/2026-11-17-biometric-approvals.md`). ADR-13 gains approval keys: an Ed25519 key per person and phone, kept on the phone behind the biometric; a signature over a one-time server challenge is an MFA step-up recorded as `device_biometric`. New tables `acc_approval_key` and `acc_mfa_challenge` (6.4), with database rules; `core_approval.mfa_method` accepts `device_biometric`; `acc_refresh_token` records the step-up method. Endpoints `POST /v1/auth/approval-keys`, `POST /v1/auth/mfa/challenge`, `POST /v1/auth/mfa/step-up` with a signature, `GET` and `DELETE /v1/me/approval-keys`. Section 8.9 biometric row, threat model rows and 10.3 updated: biometric unlock alone is still never a second factor; an approval key after the biometric is. I-31 resolved. The web keeps the authenticator code; WebAuthn passkeys are the later web equivalent. | Product and engineering lead (acting) |
 | 0.10 | 17 November 2026 | Aligned to 01 v0.20: SMS codes for clients, the authenticator app for staff (FR-ACC-015, `docs/decisions/2026-11-17-sms-codes-for-clients.md`). ADR-13: a client without an authenticator gets a 6-digit SMS code at sign-in (`mfa-required` with `method: "sms"`) and for a step-up (`POST /v1/auth/mfa/sms`, then `POST /v1/auth/mfa/step-up` with `{method: "sms", code}`), recorded as `mfa_method = 'sms_code'`; codes in `acc_one_time_code` (hash only, 5 minutes, 5 tries, 3 sends in 10 minutes and 10 a day `[TO VERIFY]`), sent through the new SMS provider port (fake adapter; Hubtel or Arkesel placeholders `[TO VERIFY]`). SMS is refused for staff and rights holders in the service, in `core.approvals` and by a trigger on `core_approval`. SMS approvals pause 72 hours after a number change (`acc_person.phone_changed_at`) or a SIM swap reported by the new SIM-swap port (`acc_person.sim_swapped_at`, provider `[TO VERIFY]`). New endpoints `POST /v1/me/phone` and `/v1/me/phone/confirm`; `password-reset/confirm` takes `sms_code`. Approval keys: enrolment may use an SMS code; an account lock no longer revokes them, a new number does. 10.3 updated. | Product and engineering lead (acting) |
 | 0.11 | 17 November 2026 | Aligned to 01 v0.21 (decision `docs/decisions/2026-11-17-one-client-account.md`): one Tenmina account per client per country. New table `esc_client_account` (client, country, bank, the client's one pay-in reference `virtual_account_ref`, status; one per client and country; no balance column). Every `esc_escrow` row gets `account_id`: the `held_funds` rows are the account's free balance (one per currency, sharing the account's pay-in reference, with foreign currencies on `esc_fx_account` under the same reference), every other kind is a commitment with its own sub-ledger reference at the bank. Instruction kinds `commitment_fund` (free balance to a commitment) and `commitment_return` (a cancelled commitment's money kept in the account) with `to_escrow_id`; they pay nobody, so `approval_request_id` is null for them only and the client's own approval with a second factor is required instead (FR-ESC-027, FR-ESC-028). Bank event kinds `commitment_debit` and `commitment_credit`: one bank confirmation gives both legs; `esc_confirmed_funds` counts them per line and gains `account_id`. Triggers: every line belongs to its own client's account in its country; a move only between the free balance and an open commitment of the same account, a return only from a cancelled commitment; a commitment's refund may name a deposit into the same account's free balance (RUL-29); the RUL-05 check is skipped only for the two move kinds. ADR-18 and ADR-26 notes. Endpoints `GET, POST /v1/account`, `GET, POST /v1/account/commitments`, `GET /v1/account/commitments/{id}`, `POST /v1/account/commitments/{id}/keep-in-account`, `GET /v1/accounts`, `GET /v1/accounts/{id}`. Migration `escrow.0004_client_account` creates an account for every existing client and country and links every escrow to it; no bank fact is changed. | Product and engineering lead (acting) |
+| 0.12 | 3 December 2026 | Aligned to 01 v0.23 (decision `docs/decisions/2026-12-03-own-set-aside-pots.md`): a client can create a commitment of their own (FR-ESC-029). `esc_escrow` gains kind `own` with `name`, `purpose` and `target_date`; an own commitment needs no asset and its `agreed_amount` is an optional target. New endpoints to create one, add a payee to it and move its money back to the free balance, and for monthly statement PDFs built from bank-confirmed lines (FR-ESC-014). |
 
 ### Release staging of the architecture
 
@@ -1680,7 +1681,11 @@ CREATE TABLE esc_escrow (                         -- a line of a client account:
   kind             text NOT NULL CHECK (kind IN ('purchase','construction','offplan','project_fund',
                      'held_funds',        -- FR-ESC-014: institution payments, care visits, errands; ADR-18
                      'repair',            -- FR-PMG-005
-                     'event')),           -- FR-EVT-002
+                     'event',             -- FR-EVT-002
+                     'own')),             -- FR-ESC-029: created and named by the client
+  name             text,                                          -- FR-ESC-029: the client's name for an own commitment
+  purpose          text,                                          -- FR-ESC-029: from the country's list
+  target_date      date,                                          -- FR-ESC-029: optional
   client_id        uuid NOT NULL REFERENCES acc_person(id),
   asset_id         uuid REFERENCES geo_asset(id),                -- null for held_funds and event
   report_id        uuid REFERENCES rpt_report(id),
@@ -1691,7 +1696,8 @@ CREATE TABLE esc_escrow (                         -- a line of a client account:
                                                                   -- currency and country, or a pilot single_escrow account (6.16)
   virtual_account_ref text,                                       -- RUL-34: this escrow's virtual account number or
                                                                   -- unique reference, issued by the bank
-  agreed_amount    numeric(18,2) NOT NULL CHECK (agreed_amount > 0),  -- recorded fact, not a balance
+  agreed_amount    numeric(18,2) CHECK (agreed_amount > 0),       -- recorded fact, not a balance; for an own
+                                                                  -- commitment the client's optional target
   held_back_amount numeric(18,2) NOT NULL DEFAULT 0 CHECK (held_back_amount >= 0),  -- FR-ESC-020: set only by the
                                                                   -- escrow terms; recorded fact, not a balance
   currency         char(3) NOT NULL,                              -- the price currency: the country's own unless its
@@ -1709,7 +1715,9 @@ CREATE TABLE esc_escrow (                         -- a line of a client account:
   created_at       timestamptz NOT NULL DEFAULT now(),
   CHECK (kind <> 'purchase' OR report_id IS NOT NULL),
   CHECK (kind NOT IN ('construction','offplan','project_fund') OR project_id IS NOT NULL),
-  CHECK (kind IN ('held_funds','event') OR asset_id IS NOT NULL),
+  CHECK (kind IN ('held_funds','event','own') OR asset_id IS NOT NULL),
+  CHECK (kind = 'own' OR agreed_amount IS NOT NULL),
+  CHECK (kind <> 'own' OR (name IS NOT NULL AND purpose IS NOT NULL)),
   CHECK (kind <> 'held_funds' OR agreed_amount >= 0),             -- a held_funds escrow has no fixed price
   CHECK (status = 'proposed' OR (programme_account_id IS NOT NULL AND virtual_account_ref IS NOT NULL)),  -- RUL-34
   CHECK (held_back_amount = 0 OR (kind <> 'held_funds' AND held_back_amount < agreed_amount)),          -- FR-ESC-020
@@ -3738,6 +3746,10 @@ Roles: CL client, SE seller, DV developer, CM case manager, RV reviewer, LW lawy
 | GET | `/v1/account/commitments`, `/v1/account/commitments/{id}` | Commitments inside the account: set aside, paid out, still to set aside, moves and releases | CL own | FR-ESC-026 |
 | POST | `/v1/account/commitments` | Set money aside for a commitment from the free balance; the client's second factor, no staff approvals; counts when the bank confirms | CL own | FR-ESC-027, RUL-11, RUL-34 |
 | POST | `/v1/account/commitments/{id}/keep-in-account` | Keep a cancelled commitment's money in the account instead of a refund to source | CL own | FR-ESC-028, RUL-29 |
+| POST | `/v1/account/commitments/own` | Create an own commitment: name, purpose, optional target and date; starts with no payee and nothing set aside | CL own | FR-ESC-029 |
+| POST | `/v1/account/commitments/{id}/payees` | Add a verified payee to an own commitment; locked once added | CL own | FR-ESC-029, RUL-22, RUL-28 |
+| POST | `/v1/account/commitments/{id}/move-back` | Move an own commitment's money back to the free balance (a `commitment_return` move); the client's second factor, no staff approvals; refused while a release from it is waiting; counts when the bank confirms | CL own | FR-ESC-029, RUL-11, RUL-34 |
+| GET | `/v1/account/statements`, `/v1/account/statements/{yyyy-mm}.pdf`, `/v1/account/statements?from=&to=` | Monthly statements and a statement for chosen dates, as PDFs in Tenmina's design, built only from bank-confirmed lines | CL own | FR-ESC-014, FR-ESC-025 |
 | GET | `/v1/accounts`, `/v1/accounts/{id}` | Clients' accounts with their commitments and the bank's position per account and per commitment | CM, RV, AD | FR-ESC-025, FR-ESC-019 |
 | GET | `/v1/escrows/{id}/funds` | Confirmed funds for any escrow, per currency from 01 v0.15: virtual account reference, held at the bank, awaiting the bank, latest bank figure and its status | CL own, CM, RV | FR-ESC-019, RUL-34 |
 | GET | `/v1/release-instructions?clock=due_today\|send_overdue\|bank_overdue` | Release clock queue: clock start, last approval, send-due and bank-pay-due dates | CM, RV | FR-ESC-018, NFR-PERF-06 |

@@ -1,5 +1,7 @@
 # Decision: redesign all four front ends in the style of Dusk
 
+> **Replaced the same day** by `2026-12-03-cobalt-and-lime.md`. Kept as a record.
+
 Date: 3 December 2026
 Decided by: the founder
 

@@ -21,7 +21,7 @@ Tenmina never holds client money. Money is never released as cash to a relative.
 
 ## Consequences
 
-- Specs: FR-ESC-029 and RUL-34 in document 01 (v0.23); US-ESC-029 in document 04; TC-ESC-029 tests in document 05. Documents 02 and 03 follow with the cobalt and lime redesign.
+- Specs: FR-ESC-029 and RUL-34 in document 01 (v0.23); the `own` commitment kind and its endpoints in document 02 (v0.12); SCR-PTL-58 in document 03 (v0.17); US-ESC-029 in document 04; TC-ESC-029 tests in document 05.
 - Partner bank: each client-made commitment is one more sub-ledger reference inside the client's account (Q-29).
 - Prototype: `docs/specs/03-prototype-cobalt/`.
 

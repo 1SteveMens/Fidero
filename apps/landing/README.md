@@ -1,6 +1,6 @@
 # Tenmina landing page (R0, EN-03)
 
-One static page for the manual service: what a land check covers, the verdicts, how it works, what the report does not promise, and an order form. Bloc design (document 03, sections 6.1a and 6.1b).
+One static page for the manual service: what a land check covers, the verdicts, how it works, what the report does not promise, and an order form. Bloc design (document 03, sections 6.1a and 6.1b); to be restyled in cobalt and lime (section 6.1f).
 
 Private preview: https://claude.ai/artifact/T4CNnYnyGbB4As3xuJ2oAo
 

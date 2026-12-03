@@ -5,13 +5,13 @@ Information architecture, user flows, wireframes, interaction and content rules,
 | Item | Value |
 |---|---|
 | Document | 03 of 6 in `docs/specs/` |
-| Version | 0.16 |
+| Version | 0.17 |
 | Date | 3 December 2026 |
 | Status | Draft. For review. Not yet baselined |
 | Owner | Product designer, for the founder as product owner |
-| Source of truth | `01-requirements-and-product-specification.md` v0.20 (personas, features, journeys, rules, FR and NFR IDs, state models) |
+| Source of truth | `01-requirements-and-product-specification.md` v0.23 (personas, features, journeys, rules, FR and NFR IDs, state models) |
 | Other sources | `README.md`, `docs/decisions/2026-11-01-diaspora-platform.md`, `docs/operations/verification-report-template.md`, `docs/operations/milestone-schedule.md`, `docs/product/architecture.md` |
-| Companion | `03-prototype/index.html`, a clickable prototype with sample data |
+| Companion | `03-prototype-cobalt/index.html`, the clickable prototype in the cobalt and lime design (from v0.17); `03-prototype/index.html`, the earlier prototype |
 
 Every figure in this document is a working assumption, not verified data. Unknown numbers are marked `[TO VERIFY]`. Names, places, prices, dates and references in wireframes and the prototype are samples.
 
@@ -23,6 +23,7 @@ Every figure in this document is a working assumption, not verified data. Unknow
 | 0.2 | 1 November 2026 | Redesign for 01 v0.3 and the decision record `docs/decisions/2026-11-01-diaspora-platform.md`: Tenmina is the diaspora's trusted agent at home. Adds the principles "Pay the institution, not the relative" and "Country is configuration"; the unified home dashboard (F-35) as the portal home with sections for Property, Family, and Projects and errands; a country selector at onboarding; screens SCR-PTL-36 to SCR-PTL-54, SCR-BO-27 to SCR-BO-32 and SCR-MOB-14 to SCR-MOB-18; flows for J-09 to J-12 with error states; wireframes W-25 to W-36; content rules for who gets paid (RUL-22), rent (RUL-24) and insurer products (RUL-25); components CMP-25 to CMP-32; prototype flows G and H. Client approval added to the escrow flow and tracker (01 v0.2 Escrow state model). Section 11.2 refreshed against 01 v0.3: I-01, I-02, I-03, I-04, I-06, I-07, I-08, I-09, I-10, I-12, I-13 and I-14 closed; I-17 to I-24 added. Design assumptions DA-07 to DA-10 added; DA-06 retired. |
 | 0.3 | 1 November 2026 | Aligned to 01 v0.4: runner cash route removed (DA-10, SCR-BO-30, J-09 flow, W-26, W-28, CMP-25, CMP-30 and content rules now show "not eligible for direct payment"; runners only collect invoices and deliver receipts); standing approvals for care visits and errand steps (W-29, W-34, J-10, J-12); 72-hour reviewer decision, second-person check of call confirmations and code lockout (J-10, W-31, SCR-BO-28); owner's written mandate for rent statement lines (J-11, SCR-PTL-46); premium route stated; "amount held at the bank" wording; issues I-02, I-15, I-18, I-20, I-21 and I-23 closed, I-11 partly closed. Prototype updated to match. |
 | 0.4 | 7 November 2026 | Aligned to 01 v0.6: both app stores, React Native, client app. The field app becomes Tenmina Field (iOS and Android); the client app Tenmina is added (F-36, FR-APP-001 to FR-APP-006). Adds the client app map with the portal's tabs (2.3a), platform conventions for iOS and Android (2.4a), screens SCR-APP-01 to SCR-APP-06 (push permission explained first, biometric set-up and unlock, account deletion that says what is kept and why, update required, paying Tenmina's fee in the app), wireframes W-37 to W-39, a React Native column in the component library, iOS targets and Dynamic Type in the accessibility rules, DA-11 and DA-12, DQ-18 to DQ-20, and issues I-25 to I-27. Prototype flow F relabelled "Tenmina Field (iOS and Android)". |
+| 0.17 | 3 December 2026 | Founder decisions `docs/decisions/2026-12-03-cobalt-and-lime.md` and `docs/decisions/2026-12-03-own-set-aside-pots.md`, aligned to 01 v0.23. New section 6.1f, cobalt and lime, which wins over 6.1a to 6.1e (Dusk is replaced the same day it was chosen). Client app and portal tabs renamed Money, Property, Family, Errands, You (2.3a, 2.4); screens and IDs unchanged. New SCR-PTL-58 New commitment (FR-ESC-029) and SCR-PTL-59 Statements (monthly PDFs, FR-ESC-014). Companion prototype `03-prototype-cobalt/`. |
 | 0.16 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-dusk-redesign.md`: all four front ends are redesigned in the style of Dusk, the founder's smart-home app, translated to money. New section 6.1e, which wins over 6.1a to 6.1d (Bloc, kept as a record): mostly black with a light mode; sand only for money held at the bank; a small pistachio touch for proof and the current tab; white for selection, the main action and the one "Needs you" card; verdict colours only on verdict chips. Rounded type (Nunito in the apps, the system rounded font on the web), big light numbers, 28-point cards, pill tabs, a floating tab bar, bottom sheets. Appearance setting: Automatic, Dark or Light. Flows, screens, wording and rules are unchanged. |
 | 0.15 | 17 November 2026 | Aligned to 01 v0.21, founder decision `docs/decisions/2026-11-17-one-client-account.md`: one Tenmina account per client per country. Section 6.1a: money held at the bank is **one account card** with the seal, its balance, free balance and set-aside total, and the commitments inside it (replacing account cards side by side). New SCR-PTL-57 Your Tenmina account (W-45) and SCR-BO-46 Client account; SCR-PTL-17 is now the commitment view inside the account (setting money aside from the free balance with press and hold and the code, and keeping a cancelled commitment's money in the account); SCR-PTL-18 shows the account's one set of pay-in details; SCR-PTL-36 shows the account card; SCR-BO-10 gains an Accounts tab; SCR-BO-11 names the client's account and the commitment's bank sub-ledger. DA-17 restated. |
 | 0.14 | 17 November 2026 | Aligned to 01 v0.20, founder decision `docs/decisions/2026-11-17-sms-codes-for-clients.md`: clients sign in and approve on the web with a 6-digit code by SMS; staff keep the authenticator (FR-ACC-015). SCR-PTL-03 sign-in shows "We sent a code to +44 •••• 123", the six boxes and "Send a new code". The approval pattern (5.4): on the web, "Send code", then the boxes, then press and hold; in the apps Face ID stays first and the SMS code is the fallback (the authenticator for a client who set one up); "Set up your authenticator first" is gone for clients; the 72-hour pause after a number change or a reported SIM swap is shown in orange with its reason and end time. Filled approval slots can say "text message code verified". SCR-APP-02 turns Face ID on with an SMS code. New SCR-APP-09 (mobile number), SCR-APP-10 (forgot password), SCR-APP-11 (help) and SCR-APP-12 (bank accounts, and inviting a representative in the app): the last links from the apps' sign-in and Account to the website are gone. |
@@ -283,8 +284,11 @@ Tenmina (iOS and Android)
 │   └── Use Face ID for approvals? ........ SCR-APP-02
 ├── Unlock (on return) ...................... SCR-APP-03
 ├── Update required (when too old) .......... SCR-APP-05
-├── Tab: Home
-│   └── Home dashboard (F-35) ............... SCR-PTL-36
+├── Tab: Money
+│   ├── Home dashboard (F-35) ............... SCR-PTL-36
+│   ├── Your Tenmina account ................ SCR-PTL-57
+│   ├── New commitment ...................... SCR-PTL-58
+│   └── Statements (monthly PDFs) ........... SCR-PTL-59
 ├── Tab: Property
 │   ├── Order a report (4 steps) ............ SCR-PTL-06 to 09
 │   ├── Pay Tenmina's fee .................... SCR-APP-06 (in the app, through the provider, DA-12)
@@ -304,14 +308,14 @@ Tenmina (iOS and Android)
 │   ├── Family-member statement ............. SCR-PTL-42
 │   ├── Care plan, visits and alerts ........ SCR-PTL-43, 44
 │   └── Policy wallet ....................... SCR-PTL-52
-├── Tab: Projects
+├── Tab: Errands (projects and errands)
 │   ├── Start a build or a project fund ..... SCR-PTL-25, SCR-PTL-30
 │   ├── Project fund dashboard .............. SCR-PTL-30
 │   ├── Register a property ................. SCR-PTL-46
 │   ├── Plan an event ....................... SCR-PTL-53
 │   ├── Errand catalogue and progress ....... SCR-PTL-49, 50 (documents sent in the app)
 │   └── Disputes ............................ SCR-PTL-29
-└── Tab: Account
+└── Tab: You
     ├── Profile, notifications, representative SCR-PTL-20
     ├── Sharing and consent ................. SCR-PTL-21
     ├── Phones that can approve ............. SCR-APP-08
@@ -326,9 +330,9 @@ Push notifications and links in messages open the matching screen through deep l
 | Front end | Phone | Laptop | Notes |
 |---|---|---|---|
 | Portal, public | Top bar: logo, "Listings", "Check a report", "Sign in". Menu button for the rest. | Same items in a horizontal top bar. | Public pages are server rendered and indexable (FR-LST-010). |
-| Portal, signed in | Bottom tab bar with up to 5 tabs: **Home** (the dashboard, SCR-PTL-36), **Property**, **Family**, **Projects** (projects and errands), **Account**. | Left side bar with the same items. | A family tab appears only when the client has something in it, or on first use as a prompt. A first-time user sees Home, Property, Family, Account. The old tabs Orders, Escrow and Build become sections inside Property. |
+| Portal, signed in | Bottom tab bar with up to 5 tabs: **Money** (the dashboard, SCR-PTL-36), **Property**, **Family**, **Errands** (projects and errands), **You**. | Left side bar with the same items. | A family tab appears only when the client has something in it, or on first use as a prompt. A first-time user sees Money, Property, Family, You. The old tabs Orders, Escrow and Build become sections inside Property. |
 | Back office | Field roles (lawyer, surveyor, runner) get a single "My tasks" list and a top bar. No side bar. | Left side bar grouped by work area. Items filtered by role (FR-ACC-007) and by the chosen country. Global search for case, escrow, listing, institution and person references. | Staff session times out after 30 minutes idle with a warning at 25 (NFR-SEC-02). |
-| Tenmina client app (iOS and Android) | Bottom tab bar with the same 5 tabs as the signed-in portal: **Home**, **Property**, **Family**, **Projects**, **Account**. Same rule for hiding an empty Family tab. | n/a | Tablet layouts are not designed in R2; the phone layout scales. Platform conventions in 2.4a. |
+| Tenmina client app (iOS and Android) | Bottom tab bar with the same 5 tabs as the signed-in portal: **Money**, **Property**, **Family**, **Errands**, **You**. Same rule for hiding an empty Family tab. | n/a | Tablet layouts are not designed in R2; the phone layout scales. Platform conventions in 2.4a. |
 | Tenmina Field (iOS and Android) | Bottom bar: **Jobs**, **Queue** (with a count badge), **Account**. Linear task flows with a back arrow. A carer sees only today's visits; an errand agent sees only assigned errands. | n/a | Upload state is visible on every screen through the offline banner (CMP-13). |
 
 Wayfinding rules:
@@ -351,7 +355,7 @@ Both apps share screens, content and components (02 ADR-22). Each platform keeps
 | Safe areas | Content stays inside the safe area: notch, Dynamic Island and the home indicator. Sticky buttons sit above the home indicator | Edge-to-edge with insets for the status bar, display cut-outs and gesture navigation. Sticky buttons sit above the gesture bar |
 | Text size | Dynamic Type up to the largest accessibility size. Layouts reflow; amounts, payee names and references wrap and are never cut | Font scale up to 200%. Same reflow rule |
 | Fonts | Both apps bundle Bricolage Grotesque and IBM Plex Mono (6.1a) | Same |
-| Tab bar | The Bloc tab bar in both apps (6.1a): a black bar above the home indicator, the current tab a lime block with its name. Replaces the system tab bar so both platforms look the same. Tenmina Field tabs: Jobs, Queue (with a count), Pay, Account | Same bar, above the gesture bar |
+| Tab bar | The tab bar in both apps (6.1f): a white bar with a line above it, icons with names, the current tab in cobalt. Replaces the system tab bar so both platforms look the same. Tenmina Field tabs: Jobs, Queue (with a count), Pay, Account | Same bar, above the gesture bar |
 | Pickers and keyboards | Native date picker; numeric keypad for codes and amounts; one-time code autofill from messages | Native date picker; numeric keyboard; SMS one-time code autofill |
 | Permissions | Explain first, then the system prompt (SCR-APP-01, camera and location in Tenmina Field). If refused, say what will not work and link to Settings | Same. Android 13 and later ask for notifications; older versions do not, and the explainer is skipped |
 | Biometrics wording | "Face ID" or "Touch ID", whichever the phone has | "Fingerprint or face unlock" |
@@ -423,6 +427,8 @@ Release follows 01. "Roles" uses 01 C2 role names.
 | SCR-PTL-55 | Approve a payee change | Who asked for the change and when; the old and new payee and account (masked to the last four digits); the checks done on the new payee (identity against the national identity system, account name from the bank) with dates; the cooling-off end time; approve or reject. Approval is press and hold with the code, like other money approvals (5.4). Rejecting keeps the old payee. Opens from "Needs you" on the dashboard, the escrow tracker or a held-amount statement | Client | R1 | FR-ESC-016, FR-ACC-013, RUL-11, RUL-28, J-02, J-09 |
 | SCR-PTL-56 | Choose how to pay in | The price in local currency. One card per deposit route (FR-ESC-021): bank transfer in foreign currency to this escrow's own account at the partner bank; a transfer service into this escrow's cedi account; cedis from a bank in the country. Each card shows the reference rate with its source and time, the rate offered, the margin as a percentage, every fee by name, the limits, how long it takes, and the cedis delivered for the client's amount, with any payment Tenmina gets from the partner. A transfer from the client's own bank that converts for them is shown as an estimate, not checked by Tenmina. The conversion choice for a foreign currency deposit: convert on arrival (the default) or hold until release, with the buffer explained and added to the amount (RUL-36); for a held amount with no price, keep the foreign currency and convert each payment when it is made, with no buffer. Today's rate comparison, opened from the page (FR-ESC-024). Accepting records the quote (FR-ESC-023) and opens SCR-PTL-18. Also opens from "Add money" on a held amount (W-28). Wireframe W-44 | Client | R1 | F-08, FR-ESC-021, FR-ESC-022, FR-ESC-023, FR-ESC-024, FR-ESC-014, RUL-29, RUL-35, RUL-36, J-02, J-09 |
 | SCR-PTL-57 | Your Tenmina account | The account card with every commitment, the commitments that still need money set aside (orange, "needs you"), how the account works, the free balance's recent bank-confirmed movements, finished commitments, and how to pay in | Client | R1 | FR-ESC-014, FR-ESC-025 to FR-ESC-028, RUL-34 |
+| SCR-PTL-58 | New commitment | Name it, choose what it is for, an optional target and date; who can be paid is explained (payees are added later and checked first). Create, then set money aside with press and hold and the second factor. Inside it: set aside, move back to the free balance, and the payees added to it, each verified and locked | Client | R2 | FR-ESC-029, FR-ESC-027, RUL-22, RUL-28 |
+| SCR-PTL-59 | Statements | One PDF per month, newest first, each with a download button; the current month shown as in progress; a statement for dates the client chooses. A month opens its PDF: Tenmina's header, opening, money in, money out and closing, and every bank-confirmed line. Moves into a commitment are shown and do not change the balance | Client | R1 | FR-ESC-014, FR-ESC-025, FR-APP-001 |
 
 #### Back office
 
@@ -2949,6 +2955,8 @@ The back office is for staff who work long days on dense lists, mostly on a lapt
 
 ### 6.1e Dusk: all four front ends (from v0.16)
 
+> Replaced by 6.1f on 3 December 2026. Kept as a record.
+
 The founder chose on 3 December 2026 to redesign the four front ends in the style of **Dusk**, the founder's smart-home app (`1SteveMens/Dusk`, `design/DESIGN.md`), translated to money. The full rules, tokens and component mapping are in `docs/decisions/2026-12-03-dusk-redesign.md`. This section wins over 6.1a to 6.1d; Bloc stays above as a record. Information architecture, flows, screen IDs, wording, content rules and accessibility rules (sections 2 to 5 and 7) are unchanged.
 
 **Colour, by meaning.**
@@ -2971,6 +2979,37 @@ The founder chose on 3 December 2026 to redesign the four front ends in the styl
 **Appearance.** Automatic, Dark or Light. Defaults: Dark for the client app and the portal; Automatic for Tenmina Field and the back office.
 
 **Per front end.** The client app follows Dusk most closely. Tenmina Field keeps its large controls and the RUL-26 rule that My pay shows no verdict or alert colour. The portal uses the same cards and pills, two columns from 900 px, a slim top bar with pill navigation on wide screens. The back office keeps a dark side bar with pill navigation, tables as rows inside cards, and the same approval pattern.
+
+### 6.1f Cobalt and lime: all four front ends (from v0.17)
+
+The founder chose on 3 December 2026 to use **cobalt and lime** for all four front ends, replacing the Dusk direction chosen earlier that day. The rules, colour tokens and contrast checks are in `docs/decisions/2026-12-03-cobalt-and-lime.md`. The clickable prototype `03-prototype-cobalt/index.html` (published at https://claude.ai/artifact/JYMz7CRsHR6mDcfnoxVhov) is the reference for every screen. This section wins over 6.1a to 6.1e, which stay as a record, and its colour values replace those in 6.2, which keeps its naming by role.
+
+**Colour, by meaning.**
+
+| Colour | Hex | Means | Never |
+|---|---|---|---|
+| Cobalt | `#2A62E8`; as text `#1E4FCC`; tint `#E8EEFD` | Tenmina and its actions: the account card, main buttons, selected states, the hold fill, money in | Decoration |
+| Lime | `#C6EA4B` with ink text; deep lime `#557300` for ticks and rings | Proof and the main money action: Pay in, sealed badges, passed checks, progress | Text on cobalt (3.8:1); "safe" on its own |
+| Ink and greys | ink `#13141F`, muted `#5F6274`, surface `#F2F2F7`, lines `#EDEDF3` and `#E2E3EA`, page white | Everything else | |
+| Gold | dot `#E9B949`, badge `#FBF1D6` with text `#6B4E06` | Needs you | A whole screen |
+| Red | `#B4232A` on `#FBE9E9` | A real problem: failed payment, release blocked, error | Decoration |
+| Verdicts | Green `#1D6B35` on `#E2F1E6`, Amber `#7A5200` on `#FFF0C2`, Red `#A3191F` on `#FCE4E4` | A land check verdict, always a badge with its word and a shield icon | Anything else |
+
+**Flat.** No gradients and no drop shadows. Panels are a light grey fill or a 1 px line.
+
+**Type.** DM Sans in the apps and on the web, with tabular figures. 800 for amounts and titles, 600 to 700 for labels, 400 for body text. Light appearance only; a dark mode is not designed yet.
+
+**Money.**
+- The **account card** is the only card shaped like a bank card: flat cobalt, radius 24, a fine circle-line pattern, "Held at the bank" in a lime badge, the balance, free to use and set aside. Commitments sit below it as rows with a progress ring.
+- Every payment approval shows **Where the money goes**: From (a small account card and the line it is paid from), a dashed line with "Sent by the bank, not Tenmina", and To (the payee, bank, masked account, "name matched"), then Proof and Approvals.
+- **Hold to approve** is a dark bar that fills cobalt while pressed, about 1.5 seconds, then Face ID on a phone or a code by text message on the web (FR-ACC-015). Setting money aside uses the same bar (FR-ESC-027). Staff release with their security key.
+- A field job is a **ticket** (route map, a dashed tear between the time and the job), never a card.
+
+**Motion only when the person acts.** Nothing moves when a screen opens. The hold bar fills and the dashed money line flows while held; a photo shows "Sealing…"; the sync icon turns when tapped; a back office step ticks when approved. Amounts never count up. Reduce Motion turns it all off.
+
+**Statements.** SCR-PTL-59 lists one PDF per month in Tenmina's colours: a cobalt header with the wordmark and a lime "Held at the bank" badge, tiles for opening balance, money in, money out and closing balance, and every line the bank has confirmed (FR-ESC-014). A statement for dates the client chooses is offered. Recent payments stay under Activity on the Money tab, each opening its details.
+
+**Per front end.** The client app follows the prototype screen by screen, with five tabs: Money, Property, Family, Errands, You (2.3a). Tenmina Field keeps its large controls and the RUL-26 rule that Pay shows no verdict or alert colour. The portal uses the same parts at laptop width with a side bar. The back office uses a light side bar, dense tables with the client, reviewer and approver columns, and a detail panel with the approval chain.
 
 ### 6.2 Design tokens
 
@@ -3346,6 +3385,8 @@ Screen to requirement to journey. Rules (`RUL-`) follow the FR IDs where a scree
 | SCR-PTL-55 | FR-ESC-016, FR-ACC-013; RUL-11, RUL-28 | J-02, J-09 | W-42 |
 | SCR-PTL-56 | FR-ESC-021, FR-ESC-022, FR-ESC-023, FR-ESC-024, FR-ESC-014; RUL-29, RUL-35, RUL-36 | J-02, J-09 | W-44 |
 | SCR-PTL-57 | FR-ESC-014, FR-ESC-025, FR-ESC-026, FR-ESC-027, FR-ESC-028; RUL-11, RUL-29, RUL-34 | J-02, J-09 | W-45 |
+| SCR-PTL-58 | FR-ESC-029, FR-ESC-027; RUL-11, RUL-22, RUL-28 | J-09 | - |
+| SCR-PTL-59 | FR-ESC-014, FR-ESC-025, FR-APP-001; RUL-34 | J-02, J-09 | - |
 | SCR-BO-01 | FR-ACC-003, FR-ACC-009, NFR-SEC-02 | All | - |
 | SCR-BO-02 | FR-CASE-005, FR-NTF-003, FR-ESC-018, FR-ESC-022, FR-ESC-023 | J-01, J-02, J-08 | W-11 |
 | SCR-BO-03 | FR-CASE-001 to FR-CASE-004, FR-CASE-007, FR-CASE-008, FR-CASE-011, FR-CASE-012, FR-CASE-013, FR-CASE-016, FR-PAY-008, FR-PRO-010 | J-01, J-08 | W-12 |

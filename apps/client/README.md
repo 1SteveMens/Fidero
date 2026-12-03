@@ -4,7 +4,9 @@ The **Tenmina** app for clients, family members and tenants, for iOS and Android
 
 This first build runs on **sample data** from `@tenmina/shared` (`createSampleApi`). Nothing here moves money: approvals change sample state only, and the server will enforce every rule again.
 
-## Design direction: Bloc
+## Design direction: Bloc, moving to cobalt and lime
+
+On 3 December 2026 the founder chose **cobalt and lime** for all four front ends (`docs/decisions/2026-12-03-cobalt-and-lime.md`, `docs/specs/03` section 6.1f, prototype in `docs/specs/03-prototype-cobalt/`). This app is rebuilt in it next. Until then the code below is still Bloc.
 
 The founder chose **Bloc** on 12 November 2026. The full rules are in `docs/specs/03` section 6.1a, and the mockups in `docs/specs/03-mockups/bloc/`.
 

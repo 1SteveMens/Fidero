@@ -106,7 +106,8 @@ Pre-seed: $400k for 18 months `[TO VERIFY]` against the wider scope. It funds th
 | `docs/product/architecture.md` | Early architecture proposal. Superseded in detail by `docs/specs/02` |
 | `apps/client/` | The Tenmina client app (Expo, React Native), first build on sample data |
 | `apps/field/` | Tenmina Field, the app for inspectors, contractors and carers, on sample data |
-| `packages/ui/` | Bloc components shared by both apps |
+| `packages/ui/` | Components shared by both apps (Bloc today; to be rebuilt in cobalt and lime, `docs/decisions/2026-12-03-cobalt-and-lime.md`) |
+| `docs/specs/03-prototype-cobalt/` | Clickable prototype of all four front ends in cobalt and lime, the reference for the redesign |
 | `apps/landing/` | R0 landing page with the order form (EN-03), one static HTML file |
 | `packages/shared/`, `packages/tokens/` | Shared types, rules, sample API and design tokens for the apps |
 | `docs/specs/` | Product specification set: requirements (BRD, PRD, SRS), architecture, UI/UX, project plan and backlog, testing, deployment and operations |

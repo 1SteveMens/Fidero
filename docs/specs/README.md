@@ -6,7 +6,7 @@ Six documents that take Tenmina from business case to running service. Document 
 |---|---|---|
 | 01 | [Requirements and Product Specification](01-requirements-and-product-specification.md) | Business requirements (BRD), product requirements (PRD) and software requirements (SRS) |
 | 02 | [Architecture and Technical Design](02-architecture-and-technical-design.md) | System, database, APIs, security and infrastructure |
-| 03 | [UI/UX Design](03-ui-ux-design.md) | Wireframes, user flows, design system, and a [clickable prototype](03-prototype/index.html) |
+| 03 | [UI/UX Design](03-ui-ux-design.md) | Wireframes, user flows, design system, and a [clickable prototype](03-prototype-cobalt/index.html) in the cobalt and lime design (the [earlier prototype](03-prototype/index.html) is kept) |
 | 04 | [Project Plan and Backlog](04-project-plan-and-backlog.md) | Milestones, epics, user stories and priorities |
 | 05 | [Testing and Acceptance](05-testing-and-acceptance.md) | Test strategy, test cases, acceptance testing and traceability |
 | 06 | [Deployment and Operations](06-deployment-and-operations.md) | Release procedures, monitoring, incident response and recovery |
