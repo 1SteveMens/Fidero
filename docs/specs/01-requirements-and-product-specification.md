@@ -5,7 +5,7 @@ Business requirements (BRD), product requirements (PRD) and software requirement
 | Item | Value |
 |---|---|
 | Document | 01 of 6 in `docs/specs/` |
-| Version | 0.25, working draft |
+| Version | 0.26, working draft |
 | Date | 3 December 2026 |
 | Owner | Founder, acting as product owner |
 | Status | For review. Not yet baselined |
@@ -18,6 +18,7 @@ Every figure in this document is a working assumption, not verified data. Unknow
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 31 October 2026 | First draft |
+| 0.26 | 3 December 2026 | Founder test of the prototype: "fuck you" was sent because the sample list held only mild words. FR-CHT-003 now says how offensive words are matched: common disguises are caught, strong words are blocked inside longer words, mild words only when aimed at someone, and an allow list keeps real words that contain a listed one. |
 | 0.25 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-travel-allowance.md`: travel by trotro and shared taxi has no receipt, so it is paid as a fixed allowance per job from a fare table in the country configuration, measured from the professional's last check-in that day (or their registered base for the first job), and due only when the job has a check-in at the site. Adds RUL-38, FR-PRO-011 to FR-PRO-013 and Q-36; amends FR-PRO-004 (receipts for ride-hailing and other costs; a hired taxi approved before the trip), F-37, FR-CTY-001 and the entities in C5.1. |
 | 0.24 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-task-chat.md`: a chat between the client and the errand agent or carer, open only while the step or visit is under way. Adds F-38, RUL-37, module CHT (FR-CHT-001 to FR-CHT-006) and Q-35 on calls with hidden numbers. FR-CTY-001 adds the chat lists to country configuration. B8 now names the task chat as the only direct chat. |
 | 0.23 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-own-set-aside-pots.md`: a client can create a commitment of their own inside their account, with a name, a purpose, and an optional target and date. Adds FR-ESC-029. RUL-34 and FR-ESC-027 now name client-made commitments. |
@@ -994,7 +995,7 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 |---|---|---|---|---|
 | FR-CHT-001 | The system shall open a chat for an errand step or a care visit when the errand agent or carer checks in, between that worker and the client and the family members named on the care plan, and close it to new messages when the step or visit is checked out or done. A closed chat stays readable with the case. Chat is offered only to errand agents and carers. | Should | R2 | F-38, RUL-37 |
 | FR-CHT-002 | The system shall let either side start the chat while it is open, with no request to accept. A worker cannot send a message outside the open window; outside it, the client's messages go to the case manager (FR-CASE-015). | Should | R2 | F-38, RUL-37 |
-| FR-CHT-003 | The system shall check each message before it is sent against the country's lists: phone numbers, bank and mobile money account details, requests to pay anyone directly, and offensive words in each supported language. A matching message is not sent; the sender is told why, and a client is told that Tenmina never asks them to pay an agent directly. Attempts are kept with the thread. | Must | R2 | RUL-37, RUL-22, FR-CTY-001 |
+| FR-CHT-003 | The system shall check each message before it is sent against the country's lists: phone numbers, bank and mobile money account details, requests to pay anyone directly, and offensive words in each supported language. Offensive words are matched through common disguises (spaced or dotted letters, symbols or digits for letters, repeated letters); strong words are blocked anywhere in a word, mild words only when aimed at a person ("you are useless", not "the old form is useless"); an allow list keeps real words that contain a listed one. A matching message is not sent; the sender is told why, and a client is told that Tenmina never asks them to pay an agent directly. Attempts are kept with the thread. | Must | R2 | RUL-37, RUL-22, FR-CTY-001 |
 | FR-CHT-004 | The system shall let anyone in the chat report a message, with a reason, and let the client mute the chat. A report reaches the case manager the same day. | Must | R2 | RUL-37 |
 | FR-CHT-005 | The system shall let the case manager and reviewers read every chat on their cases and write in it, and shall alert the case manager when one worker has `[3, TO VERIFY]` messages blocked in a month. | Should | R2 | RUL-37 |
 | FR-CHT-006 | The system shall keep every message and blocked attempt with the case, with sender, time and delivery status, sealed so that a change can be detected, under the case's retention rules (C5.2). | Must | R2 | RUL-08, F-38 |

@@ -9,7 +9,7 @@ Every figure in this document is a working assumption, not verified data. That i
 | Item | Value |
 |---|---|
 | Document | 04 of 6 in `docs/specs/` |
-| Version | 0.16 |
+| Version | 0.17 |
 | Date | 3 December 2026 |
 | Status | Draft. For review by the founder as product owner |
 | Owner | Product and engineering lead (once hired). Until then, the founder |
@@ -21,6 +21,7 @@ Every figure in this document is a working assumption, not verified data. That i
 
 | Version | Date | Change | By |
 |---|---|---|---|
+| 0.17 | 3 December 2026 | 01 v0.26: US-CHT-003 acceptance adds disguised offensive words and messages that must still be sent. No points change. | Founder |
 | 0.16 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-travel-allowance.md` (01 v0.25): travel allowances. EP-PRO adds US-PRO-011 (5), US-PRO-012 (3) and US-PRO-013 (3), all Should in R2: 11 points. US-PRO-004 now covers official fees, ride-hailing trips and approved costs. No R1 story moves. The capacity tables are not recounted, per the 12 November note on building with Claude. | Founder |
 | 0.15 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-task-chat.md` (01 v0.24): task chat. New epic EP-CHT with US-CHT-001 to US-CHT-006, 22 points in R2 (Must 11, Should 11). No R1 story moves. The capacity tables are not recounted, per the 12 November note on building with Claude. | Founder |
 | 0.14 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-own-set-aside-pots.md` (01 v0.23): clients can create their own commitments. New story US-ESC-029 (3 points, Should, R2, with the client app). No R1 story moves. The R2 Should total grows by 3 points; the capacity tables are not recounted, per the 12 November note on building with Claude. | Founder |
@@ -1774,7 +1775,7 @@ Acceptance criteria:
 
 - **US-CHT-001**: given a checked-in agent, the chat is open to the client and named family; at check-out or step done, it closes and stays readable; an inspector, surveyor or lawyer has no chat.
 - **US-CHT-002**: either side can send first; a worker's message after close is refused; the client's message after close goes to the case manager.
-- **US-CHT-003**: "MoMo me 024 000 0000" is blocked with the reason payment request; a bank account number is blocked; an offensive word from the country's list is blocked; the sender sees why and the client sees the reminder; the attempt is kept and never delivered.
+- **US-CHT-003**: "MoMo me 024 000 0000" is blocked with the reason payment request; a bank account number is blocked; an offensive word from the country's list is blocked, including disguised forms ("f u c k", "f*ck", "sh1t", "fuuuck"); a mild word is blocked when aimed at a person but not otherwise ("the old form is useless" is sent); a real word on the allow list is sent; the sender sees why and the client sees the reminder; the attempt is kept and never delivered.
 - **US-CHT-004**: a reported message reaches the case manager the same day; a muted chat sends no push but keeps the messages.
 - **US-CHT-005**: the case manager can read and post in any chat on their cases and no others; `[3, TO VERIFY]` blocked messages from one worker in a month raise an alert.
 - **US-CHT-006**: changing a stored message breaks its seal and the check reports it.

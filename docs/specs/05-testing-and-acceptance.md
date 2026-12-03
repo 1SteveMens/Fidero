@@ -8,7 +8,7 @@ Test strategy, test cases, acceptance criteria and traceability for the Tenmina 
 |---|---|
 | Document | 05 of 6 in `docs/specs/` |
 | Title | Testing and acceptance |
-| Version | 0.14 |
+| Version | 0.15 |
 | Date | 3 December 2026 |
 | Status | Draft. For review. Not yet baselined |
 | Owner | QA and test lead (role to be filled), for the founder as product owner |
@@ -33,6 +33,7 @@ Test strategy, test cases, acceptance criteria and traceability for the Tenmina 
 | 0.12 | 3 December 2026 | QA and test architect | Aligned to 01 v0.23, founder decision `docs/decisions/2026-12-03-own-set-aside-pots.md`: clients can create their own commitments. New functional tests TC-ESC-029-01 to -04. |
 | 0.13 | 3 December 2026 | QA and test architect | Aligned to 01 v0.24, founder decision `docs/decisions/2026-12-03-task-chat.md`: task chat. New functional tests TC-CHT-001-01 to TC-CHT-006-01. |
 | 0.14 | 3 December 2026 | QA and test architect | Aligned to 01 v0.25, founder decision `docs/decisions/2026-12-03-travel-allowance.md`: travel allowances. New tests TC-PRO-011-01 to TC-PRO-011-04, TC-PRO-012-01 to TC-PRO-012-02 and TC-PRO-013-01 to TC-PRO-013-02; TC-PRO-004-01 now claims an official search fee. |
+| 0.15 | 3 December 2026 | QA and test architect | Aligned to 01 v0.26: TC-CHT-003-02 sends disguised forms; new TC-CHT-003-04 for messages that must still be sent. |
 
 Every figure in this document is a working assumption, not verified data. Unknown numbers are marked `[TO VERIFY]`. Test tooling named here is a proposal. The engineering lead confirms it before R1 build starts.
 
@@ -1258,8 +1259,9 @@ Safety of a vulnerable person is the impact here. Tests that affect safety alert
 | TC-CHT-001-02 | FR-CHT-001 | No chat for other roles | An inspection, a surveyor's site visit, a lawyer's task | Open a chat from each | No chat offered; API refuses with role-not-allowed | P1 | Y | R2 |
 | TC-CHT-002-01 | FR-CHT-002 | Worker cannot message outside the window | Step not yet started; step done | Agent sends a message in each state | Refused; a client's message in either state goes to the case manager thread | P1 | Y | R2 |
 | TC-CHT-003-01 | FR-CHT-003 | Contact details and payment requests blocked | Open chat | Send "call me on 024 000 0000", "my account is 1021330000", "MoMo me the fee" (samples) | Each blocked with its reason; not delivered; the client sees that Tenmina never asks them to pay an agent directly | P1 | Y | R2 |
-| TC-CHT-003-02 | FR-CHT-003 | Offensive words blocked per language | Country lists for English and one local language | Send a listed word in each, and the same word with a changed letter | Listed words blocked with reason offensive; the variant result recorded to improve the list | P2 | Y | R2 |
+| TC-CHT-003-02 | FR-CHT-003 | Offensive words blocked per language | Country lists for English and one local language | Send a listed word in each; then disguised: spaced ("f u c k"), dotted, symbols or digits ("f*ck", "sh1t"), repeated letters ("fuuuck"), inside a longer word ("bullshit"); a mild word aimed at a person ("you are useless"); the same word with a changed letter | All but the changed letter blocked with reason offensive; the changed-letter result recorded to improve the list | P2 | Y | R2 |
 | TC-CHT-003-03 | FR-CHT-003, RUL-37 | Server enforces the check | Open chat | Post a blocked message straight to the API, bypassing the app | 422 message_blocked; stored as blocked; never delivered | P1 | Y | R2 |
+| TC-CHT-003-04 | FR-CHT-003 | Ordinary messages still sent | Open chat; the country's allow list | Send "The old form is useless now", "This hit the deadline", "Assess the wall cracks", a street name and a word on the allow list | All sent; none blocked | P2 | Y | R2 |
 | TC-CHT-004-01 | FR-CHT-004 | Report and mute | Open chat with messages | Client reports a message and mutes the chat | Case manager has the report the same day; no push while muted; messages still arrive in the thread | P2 | Y | R2 |
 | TC-CHT-005-01 | FR-CHT-005 | Staff oversight and alert | Three blocked messages from one worker in a month (sample threshold) | Case manager opens the chats; another case manager tries | Own cases readable and writable; other cases refused; alert raised | P2 | Y | R2 |
 | TC-CHT-006-01 | FR-CHT-006 | Messages sealed | Closed chat | Change one stored message in the database; run the check | Seal broken and reported | P1 | Y | R2 |

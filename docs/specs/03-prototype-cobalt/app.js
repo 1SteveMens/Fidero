@@ -610,13 +610,37 @@
     <div class="small mut" style="margin-top:14px;line-height:1.45">The policy is the insurer's. Tenmina takes no premium into its own account and does not decide claims.</div>` }));
 
   /* ---- task chat (FR-CHT, RUL-37) ---- */
-  const CHAT_OFFENSIVE = ['idiot', 'stupid', 'fool', 'useless', 'damn', 'nonsense']; // sample list; real lists are per country and language
+  // Sample word lists for the prototype only. Real lists are country configuration, one per language, checked by native speakers (FR-CHT-003).
+  // Strong words are blocked anywhere inside a word ("fucking", "bullshit"); mild words only when aimed at someone ("you are useless").
+  const CHAT_STRONG = ['fuck', 'fuk', 'fck', 'fvck', 'phuck', 'cunt', 'shit', 'bitch', 'bastard', 'asshole', 'arsehole', 'dickhead', 'motherf', 'wank', 'whore', 'slut', 'nigga', 'nigger', 'twat', 'pussy', 'kwasia'];
+  const CHAT_MILD = ['idiot', 'stupid', 'fool', 'useless', 'nonsense', 'dumb', 'moron', 'lazy', 'thief', 'liar', 'ugly', 'ass', 'dick', 'prick'];
+  const CHAT_SHORT = ['wtf', 'stfu', 'fu', 'fk', 'fyou'];
+  const CHAT_ALLOW = ['shitake', 'shiitake', 'scunthorpe', 'cocktail', 'titbit']; // real words that contain a listed one
+  const LEET = { '0': 'o', '1': 'i', '!': 'i', '|': 'i', '3': 'e', '4': 'a', '@': 'a', '5': 's', '$': 's', '7': 't', '+': 't', '8': 'b' };
+  const squash = w => w.replace(/(.)\1+/g, '$1'); // "fuuuck" -> "fuck"; lists are squashed the same way
+  function isOffensive(t) {
+    let x = t.toLowerCase().replace(/[01!|34@5$7+8]/g, c => LEET[c]);
+    x = x.replace(/\b(\w)([\s._*-]+\w\b)+/g, m => m.replace(/[\s._*-]+/g, '')); // "f u c k", "f.u.c.k" -> "fuck"
+    const raw = x.split(/\s+/).filter(Boolean);
+    const words = raw.map(w => w.replace(/[^a-z*]/g, '')).filter(Boolean);
+    const strong = CHAT_STRONG.map(squash), mild = CHAT_MILD.map(squash);
+    for (const w of words) {
+      if (w.includes('*')) { const re = new RegExp('^' + w.replace(/\*+/g, '[a-z]{0,3}') + '$'); if (strong.some(r => re.test(r) || re.test(r + 'ing') || re.test(r + 'er'))) return true; }
+      const z = squash(w.replace(/\*/g, ''));
+      if (CHAT_ALLOW.map(squash).includes(z)) continue;
+      if (strong.some(r => z.includes(r))) return true;
+      if (CHAT_SHORT.includes(z)) return true;
+    }
+    const plain = words.map(w => squash(w.replace(/\*/g, ''))).join(' ');
+    const aimed = new RegExp('\\b(you|u|ya|ur|youre|your|yu)\\b( (are|r|re|is|so|such|very|a|an|the|big|bloody|fucking))* (' + mild.join('|') + ')(s|ic|er)?\\b|\\b(' + mild.join('|') + ') (you|u|ya)\\b');
+    return aimed.test(plain);
+  }
   function blockReason(t) {
     const x = t.toLowerCase();
     if (/\b(momo|mobile money|pay me|cash)\b/.test(x) || /\b(send|transfer|give)\b.{0,20}\b(money|fee|fees|payment)\b.{0,20}\b(me|my)\b|\b(send|transfer|give) me\b.{0,25}\b(money|fee|fees|payment)\b/.test(x)) return 'payment';
     if (/\b(account|acct|a\/c)\b/.test(x) && /\d{6,}/.test(x.replace(/[\s-]/g, ''))) return 'account';
     if (/(\+?\d[\d\s-]{7,}\d)/.test(t) || /\b(whatsapp|call me on|my number)\b/.test(x)) return 'phone';
-    if (CHAT_OFFENSIVE.some(w => new RegExp('\\b' + w + '\\b').test(x))) return 'offensive';
+    if (isOffensive(t)) return 'offensive';
     return null;
   }
   const BLOCK_TEXT = {
