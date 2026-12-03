@@ -8,7 +8,7 @@ Test strategy, test cases, acceptance criteria and traceability for the Tenmina 
 |---|---|
 | Document | 05 of 6 in `docs/specs/` |
 | Title | Testing and acceptance |
-| Version | 0.16 |
+| Version | 0.17 |
 | Date | 3 December 2026 |
 | Status | Draft. For review. Not yet baselined |
 | Owner | QA and test lead (role to be filled), for the founder as product owner |
@@ -35,6 +35,7 @@ Test strategy, test cases, acceptance criteria and traceability for the Tenmina 
 | 0.14 | 3 December 2026 | QA and test architect | Aligned to 01 v0.25, founder decision `docs/decisions/2026-12-03-travel-allowance.md`: travel allowances. New tests TC-PRO-011-01 to TC-PRO-011-04, TC-PRO-012-01 to TC-PRO-012-02 and TC-PRO-013-01 to TC-PRO-013-02; TC-PRO-004-01 now claims an official search fee. |
 | 0.15 | 3 December 2026 | QA and test architect | Aligned to 01 v0.26: TC-CHT-003-02 sends disguised forms; new TC-CHT-003-04 for messages that must still be sent. |
 | 0.16 | 3 December 2026 | QA and test architect | Aligned to 01 v0.27: new TC-CHT-003-05 for Twi and Fante words, mixed-language messages and Akan letters. |
+| 0.17 | 3 December 2026 | QA and test architect | Aligned to 01 v0.28: TC-CHT-003-05 covers Ga and Ewe, and Ewe letters typed without them. |
 
 Every figure in this document is a working assumption, not verified data. Unknown numbers are marked `[TO VERIFY]`. Test tooling named here is a proposal. The engineering lead confirms it before R1 build starts.
 
@@ -1263,7 +1264,7 @@ Safety of a vulnerable person is the impact here. Tests that affect safety alert
 | TC-CHT-003-02 | FR-CHT-003 | Offensive words blocked per language | Country lists for English and one local language | Send a listed word in each; then disguised: spaced ("f u c k"), dotted, symbols or digits ("f*ck", "sh1t"), repeated letters ("fuuuck"), inside a longer word ("bullshit"); a mild word aimed at a person ("you are useless"); the same word with a changed letter | All but the changed letter blocked with reason offensive; the changed-letter result recorded to improve the list | P2 | Y | R2 |
 | TC-CHT-003-03 | FR-CHT-003, RUL-37 | Server enforces the check | Open chat | Post a blocked message straight to the API, bypassing the app | 422 message_blocked; stored as blocked; never delivered | P1 | Y | R2 |
 | TC-CHT-003-04 | FR-CHT-003 | Ordinary messages still sent | Open chat; the country's allow list | Send "The old form is useless now", "This hit the deadline", "Assess the wall cracks", a street name and a word on the allow list | All sent; none blocked | P2 | Y | R2 |
-| TC-CHT-003-05 | FR-CHT-003 | Twi and Fante, mixed with English | Country lists for English, Twi and Fante checked by native speakers (Q-37) | Send a listed Twi word and a listed Fante word inside English sentences; the same words typed with ɛ, e and 3; a word aimed at a person ("wo yɛ ...") and the same word used of a thing; ordinary Twi and Fante greetings | Listed and aimed words blocked whatever the spelling; the word used of a thing and the greetings sent | P2 | Y | R2 |
+| TC-CHT-003-05 | FR-CHT-003 | Twi, Fante, Ga and Ewe, mixed with English | Country lists for English, Twi, Fante, Ga and Ewe checked by native speakers (Q-37) | Send a listed word in each language inside English sentences; the same words typed with ɛ, e and 3, and Ewe words with ɖ, ƒ, ɣ, ʋ, ŋ typed as d, f, g or gh, v, n or ng, with and without tone marks; a word aimed at a person ("wo yɛ ...") and the same word used of a thing; ordinary Twi and Fante greetings | Listed and aimed words blocked whatever the spelling; the word used of a thing and the greetings sent | P2 | Y | R2 |
 | TC-CHT-004-01 | FR-CHT-004 | Report and mute | Open chat with messages | Client reports a message and mutes the chat | Case manager has the report the same day; no push while muted; messages still arrive in the thread | P2 | Y | R2 |
 | TC-CHT-005-01 | FR-CHT-005 | Staff oversight and alert | Three blocked messages from one worker in a month (sample threshold) | Case manager opens the chats; another case manager tries | Own cases readable and writable; other cases refused; alert raised | P2 | Y | R2 |
 | TC-CHT-006-01 | FR-CHT-006 | Messages sealed | Closed chat | Change one stored message in the database; run the check | Seal broken and reported | P1 | Y | R2 |

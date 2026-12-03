@@ -628,26 +628,35 @@
       phrases: ['wo maame twe', 'wo na twe'], allow: [] },
     fat: { name: 'Fante', // empty until a native speaker writes it; many Twi words are shared but spelled differently
       inside: [], whole: [], aimed: [], you: [], link: [], phrases: [], allow: [] },
+    gaa: { name: 'Ga', // empty until a native speaker writes it (Q-37)
+      inside: [], whole: [], aimed: [], you: [], link: [], phrases: [], allow: [] },
+    ee: { name: 'Ewe', // empty until a native speaker writes it (Q-37)
+      inside: [], whole: [], aimed: [], you: [], link: [], phrases: [], allow: [] },
   };
   const LEET = { '0': 'o', '1': 'i', '!': 'i', '|': 'i', '3': 'e', '4': 'a', '@': 'a', '5': 's', '$': 's', '7': 't', '+': 't', '8': 'b' };
   const squash = w => w.replace(/(.)\1+/g, '$1'); // "fuuuck" -> "fuck", "gyimii" -> "gyimi"; lists are squashed the same way
-  const akan = t => t.replace(/[ɛƐ]/g, 'e').replace(/[ɔƆ]/g, 'o').replace(/[ŋŊ]/g, 'ng'); // people often type ɛ as e or 3, ɔ as o
+  // Ghanaian letters as people type them: ɛ as e or 3, ɔ as o (Twi, Fante, Ga, Ewe); ɖ as d, ƒ as f, ɣ as g or gh, ʋ as v (Ewe);
+  // ŋ as ng or n. Tone marks are dropped. Messages and lists are folded the same way, so a list can be written in proper spelling.
+  const akan = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/ɛ/g, 'e').replace(/ɔ/g, 'o').replace(/ɖ/g, 'd').replace(/ƒ/g, 'f').replace(/ɣ/g, 'g').replace(/gh/g, 'g').replace(/ʋ/g, 'v').replace(/ŋ|ng/g, 'n');
+  const fold = w => squash(akan(w).replace(/[^a-z ]/g, ''));
   function isOffensive(t) {
     let x = akan(t.toLowerCase()).replace(/[!|.?,]+(?=\s|$)/g, '').replace(/[01!|34@5$7+8]/g, c => LEET[c]); // "kwasea!": end punctuation is not a letter
     x = x.replace(/\b(\w)([\s._*-]+\w\b)+/g, m => m.replace(/[\s._*-]+/g, '')); // "f u c k", "f.u.c.k" -> "fuck"
     const words = x.split(/\s+/).map(w => w.replace(/[^a-z*]/g, '')).filter(Boolean);
     const plain = ' ' + words.map(w => squash(w.replace(/\*/g, ''))).join(' ') + ' ';
+    const fl = a => a.map(fold);
     for (const L of Object.values(CHAT_LANGS)) {
-      const inside = L.inside.map(squash), whole = L.whole.map(squash), allow = L.allow.map(squash);
+      const inside = fl(L.inside), whole = fl(L.whole), allow = fl(L.allow);
       for (const w of words) {
         if (w.includes('*')) { const re = new RegExp('^' + w.replace(/\*+/g, '[a-z]{0,3}') + '$'); if (inside.some(r => re.test(r) || re.test(r + 'ing') || re.test(r + 'er'))) return true; }
         const z = squash(w.replace(/\*/g, ''));
         if (allow.includes(z)) continue;
         if (inside.some(r => z.includes(r)) || whole.includes(z)) return true;
       }
-      if (L.phrases.some(ph => plain.includes(' ' + squash(ph) + ' '))) return true;
+      if (L.phrases.some(ph => plain.includes(' ' + fold(ph) + ' '))) return true;
       if (L.aimed.length) {
-        const A = L.aimed.map(squash).join('|'), Y = L.you.join('|'), K = L.link.join('|');
+        const A = fl(L.aimed).join('|'), Y = fl(L.you).join('|'), K = fl(L.link).join('|');
         if (new RegExp(` (${Y})( (${K}))* (${A})(s|ic|er)? | (${A}) (${Y}) `).test(plain)) return true;
       }
     }
@@ -873,7 +882,7 @@
 
   /* ---------------- product meta and tips ---------------- */
   const PRODUCTS = {
-    client: { label: 'Tenmina app', start: 'c-home', w: 390, h: 844, tip: 'Try: open <b>Build at Kasoa</b>, then the roof payment. Press and hold <b>Hold to approve</b> for about 1.5 seconds. Also try <b>Set aside</b> then <b>New commitment</b>, <b>Statements</b>, and the <b>Errands</b> tab: open the birth certificate errand and chat with Yaw. Try sending a phone number, "MoMo me the fee" or a rude word in English or Twi.' },
+    client: { label: 'Tenmina app', start: 'c-home', w: 390, h: 844, tip: 'Try: open <b>Build at Kasoa</b>, then the roof payment. Press and hold <b>Hold to approve</b> for about 1.5 seconds. Also try <b>Set aside</b> then <b>New commitment</b>, <b>Statements</b>, and the <b>Errands</b> tab: open the birth certificate errand and chat with Yaw. Try sending a phone number, "MoMo me the fee" or a rude word in English or Twi (Fante, Ga and Ewe lists are waiting for native speakers).' },
     field: { label: 'Tenmina Field', start: 'f-jobs', w: 390, h: 844, tip: 'Try: start the roof job, check in, untick a checklist item, take a photo and watch it seal, then sync the queue. Open <b>Errand · Lands Commission</b> to see the task chat as the agent sees it.' },
     portal: { label: 'Client portal', start: 'p-home', w: 1280, h: 800, tip: 'Try: <b>Review and approve</b>. On a laptop there is no Face ID, so the hold is followed by a code sent by text message. The portal has the same sections as the app; this prototype shows Money.' },
     office: { label: 'Back office', start: 'o-approvals', w: 1280, h: 800, tip: 'Try: approve the roof release, then mark the school fees as reviewed. You cannot then approve what you reviewed. Other menu items are not in this prototype.' },
