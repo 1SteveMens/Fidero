@@ -5,7 +5,7 @@ System, database, API, security and infrastructure design for the Tenmina platfo
 | Item | Value |
 |---|---|
 | Document | 02 of 6 in `docs/specs/` |
-| Version | 0.12, working draft |
+| Version | 0.13, working draft |
 | Date | 3 December 2026 |
 | Owner | Product and engineering lead (to be hired; founder acts until then) `[TO VERIFY]` |
 | Status | Draft. For review. Not yet baselined |
@@ -39,6 +39,7 @@ Every figure in this document is a working assumption, not verified data. Unknow
 | 0.10 | 17 November 2026 | Aligned to 01 v0.20: SMS codes for clients, the authenticator app for staff (FR-ACC-015, `docs/decisions/2026-11-17-sms-codes-for-clients.md`). ADR-13: a client without an authenticator gets a 6-digit SMS code at sign-in (`mfa-required` with `method: "sms"`) and for a step-up (`POST /v1/auth/mfa/sms`, then `POST /v1/auth/mfa/step-up` with `{method: "sms", code}`), recorded as `mfa_method = 'sms_code'`; codes in `acc_one_time_code` (hash only, 5 minutes, 5 tries, 3 sends in 10 minutes and 10 a day `[TO VERIFY]`), sent through the new SMS provider port (fake adapter; Hubtel or Arkesel placeholders `[TO VERIFY]`). SMS is refused for staff and rights holders in the service, in `core.approvals` and by a trigger on `core_approval`. SMS approvals pause 72 hours after a number change (`acc_person.phone_changed_at`) or a SIM swap reported by the new SIM-swap port (`acc_person.sim_swapped_at`, provider `[TO VERIFY]`). New endpoints `POST /v1/me/phone` and `/v1/me/phone/confirm`; `password-reset/confirm` takes `sms_code`. Approval keys: enrolment may use an SMS code; an account lock no longer revokes them, a new number does. 10.3 updated. | Product and engineering lead (acting) |
 | 0.11 | 17 November 2026 | Aligned to 01 v0.21 (decision `docs/decisions/2026-11-17-one-client-account.md`): one Tenmina account per client per country. New table `esc_client_account` (client, country, bank, the client's one pay-in reference `virtual_account_ref`, status; one per client and country; no balance column). Every `esc_escrow` row gets `account_id`: the `held_funds` rows are the account's free balance (one per currency, sharing the account's pay-in reference, with foreign currencies on `esc_fx_account` under the same reference), every other kind is a commitment with its own sub-ledger reference at the bank. Instruction kinds `commitment_fund` (free balance to a commitment) and `commitment_return` (a cancelled commitment's money kept in the account) with `to_escrow_id`; they pay nobody, so `approval_request_id` is null for them only and the client's own approval with a second factor is required instead (FR-ESC-027, FR-ESC-028). Bank event kinds `commitment_debit` and `commitment_credit`: one bank confirmation gives both legs; `esc_confirmed_funds` counts them per line and gains `account_id`. Triggers: every line belongs to its own client's account in its country; a move only between the free balance and an open commitment of the same account, a return only from a cancelled commitment; a commitment's refund may name a deposit into the same account's free balance (RUL-29); the RUL-05 check is skipped only for the two move kinds. ADR-18 and ADR-26 notes. Endpoints `GET, POST /v1/account`, `GET, POST /v1/account/commitments`, `GET /v1/account/commitments/{id}`, `POST /v1/account/commitments/{id}/keep-in-account`, `GET /v1/accounts`, `GET /v1/accounts/{id}`. Migration `escrow.0004_client_account` creates an account for every existing client and country and links every escrow to it; no bank fact is changed. | Product and engineering lead (acting) |
 | 0.12 | 3 December 2026 | Aligned to 01 v0.23 (decision `docs/decisions/2026-12-03-own-set-aside-pots.md`): a client can create a commitment of their own (FR-ESC-029). `esc_escrow` gains kind `own` with `name`, `purpose` and `target_date`; an own commitment needs no asset and its `agreed_amount` is an optional target. New endpoints to create one, add a payee to it and move its money back to the free balance, and for monthly statement PDFs built from bank-confirmed lines (FR-ESC-014). |
+| 0.13 | 3 December 2026 | Aligned to 01 v0.24 (decision `docs/decisions/2026-12-03-task-chat.md`): task chat, module CHT. New tables `cht_thread`, `cht_message` and `cht_report`; the block lists live in country configuration (`adm_config_version` kind `chat_lists`). New endpoints for threads, messages, reports and mute; messages reach the apps by push and a websocket while the thread is open. RUL-37 is enforced on the server before a message is stored as sent. |
 
 ### Release staging of the architecture
 
@@ -566,6 +567,7 @@ Uploads go straight from the client, browser or app, to S3 through presigned URL
 | CARE | `care` | Care plans and plan items, carer panel over `acc_vetting`, visit schedule, check-in and check-out results, plan item results and readings, family confirmation codes, missed and unconfirmed alerts, concerns, pay-per-confirmed-visit instructions | `care_plan`, `care_plan_item`, `care_carer`, `care_visit`, `care_visit_item`, `care_confirmation`, `care_concern` | `visit.scheduled`, `visit.checked_out`, `visit.confirmed`, `visit.unconfirmed`, `visit.missed`, `concern.raised` | `checkin.recorded`, `checkout.recorded`, `evidence.stored`, `release.confirmed`, `vetting.completed` | FR-CARE-001 to 006 | R2 |
 | PMG | `propertymgmt` | Managed properties and their onboarding case, tenancies, rent periods matched to the owner's account statement lines under the owner's written mandate, late rent alerts, repairs with quotes from the panel, repair escrows, inspections, owner timeline | `pmg_managed_property`, `pmg_tenancy`, `pmg_rent_period`, `pmg_statement_mandate`, `pmg_repair`, `pmg_repair_quote`, `pmg_inspection` | `property.onboarded`, `rent.received`, `rent.late`, `repair.reported`, `repair.quote_approved`, `repair.inspected`, `work.accepted` (property inspection submitted) | `case.status_changed`, `statement.line_imported`, `checkin.recorded`, `inspection.recorded`, `release.confirmed`, `payee.verified` | FR-PMG-001 to 006 | R2 |
 | TSK | `errands` | Errand catalogue per country (as configuration), errands, checklist documents, steps with receipts, agent panel over `acc_vetting` (agents are paid by Tenmina under PRO for checked errands, never from client money), agencies as payees, official fee instructions, completion check, handover | `tsk_errand`, `tsk_errand_document`, `tsk_errand_step`, `tsk_agent`, `tsk_handover` | `errand.ordered`, `errand.assigned`, `errand_step.receipted`, `errand.completed`, `errand.handed_over`, `work.accepted` (errand document checked) | `config.published`, `held_funds.deposit_confirmed`, `evidence.stored`, `release.confirmed`, `vetting.completed` | FR-TSK-001 to 005 | R2 |
+| CHT | `chat` | Task chat for errand steps and care visits: opens on check-in and closes on check-out or done; checks each message against the country's lists before sending; reports, mute, staff oversight; messages sealed with the case | `cht_thread`, `cht_message`, `cht_report` | `chat.opened`, `chat.closed`, `chat.message_blocked`, `chat.reported` | `checkin.recorded`, `checkout.recorded`, `errand_step.done`, `config.published` | FR-CHT-001 to 006 | R2 |
 | INS | `insurance` | Insurer partners' products, applications passed to the insurer, policies and documents, premium schedule with instructions to the insurer's payee record, renewal reminders, claims tracked without a Tenmina decision | `ins_product`, `ins_application`, `ins_policy`, `ins_premium`, `ins_claim` | `application.submitted`, `policy.issued`, `premium.due`, `claim.updated` | `release.confirmed`, `payee.verified`, `config.published` | FR-INS-001 to 004 | R2 |
 | EVT | `events` | Events with budget and date, vendors and their verification case, deposits against signed quotes, vendor payments against invoices and delivery evidence with family confirmation, budget against actual | `evt_event`, `evt_vendor`, `evt_vendor_payment` | `event.created`, `vendor.verified`, `vendor_payment.evidenced` | `case.status_changed`, `release.confirmed`, `payee.verified`, `visit.confirmed` | FR-EVT-001 to 003 | R3 |
 | REC | `records` | Traditional authority records, allottees, matching, revenue share, authority confirmation | `rec_authority`, `rec_allocation`, `rec_allottee`, `rec_match`, `rec_revenue_share` | `record.matched` | `asset.boundary_saved`, `case.status_changed` | FR-REC-001 to 004 | R3 |
@@ -2790,6 +2792,40 @@ CREATE TABLE evt_vendor_payment (                     -- FR-EVT-002
   CHECK (kind = 'deposit' OR status NOT IN ('evidenced','client_approved','instructed','paid')
          OR (invoice_evidence_id IS NOT NULL AND cardinality(delivery_evidence_ids) >= 1))
 );
+-- Task chat (CHT; FR-CHT-001 to FR-CHT-006, RUL-37)
+CREATE TABLE cht_thread (
+  id               uuid PRIMARY KEY,
+  case_id          uuid NOT NULL REFERENCES case_case(id),
+  errand_step_id   uuid REFERENCES tsk_errand_step(id),
+  care_visit_id    uuid REFERENCES care_visit(id),
+  worker_id        uuid NOT NULL REFERENCES acc_person(id),            -- errand agent or carer only
+  opened_at        timestamptz NOT NULL,                                -- at check-in
+  closed_at        timestamptz,                                         -- at check-out or done; then read-only
+  muted_by_client  boolean NOT NULL DEFAULT false,
+  CHECK ((errand_step_id IS NULL) <> (care_visit_id IS NULL))
+);
+CREATE TABLE cht_message (
+  id               uuid PRIMARY KEY,
+  thread_id        uuid NOT NULL REFERENCES cht_thread(id),
+  sender_id        uuid NOT NULL REFERENCES acc_person(id),
+  body             text NOT NULL,
+  status           text NOT NULL CHECK (status IN ('sent','blocked')),
+  blocked_reason   text CHECK (blocked_reason IN ('phone_number','account_details','payment_request','offensive')),
+  list_version_id  uuid NOT NULL REFERENCES adm_config_version(id),      -- the chat_lists version used for the check
+  sent_at          timestamptz NOT NULL DEFAULT now(),
+  seal             text NOT NULL,                                       -- hash chained to the previous message, FR-CHT-006
+  CHECK ((status = 'blocked') = (blocked_reason IS NOT NULL))
+);
+CREATE TABLE cht_report (
+  id               uuid PRIMARY KEY,
+  message_id       uuid NOT NULL REFERENCES cht_message(id),
+  reported_by      uuid NOT NULL REFERENCES acc_person(id),
+  reason           text NOT NULL,
+  handled_by       uuid REFERENCES acc_person(id), handled_at timestamptz
+);
+-- Trigger cht.window(): a worker's message is refused unless the thread is open (closed_at IS NULL).
+-- A blocked message is stored but never delivered; the client sees why (RUL-37).
+
 -- Trigger evt.budget_not_exceeded(): sum of proposed and paid vendor payments <= event budget unless the
 -- client raises the budget (recorded). esc.release_blockers(): payee = vendor.payee_id, verified (RUL-22).
 ```
@@ -3874,6 +3910,9 @@ Roles: CL client, SE seller, DV developer, CM case manager, RV reviewer, LW lawy
 | POST | `/v1/errands/{id}/steps/{seq}/instructions` | Instruction to pay the official fee to the agency | CM | FR-TSK-003, RUL-22 |
 | POST | `/v1/errands/{id}/result-checks` | Staff check the resulting document; completes the errand and sends `work.accepted`, so PRO creates the agent's payable | CM, RV | FR-TSK-004, FR-TSK-003, FR-PRO-002 |
 | POST | `/v1/errands/{id}/handovers` | Handover to representative or courier with signature or photo | CE asg, CM | FR-TSK-005 |
+| GET | `/v1/chats?case=`, `/v1/chats/{id}` | Chat threads on a case with their messages; a closed thread is read-only | CL own, FM named, CE member, CM, RV | FR-CHT-001, FR-CHT-005 |
+| POST | `/v1/chats/{id}/messages` | Send a message while the thread is open; the server checks the country's lists first and answers 422 `message_blocked` with the reason; the attempt is kept | thread members, CM, RV | FR-CHT-002, FR-CHT-003, RUL-37 |
+| POST | `/v1/chats/{id}/messages/{mid}/reports`, `/v1/chats/{id}/mute` | Report a message with a reason; the client mutes or unmutes the thread | thread members | FR-CHT-004 |
 | GET | `/v1/insurance/products?country=` | Insurer partners' products, with the insurer's name and terms | CL | FR-INS-001 |
 | POST | `/v1/insurance/applications` | Apply; passed to the insurer; premium route shown as the insurer's account | CL | FR-INS-002 |
 | POST | `/v1/insurance/applications/{id}/outcomes` | Insurer returns acceptance and policy document | IS, CM | FR-INS-002, FR-INS-003 |
@@ -5095,6 +5134,7 @@ Every FR ID in document 01 version 0.15 appears below, one row per module, so a 
 | CARE | FR-CARE-001, FR-CARE-002, FR-CARE-003, FR-CARE-004, FR-CARE-005, FR-CARE-006 | `care`; portal, backoffice, field app | `care_plan`, `care_plan_item`, `care_carer`, `care_visit`, `care_visit_item`, `care_confirmation`, `care_concern`, shared `acc_vetting`, `mob_checkin` | `/v1/care-plans*`, `/v1/carers*`, `/v1/care-visits*`, `/v1/concerns`, `/v1/mobile/check-ins`, `/v1/mobile/visits/*` | 5.8, 6.12, 7.10, 7.12, 8.8, ADR-19, ADR-20 |
 | PMG | FR-PMG-001, FR-PMG-002, FR-PMG-003, FR-PMG-004, FR-PMG-005, FR-PMG-006 | `propertymgmt`; portal, backoffice, field app | `pmg_managed_property`, `pmg_tenancy`, `pmg_rent_period`, `pmg_statement_mandate`, `pmg_repair`, `pmg_repair_quote`, `pmg_inspection`, shared `acc_bank_account`, `esc_statement_line`, `esc_escrow` (repair) | `/v1/managed-properties*`, `/v1/tenancies/{id}`, `/v1/repairs*` | 5.9, 6.13, 7.11, 7.12, 9.3 |
 | TSK | FR-TSK-001, FR-TSK-002, FR-TSK-003, FR-TSK-004, FR-TSK-005 | `errands`; portal, backoffice, field app | `tsk_errand`, `tsk_errand_document`, `tsk_errand_step`, `tsk_agent`, `tsk_handover`, `adm_config_version` (errand_catalogue), shared `acc_vetting`, `esc_escrow` (held_funds), `pay_fee_payment` (Tenmina's charge, FR-TSK-002), `pro_payable` (the agent's pay, FR-TSK-003) | `/v1/errand-catalogue`, `/v1/errands*`, `/v1/mobile/errands/*` | 5.10, 5.11, 6.13, 6.14, 7.12, 8.8 |
+| CHT | FR-CHT-001, FR-CHT-002, FR-CHT-003, FR-CHT-004, FR-CHT-005, FR-CHT-006 | `chat`; portal, backoffice, both apps | `cht_thread`, `cht_message`, `cht_report`, `adm_config_version` (chat_lists), `evd_evidence` (seals) | `/v1/chats*`, `/v1/mobile/chats*` | 6.13 |
 | INS | FR-INS-001, FR-INS-002, FR-INS-003, FR-INS-004 | `insurance`; portal, backoffice | `ins_product`, `ins_application`, `ins_policy`, `ins_premium`, `ins_claim`, shared `esc_payee` (insurer) | `/v1/insurance/*` | 6.12, 7.12, IF-11 |
 | EVT | FR-EVT-001, FR-EVT-002, FR-EVT-003 | `events`; portal, backoffice | `evt_event`, `evt_vendor`, `evt_vendor_payment`, shared `esc_payee`, `esc_escrow` (event), `case_case` (vendor_verification), `care_confirmation` | `/v1/events*`, `/v1/vendor-payments/*` | 6.13, ADR-20 |
 | PRO | FR-PRO-001, FR-PRO-002, FR-PRO-003, FR-PRO-004, FR-PRO-005, FR-PRO-006, FR-PRO-007, FR-PRO-008, FR-PRO-009, FR-PRO-010 | `profpay`; backoffice (professionals' My pay and staff screens), Tenmina Field from R2 | `pro_agreement`, `pro_scope`, `pro_rate_card`, `pro_payable`, `pro_expense_claim`, `pro_payment_run`, `pro_payment_line`, `pro_document`, shared `esc_payee` (kind `contracted_professional`), `core_approval_request`, `case_cost_item`, `adm_partner` (operating account) | `/v1/me/pro/*`, `/v1/admin/pro/*`, `/v1/pro/*` | ADR-23, 5.11, 6.14, 7.4, 7.12, 8.8, 10.2, 10.4, 10.5 |

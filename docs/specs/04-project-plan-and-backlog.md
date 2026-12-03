@@ -9,7 +9,7 @@ Every figure in this document is a working assumption, not verified data. That i
 | Item | Value |
 |---|---|
 | Document | 04 of 6 in `docs/specs/` |
-| Version | 0.14 |
+| Version | 0.15 |
 | Date | 3 December 2026 |
 | Status | Draft. For review by the founder as product owner |
 | Owner | Product and engineering lead (once hired). Until then, the founder |
@@ -21,6 +21,7 @@ Every figure in this document is a working assumption, not verified data. That i
 
 | Version | Date | Change | By |
 |---|---|---|---|
+| 0.15 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-task-chat.md` (01 v0.24): task chat. New epic EP-CHT with US-CHT-001 to US-CHT-006, 22 points in R2 (Must 11, Should 11). No R1 story moves. The capacity tables are not recounted, per the 12 November note on building with Claude. | Founder |
 | 0.14 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-own-set-aside-pots.md` (01 v0.23): clients can create their own commitments. New story US-ESC-029 (3 points, Should, R2, with the client app). No R1 story moves. The R2 Should total grows by 3 points; the capacity tables are not recounted, per the 12 November note on building with Claude. | Founder |
 | 0.13 | 17 November 2026 | Founder decision `docs/decisions/2026-11-17-one-client-account.md` (01 v0.21): one Tenmina account per client per country, with commitments inside it. Four new stories in EP-ESC: US-ESC-025 (one account and one set of pay-in details), US-ESC-026 (commitments inside the account), US-ESC-027 (set money aside from the free balance) and US-ESC-028 (keep a cancelled commitment's money in the account), 16 points, all Must in R1 and built with S10 and S11 (the code is in the `escrow` module, migration 0004). US-ESC-003, US-ESC-014 and US-ESC-019 are read on the new structure: the client pays into the account, the free balance is the amount held for family payments, and each commitment keeps its own confirmed balance at the bank. No release, gate or other story moves. | Founder |
 | 0.12 | 12 November 2026 | Founder decision `docs/decisions/2026-11-12-two-front-doors.md` (01 v0.17): R0 runs two front doors, family payments and property checks on land and houses, with a building test. EN-51 now covers family payments by verify and confirm and is Must; EN-83 (clients register) and EN-84 (building test register) added. No story changes. | Delivery lead |
@@ -522,6 +523,7 @@ Size: S up to 15 points, M 16 to 30, L 31 to 55, XL over 55.
 | EP-CARE | Care visits | Vetted carers, check-in and check-out, family confirmation, pay only for confirmed visits | F-30 | FR-CARE-001 to 006 | R2 | Should feature, Must rules | 6 | 26 | M |
 | EP-PMG | Property management | Tenants, rent to the owner's own account, repairs paid against quotes and inspection | F-31 | FR-PMG-001 to 006 | R2 | Should feature, Must rules | 6 | 28 | M |
 | EP-TSK | Paperwork and errands | Catalogue per country, vetted agents, fees to the agency, completion by the document | F-32 | FR-TSK-001 to 005 | R2 | Should feature, Must rules | 5 | 18 | M |
+| EP-CHT | Task chat | A chat with the errand agent or carer while the work is under way; contact details, payment requests and offensive words blocked | F-38 | FR-CHT-001 to 006 | R2 | Should | 6 | 22 | M |
 | EP-INS | Insurer partner lines | Health and funeral cover sold as the insurer's product; premiums never to Tenmina | F-33 | FR-INS-001 to 004 | R2 | Could feature, Must rule | 4 | 14 | S |
 | EP-EVT | Events and ceremonies | Verified vendors paid against invoices and delivery evidence | F-34 | FR-EVT-001 to 003 | R3 | Could | 3 | 13 | S |
 | EP-REC | Records programme | Digitise authority records and use them in searches | F-25 | FR-REC-001 to 004 | R3 | Should | 4 | 26 | M |
@@ -1753,6 +1755,28 @@ Acceptance criteria:
 - **US-TSK-005** (implements FR-TSK-005)
   1. Given a complete errand, when I record handover with the receiver's name and a signature or photo, then the client is notified and the errand closes.
   2. Given courier handover, when the tracking reference is entered, then it shows in the client's tracker.
+
+### EP-CHT: Task chat
+
+6 stories, 22 points. Added in version 0.15 for 01 v0.24.
+
+| Story | As a … I want … so that … | Priority | Release | Points | Depends on |
+|---|---|---|---|---|---|
+| US-CHT-001 | As a client abroad (P-01, P-15), I want a chat with the errand agent or carer that opens when they check in and closes when the step or visit ends, so that I can sort out problems while the work is happening (FR-CHT-001). | Should | R2 | 5 | US-TSK-003, US-CARE-003 |
+| US-CHT-002 | As a carer or errand agent (P-17), I want to start the chat myself while I am checked in, and be unable to message the client at any other time, so that I can ask quickly without intruding (FR-CHT-002). | Should | R2 | 3 | US-CHT-001 |
+| US-CHT-003 | As a client (P-01), I want messages with phone numbers, account details, payment requests or offensive words stopped before they reach me, and to be told that Tenmina never asks me to pay an agent directly, so that nobody can pull me into a side deal (FR-CHT-003, RUL-37). | Must | R2 | 5 | US-CHT-001, US-CTY-001 |
+| US-CHT-004 | As a client (P-01), I want to report a message and mute the chat, so that I am never stuck with someone who is rude (FR-CHT-004). | Must | R2 | 3 | US-CHT-001 |
+| US-CHT-005 | As a case manager (P-03), I want to read and write in every chat on my cases and be alerted when one worker keeps having messages blocked, so that I can step in early (FR-CHT-005). | Should | R2 | 3 | US-CHT-003 |
+| US-CHT-006 | As a reviewer (P-04), I want every message and blocked attempt kept and sealed with the case, so that a chat can settle a dispute (FR-CHT-006). | Must | R2 | 3 | US-CHT-001, US-EVD-001 |
+
+Acceptance criteria:
+
+- **US-CHT-001**: given a checked-in agent, the chat is open to the client and named family; at check-out or step done, it closes and stays readable; an inspector, surveyor or lawyer has no chat.
+- **US-CHT-002**: either side can send first; a worker's message after close is refused; the client's message after close goes to the case manager.
+- **US-CHT-003**: "MoMo me 024 000 0000" is blocked with the reason payment request; a bank account number is blocked; an offensive word from the country's list is blocked; the sender sees why and the client sees the reminder; the attempt is kept and never delivered.
+- **US-CHT-004**: a reported message reaches the case manager the same day; a muted chat sends no push but keeps the messages.
+- **US-CHT-005**: the case manager can read and post in any chat on their cases and no others; `[3, TO VERIFY]` blocked messages from one worker in a month raise an alert.
+- **US-CHT-006**: changing a stored message breaks its seal and the check reports it.
 
 ### EP-INS: Insurer partner lines
 

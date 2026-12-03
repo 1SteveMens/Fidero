@@ -5,7 +5,7 @@ Business requirements (BRD), product requirements (PRD) and software requirement
 | Item | Value |
 |---|---|
 | Document | 01 of 6 in `docs/specs/` |
-| Version | 0.23, working draft |
+| Version | 0.24, working draft |
 | Date | 3 December 2026 |
 | Owner | Founder, acting as product owner |
 | Status | For review. Not yet baselined |
@@ -18,6 +18,7 @@ Every figure in this document is a working assumption, not verified data. Unknow
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 31 October 2026 | First draft |
+| 0.24 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-task-chat.md`: a chat between the client and the errand agent or carer, open only while the step or visit is under way. Adds F-38, RUL-37, module CHT (FR-CHT-001 to FR-CHT-006) and Q-35 on calls with hidden numbers. FR-CTY-001 adds the chat lists to country configuration. B8 now names the task chat as the only direct chat. |
 | 0.23 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-own-set-aside-pots.md`: a client can create a commitment of their own inside their account, with a name, a purpose, and an optional target and date. Adds FR-ESC-029. RUL-34 and FR-ESC-027 now name client-made commitments. |
 | 0.22 | 18 November 2026 | Clarification, no new IDs: FR-MOB-001 also names lawyers and quantity surveyors. A lawyer's assigned case steps and a quantity surveyor's site measurement for a bill of quantities (FR-BLD-002) are field work in Tenmina Field; a paper document is photographed with the app's camera (RUL-08). |
 | 0.21 | 17 November 2026 | Founder decision `docs/decisions/2026-11-17-one-client-account.md`: one Tenmina account per client per country at the licensed bank, with one set of pay-in details and one balance (a line per currency where the client pays in more than one). Everything is paid from it. Money committed to a purchase, a building contract, an event or a repair is set aside inside the account as a commitment tied to that deal; the bank still keeps each commitment apart. RUL-34 restated. FR-ESC-003, FR-ESC-014, FR-ESC-019 and FR-ESC-021 updated. Adds FR-ESC-025 (the account and its pay-in details), FR-ESC-026 (commitments inside the account), FR-ESC-027 (setting money aside: an instruction to the bank the client approves with their second factor; no staff approvals because nobody is paid; counts only when the bank confirms it) and FR-ESC-028 (a cancelled commitment goes back to source under RUL-29, or stays in the account only if the client chooses). Q-29, the data entities and the glossary updated. RUL-05, RUL-11, RUL-22, RUL-28 and RUL-29 are unchanged. |
@@ -355,6 +356,7 @@ Anyone abroad can get anything done at home, from buying land to paying a parent
 | F-35 | Unified home dashboard: everything a client has running at home in one view | All clients | R1 | Should | ACC |
 | F-36 | Client mobile app on the App Store and Google Play: home dashboard, orders, tracking, reports, approvals, statements and notifications | P-01, P-02, P-13, P-15, P-16 | R2 | Must | APP |
 | F-37 | Professional payments: rate cards, payables for accepted work, expenses, payment runs and statements | P-05, P-06, P-07, P-09, P-17, P-14 | R1 | Must | PRO |
+| F-38 | Task chat: the client and the errand agent or carer can message each other while a step or visit is under way, with blocked contact details, payment requests and offensive words | P-01, P-15, P-17 | R2 | Should | CHT |
 
 ## B6. Key user journeys
 
@@ -486,10 +488,11 @@ The system must enforce these rules. Each is tested in document 05.
 | RUL-34 | Escrow money sits only in the partner bank's escrow account for the programme, one per currency and country, held by the bank as escrow agent and never in an account of Tenmina's. Each client has one Tenmina account per country inside it, with one pay-in reference and one balance per currency (FR-ESC-025). Inside the account, the bank keeps the free balance and each commitment (money set aside for one purchase, build, off-plan plan, project fund, event or repair, or for a purpose the client names, FR-ESC-029) apart, each with its own sub-ledger reference and its own confirmed balance (FR-ESC-026). A release or refund draws only on the confirmed balance of the line it is made from: a commitment's money pays only that commitment's payee, and never another commitment's. Money moves between the free balance and a commitment only by an instruction the bank confirms (FR-ESC-027). A seller's three-party agreement covers the commitment for that purchase, so the agreed price stays held for it. A line that accepts more than one currency has a reference and balance in each; a release is checked against the local-currency balance after any conversion for that release. A pilot may use one bank account per escrow instead, if the bank prefers. A deposit the bank credits to the wrong reference, and any money above an escrow's price, cannot be released from any escrow: only the bank's correcting entry changes a balance, Tenmina never moves money between escrows or between clients (a move inside one client's account between the free balance and a commitment is the only exception, FR-ESC-027), and money above the price is refunded to its source (RUL-29). |
 | RUL-35 | Tenmina takes no margin on currency exchange. Before a client deposits, and again before a release or refund converts money, the client sees the reference rate and its source, the rate offered, the margin as a percentage, every fee, and the amount in local currency the payee will receive. Prices and payments to payees in each country follow its currency law: in Ghana, cedis (Foreign Exchange Act 2006, Act 723; Q-32). Any payment Tenmina receives from an exchange or transfer partner is disclosed to the client. Tenmina says "best rate" only when the day's comparison (FR-ESC-024) shows it: providers are ranked by the amount the payee receives after all fees, and only on a day when every provider in the comparison was collected. |
 | RUL-36 | The client chooses when foreign currency is converted: on deposit, which is the default and fixes the local-currency amount, or at release. Holding foreign currency until release needs a buffer of `[TO VERIFY]`% above the local-currency amount due. A held amount with no price converts each payment when it is made, with no buffer. A shortfall at release blocks the release until the client tops up; if it is found when the instruction is due, the instruction is not sent, the release clock pauses and shows the shortfall, and the approvals stand for `[5 working days, TO VERIFY]`, after which the release needs approving again; anything unused is refunded to its source (RUL-29). Money converted on deposit and refunded to a foreign account is converted back at a quote the client accepts (RUL-35), or, if the client asks, paid in local currency to an account in their own name through the RUL-29 exception path. |
+| RUL-37 | A client and an errand agent or carer contact each other through Tenmina only: in the task chat while a step or visit is under way (FR-CHT-001), otherwise through the case manager. A message carrying a phone number, bank or mobile money account details, a request to pay anyone directly, or offensive words is not sent. Tenmina never asks a client to pay an agent or carer directly. |
 
 ## B8. Out of scope for this specification
 
-- In-app chat between buyers and sellers in listings. Enquiries go through Tenmina.
+- In-app chat between buyers and sellers in listings. Enquiries go through Tenmina. The only direct chat is the task chat with an errand agent or carer (FR-CHT-001).
 - Automated legal advice or valuation.
 - Lending or credit scoring.
 - Phase 4 lines: vehicles, equipment, buying a business.
@@ -532,6 +535,7 @@ The system must enforce these rules. Each is tested in document 05.
 | Q-32 | Under the Foreign Exchange Act 2006 (Act 723) and the Bank of Ghana's 2025 notice on foreign currency invoicing, may a seller price a plot in foreign currency for a non-resident buyer and receive it into a foreign currency account? Until answered, prices and payments to sellers are in cedis. | Lawyer | Before R1 escrow go-live |
 | Q-33 | What written programme rate will the partner bank give Tenmina deals (margin over the reference rate, per currency and amount band)? Which licensed money transfer services can deliver into the escrow's cedi account, with what limits per transfer and what source-of-funds checks? | Founder with partner bank and transfer partners | Before R1 escrow go-live |
 | Q-34 | Which candidate lines from diaspora habits come next: household bills paid directly, a family pot (several relatives paying into one held amount, each refund to its own source), home watch, a funeral package, a trip home bundle, repeat prescriptions and NHIS renewal, inheritance and family property, religious giving against proof, or farm watch? The last three also suit diasporas from other countries. The R0 survey (validation plan section 4b) informs the choice; each line then follows the gates. | Founder | Day-90 review |
+| Q-35 | Should the task chat add calls through the app with hidden numbers, and which provider in each country, at what cost per minute `[TO VERIFY]`? Left out of R2 by the founder on 3 December 2026. | Founder | After R2 launch |
 
 ---
 
@@ -973,10 +977,21 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 
 | ID | Requirement | Priority | Release | Source |
 |---|---|---|---|---|
-| FR-CTY-001 | The system shall hold country as configuration: templates, scope statement, overlay layers, currency, partners, professional licence bodies, legal texts, holiday calendar, errand catalogue and data location. Every case, payment, listing and user belongs to one country. | Must | R1 | BR-14 |
+| FR-CTY-001 | The system shall hold country as configuration: templates, scope statement, overlay layers, currency, partners, professional licence bodies, legal texts, holiday calendar, errand catalogue, task chat lists (FR-CHT-003) and data location. Every case, payment, listing and user belongs to one country. | Must | R1 | BR-14 |
 | FR-CTY-004 | The system shall let an administrator open a new country by copying another country's configuration and editing it, without code changes other than new integrations. | Must | R2 | BR-14 |
 | FR-CTY-002 | The system shall keep each country's data in the location its law requires. | Must | R2 | BR-14 |
 | FR-CTY-003 | The system shall report all metrics by country. | Must | R1 | BR-14 |
+
+### C4.29 Task chat (CHT)
+
+| ID | Requirement | Priority | Release | Source |
+|---|---|---|---|---|
+| FR-CHT-001 | The system shall open a chat for an errand step or a care visit when the errand agent or carer checks in, between that worker and the client and the family members named on the care plan, and close it to new messages when the step or visit is checked out or done. A closed chat stays readable with the case. Chat is offered only to errand agents and carers. | Should | R2 | F-38, RUL-37 |
+| FR-CHT-002 | The system shall let either side start the chat while it is open, with no request to accept. A worker cannot send a message outside the open window; outside it, the client's messages go to the case manager (FR-CASE-015). | Should | R2 | F-38, RUL-37 |
+| FR-CHT-003 | The system shall check each message before it is sent against the country's lists: phone numbers, bank and mobile money account details, requests to pay anyone directly, and offensive words in each supported language. A matching message is not sent; the sender is told why, and a client is told that Tenmina never asks them to pay an agent directly. Attempts are kept with the thread. | Must | R2 | RUL-37, RUL-22, FR-CTY-001 |
+| FR-CHT-004 | The system shall let anyone in the chat report a message, with a reason, and let the client mute the chat. A report reaches the case manager the same day. | Must | R2 | RUL-37 |
+| FR-CHT-005 | The system shall let the case manager and reviewers read every chat on their cases and write in it, and shall alert the case manager when one worker has `[3, TO VERIFY]` messages blocked in a month. | Should | R2 | RUL-37 |
+| FR-CHT-006 | The system shall keep every message and blocked attempt with the case, with sender, time and delivery status, sealed so that a change can be detected, under the case's retention rules (C5.2). | Must | R2 | RUL-08, F-38 |
 
 ## C5. Data requirements
 
@@ -998,6 +1013,8 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 | Escrow | A line of a client account: the free balance, or a commitment with parties, asset, price, currency, bank sub-ledger reference, terms version, status |
 | Condition | Escrow, text, evidence, status, closed by |
 | Release instruction | Escrow, amount, approvers, sent at, bank confirmation |
+| Chat thread | Case, errand step or care visit, members, opened at, closed at, muted by (FR-CHT-001) |
+| Chat message | Thread, sender, text, sent or blocked with the reason, reported, seal (FR-CHT-003, FR-CHT-006) |
 | Project | Type (construction, off-plan, funds), asset, budget, stages or milestones, contractor or person running it |
 | Milestone | Project, share, amount, status, submissions, inspection |
 | Submission | Milestone, items, device, signatures, flags |

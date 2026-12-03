@@ -25,6 +25,7 @@
     copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/>', key: '<circle cx="8" cy="14" r="4"/><path d="m11 11 9-9M17 5l2 2M15 7l2 2"/>',
     down: '<path d="M12 5v14M6 13l6 6 6-6"/>', swap: '<path d="M7 4v14M3 14l4 4 4-4M17 20V6M13 10l4-4 4 4"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     cake: '<path d="M4 21h16v-8H4ZM4 16c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5M12 13V9M12 6.5V6"/>', bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7Z"/>', tool: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4Z"/>', list: '<path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/>',
+    send: '<path d="M4 12 20 4l-6 16-3-7-7-1Z"/>',
     car: '<path d="M5 16h14M6 16l1.5-5h9L18 16M7 16v3M17 16v3"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/>', circle: '<circle cx="12" cy="12" r="8"/>',
   };
   const ic = (n, s, w) => svg(P[n], s, w);
@@ -40,7 +41,20 @@
     product: 'client',
     stacks: { client: ['c-home'], field: ['f-jobs'], portal: ['p-home'], office: ['o-approvals'] },
     homeTab: 'commit', roofApproved: false, portalApproved: false,
-    setAside: 1000, payIn: '2,000', free: 3150, setAsideTo: 'kasoa', potSel: null, stmtSel: '2026-11', txnSel: 't5', errSel: 'birth', flags: {},
+    setAside: 1000, payIn: '2,000', free: 3150, setAsideTo: 'kasoa', potSel: null, stmtSel: '2026-11', txnSel: 't5', errSel: 'birth', flags: {}, chatSel: 'errand', chatErr: null, chatMuted: false, chatFocus: false,
+    chats: {
+      errand: { open: true, title: { client: 'Yaw Mensah' }, sub: 'Errand agent · Birth certificate for Esi', other: { client: 'Yaw' }, openNote: { client: 'Open while Yaw is at the registry. It closes when this step is done.' }, closedNote: 'This chat closed when the step was done.', msgs: [
+        { who: 'worker', name: 'Yaw Mensah', t: '09:42', text: "Good morning. I'm at the Births and Deaths Registry. The officer wants the hospital record and both parents' Ghana Cards." },
+        { who: 'client', name: 'Ama', t: '09:45', text: 'Thanks Yaw. The Ghana Cards are in the documents I uploaded. Do they need the weighing card too?' },
+        { who: 'worker', name: 'Yaw Mensah', t: '09:51', text: 'The hospital record is enough. Application lodged. They say it will be ready in about two weeks.' }] },
+      care: { open: false, title: { client: 'Akosua Darko' }, sub: 'Care visit · Auntie Efua · 28 Nov', other: { client: 'Akosua' }, openNote: { client: '' }, closedNote: 'This chat closed at 10:40 when the visit ended.', msgs: [
+        { who: 'worker', name: 'Akosua Darko', t: '10:01', text: "I'm with Auntie Efua now. She is well and sends her love." },
+        { who: 'client', name: 'Ama', t: '10:03', text: 'Thank you! Can you check how many blood pressure tablets are left?' },
+        { who: 'worker', name: 'Akosua Darko', t: '10:06', text: "About 10 days left. I've put it in the visit report." }] },
+      field: { open: true, title: { worker: 'Ama Owusu' }, sub: 'Client · Errand at the Lands Commission', other: { worker: 'Ama' }, openNote: { worker: 'Open while you are checked in (sample: 15:02). It closes when you mark the step done.' }, closedNote: 'This chat closed when you marked the step done.', msgs: [
+        { who: 'worker', name: 'Kofi', t: '15:04', text: "I'm at the Lands Commission client service unit. The search request for the Aburi plot is in." },
+        { who: 'client', name: 'Ama Owusu', t: '15:10', text: 'Great, thank you. Do they need anything else from me?' }] },
+    },
     pots: [{ id: 'kasoa', name: 'Build at Kasoa', go: 'c-build', ring: .6, amt: 9500, target: 0 }, { id: 'aburi', name: 'Plot at Aburi', go: 'c-check', ring: .5, sub: 'Land check · 2 of 4 steps', amt: 3000 }, { id: 'school', name: "Esi's school fees", go: 'c-receipt', ring: .33, sub: 'Paid to Ridge School · term 1', amt: 2750 }],
     checks: [true, true, true], result: 'pass', photos: 4, queue: 4, checkedIn: false,
     office: { sel: 'R-2412', tab: 'me', done: {} },
@@ -437,6 +451,7 @@
       <li><div class="item" style="padding:9px 0"><span class="chip gold" style="height:22px">Asked for</span><span class="grow">A new mattress</span></div></li></ul>
     <div class="label">Photos · 3 sealed</div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${photo('Kitchen', '10:02', 84)}${photo('Medicines', '10:05', 84)}${photo('Bedroom', '10:09', 84)}</div>
+    <ul class="list" style="margin-top:10px">${item({ tag: 'div', icon: icoBox('lock'), t: '<button class="link" data-act="chat" data-v="care" style="color:inherit;text-decoration:none">Chat from this visit</button>', s: 'Closed at 10:40 · 3 messages', chev: true })}</ul>
     <div class="small mut" style="margin-top:12px">Next visit 28 Dec.</div>` }));
 
   def('c-receipt', { product: 'client', group: 'Family', name: 'Receipt' }, () => phone({ body: `
@@ -518,7 +533,8 @@
         ${s('', 'Certificate ready', 'We check it against the record')}
         ${s('', 'Handed over', 'To Ama Boateng, your representative, with a signature')}
       </ul>
-      <button class="pill" style="width:100%;margin-top:10px" data-act="toast" data-v="Messages go to your case manager and the agent's notes are added here.">${ic('help', 16)}Message your case manager</button>` });
+      <button class="pill" style="width:100%;margin-top:10px;background:var(--a-cob-tint);color:var(--a-cob-t)" data-act="chat" data-v="errand"><span style="width:8px;height:8px;border-radius:4px;background:var(--a-lime-d)"></span>Chat with Yaw · open now</button>
+      <button class="pill" style="width:100%;margin-top:8px" data-act="toast" data-v="Between steps, messages go to your case manager.">${ic('help', 16)}Message your case manager</button>` });
   });
 
   def('c-bills', { product: 'client', group: 'Errands and more', name: 'Bills at home' }, () => {
@@ -593,6 +609,48 @@
     <ul class="list">${item({ tag: 'div', icon: icoBox('shield'), t: 'Funeral cover', s: 'For a parent or relative · get a quote', chev: true })}${item({ tag: 'div', icon: icoBox('heart'), t: 'Health cover for another relative', s: 'Get a quote', chev: true })}</ul>
     <div class="small mut" style="margin-top:14px;line-height:1.45">The policy is the insurer's. Tenmina takes no premium into its own account and does not decide claims.</div>` }));
 
+  /* ---- task chat (FR-CHT, RUL-37) ---- */
+  const CHAT_OFFENSIVE = ['idiot', 'stupid', 'fool', 'useless', 'damn', 'nonsense']; // sample list; real lists are per country and language
+  function blockReason(t) {
+    const x = t.toLowerCase();
+    if (/\b(momo|mobile money|pay me|cash)\b/.test(x) || /\b(send|transfer|give)\b.{0,20}\b(money|fee|fees|payment)\b.{0,20}\b(me|my)\b|\b(send|transfer|give) me\b.{0,25}\b(money|fee|fees|payment)\b/.test(x)) return 'payment';
+    if (/\b(account|acct|a\/c)\b/.test(x) && /\d{6,}/.test(x.replace(/[\s-]/g, ''))) return 'account';
+    if (/(\+?\d[\d\s-]{7,}\d)/.test(t) || /\b(whatsapp|call me on|my number)\b/.test(x)) return 'phone';
+    if (CHAT_OFFENSIVE.some(w => new RegExp('\\b' + w + '\\b').test(x))) return 'offensive';
+    return null;
+  }
+  const BLOCK_TEXT = {
+    payment: { client: 'Not sent. Payments never go to a person. Tenmina never asks you to pay an agent directly.', worker: "Not sent. Fees are paid from the client's account to the agency, never to you." },
+    account: { client: "Not sent. Bank and mobile money details can't be shared in chat.", worker: "Not sent. Bank and mobile money details can't be shared in chat." },
+    phone: { client: "Not sent. Phone numbers and other contacts can't be shared. Keep the conversation here.", worker: "Not sent. Phone numbers and other contacts can't be shared. Keep the conversation here." },
+    offensive: { client: 'Not sent. Please keep messages respectful.', worker: 'Not sent. Please keep messages respectful.' },
+  };
+  const THREADS = () => st.chats;
+  function chatScreen(key, side) {
+    const th = THREADS()[key];
+    const bubble = m => {
+      const mine = m.who === side;
+      return `<div style="display:flex;flex-direction:column;align-items:${mine ? 'flex-end' : 'flex-start'};margin-top:10px">
+        ${mine ? '' : `<span class="xs b mut" style="margin:0 0 3px 4px">${m.name}</span>`}
+        <div style="max-width:78%;padding:10px 13px;border-radius:18px;${mine ? 'background:var(--a-cob);color:#FFFFFF;border-bottom-right-radius:6px' : 'background:var(--a-surf);border-bottom-left-radius:6px'};font-size:14.5px;line-height:1.4">${esc(m.text)}</div>
+        <span class="xs mut" style="margin:3px 4px 0">${m.t}${mine ? '' : ` · <button class="link xs" style="color:var(--a-mut)" data-act="report">Report</button>`}</span></div>`;
+    };
+    const err = st.chatErr && st.chatErr.key === key ? st.chatErr : null;
+    const foot = th.open
+      ? `${err ? `<div class="small" role="alert" style="color:var(--a-red);background:var(--a-red-bg);border-radius:12px;padding:8px 12px;margin-bottom:8px;line-height:1.4">${BLOCK_TEXT[err.reason][side === 'client' ? 'client' : 'worker']}</div>` : ''}
+        <div class="row" style="gap:8px"><input id="chat-in" class="input" placeholder="Message ${esc(th.other[side])}" value="${esc(err ? err.text : '')}" style="flex:1;height:48px;border-radius:24px;${err ? 'border-color:var(--a-red)' : ''}" aria-label="Message"><button class="circle-btn" data-act="chatSend" data-v="${key}" aria-label="Send" style="width:48px;height:48px;background:var(--a-cob);color:#FFFFFF">${ic('send', 18, 2.2)}</button></div>`
+      : `<div class="small mut" style="text-align:center;padding:12px;border-radius:14px;background:var(--a-surf)">${th.closedNote}</div>`;
+    return phone({ body: `${topBar(esc(th.title[side]), esc(th.sub), th.open && side === 'client' ? `<button class="chip soft" data-act="mute" aria-pressed="${st.chatMuted}">${st.chatMuted ? 'Muted' : 'Mute'}</button>` : '')}
+      <div class="panel fill small" style="margin-top:14px;padding:10px 12px;line-height:1.45;display:flex;gap:10px;align-items:flex-start">${th.open ? '<span style="width:8px;height:8px;border-radius:4px;background:var(--a-lime-d);margin-top:5px;flex:none"></span>' : `<span class="mut" style="flex:none">${ic('lock', 14)}</span>`}<span>${th.open ? th.openNote[side] : 'Closed.'} ${side === 'client' ? 'Your' : 'The'} case manager can read this chat.</span></div>
+      <div style="padding-bottom:8px">${th.msgs.map(bubble).join('')}</div>`, foot });
+  }
+  const chatAfter = key => root => {
+    const sc = root.querySelector('.scroll'); if (sc) sc.scrollTop = sc.scrollHeight;
+    const i = root.querySelector('#chat-in'); if (i) { i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ACT.chatSend(key); } }); if (st.chatFocus) { i.focus(); st.chatFocus = false; } }
+  };
+  def('c-chat', { product: 'client', group: 'Errands and more', name: 'Chat with the agent', bottom: true }, () => chatScreen(st.chatSel || 'errand', 'client'), root => chatAfter(st.chatSel || 'errand')(root));
+  def('f-chat', { product: 'field', group: 'Jobs', name: 'Task chat', bottom: true }, () => chatScreen('field', 'worker'), root => chatAfter('field')(root));
+
   /* ================= TENMINA FIELD ================= */
   def('f-jobs', { product: 'field', group: 'Jobs', name: 'Jobs' }, () => phone({ tab: 'f-jobs', body: `
     <div class="between"><div><div class="small mut">Wednesday 3 December · Kofi</div><h1 class="h1" style="font-size:28px">Jobs</h1></div>
@@ -605,7 +663,7 @@
         <div style="flex:1;min-width:0;padding-left:14px"><span class="chip lime" style="height:22px;font-size:11px">Inspection</span><div style="font-size:19px;font-weight:800;letter-spacing:-.3px;margin-top:4px">Roof inspection</div><div class="small mut">Build at Kasoa · Stage 3 of 5</div></div></div>
       <div style="padding:0 16px 16px"><span class="btn" style="height:46px;border-radius:14px;font-size:15px">${st.checkedIn ? 'Continue the inspection' : 'Start · check in at the site'}</span></div></button>
     <div class="label" style="margin-top:20px">Later today</div>
-    <ul class="list">${item({ tag: 'div', icon: icoBox('pin'), t: 'Boundary walk · Plot at Aburi', s: 'Site visit with the surveyor', right: '<span class="b num">13:30</span>' })}${item({ tag: 'div', icon: icoBox('doc'), t: 'Errand · Lands Commission', s: 'Official search fee and receipt', right: '<span class="b num">15:00</span>' })}${item({ tag: 'div', icon: icoBox('heart'), t: 'Care visit · Dansoman', s: 'Monthly visit for the Owusu family', right: '<span class="b num">16:30</span>' })}</ul>
+    <ul class="list">${item({ tag: 'div', icon: icoBox('pin'), t: 'Boundary walk · Plot at Aburi', s: 'Site visit with the surveyor', right: '<span class="b num">13:30</span>' })}${item({ go: 'f-chat', icon: icoBox('doc'), t: 'Errand · Lands Commission', s: 'Official search · chat with the client', right: '<span class="b num">15:00</span>' })}${item({ tag: 'div', icon: icoBox('heart'), t: 'Care visit · Dansoman', s: 'Monthly visit for the Owusu family', right: '<span class="b num">16:30</span>' })}</ul>
     ${st.queue ? `<button class="panel fill" data-tab="f-queue" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:12px;padding:12px 14px">${ring(.33, '2 of 6 uploaded', 40)}<span><span class="b" style="display:block">${st.queue} captures waiting to upload</span><span class="small mut">Sealed on this phone. They upload when you have signal.</span></span></button>` : ''}` }));
 
   def('f-checkin', { product: 'field', group: 'Jobs', name: 'Check in at the site' }, () => phone({ body: `
@@ -764,8 +822,8 @@
 
   /* ---------------- product meta and tips ---------------- */
   const PRODUCTS = {
-    client: { label: 'Tenmina app', start: 'c-home', w: 390, h: 844, tip: 'Try: open <b>Build at Kasoa</b>, then the roof payment. Press and hold <b>Hold to approve</b> for about 1.5 seconds. Also try <b>Set aside</b> then <b>New commitment</b>, the <b>Statement</b> search and filters, and the <b>Errands</b> tab.' },
-    field: { label: 'Tenmina Field', start: 'f-jobs', w: 390, h: 844, tip: 'Try: start the roof job, check in, untick a checklist item, take a photo and watch it seal, then sync the queue.' },
+    client: { label: 'Tenmina app', start: 'c-home', w: 390, h: 844, tip: 'Try: open <b>Build at Kasoa</b>, then the roof payment. Press and hold <b>Hold to approve</b> for about 1.5 seconds. Also try <b>Set aside</b> then <b>New commitment</b>, <b>Statements</b>, and the <b>Errands</b> tab: open the birth certificate errand and chat with Yaw. Try sending a phone number, "MoMo me the fee" or a rude word.' },
+    field: { label: 'Tenmina Field', start: 'f-jobs', w: 390, h: 844, tip: 'Try: start the roof job, check in, untick a checklist item, take a photo and watch it seal, then sync the queue. Open <b>Errand · Lands Commission</b> to see the task chat as the agent sees it.' },
     portal: { label: 'Client portal', start: 'p-home', w: 1280, h: 800, tip: 'Try: <b>Review and approve</b>. On a laptop there is no Face ID, so the hold is followed by a code sent by text message. The portal has the same sections as the app; this prototype shows Money.' },
     office: { label: 'Back office', start: 'o-approvals', w: 1280, h: 800, tip: 'Try: approve the roof release, then mark the school fees as reviewed. You cannot then approve what you reviewed. Other menu items are not in this prototype.' },
   };
@@ -782,7 +840,7 @@
     document.querySelectorAll('[data-product]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.product === st.product)));
     renderSide(); fit();
     if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
-    const sc = frame.querySelector('.scroll'); if (sc) sc.scrollTop = 0;
+    const sc = frame.querySelector('.scroll'); if (sc && !scr.bottom) sc.scrollTop = 0;
   }
   function renderSide() {
     const p = PRODUCTS[st.product]; const groups = {};
@@ -863,6 +921,17 @@
     activity: () => { st.homeTab = 'activity'; st.stacks.client = ['c-home']; render(); },
     errand: v => { st.errSel = v; go('c-errand-item'); },
     startErrand: () => { const e = ERRANDS.find(x => x.id === st.errSel) || ERRANDS[0]; st.stacks.client = ['c-errands']; render(); toast(e.n + ': started. A case manager confirms the steps today.'); },
+    chat: v => { st.chatSel = v; st.chatErr = null; go('c-chat'); },
+    report: () => toast('Reported. Your case manager looks at it today.'),
+    mute: () => { st.chatMuted = !st.chatMuted; render(); toast(st.chatMuted ? 'Muted. Messages still arrive here, without notifications.' : 'Notifications back on.'); },
+    chatSend: key => {
+      const i = frame.querySelector('#chat-in'); if (!i) return; const text = i.value.trim(); if (!text) return;
+      const th = st.chats[key], side = key === 'field' ? 'worker' : 'client', reason = blockReason(text);
+      const t = th.msgs[th.msgs.length - 1].t; // sample clock: keeps the thread's own time
+      if (reason) { st.chatErr = { key, reason, text }; st.chatFocus = true; render(); return; }
+      st.chatErr = null; th.msgs.push({ who: side, name: side === 'client' ? 'Ama' : 'Kofi', t, text }); st.chatFocus = true; render();
+      if (key === 'errand') setTimeout(() => { th.msgs.push({ who: 'worker', name: 'Yaw Mensah', t, text: 'Noted, thank you. I will update you here.' }); if (cur() === 'c-chat') render(); }, 1600);
+    },
     quote: v => { st.flags.quote = v; render(); toast(v + ' chosen. The money is held and paid after an inspection with photos.'); },
     toast: v => toast(v),
     radio: () => {},

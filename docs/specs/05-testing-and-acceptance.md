@@ -8,7 +8,7 @@ Test strategy, test cases, acceptance criteria and traceability for the Tenmina 
 |---|---|
 | Document | 05 of 6 in `docs/specs/` |
 | Title | Testing and acceptance |
-| Version | 0.12 |
+| Version | 0.13 |
 | Date | 3 December 2026 |
 | Status | Draft. For review. Not yet baselined |
 | Owner | QA and test lead (role to be filled), for the founder as product owner |
@@ -31,6 +31,7 @@ Test strategy, test cases, acceptance criteria and traceability for the Tenmina 
 | 0.10 | 17 November 2026 | QA and test architect | Aligned to 01 v0.20: SMS codes for clients, the authenticator for staff (FR-ACC-015, `docs/decisions/2026-11-17-sms-codes-for-clients.md`). New functional tests TC-ACC-015-01 to -10: sign-in with an SMS code, the code rules (6 digits, 5 minutes, single use, 5 tries, hash only), send limits, an SMS step-up recorded as `sms_code` on the client's approval, refusal for staff and rights holders in the service and the database, the 72-hour pause after a number change or a reported SIM swap, Face ID turned on with an SMS code, a password reset needing the email and the SMS code, and the authenticator kept for clients who want it. TC-ACC-014-01, -07 and -09 reworded: enrolment may use an SMS code; an account lock no longer revokes approval keys, a new number does; the web uses the SMS code or the authenticator. Security test TC-SEC-55 (SIM swap and SMS code abuse). Counts updated: 1,179 test cases. |
 | 0.11 | 17 November 2026 | QA and test architect | Aligned to 01 v0.21, founder decision `docs/decisions/2026-11-17-one-client-account.md`: one Tenmina account per client per country with commitments inside it. New functional tests TC-ESC-025-01 to -03, TC-ESC-026-01 to -03, TC-ESC-027-01 to -05 and TC-ESC-028-01 to -03; TC-ESC-019-01 read on the new structure (each line of the account keeps its own reference and balance). Automated in `api/escrow/tests/test_account.py`. Traceability rows for FR-ESC-025 to FR-ESC-028. |
 | 0.12 | 3 December 2026 | QA and test architect | Aligned to 01 v0.23, founder decision `docs/decisions/2026-12-03-own-set-aside-pots.md`: clients can create their own commitments. New functional tests TC-ESC-029-01 to -04. |
+| 0.13 | 3 December 2026 | QA and test architect | Aligned to 01 v0.24, founder decision `docs/decisions/2026-12-03-task-chat.md`: task chat. New functional tests TC-CHT-001-01 to TC-CHT-006-01. |
 
 Every figure in this document is a working assumption, not verified data. Unknown numbers are marked `[TO VERIFY]`. Test tooling named here is a proposal. The engineering lead confirms it before R1 build starts.
 
@@ -1244,6 +1245,15 @@ Safety of a vulnerable person is the impact here. Tests that affect safety alert
 | TC-TSK-004-03 | FR-TSK-004 | Reused or altered document | Document image reused from another errand; image metadata altered | Upload | Flagged; not confirmed (TC-RUL-23-06) | P1 | Y | R2 |
 | TC-TSK-005-01 | FR-TSK-005 | Handover recorded | Errand complete | Hand to the representative with signature; courier with photo of the waybill | Handover stored with signature or photo and time; client sees it | P2 | Y | R2 |
 | TC-TSK-005-02 | FR-TSK-005 | Handover to an unnamed person | Errand complete | Record handover to someone not the named representative or courier | Rejected | P2 | Y | R2 |
+| TC-CHT-001-01 | FR-CHT-001 | Chat opens at check-in and closes at the end | Errand step assigned to an agent | Agent checks in; client sends a message; agent marks the step done; client opens the chat | Open after check-in; message delivered; after done the chat is read-only with every message kept | P1 | Y | R2 |
+| TC-CHT-001-02 | FR-CHT-001 | No chat for other roles | An inspection, a surveyor's site visit, a lawyer's task | Open a chat from each | No chat offered; API refuses with role-not-allowed | P1 | Y | R2 |
+| TC-CHT-002-01 | FR-CHT-002 | Worker cannot message outside the window | Step not yet started; step done | Agent sends a message in each state | Refused; a client's message in either state goes to the case manager thread | P1 | Y | R2 |
+| TC-CHT-003-01 | FR-CHT-003 | Contact details and payment requests blocked | Open chat | Send "call me on 024 000 0000", "my account is 1021330000", "MoMo me the fee" (samples) | Each blocked with its reason; not delivered; the client sees that Tenmina never asks them to pay an agent directly | P1 | Y | R2 |
+| TC-CHT-003-02 | FR-CHT-003 | Offensive words blocked per language | Country lists for English and one local language | Send a listed word in each, and the same word with a changed letter | Listed words blocked with reason offensive; the variant result recorded to improve the list | P2 | Y | R2 |
+| TC-CHT-003-03 | FR-CHT-003, RUL-37 | Server enforces the check | Open chat | Post a blocked message straight to the API, bypassing the app | 422 message_blocked; stored as blocked; never delivered | P1 | Y | R2 |
+| TC-CHT-004-01 | FR-CHT-004 | Report and mute | Open chat with messages | Client reports a message and mutes the chat | Case manager has the report the same day; no push while muted; messages still arrive in the thread | P2 | Y | R2 |
+| TC-CHT-005-01 | FR-CHT-005 | Staff oversight and alert | Three blocked messages from one worker in a month (sample threshold) | Case manager opens the chats; another case manager tries | Own cases readable and writable; other cases refused; alert raised | P2 | Y | R2 |
+| TC-CHT-006-01 | FR-CHT-006 | Messages sealed | Closed chat | Change one stored message in the database; run the check | Seal broken and reported | P1 | Y | R2 |
 
 ### 4.25 Insurer partner lines (INS)
 
