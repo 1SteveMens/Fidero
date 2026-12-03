@@ -230,23 +230,27 @@
   def('c-statement-pdf', { product: 'client', group: 'Money', name: 'Statement PDF' }, () => {
     const m = MONTHS.find(x => x.id === st.stmtSel) || MONTHS[0];
     const inn = m.rows.reduce((a, r) => a + (r[2] > 0 ? r[2] : 0), 0), out = m.rows.reduce((a, r) => a + (r[2] < 0 ? -r[2] : 0), 0);
-    const tile = (label, val, bg, fg, sub = '') => `<div style="background:${bg};color:${fg};border-radius:8px;padding:8px 9px"><div style="font-size:9px;font-weight:700;opacity:.85">${label}</div><div class="num" style="font-size:13px;font-weight:800;letter-spacing:-.2px;margin-top:1px">${val}</div>${sub}</div>`;
+    const share = inn + out ? Math.round(100 * inn / (inn + out)) : 50;
     const amt = r => !r[2] ? '<span style="color:var(--a-mut)">Moved</span>' : r[2] > 0 ? `<b style="color:var(--a-cob-t)">+${fmt(r[2], true)}</b>` : `−${fmt(r[2], true)}`;
+    const kv = (k, v) => `<div><div style="color:var(--a-mut);font-size:9px;font-weight:700;letter-spacing:.3px;text-transform:uppercase">${k}</div><div style="font-weight:700;margin-top:1px">${v}</div></div>`;
     return phone({ body: `${topBar(m.n, 'Statement · PDF')}
-      <div role="img" aria-label="Preview of the ${m.n} statement" style="margin-top:16px;border:1px solid var(--a-line-2);border-radius:8px;background:#FFFFFF;font-size:10.5px;line-height:1.45;overflow:hidden">
-        <div style="background:var(--a-cob);color:#FFFFFF;padding:14px 16px 16px">
-          <div class="between"><span style="font-size:16px;font-weight:800;letter-spacing:-.3px">tenmina</span><span style="background:var(--a-lime);color:var(--a-ink);border-radius:10px;padding:2px 8px;font-size:9.5px;font-weight:800">Held at GCB Bank</span></div>
-          <div style="font-size:15px;font-weight:800;margin-top:10px">Statement of account</div>
-          <div style="opacity:.85">${m.range} 2026 · Ama Owusu · TNM-4821</div></div>
-        <div style="padding:12px 14px 14px">
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px">
-            ${tile('Opening', fmt(m.open), 'var(--a-surf)', 'var(--a-ink)')}${tile('Money in', '+' + fmt(inn), 'var(--a-cob-tint)', 'var(--a-cob-t)')}${tile('Money out', '−' + fmt(out), 'var(--a-surf)', 'var(--a-ink)')}${tile('Closing', fmt(m.close), 'var(--a-ink)', '#FFFFFF')}</div>
-          <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:10.5px;line-height:1.4">
-            <thead><tr style="background:var(--a-cob-tint);color:var(--a-cob-t);text-align:left"><th style="padding:5px 6px;font-weight:700;border-radius:6px 0 0 6px">Date</th><th style="font-weight:700">Details</th><th style="text-align:right;font-weight:700;padding-right:6px;border-radius:0 6px 6px 0">Amount</th></tr></thead>
-            <tbody>${m.rows.map((r, i) => `<tr style="${i % 2 ? 'background:#F8F8FB' : ''}"><td style="padding:5px 6px;white-space:nowrap">${r[0]}</td><td>${r[1]}</td><td class="num" style="text-align:right;white-space:nowrap;padding-right:6px">${amt(r)}</td></tr>`).join('')}
-            <tr style="border-top:1.5px solid var(--a-ink)"><td style="padding:6px" colspan="2"><b>Closing balance</b></td><td style="text-align:right;padding-right:6px"><b class="num">${fmt(m.close, true)}</b></td></tr></tbody></table>
-          <div class="row" style="gap:6px;margin-top:10px;align-items:flex-start"><span style="flex:none;margin-top:1px">${tick(11)}</span><span class="mut">Every line is confirmed by GCB Bank, which holds your money. Money set aside stays in your account and does not change the balance.</span></div>
-          <div class="between mut" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--a-line);font-size:9px"><span>Sample · all figures are examples</span><span>Page 1 of 1</span></div></div></div>`,
+      <div role="img" aria-label="Preview of the ${m.n} statement" style="margin-top:16px;border:1px solid var(--a-line-2);border-radius:8px;background:#FFFFFF;font-size:10.5px;line-height:1.45;padding:16px 16px 14px">
+        <div class="between" style="align-items:flex-end;padding-bottom:10px;border-bottom:2px solid var(--a-ink)">
+          <div><div style="font-size:19px;font-weight:800;letter-spacing:-.5px;color:var(--a-cob-t);line-height:1">tenmina</div><div style="color:var(--a-mut);margin-top:4px">Statement of account</div></div>
+          <div style="text-align:right"><div style="font-size:14px;font-weight:800;letter-spacing:-.2px">${m.n}</div><div style="color:var(--a-mut)">${m.range}</div></div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:12px">
+          ${kv('Account holder', 'Ama Owusu')}${kv('Reference', 'TNM-4821')}
+          ${kv('Held at', 'GCB Bank, Accra')}${kv('Currency', 'US dollars')}</div>
+        <div style="margin-top:14px;padding:12px;border-radius:10px;background:var(--a-surf)">
+          <div class="between" style="align-items:flex-end"><div><div style="color:var(--a-mut);font-weight:700">Closing balance</div><div class="num" style="font-size:24px;font-weight:800;letter-spacing:-.8px;line-height:1.1">${fmt(m.close, true)}</div></div>
+            <div style="text-align:right;color:var(--a-mut)">Opening <b class="num" style="color:var(--a-ink)">${fmt(m.open, true)}</b></div></div>
+          <div style="display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:10px;background:#FFFFFF"><span style="width:${share}%;background:var(--a-cob)"></span><span style="flex:1;background:var(--a-ink)"></span></div>
+          <div class="between" style="margin-top:6px"><span><span style="display:inline-block;width:7px;height:7px;border-radius:4px;background:var(--a-cob);margin-right:5px"></span>Money in <b class="num" style="color:var(--a-cob-t)">+${fmt(inn, true)}</b></span><span><span style="display:inline-block;width:7px;height:7px;border-radius:4px;background:var(--a-ink);margin-right:5px"></span>Money out <b class="num">−${fmt(out, true)}</b></span></div></div>
+        <table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:10.5px;line-height:1.4">
+          <thead><tr style="text-align:left;color:var(--a-mut);font-size:9px;letter-spacing:.3px;text-transform:uppercase"><th style="padding:4px 0;font-weight:700;border-bottom:1px solid var(--a-line-2)">Date</th><th style="font-weight:700;border-bottom:1px solid var(--a-line-2)">Details</th><th style="text-align:right;font-weight:700;border-bottom:1px solid var(--a-line-2)">Amount</th></tr></thead>
+          <tbody>${m.rows.map(r => `<tr><td style="padding:5px 8px 5px 0;white-space:nowrap;color:var(--a-mut);border-bottom:1px solid var(--a-line)">${r[0]}</td><td style="border-bottom:1px solid var(--a-line)">${r[1]}</td><td class="num" style="text-align:right;white-space:nowrap;border-bottom:1px solid var(--a-line)">${amt(r)}</td></tr>`).join('')}</tbody></table>
+        <div class="row" style="gap:6px;margin-top:10px;align-items:flex-start"><span style="flex:none;width:14px;height:14px;border-radius:7px;background:var(--a-lime);display:grid;place-items:center">${tick(9, 'var(--a-ink)')}</span><span class="mut">Every line is confirmed by GCB Bank, which holds your money. Money set aside stays in your account and does not change the balance.</span></div>
+        <div class="between mut" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--a-line);font-size:9px"><span>Sample · all figures are examples</span><span>Page 1 of 1</span></div></div>`,
       foot: `<div class="row" style="gap:8px"><button class="btn" style="flex:1" data-act="dl" data-v="${m.n}">${ic('down', 18, 2.2)}Download PDF</button><button class="btn soft" style="flex:1" data-act="toast" data-v="In the app this opens the share sheet, to email or save the PDF.">Share</button></div>` });
   });
 

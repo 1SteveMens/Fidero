@@ -51,7 +51,7 @@ Contrast (WCAG 2.x): white on cobalt 5.2:1; cobalt text on white 6.9:1; ink on l
 ## Screens recorded with this decision
 
 - **Client app tabs:** Money (the home dashboard), Property, Family, Errands (projects and errands) and You. The screens and their IDs do not change.
-- **Statements:** a list of monthly PDF statements in Tenmina's colours, each listing only what the bank has confirmed (FR-ESC-014), with a statement for dates the client chooses. Recent payments stay under Activity on the Money tab.
+- **Statements:** a list of monthly PDF statements in Tenmina's design (white, the cobalt wordmark, no coloured band), each listing only what the bank has confirmed (FR-ESC-014), with a statement for dates the client chooses. Recent payments stay under Activity on the Money tab.
 - **Own commitments:** a client can create one from Set aside (FR-ESC-029, `2026-12-03-own-set-aside-pots.md`).
 
 ## Rules unchanged
