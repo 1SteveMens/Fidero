@@ -58,7 +58,7 @@ export default function MoneyScreen() {
                 <T v="headline" style={{ fontSize: 15 }}>{pi.bank_name}</T>
                 <View style={{ flexDirection: 'row', gap: space[3] }}>
                   <T v="footnote" muted style={{ width: 110 }}>Your reference</T>
-                  <T v="mono" color={brand.limeDeep} style={{ flex: 1, fontSize: 14 }}>{pi.reference}</T>
+                  <T v="mono" color={brand.ink} style={{ flex: 1, fontSize: 14 }}>{pi.reference}</T>
                 </View>
                 {pi.lines.map((l) => (
                   <View key={`${l.currency}-${l.account_number}`} style={{ flexDirection: 'row', gap: space[3] }}>

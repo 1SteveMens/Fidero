@@ -131,7 +131,7 @@ export default function EscrowScreen() {
                 ].map(([k, v]) => (
                   <View key={k} style={{ flexDirection: 'row', gap: space[3] }}>
                     <T v="footnote" muted style={{ width: 110 }}>{k}</T>
-                    <T v="mono" color={brand.limeDeep} style={{ flex: 1, fontSize: 14 }}>{v}</T>
+                    <T v="mono" color={brand.ink} style={{ flex: 1, fontSize: 14 }}>{v}</T>
                   </View>
                 ))}
                 <T v="footnote" muted>{pi.note}</T>

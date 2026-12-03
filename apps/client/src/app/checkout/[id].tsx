@@ -98,7 +98,7 @@ export default function Checkout() {
             </Panel>
           ) : momo ? (
             <Panel style={{ gap: space[2] }}>
-              <Ionicons name="phone-portrait-outline" size={26} color={brand.limeDeep} />
+              <Ionicons name="phone-portrait-outline" size={26} color={brand.cobalt} />
               <T v="headline">We sent a payment prompt to your mobile money number.</T>
               <T v="callout" muted>Enter your PIN on the prompt to approve it. Then come back here.</T>
             </Panel>

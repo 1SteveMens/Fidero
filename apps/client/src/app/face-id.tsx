@@ -56,7 +56,7 @@ export default function FaceIdOffer() {
         <Panel style={{ gap: space[3] }}>
           {ABOUT.map(([icon, text]) => (
             <View key={text} style={{ flexDirection: 'row', gap: space[3], alignItems: 'center' }}>
-              <Ionicons name={icon} size={22} color={brand.limeDeep} />
+              <Ionicons name={icon} size={22} color={brand.cobalt} />
               <T v="callout" style={{ flex: 1 }}>{text}</T>
             </View>
           ))}

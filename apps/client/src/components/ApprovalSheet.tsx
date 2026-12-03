@@ -225,7 +225,7 @@ export function ApprovalSheet({
 function Ticket({ top, bottom }: { top: ReactNode; bottom: ReactNode }) {
   const [tear, setTear] = useState<number>();
   return (
-    <View style={{ backgroundColor: brand.paper, borderRadius: radius.xl }}>
+    <View style={{ backgroundColor: brand.paper, borderRadius: radius.xl, borderWidth: 1, borderColor: paper.line, overflow: 'hidden' }}>
       <View onLayout={(e) => setTear(e.nativeEvent.layout.height)} style={{ padding: space[5], paddingBottom: space[4], gap: 4 }}>
         {top}
       </View>

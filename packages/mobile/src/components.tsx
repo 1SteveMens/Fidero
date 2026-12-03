@@ -270,7 +270,7 @@ export function UpdateRequiredScreen({ info, savedItems }: { info: UpdateRequire
         <T v="body" muted>{`This version is too old to keep your money and evidence safe. Install version ${info.minVersion || 'the latest'} from the store.`}</T>
         {savedItems ? (
           <Panel style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Ionicons name="cloud-upload-outline" size={22} color={brand.limeDeep} />
+            <Ionicons name="cloud-upload-outline" size={22} color={brand.cobalt} />
             <T v="callout" style={{ flex: 1 }}>{`Your ${savedItems} saved ${savedItems === 1 ? 'item is' : 'items are'} safe on this phone and will upload after you update.`}</T>
           </Panel>
         ) : null}

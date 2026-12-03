@@ -82,7 +82,7 @@ export default function Security() {
             <Button title="Open the authenticator app" variant="dark" icon="open-outline" onPress={() => void Linking.openURL(setup.otpauth_uri)} />
             <T v="footnote" muted>Or type this key into it:</T>
             <View style={{ backgroundColor: paper.surface, borderRadius: 12, padding: space[3] }}>
-              <T v="mono" color={brand.limeDeep} style={{ fontSize: 15, letterSpacing: 1.5 }}>{setup.secret.replace(/(.{4})/g, '$1 ').trim()}</T>
+              <T v="mono" color={brand.ink} style={{ fontSize: 15, letterSpacing: 1.5 }}>{setup.secret.replace(/(.{4})/g, '$1 ').trim()}</T>
             </View>
           </Panel>
           <Panel>
