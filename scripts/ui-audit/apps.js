@@ -249,7 +249,10 @@ function viewChecks() {
       const c = clipRect(el, rr);
       /* the tab bar floats over the screen, which scrolls clear of it: not an overlap */
       if (c.w > 1 && c.h > 1 && !icon && !el.closest('[role=tablist]')) texts.push({ el, rect: c, text: snippet.slice(0, 40) });
-      if ((rr.right > vw + 1 || rr.left < -1) && !scrollsX(el) && c.w > 0) offscreen.push({ where: desc(el), text: snippet, left: Math.round(rr.left), right: Math.round(rr.right) });
+      /* a one-line text that ends in "…" clips itself: only the part inside its own box is drawn */
+      const own = cs.overflowX !== 'visible' ? el.getBoundingClientRect() : null;
+      const L = own ? Math.max(rr.left, own.left) : rr.left, R = own ? Math.min(rr.right, own.right) : rr.right;
+      if ((R > vw + 1 || L < -1) && !scrollsX(el) && c.w > 0) offscreen.push({ where: desc(el), text: snippet, left: Math.round(L), right: Math.round(R) });
       else if (c.clippedBy && !icon && cs.textOverflow !== 'ellipsis' && !cs.webkitLineClamp?.match(/\d/) && (rr.right - c.right > 2 || rr.bottom - c.bottom > 2) && c.h > 0) clipped.push({ where: desc(el), text: snippet });
     }
     if (!icon) {
