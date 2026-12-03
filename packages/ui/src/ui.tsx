@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
+import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -17,12 +17,18 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { blockBackground, blocks, brand, minTouch, radius, space, type, type Ground, type Palette } from '@tenmina/tokens';
+import { blockBackground, blocks, brand, ink, minTouch, radius, space, type, verdict as verdictColours, type Ground, type Palette } from '@tenmina/tokens';
 import type { CaseStep, Verdict } from '@tenmina/shared';
 import { GroundContext, PaletteContext, useGround, usePalette, useReducedMotion } from './theme';
 
+// Cobalt and lime components (document 03 section 6.1f). Flat: panels are told apart by a light grey fill or a 1 px
+// line, never a shadow. Motion only when the person acts: nothing moves when a screen opens.
+
 export type IconName = keyof typeof Ionicons.glyphMap;
 const nativeDriver = Platform.OS !== 'web';
+
+/** A form field's outline: 3.2:1 on white, so the field can be found (WCAG 1.4.11). Focus turns it cobalt. */
+const fieldLine = '#8B8EA0';
 
 export function haptic(kind: 'success' | 'warning' | 'tap' | 'heavy') {
   if (Platform.OS === 'web') return;
@@ -60,17 +66,17 @@ export function T({
     <Text
       accessibilityRole={header ? 'header' : undefined}
       numberOfLines={numberOfLines}
-      style={[type[v], { color: color ?? (muted ? p.textMuted : p.text) }, style]}
+      style={[type[v], { color: color ?? (muted ? p.textMuted : p.text), fontVariant: v === 'amount' || v === 'mono' ? ['tabular-nums'] : undefined }, style]}
     >
       {children}
     </Text>
   );
 }
 
-/** Mono uppercase label for references, dates and section tags. */
+/** A section label: sentence case, muted, heavy (".label" in the prototype). */
 export function Label({ children, color, style }: { children: ReactNode; color?: string; style?: StyleProp<TextStyle> }) {
   const p = usePalette();
-  return <Text style={[type.label, { color: color ?? p.textMuted, textTransform: 'uppercase' }, style]}>{children}</Text>;
+  return <Text style={[type.label, { color: color ?? p.textMuted }, style]}>{children}</Text>;
 }
 
 export function Muted({ children }: { children: ReactNode }) {
@@ -79,57 +85,22 @@ export function Muted({ children }: { children: ReactNode }) {
 
 /* ---------- Motion ---------- */
 
-/** Content rises into place. Skipped when the phone asks for less motion. */
-export function Rise({ children, delay = 0, style }: { children: ReactNode; delay?: number; style?: StyleProp<ViewStyle> }) {
-  const reduced = useReducedMotion();
-  const v = useRef(new Animated.Value(reduced ? 1 : 0)).current;
-  useEffect(() => {
-    if (reduced) {
-      v.setValue(1);
-      return;
-    }
-    Animated.timing(v, { toValue: 1, duration: 520, delay, easing: Easing.out(Easing.cubic), useNativeDriver: nativeDriver }).start();
-  }, [reduced, delay, v]);
-  return (
-    <Animated.View style={[{ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }] }, style]}>
-      {children}
-    </Animated.View>
-  );
+/**
+ * Kept for the screens that wrap content in it. Version 4 does not animate a screen opening (rule 5), so this only
+ * lays its children out.
+ */
+export function Rise({ children, style }: { children: ReactNode; delay?: number; style?: StyleProp<ViewStyle> }) {
+  return <View style={style}>{children}</View>;
 }
 
-/** A soft orange pulse for the one thing that needs the client. */
-export function Pulse({ children, size, radius: r, color = brand.orange }: { children?: ReactNode; size: number; radius: number; color?: string }) {
-  const reduced = useReducedMotion();
-  const v = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (reduced) return;
-    const loop = Animated.loop(Animated.timing(v, { toValue: 1, duration: 1800, easing: Easing.out(Easing.quad), useNativeDriver: nativeDriver }));
-    loop.start();
-    return () => loop.stop();
-  }, [reduced, v]);
-  return (
-    <View style={{ width: size, height: size }}>
-      {!reduced ? (
-        <Animated.View
-          pointerEvents="none"
-          style={{
-            position: 'absolute',
-            inset: 0,
-            borderRadius: r,
-            backgroundColor: color,
-            opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0] }),
-            transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.7] }) }],
-          }}
-        />
-      ) : null}
-      <View style={{ width: size, height: size, borderRadius: r, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>{children}</View>
-    </View>
-  );
+/** A still marker for the one thing that needs the person: gold by default. Nothing pulses (rule 5). */
+export function Pulse({ children, size, radius: r, color = brand.gold }: { children?: ReactNode; size: number; radius: number; color?: string }) {
+  return <View style={{ width: size, height: size, borderRadius: r, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>{children}</View>;
 }
 
 /* ---------- Screen ---------- */
 
-/** A Bloc screen: black or white ground, big title, optional back button and fixed footer. */
+/** A screen: white, a title, an optional round back button and a fixed footer. */
 export function Screen({
   ground = 'paper',
   title,
@@ -155,24 +126,23 @@ export function Screen({
   return (
     <GroundContext.Provider value={g}>
       <PaletteContext.Provider value={null}>
-      <View style={{ flex: 1, backgroundColor: p.ground }}>
-        <ScrollView
-          style={{ flex: 1 }}
-          contentContainerStyle={{
-            paddingTop: insets.top + space[3],
-            paddingBottom: (tabs ? 100 : space[6]) + (footer ? 0 : insets.bottom),
-            paddingHorizontal: space[5],
-            gap: space[4],
-          }}
-          contentInsetAdjustmentBehavior="never"
-          showsVerticalScrollIndicator={false}
-        >
-          {back || title || eyebrow || trailing ? (
-            <Rise>
+        <View style={{ flex: 1, backgroundColor: p.ground }}>
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={{
+              paddingTop: insets.top + space[3],
+              paddingBottom: (tabs ? 96 : space[6]) + (footer ? 0 : insets.bottom),
+              paddingHorizontal: 18,
+              gap: space[4],
+            }}
+            contentInsetAdjustmentBehavior="never"
+            showsVerticalScrollIndicator={false}
+          >
+            {back || title || eyebrow || trailing ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: minTouch }}>
                 {back ? <IconButton icon="chevron-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
-                <View style={{ flex: 1 }}>
-                  {eyebrow ? <Label>{eyebrow}</Label> : null}
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  {eyebrow ? <T v="footnote" muted>{eyebrow}</T> : null}
                   {title ? (
                     <T v={back ? 'title' : 'largeTitle'} header numberOfLines={2}>
                       {title}
@@ -181,21 +151,22 @@ export function Screen({
                 </View>
                 {trailing}
               </View>
-            </Rise>
+            ) : null}
+            {children}
+          </ScrollView>
+          {footer ? (
+            <View style={{ paddingHorizontal: 18, paddingTop: space[3], paddingBottom: insets.bottom + space[3], gap: space[2], backgroundColor: p.ground }}>{footer}</View>
           ) : null}
-          {children}
-        </ScrollView>
-        {footer ? <View style={{ paddingHorizontal: space[5], paddingTop: space[3], paddingBottom: insets.bottom + space[3], gap: space[2], backgroundColor: p.ground }}>{footer}</View> : null}
-      </View>
+        </View>
       </PaletteContext.Provider>
     </GroundContext.Provider>
   );
 }
 
-export function IconButton({ icon, label, onPress, tone = 'surface' }: { icon: IconName; label: string; onPress: () => void; tone?: 'surface' | 'lime' }) {
+/** A round 44 point button: grey with an ink icon, or lime for the main money action. */
+export function IconButton({ icon, label, onPress, tone = 'surface' }: { icon: IconName; label: string; onPress: () => void; tone?: 'surface' | 'lime' | 'cobalt' }) {
   const p = usePalette();
-  const bg = tone === 'lime' ? brand.lime : p.surface;
-  const fg = tone === 'lime' ? brand.ink : p.text;
+  const c = { surface: { bg: p.surface, fg: p.text }, lime: { bg: brand.lime, fg: brand.ink }, cobalt: { bg: brand.cobalt, fg: brand.paper } }[tone];
   return (
     <Pressable
       onPress={() => {
@@ -205,37 +176,39 @@ export function IconButton({ icon, label, onPress, tone = 'surface' }: { icon: I
       accessibilityRole="button"
       accessibilityLabel={label}
       hitSlop={6}
-      style={({ pressed }) => ({ width: minTouch, height: minTouch, borderRadius: radius.md, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}
+      style={({ pressed }) => ({ width: minTouch, height: minTouch, borderRadius: minTouch / 2, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}
     >
-      <Ionicons name={icon} size={22} color={fg} />
+      <Ionicons name={icon} size={20} color={c.fg} />
     </Pressable>
   );
 }
 
 /* ---------- Surfaces ---------- */
 
-export type PanelTone = 'surface' | 'raised' | 'lime' | 'orange' | 'amber' | 'red' | 'ground';
-
 /**
- * Colours of a panel, and the palette its contents draw with (tokens `blocks`). A raised panel is the
- * black strip: black on a white screen, and #242424 on a black screen, so it still reads as a block in
- * dark mode and keeps light text, lime and orange legible.
+ * surface: light grey fill. ground: white with a 1 px line. raised: cobalt tint (Bloc's black strip). lime: proof.
+ * gold (orange is the Bloc name): needs you. amber, red: their tints.
  */
-export function usePanelColors(tone: PanelTone): { bg: string; fg: string; muted: string; palette: Palette | null } {
+export type PanelTone = 'surface' | 'raised' | 'lime' | 'gold' | 'orange' | 'amber' | 'red' | 'ground';
+
+/** Colours of a panel, and the palette its contents draw with (tokens `blocks`). */
+export function usePanelColors(tone: PanelTone): { bg: string; fg: string; muted: string; palette: Palette | null; border?: string } {
   const p = usePalette();
-  const onInk = p.ground === brand.ink;
+  const onInk = p.ground === ink.ground;
   switch (tone) {
     case 'raised': {
       const palette = onInk ? blocks.raisedOnInk : blocks.raisedOnPaper;
       return { bg: blockBackground('raised', onInk), fg: palette.text, muted: palette.textMuted, palette };
     }
     case 'lime':
-    case 'orange':
     case 'amber':
     case 'red':
       return { bg: blockBackground(tone, onInk), fg: blocks[tone].text, muted: blocks[tone].textMuted, palette: blocks[tone] };
+    case 'gold':
+    case 'orange':
+      return { bg: brand.goldTint, fg: blocks.gold.text, muted: blocks.gold.textMuted, palette: blocks.gold };
     case 'ground':
-      return { bg: p.ground, fg: p.text, muted: p.textMuted, palette: null };
+      return { bg: p.ground, fg: p.text, muted: p.textMuted, palette: null, border: p.lineStrong };
     default:
       return { bg: p.surface, fg: p.text, muted: p.textMuted, palette: null };
   }
@@ -255,7 +228,7 @@ export function Panel({
   accessibilityLabel?: string;
 }) {
   const c = usePanelColors(tone);
-  const base: ViewStyle = { backgroundColor: c.bg, borderRadius: radius.xl, padding: space[4], gap: space[3] };
+  const base: ViewStyle = { backgroundColor: c.bg, borderRadius: radius.lg, padding: space[4], gap: space[3], borderWidth: c.border ? 1 : 0, borderColor: c.border };
   const inner = c.palette ? <PaletteContext.Provider value={c.palette}>{children}</PaletteContext.Provider> : children;
   if (!onPress) return <View style={[base, style]}>{inner}</View>;
   return (
@@ -266,81 +239,100 @@ export function Panel({
       }}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [base, { opacity: pressed ? 0.9 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] }, style]}
+      style={({ pressed }) => [base, { opacity: pressed ? 0.85 : 1 }, style]}
     >
       {inner}
     </Pressable>
   );
 }
 
-/** A square icon block. Black with a lime icon is the default Bloc mark. */
-export function IconTile({ name, tone = 'ink', size = 40 }: { name: IconName; tone?: 'ink' | 'lime' | 'orange' | 'surface' | 'paper'; size?: number }) {
+export type IconTone = 'ink' | 'cobalt' | 'lime' | 'gold' | 'orange' | 'surface' | 'paper';
+
+/** A 42 point icon box (radius 14). Cobalt tint is the default Tenmina mark; ink is the Bloc name for it. */
+export function IconTile({ name, tone = 'cobalt', size = 42 }: { name: IconName; tone?: IconTone; size?: number }) {
   const p = usePalette();
   const map = {
-    ink: { bg: brand.ink, fg: brand.lime },
+    ink: { bg: brand.cobaltTint, fg: brand.cobaltText },
+    cobalt: { bg: brand.cobaltTint, fg: brand.cobaltText },
     lime: { bg: brand.lime, fg: brand.ink },
-    orange: { bg: brand.orange, fg: brand.ink },
+    gold: { bg: brand.goldTint, fg: brand.goldText },
+    orange: { bg: brand.goldTint, fg: brand.goldText },
     surface: { bg: p.surface, fg: p.text },
     paper: { bg: brand.paper, fg: brand.ink },
   }[tone];
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.3, backgroundColor: map.bg, alignItems: 'center', justifyContent: 'center' }}>
-      <Ionicons name={name} size={size * 0.5} color={map.fg} />
+    <View style={{ width: size, height: size, borderRadius: size / 3, backgroundColor: map.bg, alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name={name} size={size * 0.48} color={map.fg} />
     </View>
   );
 }
 
-/** Black square with an arrow, used at the end of anything that opens. */
-export function ArrowBox({ color = brand.ink, arrow = brand.lime }: { color?: string; arrow?: string }) {
+/** A round cobalt button face with an arrow, at the end of anything that opens. */
+export function ArrowBox({ color = brand.cobalt, arrow = brand.paper }: { color?: string; arrow?: string }) {
   return (
-    <View style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
-      <Ionicons name="arrow-forward" size={20} color={arrow} />
+    <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name="arrow-forward" size={18} color={arrow} />
     </View>
   );
 }
 
-export type ChipTone = 'lime' | 'orange' | 'amber' | 'red' | 'ink' | 'paper' | 'surface';
+/**
+ * cobalt: Tenmina's state ("With Tenmina staff"). gold (orange is the Bloc name): needs you. ok: done or proof.
+ * lime: sealed, held. ink: Bloc name for cobalt. amber, red: their tints.
+ */
+export type ChipTone = 'cobalt' | 'gold' | 'ok' | 'lime' | 'orange' | 'amber' | 'red' | 'ink' | 'paper' | 'surface';
 
 export function Chip({ label, tone = 'surface', icon }: { label: string; tone?: ChipTone; icon?: IconName }) {
   const p = usePalette();
   const map = {
+    cobalt: { bg: brand.cobaltTint, fg: brand.cobaltText },
+    ink: { bg: brand.cobaltTint, fg: brand.cobaltText },
+    gold: { bg: brand.goldTint, fg: brand.goldText },
+    orange: { bg: brand.goldTint, fg: brand.goldText },
+    ok: { bg: brand.limeTrack, fg: brand.limeDeep },
     lime: { bg: brand.lime, fg: brand.ink },
-    orange: { bg: brand.orange, fg: brand.ink },
-    amber: { bg: brand.amber, fg: brand.ink },
-    red: { bg: brand.red, fg: brand.ink },
-    ink: { bg: brand.ink, fg: brand.lime },
+    amber: { bg: verdictColours.amber.bg, fg: verdictColours.amber.text },
+    red: { bg: brand.redTint, fg: brand.red },
     paper: { bg: brand.paper, fg: brand.ink },
     surface: { bg: p.surface, fg: p.text },
   }[tone];
-  // A white or surface chip can sit on a ground or panel of its own colour, so it keeps a thin outline.
-  const outline = tone === 'paper' || tone === 'surface';
+  // A white chip can sit on white, so it keeps a thin outline.
+  const outline = tone === 'paper';
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: map.bg, borderRadius: radius.sm, paddingHorizontal: outline ? 8 : 9, paddingVertical: outline ? 3 : 4, borderWidth: outline ? 1 : 0, borderColor: p.lineStrong }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 5, backgroundColor: map.bg, borderRadius: 13, minHeight: 26, paddingHorizontal: 10, borderWidth: outline ? 1 : 0, borderColor: p.lineStrong }}>
       {icon ? <Ionicons name={icon} size={13} color={map.fg} /> : null}
-      <Text style={[type.footnote, { fontFamily: type.headline.fontFamily, fontSize: 12, lineHeight: 16, color: map.fg }]}>{label}</Text>
+      <Text style={[type.footnote, { fontFamily: type.label.fontFamily, fontSize: 12, lineHeight: 16, color: map.fg }]}>{label}</Text>
     </View>
   );
 }
 
-/** A verdict is never colour alone: word, icon and colour together (03 section 5). */
+/** A verdict is a badge with its word and a shield icon, in its own fixed colours, and appears only on a verdict (rule 6). */
 export function VerdictChip({ verdict, suffix }: { verdict: Verdict; suffix?: string }) {
   const map = {
-    green: { tone: 'lime' as ChipTone, icon: 'checkmark' as IconName, word: 'Green' },
-    amber: { tone: 'amber' as ChipTone, icon: 'alert' as IconName, word: 'Amber' },
-    red: { tone: 'red' as ChipTone, icon: 'close' as IconName, word: 'Red' },
+    green: { icon: 'shield-checkmark' as IconName, word: 'Green' },
+    amber: { icon: 'shield-half' as IconName, word: 'Amber' },
+    red: { icon: 'shield' as IconName, word: 'Red' },
   }[verdict];
-  return <Chip tone={map.tone} icon={map.icon} label={suffix ? `${map.word} ${suffix}` : map.word} />;
-}
-
-export function Tick({ ok = true, size = 22 }: { ok?: boolean; size?: number }) {
+  const c = verdictColours[verdict];
+  const label = suffix ? `${map.word} ${suffix}` : map.word;
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: ok ? brand.lime : brand.red, alignItems: 'center', justifyContent: 'center' }}>
-      <Ionicons name={ok ? 'checkmark' : 'close'} size={size * 0.66} color={brand.ink} />
+    <View accessible accessibilityLabel={`Verdict: ${label}`} style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, backgroundColor: c.bg, borderRadius: 15, minHeight: 30, paddingHorizontal: 12 }}>
+      <Ionicons name={map.icon} size={15} color={c.text} />
+      <Text style={[type.footnote, { fontFamily: type.label.fontFamily, fontSize: 13, lineHeight: 17, color: c.text }]}>{label}</Text>
     </View>
   );
 }
 
-/** A row inside a panel: icon, title, detail and something on the right. */
+/** A deep lime tick on its track, or a red cross on its tint. */
+export function Tick({ ok = true, size = 22 }: { ok?: boolean; size?: number }) {
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: ok ? brand.limeTrack : brand.redTint, alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name={ok ? 'checkmark' : 'close'} size={size * 0.66} color={ok ? brand.limeDeep : brand.red} />
+    </View>
+  );
+}
+
+/** A row in a list: icon box, title, detail and something on the right, with a 1 px line under it. */
 export function ListRow({
   icon,
   iconTone,
@@ -351,7 +343,7 @@ export function ListRow({
   last,
 }: {
   icon?: IconName;
-  iconTone?: 'ink' | 'lime' | 'orange' | 'surface' | 'paper';
+  iconTone?: IconTone;
   title: string;
   detail?: string;
   trailing?: ReactNode;
@@ -360,9 +352,9 @@ export function ListRow({
 }) {
   const p = usePalette();
   const body = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 52, paddingVertical: space[2], borderBottomWidth: last ? 0 : 1, borderBottomColor: p.line }}>
-      {icon ? <IconTile name={icon} tone={iconTone} size={38} /> : null}
-      <View style={{ flex: 1, gap: 1 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56, paddingVertical: space[3], borderBottomWidth: last ? 0 : 1, borderBottomColor: p.line }}>
+      {icon ? <IconTile name={icon} tone={iconTone ?? 'surface'} /> : null}
+      <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
         <T v="headline" style={{ fontSize: 15 }}>{title}</T>
         {detail ? <T v="footnote" muted>{detail}</T> : null}
       </View>
@@ -387,9 +379,8 @@ export function ListRow({
 }
 
 /**
- * A setting that is on or off. The whole row toggles it, so the touch target is the
- * row and not a small switch (a native switch is 40 x 20 on the web and 51 x 31 on iOS).
- * The track is lime when on (orange for a test setting that takes the phone offline).
+ * A setting that is on or off. The whole row toggles it, so the touch target is the row and not a small switch.
+ * The track is cobalt when on (ink for a test setting that takes the phone offline) and muted grey when off.
  */
 export function SwitchRow({
   title,
@@ -398,7 +389,7 @@ export function SwitchRow({
   onChange,
   icon,
   iconTone,
-  onTone = 'lime',
+  onTone = 'cobalt',
   last,
   disabled,
 }: {
@@ -407,12 +398,13 @@ export function SwitchRow({
   value: boolean;
   onChange: (v: boolean) => void;
   icon?: IconName;
-  iconTone?: 'ink' | 'lime' | 'orange' | 'surface' | 'paper';
-  onTone?: 'lime' | 'orange';
+  iconTone?: IconTone;
+  onTone?: 'cobalt' | 'lime' | 'orange';
   last?: boolean;
   disabled?: boolean;
 }) {
   const p = usePalette();
+  const on = onTone === 'orange' ? brand.ink : brand.cobalt;
   return (
     <Pressable
       onPress={() => {
@@ -425,55 +417,80 @@ export function SwitchRow({
       accessibilityLabel={detail ? `${title}. ${detail}` : title}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56, paddingVertical: space[2], borderBottomWidth: last ? 0 : 1, borderBottomColor: p.line, opacity: disabled ? 0.4 : pressed ? 0.8 : 1 })}
     >
-      {icon ? <IconTile name={icon} tone={iconTone} size={38} /> : null}
+      {icon ? <IconTile name={icon} tone={iconTone ?? 'surface'} /> : null}
       <View style={{ flex: 1, gap: 1 }}>
         <T v="headline" style={{ fontSize: 15 }}>{title}</T>
         {detail ? <T v="footnote" muted>{detail}</T> : null}
       </View>
-      <View style={{ width: 52, height: 32, borderRadius: 16, padding: 3, backgroundColor: value ? (onTone === 'orange' ? brand.orange : brand.lime) : p.textMuted, alignItems: value ? 'flex-end' : 'flex-start', justifyContent: 'center' }}>
-        <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: value ? brand.ink : p.ground }} />
+      <View style={{ width: 52, height: 32, borderRadius: 16, padding: 3, backgroundColor: value ? on : p.textMuted, alignItems: value ? 'flex-end' : 'flex-start', justifyContent: 'center' }}>
+        <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: brand.paper }} />
       </View>
     </Pressable>
   );
 }
 
-/** The orange card for something only the client can do. */
+/** Something only this person can do: a white panel with a gold border, a gold "Needs you" badge and an arrow (rule 7). */
 export function NeedsYou({ title, detail, count, onPress }: { title: string; detail?: string; count?: number; onPress: () => void }) {
   return (
-    <Panel tone="orange" onPress={onPress} accessibilityLabel={`Needs you. ${title}. ${detail ?? ''}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[4] }}>
-      <View style={{ flex: 1, gap: 4 }}>
-        <Label color={brand.ink}>{count && count > 1 ? `Needs you · ${count}` : 'Needs you'}</Label>
-        <T v="headline" color={brand.ink} style={{ fontSize: 18, lineHeight: 23 }}>{title}</T>
-        {detail ? <T v="footnote" color="#3A1408">{detail}</T> : null}
-      </View>
-      <ArrowBox arrow={brand.orange} />
-    </Panel>
+    <Pressable
+      onPress={() => {
+        haptic('tap');
+        onPress();
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={`Needs you. ${title}. ${detail ?? ''}`}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[4], borderRadius: radius.lg, borderWidth: 1.5, borderColor: brand.gold, backgroundColor: brand.paper, opacity: pressed ? 0.85 : 1 })}
+    >
+      <PaletteContext.Provider value={blocks.ticket}>
+        <IconTile name="notifications" tone="gold" />
+        <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+          <Chip tone="gold" label={count && count > 1 ? `Needs you · ${count}` : 'Needs you'} />
+          <T v="headline">{title}</T>
+          {detail ? <T v="footnote" muted>{detail}</T> : null}
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={blocks.ticket.textMuted} />
+      </PaletteContext.Provider>
+    </Pressable>
   );
 }
 
 /* ---------- Progress ---------- */
 
+/** Steps as short bars: deep lime when done, cobalt for the current one, grey to come (".steps" in the prototype). */
 export function SegBar({ done, total, current = true, onDark }: { done: number; total: number; current?: boolean; onDark?: boolean }) {
   const p = usePalette();
   return (
     // aria-value* as well: React Native Web drops accessibilityValue, and a progress bar with no value reads as "busy".
-    <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: total, now: done, text: `${done} of ${total}` }} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-valuetext={`${done} of ${total}`} style={{ flexDirection: 'row', gap: 4 }}>
+    <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: total, now: done, text: `${done} of ${total}` }} aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-valuetext={`${done} of ${total}`} style={{ flexDirection: 'row', gap: 6 }}>
       {Array.from({ length: total }, (_, i) => (
         <View
           key={i}
-          style={{
-            flex: 1,
-            height: 8,
-            borderRadius: 4,
-            backgroundColor: i < done ? (onDark ? brand.lime : brand.ink) : i === done && current ? brand.orange : onDark ? '#2C2C2C' : p.lineStrong,
-          }}
+          style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: i < done ? (onDark ? brand.lime : brand.limeDeep) : i === done && current ? brand.cobalt : onDark ? ink.lineStrong : p.lineStrong }}
         />
       ))}
     </View>
   );
 }
 
-/** The vertical step trail used for a case: black ticks, an orange "now". */
+function StepMarker({ state, round }: { state: 'done' | 'current' | 'upcoming'; round?: boolean }) {
+  const p = usePalette();
+  const r = round ? 13 : 9;
+  if (state === 'done')
+    return (
+      <View style={{ width: 26, height: 26, borderRadius: r, backgroundColor: brand.limeTrack, alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name="checkmark" size={15} color={brand.limeDeep} />
+      </View>
+    );
+  if (state === 'current')
+    return (
+      <View style={{ width: 26, height: 26, borderRadius: r, backgroundColor: brand.cobalt, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: brand.paper }} />
+      </View>
+    );
+  return <View style={{ width: 26, height: 26, borderRadius: r, backgroundColor: p.ground, borderWidth: 2, borderColor: fieldLine }} />;
+}
+
+/** The vertical step trail for a case: deep lime ticks, a cobalt "now", empty steps to come. */
 export function StepTrail({ steps, onStep }: { steps: CaseStep[]; onStep?: (s: CaseStep) => (() => void) | undefined }) {
   const p = usePalette();
   return (
@@ -481,78 +498,56 @@ export function StepTrail({ steps, onStep }: { steps: CaseStep[]; onStep?: (s: C
       {steps.map((s, i) => {
         const last = i === steps.length - 1;
         const press = onStep?.(s);
-        const marker =
-          s.state === 'done' ? (
-            <View style={{ width: 26, height: 26, borderRadius: 8, backgroundColor: p.text, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="checkmark" size={15} color={p.ground === brand.ink ? brand.ink : brand.lime} />
-            </View>
-          ) : s.state === 'current' ? (
-            <Pulse size={26} radius={8}>
-              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: brand.ink }} />
-            </Pulse>
-          ) : (
-            <View style={{ width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: p.lineStrong }} />
-          );
         const content = (
           <View style={{ flex: 1, paddingBottom: last ? 0 : space[4], gap: 2 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2], flexWrap: 'wrap' }}>
-              <T v="headline" style={{ fontSize: 16, textDecorationLine: press ? 'underline' : 'none' }} muted={s.state === 'upcoming'}>
+              <T v="headline" style={{ fontSize: 15, textDecorationLine: press ? 'underline' : 'none' }} muted={s.state === 'upcoming'}>
                 {s.title}
               </T>
-              {s.state === 'current' ? <Chip tone="orange" label="Now" /> : null}
+              {s.state === 'current' ? <Chip tone="cobalt" label="Now" /> : null}
             </View>
             {s.detail ? <T v="footnote" muted>{s.detail}</T> : null}
           </View>
         );
         return (
-          <Rise key={s.id} delay={80 + i * 60}>
-            <View
-              style={{ flexDirection: 'row', gap: space[3] }}
-              accessible={!press}
-              accessibilityLabel={`${s.title}. ${s.state === 'done' ? 'Done' : s.state === 'current' ? 'Now' : 'Later'}. ${s.detail ?? ''}`}
-            >
-              <View style={{ alignItems: 'center' }}>
-                {marker}
-                {!last ? <View style={{ width: 2, flex: 1, minHeight: 14, backgroundColor: s.state === 'done' ? p.text : p.lineStrong }} /> : null}
-              </View>
-              {press ? (
-                <Pressable onPress={press} accessibilityRole="link" style={{ flex: 1 }}>
-                  {content}
-                </Pressable>
-              ) : (
-                content
-              )}
+          <View
+            key={s.id}
+            style={{ flexDirection: 'row', gap: space[3] }}
+            accessible={!press}
+            accessibilityLabel={`${s.title}. ${s.state === 'done' ? 'Done' : s.state === 'current' ? 'Now' : 'Later'}. ${s.detail ?? ''}`}
+          >
+            <View style={{ alignItems: 'center' }}>
+              <StepMarker state={s.state} />
+              {!last ? <View style={{ width: 2, flex: 1, minHeight: 14, backgroundColor: s.state === 'done' ? brand.limeDeep : p.lineStrong }} /> : null}
             </View>
-          </Rise>
+            {press ? (
+              <Pressable onPress={press} accessibilityRole="link" style={{ flex: 1 }}>
+                {content}
+              </Pressable>
+            ) : (
+              content
+            )}
+          </View>
         );
       })}
     </View>
   );
 }
 
-/** Horizontal dot stepper for errands: ticks, an orange "now", empty circles. */
+/** Horizontal dot stepper for errands: ticks, a cobalt "now", empty circles. */
 export function DotStepper({ labels, done }: { labels: string[]; done: number }) {
   const p = usePalette();
   const n = labels.length;
+  const text = `Step ${Math.min(done + 1, n)} of ${n}: ${labels[Math.min(done, n - 1)] ?? ''}`;
   return (
-    <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: n, now: done, text: `Step ${Math.min(done + 1, n)} of ${n}: ${labels[Math.min(done, n - 1)] ?? ''}` }} aria-valuemin={0} aria-valuemax={n} aria-valuenow={done} aria-valuetext={`Step ${Math.min(done + 1, n)} of ${n}: ${labels[Math.min(done, n - 1)] ?? ''}`}>
+    <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: n, now: done, text }} aria-valuemin={0} aria-valuemax={n} aria-valuenow={done} aria-valuetext={text}>
       <View style={{ position: 'absolute', left: `${50 / n}%`, right: `${50 / n}%`, top: 12, height: 2, backgroundColor: p.lineStrong }} />
-      <View style={{ position: 'absolute', left: `${50 / n}%`, width: `${(done / n) * 100}%`, top: 12, height: 2, backgroundColor: p.text }} />
+      <View style={{ position: 'absolute', left: `${50 / n}%`, width: `${(done / n) * 100}%`, top: 12, height: 2, backgroundColor: brand.limeDeep }} />
       <View style={{ flexDirection: 'row' }}>
         {labels.map((l, i) => (
           <View key={l} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
-            {i < done ? (
-              <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: p.text, alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name="checkmark" size={14} color={p.ground === brand.ink ? brand.ink : brand.lime} />
-              </View>
-            ) : i === done ? (
-              <Pulse size={26} radius={13}>
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: brand.ink }} />
-              </Pulse>
-            ) : (
-              <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: p.ground, borderWidth: 2, borderColor: p.lineStrong }} />
-            )}
-            <Label color={i <= done ? p.text : p.textMuted} style={{ fontSize: 9, letterSpacing: 0.5 }}>{l}</Label>
+            <StepMarker state={i < done ? 'done' : i === done ? 'current' : 'upcoming'} round />
+            <T v="footnote" color={i <= done ? p.text : p.textMuted} style={{ fontSize: 11.5, textAlign: 'center' }}>{l}</T>
           </View>
         ))}
       </View>
@@ -562,6 +557,10 @@ export function DotStepper({ labels, done }: { labels: string[]; done: number })
 
 /* ---------- Buttons ---------- */
 
+/**
+ * primary: cobalt, the main action. money: lime with ink text, the main money action (Pay in, Set aside).
+ * dark (the Bloc name) and soft: grey, a second action. ink: dark. quiet: cobalt text. danger: red on its tint.
+ */
 export function Button({
   title,
   onPress,
@@ -572,20 +571,23 @@ export function Button({
 }: {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'dark' | 'quiet' | 'danger';
+  variant?: 'primary' | 'money' | 'dark' | 'soft' | 'ink' | 'quiet' | 'danger';
   disabled?: boolean;
   loading?: boolean;
   icon?: IconName;
 }) {
   const p = usePalette();
+  const onInk = p.ground === ink.ground;
   const s = {
-    primary: { bg: brand.lime, fg: brand.ink },
-    dark: { bg: p.raised, fg: p.onRaised },
-    quiet: { bg: 'transparent', fg: p.text },
-    // Orange text is only 2.8:1 on white, so on a paper ground danger is an orange block with black text.
-    danger: p.ground === brand.ink ? { bg: 'transparent', fg: brand.orange } : { bg: brand.orange, fg: brand.ink },
+    primary: { bg: brand.cobalt, fg: brand.paper },
+    money: { bg: brand.lime, fg: brand.ink },
+    dark: { bg: p.surface, fg: p.text },
+    soft: { bg: p.surface, fg: p.text },
+    ink: { bg: onInk ? brand.paper : brand.ink, fg: onInk ? brand.ink : brand.paper },
+    quiet: { bg: 'transparent', fg: onInk ? brand.lime : brand.cobaltText },
+    danger: { bg: brand.redTint, fg: brand.red },
   }[variant];
-  const slim = variant === 'quiet' || (variant === 'danger' && p.ground === brand.ink);
+  const slim = variant === 'quiet';
   const off = disabled || loading;
   return (
     <Pressable
@@ -597,10 +599,10 @@ export function Button({
       accessibilityRole="button"
       accessibilityState={{ disabled: !!off, busy: !!loading }}
       style={({ pressed }) => ({
-        minHeight: slim ? 46 : 60,
-        borderRadius: 18,
+        minHeight: slim ? 46 : 54,
+        borderRadius: radius.button,
         backgroundColor: s.bg,
-        opacity: off ? 0.4 : pressed ? 0.85 : 1,
+        opacity: off ? 0.45 : pressed ? 0.85 : 1,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
@@ -608,15 +610,16 @@ export function Button({
         paddingHorizontal: space[5],
       })}
     >
-      {loading ? <ActivityIndicator color={s.fg} /> : icon ? <Ionicons name={icon} size={20} color={s.fg} /> : null}
-      <T v="headline" color={s.fg} style={{ fontSize: slim ? 15 : 17 }}>{title}</T>
+      {loading ? <ActivityIndicator color={s.fg} /> : icon ? <Ionicons name={icon} size={19} color={s.fg} /> : null}
+      <T v="headline" color={s.fg} style={{ fontSize: slim ? 15 : 16, fontFamily: type.largeTitle.fontFamily }}>{title}</T>
     </Pressable>
   );
 }
 
 /**
- * Press and hold to approve. Holding is deliberate, so money never moves by a stray tap.
- * With a screen reader on, a double tap approves, since holding is hard to do there.
+ * Hold to approve (rule 4): a dark bar that fills cobalt while it is pressed, about 1.5 seconds; letting go empties
+ * it. Money never moves by a stray tap. With a screen reader on, a double tap approves, since holding is hard there.
+ * With Reduce Motion on, the bar does not fill: it approves after the same hold.
  */
 export function HoldButton({
   label,
@@ -633,23 +636,33 @@ export function HoldButton({
   holdMs: number;
   screenReader: boolean;
 }) {
+  const reduced = useReducedMotion();
   const fill = useRef(new Animated.Value(0)).current;
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const off = disabled || loading;
 
+  function done() {
+    haptic('heavy');
+    onConfirm();
+    fill.setValue(0);
+  }
   function start() {
     if (off || screenReader) return;
     haptic('tap');
+    if (reduced) {
+      timer.current = setTimeout(done, holdMs);
+      return;
+    }
     Animated.timing(fill, { toValue: 1, duration: holdMs, easing: Easing.linear, useNativeDriver: nativeDriver }).start(({ finished }) => {
-      if (finished) {
-        haptic('heavy');
-        onConfirm();
-        fill.setValue(0);
-      }
+      if (finished) done();
     });
   }
   function cancel() {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
     fill.stopAnimation();
-    Animated.timing(fill, { toValue: 0, duration: 180, useNativeDriver: nativeDriver }).start();
+    if (reduced) fill.setValue(0);
+    else Animated.timing(fill, { toValue: 0, duration: 250, easing: Easing.out(Easing.quad), useNativeDriver: nativeDriver }).start();
   }
 
   return (
@@ -662,12 +675,12 @@ export function HoldButton({
       accessibilityLabel={label}
       accessibilityHint={screenReader ? 'Double tap to approve.' : 'Press and hold to approve.'}
       accessibilityState={{ disabled: !!off, busy: !!loading }}
-      style={{ height: 64, borderRadius: 20, backgroundColor: brand.lime, overflow: 'hidden', opacity: off ? 0.4 : 1, justifyContent: 'center' }}
+      style={{ height: 60, borderRadius: radius.button, backgroundColor: brand.ink, overflow: 'hidden', opacity: off ? 0.45 : 1, justifyContent: 'center' }}
     >
-      <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: brand.orange, transformOrigin: 'left', transform: [{ scaleX: fill }] }} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space[2] }}>
-        {loading ? <ActivityIndicator color={brand.ink} /> : <Ionicons name="finger-print" size={22} color={brand.ink} />}
-        <T v="headline" color={brand.ink} style={{ fontSize: 17 }}>{screenReader ? label : `Press and hold to ${label.toLowerCase()}`}</T>
+      <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: brand.cobalt, transformOrigin: 'left', transform: [{ scaleX: fill }] }} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+        {loading ? <ActivityIndicator color={brand.paper} /> : <Ionicons name="finger-print" size={20} color={brand.paper} />}
+        <T v="headline" color={brand.paper} style={{ fontFamily: type.largeTitle.fontFamily }}>{screenReader ? label : `Hold to ${label.charAt(0).toLowerCase()}${label.slice(1)}`}</T>
       </View>
     </Pressable>
   );
@@ -680,24 +693,14 @@ export function CodeField({ value, onChange, label }: { value: string; onChange:
   const digits = value.padEnd(6, ' ').slice(0, 6).split('');
   return (
     <Pressable onPress={() => input.current?.focus()} accessibilityLabel={label} style={{ gap: space[2] }}>
-      <T v="footnote" muted>{label}</T>
+      <T v="footnote" muted style={{ fontFamily: type.headline.fontFamily }}>{label}</T>
       <View style={{ flexDirection: 'row', gap: space[2] }}>
         {digits.map((d, i) => {
-          const filled = d.trim() !== '';
           const active = i === Math.min(value.length, 5) && value.length < 6;
           return (
             <View
               key={i}
-              style={{
-                flex: 1,
-                height: 56,
-                borderRadius: radius.md,
-                backgroundColor: p.surface,
-                borderWidth: 2,
-                borderColor: filled ? brand.lime : active ? p.text : p.line,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
+              style={{ flex: 1, height: 56, borderRadius: radius.md, backgroundColor: p.ground, borderWidth: active ? 2 : 1.5, borderColor: active ? brand.cobalt : fieldLine, alignItems: 'center', justifyContent: 'center' }}
             >
               <T v="title" style={{ fontVariant: ['tabular-nums'] }}>{d.trim()}</T>
             </View>
@@ -719,7 +722,7 @@ export function CodeField({ value, onChange, label }: { value: string; onChange:
   );
 }
 
-/** A labelled text input in the Bloc style. */
+/** A labelled text input: white, a grey outline that turns cobalt while typing. */
 export function Input({
   label,
   value,
@@ -738,12 +741,15 @@ export function Input({
   hint?: string;
 }) {
   const p = usePalette();
+  const [focus, setFocus] = useState(false);
   return (
     <View style={{ gap: 6 }}>
-      <T v="footnote" style={{ fontFamily: type.headline.fontFamily, fontSize: 14 }}>{label}</T>
+      <T v="footnote" muted style={{ fontFamily: type.headline.fontFamily }}>{label}</T>
       <TextInput
         value={value}
         onChangeText={onChange}
+        onFocus={() => setFocus(true)}
+        onBlur={() => setFocus(false)}
         placeholder={placeholder}
         placeholderTextColor={p.textMuted}
         multiline={multiline}
@@ -753,11 +759,11 @@ export function Input({
           type.body,
           {
             color: p.text,
-            backgroundColor: p.ground === brand.ink ? p.surface : brand.paper,
-            borderWidth: 2,
-            borderColor: p.ground === brand.ink ? '#77746D' : '#858178',
+            backgroundColor: p.ground === ink.ground ? p.surface : brand.paper,
+            borderWidth: 1.5,
+            borderColor: focus ? brand.cobalt : fieldLine,
             borderRadius: radius.md,
-            paddingHorizontal: space[3],
+            paddingHorizontal: 14,
             paddingVertical: space[3],
             minHeight: multiline ? 88 : 50,
             textAlignVertical: multiline ? 'top' : 'center',
@@ -769,7 +775,7 @@ export function Input({
   );
 }
 
-/** Two big answer blocks, sized for outdoor use (03 section 6.1c). */
+/** Two big answer buttons, sized for outdoor use. The chosen one is cobalt. */
 export function YesNo({ value, onChange, label }: { value?: 'yes' | 'no'; onChange: (v: 'yes' | 'no') => void; label: string }) {
   const p = usePalette();
   const opt = (v: 'yes' | 'no', text: string) => {
@@ -787,25 +793,24 @@ export function YesNo({ value, onChange, label }: { value?: 'yes' | 'no'; onChan
         style={({ pressed }) => ({
           width: 58,
           height: 44,
-          borderRadius: 12,
+          borderRadius: 22,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: on ? brand.ink : p.ground,
-          borderWidth: on ? 0 : 2,
-          borderColor: p.lineStrong,
+          backgroundColor: on ? brand.cobalt : p.ground,
+          borderWidth: on ? 0 : 1.5,
+          borderColor: fieldLine,
           opacity: pressed ? 0.8 : 1,
         })}
       >
-        <T v="headline" color={on ? (v === 'yes' ? brand.lime : '#F7F6F2') : p.text} style={{ fontSize: 15 }}>{text}</T>
+        <T v="headline" color={on ? brand.paper : p.text} style={{ fontSize: 15 }}>{text}</T>
       </Pressable>
     );
   };
   return <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 6 }}>{[opt('yes', 'Yes'), opt('no', 'No')]}</View>;
 }
 
-/** One choice in a group of options, as a full-width row. */
+/** One choice in a group of options, as a full-width row with a cobalt radio. */
 export function Choice({ selected, onPress, title, detail }: { selected: boolean; onPress: () => void; title: string; detail?: string }) {
-  const p = usePalette();
   return (
     <Pressable
       onPress={() => {
@@ -817,8 +822,8 @@ export function Choice({ selected, onPress, title, detail }: { selected: boolean
       accessibilityLabel={detail ? `${title}. ${detail}` : title}
       style={({ pressed }) => ({ flexDirection: 'row', gap: space[3], alignItems: 'center', paddingVertical: space[2], minHeight: minTouch, opacity: pressed ? 0.8 : 1 })}
     >
-      <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: p.text, alignItems: 'center', justifyContent: 'center' }}>
-        {selected ? <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: p.text }} /> : null}
+      <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: selected ? brand.cobalt : fieldLine, alignItems: 'center', justifyContent: 'center' }}>
+        {selected ? <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: brand.cobalt }} /> : null}
       </View>
       <View style={{ flex: 1 }}>
         <T v="headline" style={{ fontSize: 15, fontFamily: selected ? type.headline.fontFamily : type.callout.fontFamily }}>{title}</T>
@@ -834,8 +839,8 @@ export function Loading() {
   const p = usePalette();
   return (
     <View style={{ gap: space[3] }} accessibilityLabel="Loading">
-      {[180, 72, 72].map((h, i) => (
-        <View key={i} style={{ height: h, borderRadius: radius.xl, backgroundColor: p.surface }} />
+      {[180, 64, 64].map((h, i) => (
+        <View key={i} style={{ height: h, borderRadius: i ? radius.lg : radius.xl, backgroundColor: p.surface }} />
       ))}
     </View>
   );
@@ -843,10 +848,10 @@ export function Loading() {
 
 export function ErrorView({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <Panel>
+    <Panel tone="red">
       <T v="headline">We could not load this</T>
       <T v="callout" muted>{message}</T>
-      <Button title="Try again" variant="dark" onPress={onRetry} />
+      <Button title="Try again" variant="ink" onPress={onRetry} />
     </Panel>
   );
 }

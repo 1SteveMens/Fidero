@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import '@tenmina/web-ui/src/bloc.css';
+import '@tenmina/web-ui/src/tenmina.css';
 import './backoffice.css';
 import { Providers } from './providers';
 

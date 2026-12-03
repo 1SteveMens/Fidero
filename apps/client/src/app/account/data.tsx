@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { space } from '@tenmina/tokens';
+import { space, paper } from '@tenmina/tokens';
 import { Button, Chip, Label, Panel, Screen, T } from '@tenmina/ui';
 import { LoadState, ProblemBox, day, useAction, useGet, words } from '@tenmina/mobile';
 
@@ -24,13 +24,13 @@ export default function MyData() {
   }
 
   return (
-    <Screen ground="ink" back title="My data" footer={<Button title={open ? 'A copy is on its way' : 'Ask for a copy'} disabled={open} loading={act.busy} onPress={() => void ask()} />}>
+    <Screen back title="My data" footer={<Button title={open ? 'A copy is on its way' : 'Ask for a copy'} disabled={open} loading={act.busy} onPress={() => void ask()} />}>
       <T v="callout" muted>We send a copy of the personal data we hold about you, within the time the law allows. You can also ask us to correct it.</T>
       <LoadState loading={list.loading} problem={list.problem} onRetry={list.reload} hasData={!!list.data} />
       {list.data?.length ? (
         <Panel style={{ gap: 0, paddingVertical: space[1] }}>
           {list.data.map((r, i) => (
-            <View key={r.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], borderTopWidth: i ? 1 : 0, borderTopColor: '#2C2C2C' }}>
+            <View key={r.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], borderTopWidth: i ? 1 : 0, borderTopColor: paper.line }}>
               <View style={{ flex: 1 }}>
                 <T v="headline" style={{ fontSize: 15 }}>{words(r.type)}</T>
                 <Label>{`Asked ${day(r.created_at)}${r.due_on ? ` · due ${day(r.due_on)}` : ''}`}</Label>

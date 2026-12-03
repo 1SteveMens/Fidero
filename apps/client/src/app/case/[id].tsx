@@ -91,7 +91,7 @@ export default function CaseScreen() {
                     <Label color={brand.ink}>Needs you</Label>
                     <T v="headline" color={brand.ink}>{r.title || r.description || 'Document'}</T>
                     {r.description && r.title ? <T v="callout" color={brand.ink}>{r.description}</T> : null}
-                    {r.due_on ? <T v="footnote" color="#3A1408">{`Send it by ${day(r.due_on)}`}</T> : null}
+                    {r.due_on ? <T v="footnote" color={brand.goldText}>{`Send it by ${day(r.due_on)}`}</T> : null}
                     <AddFile
                       label="Send it from"
                       subject={{ type: 'case', id: d.id, role: 'client_document', description: r.title || 'Requested document' }}

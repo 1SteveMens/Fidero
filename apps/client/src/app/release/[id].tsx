@@ -29,7 +29,7 @@ export default function ReleaseSheet() {
 
   if (!data.data) {
     return (
-      <Screen ground="ink">
+      <Screen>
         <LoadState loading={data.loading} problem={data.problem} onRetry={data.reload} hasData={false} />
       </Screen>
     );

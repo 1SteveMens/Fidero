@@ -27,7 +27,7 @@ export default function Family() {
     <Screen ground="paper" tabs title="Family" trailing={<IconButton icon="person-add-outline" tone="lime" label="Add a family member" onPress={() => router.push('/member/new')} />}>
       <Rise delay={40}>
         <Panel tone="raised" style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space[3] }}>
-          <Ionicons name="shield-checkmark-outline" size={22} color={brand.lime} />
+          <Ionicons name="shield-checkmark-outline" size={22} color={brand.limeDeep} />
           <T v="callout" style={{ flex: 1 }}>We pay hospitals, schools, carers and vendors directly. Never cash to a person.</T>
         </Panel>
       </Rise>
@@ -39,8 +39,8 @@ export default function Family() {
           <Rise key={m.id} delay={100 + i * 80}>
             <Panel>
               <Panel tone="ground" onPress={() => router.push(`/member/${m.id}`)} accessibilityLabel={`${m.full_name}, ${m.relationship}. Open the statement.`} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], padding: 0, backgroundColor: 'transparent' }}>
-                <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: i % 2 === 0 ? brand.ink : brand.lime, alignItems: 'center', justifyContent: 'center' }}>
-                  <T v="headline" color={i % 2 === 0 ? '#F7F6F2' : brand.ink}>{initials(m.full_name)}</T>
+                <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: i % 2 === 0 ? brand.cobaltTint : brand.lime, alignItems: 'center', justifyContent: 'center' }}>
+                  <T v="headline" color={i % 2 === 0 ? brand.cobaltText : brand.ink}>{initials(m.full_name)}</T>
                 </View>
                 <View style={{ flex: 1 }}>
                   <T v="title" style={{ fontSize: 19, lineHeight: 23 }}>{m.full_name}</T>
@@ -76,7 +76,7 @@ export default function Family() {
           <T v="headline" header style={{ fontSize: 18, marginTop: space[2] }}>Start something new</T>
           <View style={{ flexDirection: 'row', gap: space[2] }}>
             <StartTile icon="person-add-outline" title="Add family" detail="Who we pay for" tone="lime" href="/member/new" />
-            <StartTile icon="briefcase-outline" title="An errand" detail="Cards, certificates" tone="ink" href="/errand/new" />
+            <StartTile icon="briefcase-outline" title="An errand" detail="Cards, certificates" tone="cobalt" href="/errand/new" />
           </View>
         </>
       ) : null}

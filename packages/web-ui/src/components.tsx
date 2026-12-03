@@ -31,7 +31,7 @@ export function Card({ ink, className = '', children, ...rest }: React.HTMLAttri
   );
 }
 
-export function Chip({ tone, children }: { tone?: 'lime' | 'orange' | 'ink'; children: React.ReactNode }) {
+export function Chip({ tone, children }: { tone?: 'lime' | 'cobalt' | 'gold' | 'orange' | 'ink'; children: React.ReactNode }) {
   return <span className={`chip ${tone ? `chip-${tone}` : ''}`}>{children}</span>;
 }
 
@@ -48,10 +48,10 @@ export function Verdict({ value }: { value?: string | null }) {
   );
 }
 
-/** Status as a neutral chip. Pass `needsYou` to mark it orange (only for the person who must act). */
+/** Status as a neutral chip. Pass `needsYou` to mark it gold (only for the person who must act). */
 export function Status({ value, needsYou }: { value?: string | null; needsYou?: boolean }) {
   const label = (value ?? '').replace(/_/g, ' ');
-  return <Chip tone={needsYou ? 'orange' : undefined}>{label || '—'}</Chip>;
+  return <Chip tone={needsYou ? 'gold' : undefined}>{label || '—'}</Chip>;
 }
 
 export function Money({ value, className = '' }: { value?: MoneyT | null; className?: string }) {
@@ -75,7 +75,7 @@ export function NeedsYou({ title, detail, href, onClick }: { title: string; deta
   const inner = (
     <>
       <div>
-        <div className="label" style={{ color: '#0b0b0b' }}>Needs you</div>
+        <span className="needs-chip">Needs you</span>
         <div style={{ fontWeight: 800, fontSize: 17 }}>{title}</div>
         {detail ? <div style={{ fontSize: 14 }}>{detail}</div> : null}
       </div>
@@ -83,9 +83,9 @@ export function NeedsYou({ title, detail, href, onClick }: { title: string; deta
     </>
   );
   return href ? (
-    <a className="needs-you pulse" href={href}>{inner}</a>
+    <a className="needs-you" href={href}>{inner}</a>
   ) : (
-    <button className="needs-you pulse" style={{ border: 0, width: '100%', textAlign: 'left', cursor: 'pointer' }} onClick={onClick}>
+    <button className="needs-you" style={{ border: 0, width: '100%', textAlign: 'left', cursor: 'pointer' }} onClick={onClick}>
       {inner}
     </button>
   );
@@ -237,7 +237,7 @@ export function CodeBoxes({ value, onChange, autoFocus }: { value: string; onCha
   );
 }
 
-/** Press and hold to confirm (03, 6.1a). Orange when it is the client's step, lime for staff proof steps. */
+/** Press and hold to confirm (03, 6.1f): an ink bar that fills cobalt. `tone` is kept for older callers; both fill cobalt. */
 export function HoldButton({ label, onConfirm, tone = 'orange', ms = 1200, disabled }: {
   label: string; onConfirm: () => void; tone?: 'orange' | 'lime'; ms?: number; disabled?: boolean;
 }) {
@@ -328,8 +328,8 @@ export function useToast() {
 export function Mark({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-      <rect width="32" height="32" rx="8" fill="#A3EE5B" />
-      <path d="M9 10h14v3.2h-5.4V23h-3.2v-9.8H9z" fill="#0B0B0B" />
+      <path d="M6 3h20a3 3 0 0 1 3 3v6a3.5 3.5 0 0 0 0 8v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-6a3.5 3.5 0 0 0 0-8V6a3 3 0 0 1 3-3z" fill="#2A62E8" />
+      <path d="M10.5 16.5l3.6 3.6L21.5 12.5" stroke="#FFFFFF" strokeWidth="3.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

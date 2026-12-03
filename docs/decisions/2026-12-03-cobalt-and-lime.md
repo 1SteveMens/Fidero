@@ -61,7 +61,7 @@ Tenmina never holds client money. Money goes only to verified payees, never as c
 ## Consequences
 
 - Specs: `docs/specs/03` v0.17, new section 6.1f, which wins over 6.1a to 6.1e; the client app map (2.3a) and the navigation model (2.4) take the new tab names; new screens SCR-PTL-58 New commitment and SCR-PTL-59 Statements.
-- Code, next: `packages/tokens` version 4, `packages/ui`, `packages/web-ui`, then the client app, Tenmina Field, the portal and the back office, each checked at phone size before handover. The colour audits in `scripts/ui-audit/` are rerun.
+- Code: step 1, the shared values and components, is done (3 December 2026): `packages/tokens` design version 4, `packages/ui` and `packages/web-ui/src/tenmina.css` (was `bloc.css`). The phone apps are light only; only the camera keeps a dark ground. Next: the client app screens, Tenmina Field, then the portal and the back office, each checked at phone size before handover. The colour audits in `scripts/ui-audit/` are rerun.
 - The Bloc and Dusk mockups stay as a record and are not updated.
 
 All figures are working assumptions, not verified data. Names, amounts and banks in the prototype are samples.

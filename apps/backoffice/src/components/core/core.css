@@ -26,7 +26,7 @@
 @media (min-width: 1100px) { .cols { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
 .money-sentence { font-size: clamp(22px, 5vw, 30px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
 .strip-ink { background: var(--ink); color: #f7f6f2; border-radius: var(--r-md); padding: 10px 14px; font-weight: 700; display: flex; gap: 10px; align-items: center; }
-.name-mismatch { background: var(--red); color: var(--ink); border-radius: var(--r-sm); padding: 2px 8px; font-weight: 800; }
+.name-mismatch { background: var(--red-tint); color: var(--red); border-radius: var(--r-sm); padding: 2px 8px; font-weight: 800; }
 .tabs-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .tabs-scroll .tabs { flex-wrap: nowrap; }
 .tabs-scroll .tab { white-space: nowrap; min-height: 44px; }

@@ -46,7 +46,7 @@ export function HelpScreen({ answers, ground = 'ink', extra }: { answers: HelpAn
     <Screen ground={ground} back title="Help">
       <View style={{ borderRadius: 16, borderWidth: 2, borderColor: brand.lime, padding: space[4], gap: space[2] }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
-          <Ionicons name="shield-checkmark" size={20} color={brand.lime} />
+          <Ionicons name="shield-checkmark" size={20} color={brand.limeDeep} />
           <T v="headline" style={{ flex: 1 }}>Tenmina will never call you for a code</T>
         </View>
         <T v="callout">Never share a code from a text message, your password or your authenticator code with anyone, even someone who says they work for Tenmina. We never change who gets paid because of a message, email or call.</T>

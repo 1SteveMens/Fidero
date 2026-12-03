@@ -35,7 +35,7 @@ export default function TurnOnNotifications() {
 
   return (
     <Screen
-      ground="ink"
+     
       footer={
         <>
           <Button title="Turn on" icon="notifications" loading={busy} onPress={() => void on()} />
@@ -58,7 +58,7 @@ export default function TurnOnNotifications() {
         <Panel style={{ gap: space[3] }}>
           {ABOUT.map(([icon, text]) => (
             <View key={text} style={{ flexDirection: 'row', gap: space[3], alignItems: 'center' }}>
-              <Ionicons name={icon} size={22} color={brand.lime} />
+              <Ionicons name={icon} size={22} color={brand.limeDeep} />
               <T v="callout" style={{ flex: 1 }}>{text}</T>
             </View>
           ))}

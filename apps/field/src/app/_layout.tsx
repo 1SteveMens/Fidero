@@ -20,7 +20,7 @@ function Root() {
   if (update) return <UpdateRequiredScreen info={update} savedItems={ops.filter((o) => o.state !== 'sent').length} />;
   return (
     <>
-      <StatusBar style="auto" />
+      <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="welcome" options={{ animation: 'fade' }} />

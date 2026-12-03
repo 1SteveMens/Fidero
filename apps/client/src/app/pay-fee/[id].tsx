@@ -83,7 +83,7 @@ export default function PayFee() {
 
   return (
     <Screen
-      ground="ink"
+     
       back
       title="Pay Tenmina's fee"
       footer={
@@ -132,7 +132,7 @@ export default function PayFee() {
               ) : null}
               <Panel style={{ gap: space[2] }}>
                 <View style={{ flexDirection: 'row', gap: space[3] }}>
-                  <Ionicons name="information-circle-outline" size={20} color={brand.lime} />
+                  <Ionicons name="information-circle-outline" size={20} color={brand.limeDeep} />
                   <T v="callout" style={{ flex: 1 }}>This pays Tenmina for the work, through the licensed payment provider. It stays in the app.</T>
                 </View>
                 <T v="footnote" muted>Money for a purchase, a build or a family bill never goes through this screen. It goes to the partner bank.</T>

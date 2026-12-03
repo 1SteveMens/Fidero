@@ -1,70 +1,58 @@
 import { Pressable, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import { brand, minTouch, space } from '@tenmina/tokens';
+import { brand, font, minTouch, paper } from '@tenmina/tokens';
 import { T, haptic, type IconName } from './ui';
 
-
 /**
- * The Bloc tab bar: a black bar docked above the home indicator. The current
- * tab is a lime block with its name; the others are icons with spoken labels.
+ * The tab bar (".tabbar" in the prototype): white, docked above the home indicator with a 1 px line on top. Each tab
+ * is an icon over its name; the current one is cobalt text, the others muted. A count shows as a gold badge.
  */
 export function TabBar({ state, descriptors, navigateToTab, insets, icons, badges }: BottomTabBarProps & {
   /** Icon per route name. Outline variants are used for tabs that are not selected. */
   icons: Record<string, IconName>;
-  /** Optional count per route name, shown as an orange badge (for example, items waiting to upload). */
+  /** Optional count per route name, shown as a gold badge (for example, items waiting to upload). */
   badges?: Record<string, number | undefined>;
 }) {
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space[4], paddingBottom: Math.max(insets.bottom, space[4]) }}>
-      <View accessibilityRole="tablist" style={{ height: 66, borderRadius: 22, backgroundColor: brand.ink, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 10, borderWidth: 1, borderColor: '#262626' }}>
-        {state.routes.map((route, i) => {
-          const focused = state.index === i;
-          const label = descriptors[route.key]?.options.title ?? route.name;
-          const icon = icons[route.name] ?? 'ellipse';
-          const badge = badges?.[route.name];
-          return (
-            <Pressable
-              key={route.key}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: focused }}
-              accessibilityLabel={badge ? `${label}, ${badge}` : label}
-              onPress={() => {
-                if (!focused) {
-                  haptic('tap');
-                  navigateToTab(route.key);
-                }
-              }}
-              style={({ pressed }) => ({
-                height: 46,
-                minWidth: minTouch + 8,
-                paddingHorizontal: focused ? space[4] : 0,
-                borderRadius: 14,
-                backgroundColor: focused ? brand.lime : 'transparent',
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: space[2],
-                opacity: pressed ? 0.75 : 1,
-              })}
-            >
-              <View>
-                <Ionicons name={focused ? icon : (`${icon}-outline` as IconName)} size={21} color={focused ? brand.ink : '#F7F6F2'} />
-                {badge && !focused ? (
-                  <View style={{ position: 'absolute', top: -7, right: -12, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: brand.orange, alignItems: 'center', justifyContent: 'center' }}>
-                    <T v="label" color={brand.ink} style={{ fontSize: 10, lineHeight: 12 }}>{String(badge)}</T>
-                  </View>
-                ) : null}
-              </View>
-              {focused ? (
-                <T v="headline" color={brand.ink} style={{ fontSize: 15 }}>
-                  {label}
-                </T>
+    <View
+      accessibilityRole="tablist"
+      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', paddingTop: 8, paddingHorizontal: 8, paddingBottom: Math.max(insets.bottom, 10), backgroundColor: paper.ground, borderTopWidth: 1, borderTopColor: paper.line }}
+    >
+      {state.routes.map((route, i) => {
+        const focused = state.index === i;
+        const label = descriptors[route.key]?.options.title ?? route.name;
+        const icon = icons[route.name] ?? 'ellipse';
+        const badge = badges?.[route.name];
+        const color = focused ? brand.cobaltText : paper.textMuted;
+        return (
+          <Pressable
+            key={route.key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: focused }}
+            accessibilityLabel={badge ? `${label}, ${badge}` : label}
+            onPress={() => {
+              if (!focused) {
+                haptic('tap');
+                navigateToTab(route.key);
+              }
+            }}
+            style={({ pressed }) => ({ flex: 1, minHeight: minTouch + 6, alignItems: 'center', justifyContent: 'center', gap: 3, opacity: pressed ? 0.7 : 1 })}
+          >
+            <View>
+              <Ionicons name={focused ? icon : (`${icon}-outline` as IconName)} size={22} color={color} />
+              {badge ? (
+                <View style={{ position: 'absolute', top: -6, right: -11, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: brand.gold, borderWidth: 2, borderColor: paper.ground, alignItems: 'center', justifyContent: 'center' }}>
+                  <T v="footnote" color={brand.ink} style={{ fontSize: 10, lineHeight: 12, fontFamily: font.heavy }}>{String(badge)}</T>
+                </View>
               ) : null}
-            </Pressable>
-          );
-        })}
-      </View>
+            </View>
+            <T v="footnote" color={color} style={{ fontSize: 11.5, lineHeight: 14, fontFamily: focused ? font.heavy : font.semibold }}>
+              {label}
+            </T>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

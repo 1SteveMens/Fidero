@@ -52,7 +52,7 @@ export default function InvoiceSheet() {
 
   if (!data.data) {
     return (
-      <Screen ground="ink" back>
+      <Screen back>
         <LoadState loading={data.loading} problem={data.problem} onRetry={data.reload} hasData={false} />
       </Screen>
     );
@@ -62,7 +62,7 @@ export default function InvoiceSheet() {
 
   if (inv.status !== 'checked' || !preview) {
     return (
-      <Screen ground="ink" back title={inv.description} eyebrow={`${inv.institution_reference} · ${inv.institution_name_on_invoice || ''}`}>
+      <Screen back title={inv.description} eyebrow={`${inv.institution_reference} · ${inv.institution_name_on_invoice || ''}`}>
         <Panel>
           <Label>{words(inv.status)}</Label>
           <T v="title">{money(inv.amount)}</T>
@@ -129,7 +129,7 @@ export default function InvoiceSheet() {
       }}
     >
       <View style={{ flexDirection: 'row', gap: space[3], alignItems: 'flex-start' }}>
-        <Ionicons name={direct ? 'swap-horizontal-outline' : 'business-outline'} size={20} color={brand.lime} />
+        <Ionicons name={direct ? 'swap-horizontal-outline' : 'business-outline'} size={20} color={brand.limeDeep} />
         <T v="callout" muted style={{ flex: 1 }}>
           {direct
             ? `Route: you pay ${inst.name} directly, into its verified account. Tenmina confirms it with the institution.`

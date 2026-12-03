@@ -44,7 +44,7 @@ export default function Property() {
           <T v="headline" header style={{ fontSize: 18, marginTop: space[2] }}>Start something new</T>
           <View style={{ flexDirection: 'row', gap: space[2] }}>
             <StartTile icon="location-outline" title="Check a plot" detail="Searches, survey, legal" tone="lime" href="/order" />
-            <StartTile icon="home-outline" title="Check a house" detail="Structure, title, rates" tone="ink" href={{ pathname: '/order', params: { line: 'building' } }} />
+            <StartTile icon="home-outline" title="Check a house" detail="Structure, title, rates" tone="cobalt" href={{ pathname: '/order', params: { line: 'building' } }} />
             <StartTile icon="list-outline" title="Verified listings" detail="Checked plots and homes" tone="surface" href="/listings" />
           </View>
         </>

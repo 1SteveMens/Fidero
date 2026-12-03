@@ -1,6 +1,6 @@
 # Tenmina Field
 
-The app for field roles: inspectors, contractors, carers, and later runners, surveyors and errand agents (`docs/specs/01` module MOB). Same code base and design as the client app: Bloc today (`docs/specs/03` sections 2.3 and 6.1c), to be rebuilt in cobalt and lime (section 6.1f), and the same `@tenmina/mobile` connection to the `/v1` API with the `Tenmina-App: field/<platform>/<version>` header. Set the API's address with `EXPO_PUBLIC_API_URL`.
+The app for field roles: inspectors, contractors, carers, and later runners, surveyors and errand agents (`docs/specs/01` module MOB). Same code base and design as the client app: cobalt and lime (`docs/specs/03` section 6.1f): the shared components are rebuilt, and laying out the Field screens as in the prototype is step 3 of the rebuild, and the same `@tenmina/mobile` connection to the `/v1` API with the `Tenmina-App: field/<platform>/<version>` header. Set the API's address with `EXPO_PUBLIC_API_URL`.
 
 ## Run it
 

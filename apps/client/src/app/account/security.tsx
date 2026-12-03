@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Linking, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { brand, space } from '@tenmina/tokens';
+import { brand, space, paper } from '@tenmina/tokens';
 import { Button, CodeField, Label, Panel, Screen, T, Tick } from '@tenmina/ui';
 import { ProblemBox, localApprovalKey, useAction, useSession } from '@tenmina/mobile';
 import { EnrolBiometric } from '../../components/EnrolBiometric';
@@ -39,7 +39,7 @@ export default function Security() {
 
   if (me?.mfa_enabled || done) {
     return (
-      <Screen ground="ink" back title="Authenticator app" footer={<Button title="Done" onPress={() => router.back()} />}>
+      <Screen back title="Authenticator app" footer={<Button title="Done" onPress={() => router.back()} />}>
         <Panel style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Tick size={28} />
           <T v="headline" style={{ flex: 1 }}>Your authenticator is set up.</T>
@@ -63,7 +63,7 @@ export default function Security() {
 
   return (
     <Screen
-      ground="ink"
+     
       back
       title="Authenticator app"
       footer={
@@ -81,8 +81,8 @@ export default function Security() {
             <Label>1 · Add Tenmina to the authenticator</Label>
             <Button title="Open the authenticator app" variant="dark" icon="open-outline" onPress={() => void Linking.openURL(setup.otpauth_uri)} />
             <T v="footnote" muted>Or type this key into it:</T>
-            <View style={{ backgroundColor: '#242424', borderRadius: 12, padding: space[3] }}>
-              <T v="mono" color={brand.lime} style={{ fontSize: 15, letterSpacing: 1.5 }}>{setup.secret.replace(/(.{4})/g, '$1 ').trim()}</T>
+            <View style={{ backgroundColor: paper.surface, borderRadius: 12, padding: space[3] }}>
+              <T v="mono" color={brand.limeDeep} style={{ fontSize: 15, letterSpacing: 1.5 }}>{setup.secret.replace(/(.{4})/g, '$1 ').trim()}</T>
             </View>
           </Panel>
           <Panel>
@@ -92,7 +92,7 @@ export default function Security() {
         </>
       ) : (
         <Panel style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Ionicons name="shield-checkmark-outline" size={22} color={brand.lime} />
+          <Ionicons name="shield-checkmark-outline" size={22} color={brand.limeDeep} />
           <T v="callout" style={{ flex: 1 }}>It takes about a minute.</T>
         </Panel>
       )}

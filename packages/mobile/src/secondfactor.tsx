@@ -228,7 +228,7 @@ export function SecondFactorInput({ factor }: { factor: SecondFactor }) {
     return (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
         <View style={{ width: 44, height: 44, borderRadius: 14, borderWidth: 2, borderColor: brand.orange, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={factor.label === 'Face ID' || factor.label === 'face unlock' ? 'scan-outline' : 'finger-print'} size={24} color={brand.orange} />
+          <Ionicons name={factor.label === 'Face ID' || factor.label === 'face unlock' ? 'scan-outline' : 'finger-print'} size={24} color={brand.goldText} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <T v="callout">{`Hold the button, then confirm with ${factor.label}.`}</T>
@@ -279,7 +279,7 @@ export function SecondFactorInput({ factor }: { factor: SecondFactor }) {
 export function SmsPaused({ pause }: { pause?: SmsPause | null }) {
   return (
     <View accessibilityRole="alert" style={{ borderRadius: radius.lg, borderWidth: 2, borderColor: brand.orange, padding: space[4], gap: space[2] }}>
-      <Label color={brand.orange}>Approvals by text message are paused</Label>
+      <Label color={brand.goldText}>Approvals by text message are paused</Label>
       <T v="callout">{pause?.detail ?? 'Approvals by text message are paused for 72 hours after your number changes.'}</T>
     </View>
   );

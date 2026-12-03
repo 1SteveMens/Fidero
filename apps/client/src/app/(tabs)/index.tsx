@@ -7,10 +7,10 @@ import { LoadState, Section, toMinor, useGet, useLoad } from '@tenmina/mobile';
 import { ItemList, NeedsYouList } from '../../components/rows';
 import { COMMITMENT_KIND, commitmentState, type Home as HomeData, type TenminaAccount } from '../../lib';
 
-function Quick({ icon, label, tone, href, delay }: { icon: IconName; label: string; tone: 'lime' | 'ink' | 'surface'; href: Href; delay: number }) {
+function Quick({ icon, label, tone, href, delay }: { icon: IconName; label: string; tone: 'lime' | 'cobalt' | 'surface'; href: Href; delay: number }) {
   const p = usePalette();
-  const bg = tone === 'lime' ? brand.lime : tone === 'ink' ? brand.ink : p.surface;
-  const fg = tone === 'lime' ? brand.ink : tone === 'ink' ? brand.lime : p.text;
+  const bg = tone === 'lime' ? brand.lime : tone === 'cobalt' ? brand.cobalt : p.surface;
+  const fg = tone === 'lime' ? brand.ink : tone === 'cobalt' ? brand.paper : p.text;
   return (
     <Rise delay={delay} style={{ flex: 1 }}>
       <Pressable
@@ -85,7 +85,7 @@ export default function Home() {
         <>
           <View style={{ flexDirection: 'row', gap: space[2] }}>
             <Quick icon="location-outline" label="Check land" tone="lime" href="/order" delay={200} />
-            <Quick icon="receipt-outline" label="Pay a bill" tone="ink" href={bill ? (`/invoice/${bill.id}` as Href) : '/family'} delay={260} />
+            <Quick icon="receipt-outline" label="Pay a bill" tone="cobalt" href={bill ? (`/invoice/${bill.id}` as Href) : '/family'} delay={260} />
             <Quick icon="construct-outline" label="Build" tone="surface" href="/projects" delay={320} />
             <Quick icon="heart-outline" label="Care visit" tone="surface" href="/family" delay={380} />
           </View>

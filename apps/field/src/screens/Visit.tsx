@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { brand, space } from '@tenmina/tokens';
+import { brand, space, paper } from '@tenmina/tokens';
 import { Button, Input, Label, Panel, Screen, T, Tick, haptic } from '@tenmina/ui';
 import { clock } from '@tenmina/mobile';
 import { jobKey, useField } from '../store';
@@ -119,8 +119,8 @@ export function VisitScreen({ job }: { job: Job }) {
   }
 
   const concern = careVisit ? (
-    <Panel style={{ gap: space[2], borderWidth: 2, borderColor: '#3A3A3A', backgroundColor: 'transparent' }}>
-      <Label color={brand.orange}>Raise a concern</Label>
+    <Panel style={{ gap: space[2], borderWidth: 2, borderColor: paper.lineStrong, backgroundColor: 'transparent' }}>
+      <Label color={brand.goldText}>Raise a concern</Label>
       {saved.concern ? (
         <T v="callout">{`Sent at ${clock(saved.concern)}. The family and a Tenmina reviewer hear about it today.`}</T>
       ) : (
@@ -135,9 +135,9 @@ export function VisitScreen({ job }: { job: Job }) {
                 }}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: concernKind === c }}
-                style={{ flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: concernKind === c ? brand.orange : '#242424' }}
+                style={{ flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: concernKind === c ? brand.gold : paper.surface }}
               >
-                <T v="headline" color={concernKind === c ? brand.ink : '#F7F6F2'} style={{ fontSize: 14 }}>{c.charAt(0).toUpperCase() + c.slice(1)}</T>
+                <T v="headline" color={brand.ink} style={{ fontSize: 14 }}>{c.charAt(0).toUpperCase() + c.slice(1)}</T>
               </Pressable>
             ))}
           </View>
@@ -154,7 +154,7 @@ export function VisitScreen({ job }: { job: Job }) {
 
   if (saved.checkout) {
     return (
-      <Screen ground="ink" back title="Visit finished">
+      <Screen back title="Visit finished">
         <View style={{ alignItems: 'center', paddingTop: space[6], gap: space[4] }}>
           <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: brand.lime, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="checkmark" size={52} color={brand.ink} />
@@ -162,7 +162,7 @@ export function VisitScreen({ job }: { job: Job }) {
           <T v="display" header style={{ textAlign: 'center' }}>{`Checked out at ${clock(saved.checkout)}.`}</T>
         </View>
         <Panel style={{ gap: space[3] }}>
-          <Label color={brand.lime}>Next: the family confirms</Label>
+          <Label color={brand.limeDeep}>Next: the family confirms</Label>
           <T v="callout">{`Tenmina sends ${family} a link and a code on their own phone. You never see the code, and nobody should ask you for it.`}</T>
           <T v="callout" muted>You are paid for this visit after the family confirms it.</T>
         </Panel>
@@ -174,7 +174,7 @@ export function VisitScreen({ job }: { job: Job }) {
 
   if (!saved.checkin) {
     return (
-      <Screen ground="ink" back title={job.title} eyebrow={`Care visit${job.due_at ? ` · from ${clock(job.due_at)}` : ''}`}>
+      <Screen back title={job.title} eyebrow={`Care visit${job.due_at ? ` · from ${clock(job.due_at)}` : ''}`}>
         <OfflineBanner />
         <T v="callout" muted>{job.address}</T>
         <CheckCard job={job} kind="checkin" onDone={(at, why) => keep({ checkin: at, checkinWhy: why })} />
@@ -183,7 +183,7 @@ export function VisitScreen({ job }: { job: Job }) {
             <T v="callout" muted>Plan</T>
             <T v="callout">{`${plan.length} items · ${plan.filter(photoNeeded).length} with photos`}</T>
           </View>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: space[3], borderTopWidth: 1, borderTopColor: '#2C2C2C' }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: space[3], borderTopWidth: 1, borderTopColor: paper.line }}>
             <T v="callout" muted>After the visit</T>
             <T v="callout">{`${family} confirms`}</T>
           </View>
@@ -194,7 +194,7 @@ export function VisitScreen({ job }: { job: Job }) {
   }
 
   return (
-    <Screen ground="ink" back title={job.title} eyebrow={`Checked in ${clock(saved.checkin)}${saved.checkinWhy ? ' · away from the address' : ' · at the address'}`}>
+    <Screen back title={job.title} eyebrow={`Checked in ${clock(saved.checkin)}${saved.checkinWhy ? ' · away from the address' : ' · at the address'}`}>
       <OfflineBanner />
       <Label>{`Plan · ${plan.length - left} of ${plan.length} recorded`}</Label>
       {plan.map((i) => {
@@ -203,7 +203,7 @@ export function VisitScreen({ job }: { job: Job }) {
         return (
           <Panel key={i.key} style={{ gap: space[2] }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-              {ready(i) ? <Tick size={24} /> : <View style={{ width: 24, height: 24, borderRadius: 8, borderWidth: 2, borderColor: '#3A3A3A' }} />}
+              {ready(i) ? <Tick size={24} /> : <View style={{ width: 24, height: 24, borderRadius: 8, borderWidth: 2, borderColor: paper.lineStrong }} />}
               <T v="headline" style={{ flex: 1, fontSize: 15 }}>{i.label}</T>
               {photoAllowed(i) ? <CaptureButton subjectType={job.subject_type} subjectId={job.subject_id} reqKey={i.key} label={i.label} count={n} compact /> : null}
             </View>
@@ -217,9 +217,9 @@ export function VisitScreen({ job }: { job: Job }) {
                   }}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: s.outcome === o }}
-                  style={{ flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: s.outcome === o ? (o === 'done' ? brand.lime : '#F7F6F2') : '#242424' }}
+                  style={{ flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: s.outcome === o ? (o === 'done' ? brand.lime : brand.cobalt) : paper.surface }}
                 >
-                  <T v="headline" color={s.outcome === o ? brand.ink : '#F7F6F2'} style={{ fontSize: 13 }}>{o === 'done' ? 'Done' : o === 'not_done' ? 'Not done' : 'N/A'}</T>
+                  <T v="headline" color={s.outcome === o && o !== 'done' ? brand.paper : brand.ink} style={{ fontSize: 13 }}>{o === 'done' ? 'Done' : o === 'not_done' ? 'Not done' : 'N/A'}</T>
                 </Pressable>
               ))}
             </View>

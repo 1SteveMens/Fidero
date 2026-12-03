@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Image, ScrollView, View, useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { brand, radius, space } from '@tenmina/tokens';
+import { brand, radius, space, paper } from '@tenmina/tokens';
 import { Button, Chip, Label, Panel, Screen, T, VerdictChip } from '@tenmina/ui';
 import { Field, KV, LoadState, ProblemBox, Section, apiBaseUrl, day, money, useAction, useGet, words } from '@tenmina/mobile';
 import type { Listing } from '../listings';
@@ -58,7 +58,7 @@ export default function ListingScreen() {
             <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
               {photos.map((m) => (
                 <View key={m.id} style={{ width: w }}>
-                  <Image source={{ uri: `${apiBaseUrl()}${m.url}` }} style={{ width: w, aspectRatio: 4 / 3, borderRadius: radius.xl, backgroundColor: '#E9E6DF' }} accessibilityLabel={m.caption || `Photo of ${d.title}`} />
+                  <Image source={{ uri: `${apiBaseUrl()}${m.url}` }} style={{ width: w, aspectRatio: 4 / 3, borderRadius: radius.xl, backgroundColor: paper.surface }} accessibilityLabel={m.caption || `Photo of ${d.title}`} />
                   {m.caption ? <T v="footnote" muted style={{ marginTop: 4, paddingHorizontal: 2 }}>{m.caption}</T> : null}
                 </View>
               ))}
@@ -99,7 +99,7 @@ export default function ListingScreen() {
           {d.can_reserve ? (
             <Panel tone="raised" style={{ gap: space[2] }}>
               <View style={{ flexDirection: 'row', gap: space[2], alignItems: 'center' }}>
-                <Ionicons name="lock-closed" size={18} color={brand.lime} />
+                <Ionicons name="lock-closed" size={18} color={brand.limeDeep} />
                 <T v="headline" style={{ flex: 1 }}>Reserve it</T>
               </View>
               <T v="footnote" muted>Tenmina runs a fresh official search and proposes a bank escrow. You pay nothing now. The seller is paid by the bank only after the conditions are met.</T>

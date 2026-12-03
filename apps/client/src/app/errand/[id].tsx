@@ -71,7 +71,7 @@ export default function ErrandScreen() {
             <Panel tone="orange" onPress={() => router.push(`/release/${waitingApproval.release_instruction_id}`)}>
               <Label color={brand.ink}>Needs you</Label>
               <T v="headline" color={brand.ink}>{`Approve the official fee for step ${waitingApproval.seq}`}</T>
-              <T v="footnote" color="#3A1408">{`${money(waitingApproval.official_fee)}, paid straight to the agency.`}</T>
+              <T v="footnote" color={brand.goldText}>{`${money(waitingApproval.official_fee)}, paid straight to the agency.`}</T>
             </Panel>
           ) : null}
           {d.handover && !d.handover.confirmed_at && d.status === 'handed_over' ? (

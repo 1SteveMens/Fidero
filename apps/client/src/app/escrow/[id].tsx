@@ -63,7 +63,7 @@ export default function EscrowScreen() {
             <Panel tone="orange">
               <Label color={brand.ink}>Needs you</Label>
               <T v="headline" color={brand.ink}>Accept the escrow terms</T>
-              <T v="footnote" color="#3A1408">Nothing is paid in or out until every party accepts the same terms.</T>
+              <T v="footnote" color={brand.goldText}>Nothing is paid in or out until every party accepts the same terms.</T>
               <Button title="I accept the terms" variant="dark" loading={accept.busy} onPress={() => void acceptTerms()} />
             </Panel>
           ) : null}
@@ -131,7 +131,7 @@ export default function EscrowScreen() {
                 ].map(([k, v]) => (
                   <View key={k} style={{ flexDirection: 'row', gap: space[3] }}>
                     <T v="footnote" muted style={{ width: 110 }}>{k}</T>
-                    <T v="mono" color={brand.lime} style={{ flex: 1, fontSize: 14 }}>{v}</T>
+                    <T v="mono" color={brand.limeDeep} style={{ flex: 1, fontSize: 14 }}>{v}</T>
                   </View>
                 ))}
                 <T v="footnote" muted>{pi.note}</T>

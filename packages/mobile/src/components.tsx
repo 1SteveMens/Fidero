@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Linking, Pressable, Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { brand, radius, space, type } from '@tenmina/tokens';
+import { brand, radius, space, type, paper } from '@tenmina/tokens';
 import { Button, Chip, CodeField, Label, Panel, Rise, Screen, T, Tick, haptic, usePalette, type ChipTone, type IconName } from '@tenmina/ui';
 import { apiBaseUrl, toProblem, type Problem, type UpdateRequired } from './api';
 import { useAction, useGet } from './hooks';
@@ -261,7 +261,7 @@ export function SignInForm({ onSignedIn, footer }: { onSignedIn: () => void; foo
 
 export function UpdateRequiredScreen({ info, savedItems }: { info: UpdateRequired; savedItems?: number }) {
   return (
-    <Screen ground="ink" footer={<Button title="Open the store" icon="download-outline" disabled={!info.storeUrl} onPress={() => void Linking.openURL(info.storeUrl.replace(/\s*\[TO VERIFY\]\s*$/, ''))} />}>
+    <Screen footer={<Button title="Open the store" icon="download-outline" disabled={!info.storeUrl} onPress={() => void Linking.openURL(info.storeUrl.replace(/\s*\[TO VERIFY\]\s*$/, ''))} />}>
       <View style={{ paddingTop: space[8], gap: space[4] }}>
         <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: brand.lime, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="arrow-up" size={36} color={brand.ink} />
@@ -270,7 +270,7 @@ export function UpdateRequiredScreen({ info, savedItems }: { info: UpdateRequire
         <T v="body" muted>{`This version is too old to keep your money and evidence safe. Install version ${info.minVersion || 'the latest'} from the store.`}</T>
         {savedItems ? (
           <Panel style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Ionicons name="cloud-upload-outline" size={22} color={brand.lime} />
+            <Ionicons name="cloud-upload-outline" size={22} color={brand.limeDeep} />
             <T v="callout" style={{ flex: 1 }}>{`Your ${savedItems} saved ${savedItems === 1 ? 'item is' : 'items are'} safe on this phone and will upload after you update.`}</T>
           </Panel>
         ) : null}
@@ -432,16 +432,16 @@ export function StartingScreen() {
     return () => clearTimeout(t);
   }, []);
   return (
-    <View style={{ flex: 1, backgroundColor: brand.ink, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
-      <View style={{ width: 64, height: 64, borderRadius: 18, backgroundColor: brand.lime, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: brand.ink, fontSize: 34, fontWeight: '800' }}>T</Text>
+    <View style={{ flex: 1, backgroundColor: paper.ground, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
+      <View style={{ width: 64, height: 64, borderRadius: 18, backgroundColor: brand.cobalt, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ color: brand.paper, fontSize: 34, fontWeight: '800' }}>T</Text>
       </View>
-      <ActivityIndicator color={brand.lime} />
+      <ActivityIndicator color={brand.cobalt} />
       {slow ? (
         <View style={{ gap: 8, maxWidth: 320 }}>
-          <Text style={{ color: '#F7F6F2', fontSize: 17, fontWeight: '700', textAlign: 'center' }}>Connecting to Tenmina…</Text>
-          <Text style={{ color: '#A9A69E', fontSize: 14, textAlign: 'center' }}>{apiBaseUrl()}</Text>
-          <Text style={{ color: '#A9A69E', fontSize: 14, textAlign: 'center' }}>
+          <Text style={{ color: brand.ink, fontSize: 17, fontWeight: '700', textAlign: 'center' }}>Connecting to Tenmina…</Text>
+          <Text style={{ color: paper.textMuted, fontSize: 14, textAlign: 'center' }}>{apiBaseUrl()}</Text>
+          <Text style={{ color: paper.textMuted, fontSize: 14, textAlign: 'center' }}>
             If this takes long, check the phone and computer are on the same Wi-Fi and the API is running.
           </Text>
         </View>

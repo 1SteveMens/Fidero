@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { brand, radius, space } from '@tenmina/tokens';
+import { brand, radius, space, paper } from '@tenmina/tokens';
 import { ArrowBox, Button, IconTile, ListRow, NeedsYou, Panel, T, haptic, usePalette, type IconName } from '@tenmina/ui';
 import { money, useGet, type ApiMoney } from '@tenmina/mobile';
 import { iconFor, routeFor, type Home, type HomeItem } from '../lib';
@@ -12,7 +12,7 @@ export function useHome() {
   return useGet<Home>('/v1/home');
 }
 
-/** A home item that needs the client: orange, and it opens. */
+/** A home item that needs the client: a white row with a gold border, and it opens. */
 export function ActionRow({ item }: { item: HomeItem }) {
   return (
     <Pressable
@@ -22,21 +22,21 @@ export function ActionRow({ item }: { item: HomeItem }) {
       }}
       accessibilityRole="button"
       accessibilityLabel={`Needs you. ${item.title}. ${item.status_text}`}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space[3], backgroundColor: brand.orange, borderRadius: radius.lg - 4, padding: space[3], opacity: pressed ? 0.85 : 1 })}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space[3], backgroundColor: paper.ground, borderWidth: 1.5, borderColor: brand.gold, borderRadius: radius.lg - 4, padding: space[3], opacity: pressed ? 0.85 : 1 })}
     >
-      <IconTile name={iconFor(item.kind)} tone="ink" size={38} />
+      <IconTile name={iconFor(item.kind)} tone="gold" size={38} />
       <View style={{ flex: 1 }}>
         <T v="headline" color={brand.ink} style={{ fontSize: 15 }}>{item.title}</T>
-        <T v="footnote" color="#3A1408">{item.amount ? `${money(item.amount)} · ${item.status_text}` : item.status_text}</T>
+        <T v="footnote" muted>{item.amount ? `${money(item.amount)} · ${item.status_text}` : item.status_text}</T>
       </View>
-      <ArrowBox arrow={brand.orange} />
+      <ArrowBox />
     </Pressable>
   );
 }
 
 /**
- * Everything that needs the client: the first as the big orange card, the rest
- * as rows with an orange mark, so orange stays the signal and not the page.
+ * Everything that needs the client: the first as the gold-bordered card, the rest
+ * as rows with a gold mark, so gold stays the signal and not the page.
  */
 export function NeedsYouList({ items, limit = 5 }: { items: HomeItem[]; limit?: number }) {
   const [all, setAll] = useState(false);
@@ -64,7 +64,7 @@ export function NeedsYouList({ items, limit = 5 }: { items: HomeItem[]; limit?: 
             <ListRow
               key={`${i.kind}-${i.id}`}
               icon={iconFor(i.kind)}
-              iconTone="orange"
+              iconTone="gold"
               title={i.title}
               detail={i.amount ? `${money(i.amount)} · ${i.status_text}` : i.status_text}
               onPress={() => router.push(routeFor(i.link, i.title, i.status_text))}
@@ -78,7 +78,7 @@ export function NeedsYouList({ items, limit = 5 }: { items: HomeItem[]; limit?: 
   );
 }
 
-/** Items in a plain list. One that needs the client carries an orange mark and comes first. */
+/** Items in a plain list. One that needs the client carries a gold mark and comes first. */
 export function ItemList({ items, empty }: { items: HomeItem[]; empty?: string }) {
   items = [...items.filter((i) => i.needs_action), ...items.filter((i) => !i.needs_action)];
   if (!items.length) return empty ? <T v="callout" muted>{empty}</T> : null;
@@ -88,7 +88,7 @@ export function ItemList({ items, empty }: { items: HomeItem[]; empty?: string }
         <ListRow
           key={`${r.kind}-${r.id}`}
           icon={iconFor(r.kind)}
-          iconTone={r.needs_action ? 'orange' : 'ink'}
+          iconTone={r.needs_action ? 'gold' : 'cobalt'}
           title={r.title}
           detail={r.amount ? `${money(r.amount)} · ${r.status_text}` : r.status_text}
           onPress={() => router.push(routeFor(r.link, r.title, r.status_text))}
@@ -100,11 +100,11 @@ export function ItemList({ items, empty }: { items: HomeItem[]; empty?: string }
 }
 
 /** A tile that starts something new. */
-export function StartTile({ icon, title, detail, tone, href, onPress }: { icon: IconName; title: string; detail: string; tone: 'lime' | 'ink' | 'surface'; href?: Href; onPress?: () => void }) {
+export function StartTile({ icon, title, detail, tone, href, onPress }: { icon: IconName; title: string; detail: string; tone: 'lime' | 'cobalt' | 'surface'; href?: Href; onPress?: () => void }) {
   const p = usePalette();
-  const bg = tone === 'lime' ? brand.lime : tone === 'ink' ? brand.ink : p.surface;
-  const fg = tone === 'ink' ? '#F7F6F2' : tone === 'lime' ? brand.ink : p.text;
-  const sub = tone === 'ink' ? '#A9A69E' : tone === 'lime' ? '#3F5A1F' : p.textMuted;
+  const bg = tone === 'lime' ? brand.lime : tone === 'cobalt' ? brand.cobalt : p.surface;
+  const fg = tone === 'cobalt' ? brand.paper : tone === 'lime' ? brand.ink : p.text;
+  const sub = tone === 'cobalt' ? brand.paper : tone === 'lime' ? '#3F5A1F' : p.textMuted;
   return (
     <Pressable
       onPress={() => {
@@ -116,7 +116,7 @@ export function StartTile({ icon, title, detail, tone, href, onPress }: { icon: 
       accessibilityLabel={`${title}. ${detail}`}
       style={({ pressed }) => ({ flex: 1, minHeight: 124, borderRadius: radius.lg, backgroundColor: bg, padding: space[3], justifyContent: 'space-between', opacity: pressed ? 0.85 : 1 })}
     >
-      <Ionicons name={icon} size={24} color={tone === 'ink' ? brand.lime : fg} />
+      <Ionicons name={icon} size={24} color={fg} />
       <View>
         <T v="headline" color={fg} style={{ fontSize: 15, lineHeight: 18 }}>{title}</T>
         <T v="footnote" color={sub} style={{ fontSize: 12 }}>{detail}</T>

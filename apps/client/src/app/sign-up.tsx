@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { brand, space } from '@tenmina/tokens';
-import { Button, Choice, CodeField, Label, Panel, Screen, T, Tick, usePalette } from '@tenmina/ui';
+import { Button, Choice, CodeField, Label, Panel, Screen, T, Tick } from '@tenmina/ui';
 import { Field, ProblemBox, toProblem, useApi, useGet, useSession, type Person, type Problem } from '@tenmina/mobile';
 
 interface Country {
@@ -20,7 +20,6 @@ interface Country {
 export default function SignUp() {
   const api = useApi();
   const { adopt } = useSession();
-  const pal = usePalette('ink');
   const countries = useGet<Country[]>('/v1/countries');
   const notice = useGet<{ version: string; title: string; summary: string }>('/v1/privacy-notices/current');
   const [picked, setCountry] = useState('');
@@ -74,7 +73,7 @@ export default function SignUp() {
 
   if (step === 'codes') {
     return (
-      <Screen ground="ink" back title="Check your codes" footer={<Button title="Confirm" icon="checkmark" disabled={emailCode.length < 6 || phoneCode.length < 6} loading={busy} onPress={() => void verify()} />}>
+      <Screen back title="Check your codes" footer={<Button title="Confirm" icon="checkmark" disabled={emailCode.length < 6 || phoneCode.length < 6} loading={busy} onPress={() => void verify()} />}>
         <T v="callout" muted>{`We sent one code to ${email} and another to ${phone}. Enter both.`}</T>
         <CodeField label="Code from the email" value={emailCode} onChange={setEmailCode} />
         <CodeField label="Code from the text message" value={phoneCode} onChange={setPhoneCode} />
@@ -86,7 +85,7 @@ export default function SignUp() {
   const prefix = countries.data?.find((c) => c.code === country)?.phone_prefix ?? '';
   const ready = name.trim().length > 1 && /@/.test(email) && phone.trim().length > 6 && password.length >= 10 && agree;
   return (
-    <Screen ground="ink" back title="Create your account" footer={<Button title="Create account" icon="arrow-forward" disabled={!ready} loading={busy} onPress={() => void create()} />}>
+    <Screen back title="Create your account" footer={<Button title="Create account" icon="arrow-forward" disabled={!ready} loading={busy} onPress={() => void create()} />}>
       <Panel style={{ gap: 0 }}>
         <Label>Where is the work done?</Label>
         {(countries.data ?? []).map((c) => (
@@ -98,13 +97,13 @@ export default function SignUp() {
       <Field label="Mobile number with country code" value={phone} onChange={setPhone} keyboardType="phone-pad" autoComplete="tel" placeholder={prefix ? `${prefix} or +44 …` : '+44 …'} />
       <Field label="Password" value={password} onChange={setPassword} secure autoComplete="password" hint="At least 10 characters." />
       <Pressable onPress={() => setAgree((a) => !a)} accessibilityRole="checkbox" accessibilityState={{ checked: agree }} style={{ flexDirection: 'row', gap: space[3], alignItems: 'flex-start', minHeight: 44 }}>
-        {agree ? <Tick size={26} /> : <View style={{ width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: pal.text }} />}
+        {agree ? <Tick size={26} /> : <View style={{ width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: '#8B8EA0' }} />}
         <View style={{ flex: 1 }}>
           <T v="callout">{`I have read "${notice.data?.title ?? 'How Tenmina uses your data'}"${notice.data ? ` (version ${notice.data.version})` : ''}.`}</T>
           {notice.data ? <T v="footnote" muted>{notice.data.summary}</T> : null}
         </View>
       </Pressable>
-      <T v="footnote" color={brand.lime}>Tenmina never holds your money. A licensed bank does.</T>
+      <T v="footnote" color={brand.limeDeep}>Tenmina never holds your money. A licensed bank does.</T>
       <ProblemBox problem={problem} />
     </Screen>
   );

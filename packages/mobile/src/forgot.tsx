@@ -40,7 +40,7 @@ export function ForgotPasswordScreen({ email: startEmail, code: startCode, onSig
 
   if (done) {
     return (
-      <Screen ground="ink" footer={<Button title="Sign in" icon="arrow-forward" onPress={onSignIn} />}>
+      <Screen footer={<Button title="Sign in" icon="arrow-forward" onPress={onSignIn} />}>
         <View style={{ paddingTop: space[7], gap: space[4] }}>
           <Tick size={56} />
           <T v="display" header>Your password is changed.</T>
@@ -53,7 +53,7 @@ export function ForgotPasswordScreen({ email: startEmail, code: startCode, onSig
   const strong = password.length >= 10;
   return (
     <Screen
-      ground="ink"
+     
       back
       title="Forgot your password"
       footer={

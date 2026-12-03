@@ -40,7 +40,7 @@ export default function Projects() {
           <T v="headline" header style={{ fontSize: 18, marginTop: space[2] }}>Start something new</T>
           <View style={{ flexDirection: 'row', gap: space[2] }}>
             <StartTile icon="construct-outline" title="Build in stages" detail="Paid after each inspection" tone="lime" href={{ pathname: '/project/new', params: { type: 'construction' } }} />
-            <StartTile icon="cash-outline" title="Project funds" detail="Released against invoices" tone="ink" href={{ pathname: '/project/new', params: { type: 'funds' } }} />
+            <StartTile icon="cash-outline" title="Project funds" detail="Released against invoices" tone="cobalt" href={{ pathname: '/project/new', params: { type: 'funds' } }} />
           </View>
           <View style={{ flexDirection: 'row', gap: space[2] }}>
             <StartTile icon="home-outline" title="Manage a property" detail="Rent, repairs, inspections" tone="surface" href="/managed/new" />

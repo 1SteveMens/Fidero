@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { AccessibilityInfo, Platform, useColorScheme } from 'react-native';
+import { AccessibilityInfo, Platform } from 'react-native';
 import { ink, paper, type Ground, type Palette } from '@tenmina/tokens';
 
 /** The ground of the screen being drawn. Screens set it; components read it. */
@@ -7,17 +7,17 @@ export const GroundContext = createContext<Ground>('paper');
 
 /**
  * The palette of the block being drawn on, when it is not the screen's ground: a
- * black strip, a lime or orange panel, the white ticket. Text, labels, buttons and
- * rows inside such a block take their colours from it, so they never draw the
- * screen's text colour on a block of the same colour (white on white in dark mode).
+ * cobalt-tint, lime, gold or red panel, or the white ticket. Text, labels, buttons and
+ * rows inside such a block take their colours from it, never the screen's.
  */
 export const PaletteContext = createContext<Palette | null>(null);
 
-/** In system dark mode every screen is ink. Otherwise the screen's own ground wins. */
+/**
+ * The screen's own ground wins. Version 4 is light, so the system's dark setting does not change it: a dark mode is
+ * not designed yet (decision 2026-12-03-cobalt-and-lime). Only the camera asks for ink.
+ */
 export function useGround(requested?: Ground): Ground {
   const inherited = useContext(GroundContext);
-  const scheme = useColorScheme();
-  if (scheme === 'dark') return 'ink';
   return requested ?? inherited;
 }
 

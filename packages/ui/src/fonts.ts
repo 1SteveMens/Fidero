@@ -1,21 +1,17 @@
 import { useFonts } from 'expo-font';
 import {
-  BricolageGrotesque_400Regular,
-  BricolageGrotesque_600SemiBold,
-  BricolageGrotesque_700Bold,
-  BricolageGrotesque_800ExtraBold,
-} from '@expo-google-fonts/bricolage-grotesque';
-import { IBMPlexMono_500Medium, IBMPlexMono_600SemiBold } from '@expo-google-fonts/ibm-plex-mono';
+  DMSans_400Regular,
+  DMSans_500Medium,
+  DMSans_600SemiBold,
+  DMSans_700Bold,
+  DMSans_800ExtraBold,
+} from '@expo-google-fonts/dm-sans';
 
-/** Loads the two Bloc typefaces. Returns true once they are ready or have failed (system fonts then stand in). */
-export function useBlocFonts(): boolean {
-  const [loaded, failed] = useFonts({
-    BricolageGrotesque_400Regular,
-    BricolageGrotesque_600SemiBold,
-    BricolageGrotesque_700Bold,
-    BricolageGrotesque_800ExtraBold,
-    IBMPlexMono_500Medium,
-    IBMPlexMono_600SemiBold,
-  });
+/** Loads DM Sans (design version 4). Returns true once it is ready or has failed (system fonts then stand in). */
+export function useTenminaFonts(): boolean {
+  const [loaded, failed] = useFonts({ DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold, DMSans_800ExtraBold });
   return loaded || !!failed;
 }
+
+/** @deprecated The Bloc name. Loads DM Sans now; use `useTenminaFonts`. */
+export const useBlocFonts = useTenminaFonts;

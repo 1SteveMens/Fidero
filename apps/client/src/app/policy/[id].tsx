@@ -42,7 +42,7 @@ export default function PolicyScreen() {
             ]}
           />
           <Panel tone="raised" style={{ flexDirection: 'row' }}>
-            <Ionicons name="umbrella-outline" size={20} color={brand.lime} />
+            <Ionicons name="umbrella-outline" size={20} color={brand.limeDeep} />
             <T v="footnote" style={{ flex: 1 }}>{d.statement}</T>
           </Panel>
           {d.status_note ? (

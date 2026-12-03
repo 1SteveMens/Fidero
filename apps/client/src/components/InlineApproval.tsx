@@ -40,7 +40,7 @@ export function InlineApproval({ title, amount, payee, note, onApprove, onDone }
   return (
     // The black strip: its contents take the black palette from the panel, in light and dark mode alike.
     <Panel tone="raised">
-      <Label color={brand.orange}>Needs you · you approve first</Label>
+      <Label color={brand.goldText}>Needs you · you approve first</Label>
       <T v="headline">{title}</T>
       <T v="amount" style={{ fontSize: 30, lineHeight: 36 }}>{money(amount)}</T>
       <T v="footnote" muted>{`To ${payee}, a verified payee. Then two Tenmina staff approve and the bank pays.${note ? ` ${note}` : ''}`}</T>

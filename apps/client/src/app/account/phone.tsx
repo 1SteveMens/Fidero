@@ -43,7 +43,7 @@ export default function Phone() {
   const sms = me?.second_factor === 'sms';
   return (
     <Screen
-      ground="ink"
+     
       back
       title="Mobile number"
       footer={
@@ -93,7 +93,7 @@ export default function Phone() {
       {changing ? (
         <Rise style={{ gap: space[4] }}>
           <Panel style={{ borderWidth: 2, borderColor: brand.orange, backgroundColor: 'transparent', gap: space[2] }}>
-            <Label color={brand.orange}>Before you change it</Label>
+            <Label color={brand.goldText}>Before you change it</Label>
             <T v="callout">To keep your money safe, approvals by text message pause for 72 hours after a change, and Face ID approvals are turned off on your phones. Payments waiting for you stay at the bank.</T>
           </Panel>
           {sentTo ? (

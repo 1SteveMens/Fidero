@@ -2,8 +2,8 @@ import { ScrollView, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { brand, font, space } from '@tenmina/tokens';
-import { Button, GroundContext, Label, Mark, Panel, Rise, T } from '@tenmina/ui';
+import { brand, font, paper, space } from '@tenmina/tokens';
+import { Button, Label, Mark, Panel, Rise, T } from '@tenmina/ui';
 import { ProblemBox, SignInForm, useSession } from '@tenmina/mobile';
 import { useField } from '../store';
 
@@ -20,16 +20,16 @@ export default function Welcome() {
   const failed = registerProblem?.code === 'attestation-failed';
 
   return (
-    <GroundContext.Provider value="ink">
-      <ScrollView style={{ flex: 1, backgroundColor: brand.ink }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + space[4], paddingBottom: insets.bottom + space[4], paddingHorizontal: space[6], gap: space[5] }}>
+    <>
+      <ScrollView style={{ flex: 1, backgroundColor: paper.ground }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + space[4], paddingBottom: insets.bottom + space[4], paddingHorizontal: space[6], gap: space[5] }}>
         <Rise style={{ flexDirection: 'row', alignItems: 'baseline', gap: space[2] }}>
           <Mark />
-          <T v="title" color="#F7F6F2" style={{ fontFamily: font.heavy, letterSpacing: -1 }}>tenmina</T>
-          <Label color={brand.lime}>Field</Label>
+          <T v="title" color={brand.ink} style={{ fontFamily: font.heavy, letterSpacing: -1 }}>tenmina</T>
+          <Label color={brand.cobaltText}>Field</Label>
         </Rise>
         <View style={{ flex: 1, justifyContent: 'center', gap: space[4] }}>
           <Rise delay={100}>
-            <T v="display" header color="#F7F6F2">{status === 'signedIn' ? 'Register this phone.' : 'Work you can prove.'}</T>
+            <T v="display" header color={brand.ink}>{status === 'signedIn' ? 'Register this phone.' : 'Work you can prove.'}</T>
           </Rise>
           {status !== 'signedIn' ? (
             <>
@@ -53,7 +53,7 @@ export default function Welcome() {
               <T v="body" muted>{`Signed in as ${me?.full_name ?? ''}. This phone makes its own key to seal your photos and check-ins. Tenmina checks that this copy of the app is genuine.`}</T>
               {failed ? (
                 <Panel style={{ borderWidth: 2, borderColor: brand.orange, backgroundColor: 'transparent' }}>
-                  <Ionicons name="close-circle" size={24} color={brand.orange} />
+                  <Ionicons name="close-circle" size={24} color={brand.goldText} />
                   <T v="headline">This copy of Tenmina Field cannot be used.</T>
                   <T v="callout" muted>Install it from Google Play or the App Store, then sign in again.</T>
                 </Panel>
@@ -66,6 +66,6 @@ export default function Welcome() {
           )}
         </View>
       </ScrollView>
-    </GroundContext.Provider>
+    </>
   );
 }

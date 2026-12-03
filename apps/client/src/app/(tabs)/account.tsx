@@ -24,7 +24,7 @@ export default function Account() {
   );
 
   return (
-    <Screen ground="ink" tabs>
+    <Screen tabs>
       <Rise style={{ flexDirection: 'row', alignItems: 'center', gap: space[4] }}>
         <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: brand.lime, alignItems: 'center', justifyContent: 'center' }}>
           <T v="title" color={brand.ink}>{initials(me?.full_name)}</T>

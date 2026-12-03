@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import '@tenmina/web-ui/src/bloc.css';
+import '@tenmina/web-ui/src/tenmina.css';
 import './portal.css';
 import { Providers } from './providers';
 

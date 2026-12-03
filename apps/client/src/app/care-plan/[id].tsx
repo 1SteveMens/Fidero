@@ -78,7 +78,7 @@ export default function CarePlanScreen() {
 
           {d.needs_client === 'activate' ? (
             <Panel tone="raised">
-              <Label color={brand.orange}>Needs you · start the plan</Label>
+              <Label color={brand.goldText}>Needs you · start the plan</Label>
               <T v="headline">{`${d.carer?.name ?? 'The carer'} is ready to visit.`}</T>
               <T v="footnote" muted>
                 {`Accepting starts the visits. Each visit is paid ${money(d.visit_fee)} from your money held at the bank, only after the family confirms it.`}

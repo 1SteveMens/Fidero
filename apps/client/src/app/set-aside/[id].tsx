@@ -23,7 +23,7 @@ export default function SetAsideSheet() {
   }, `set-aside-${id}`);
   if (!data.data) {
     return (
-      <Screen ground="ink" back>
+      <Screen back>
         <LoadState loading={data.loading} problem={data.problem} onRetry={data.reload} hasData={false} />
       </Screen>
     );
@@ -66,7 +66,7 @@ export default function SetAsideSheet() {
     >
       {short ? (
         <View style={{ flexDirection: 'row', gap: space[3], alignItems: 'flex-start' }}>
-          <Ionicons name="information-circle-outline" size={20} color={brand.lime} />
+          <Ionicons name="information-circle-outline" size={20} color={brand.limeDeep} />
           <T v="callout" muted style={{ flex: 1 }}>{`This deal still needs ${money(c.still_to_set_aside)}. Pay the rest into your account, then set it aside.`}</T>
         </View>
       ) : null}

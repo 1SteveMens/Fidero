@@ -90,7 +90,7 @@ export function OsmMap({
     g.clearLayers();
     const bounds: L.LatLngExpression[] = [];
     for (const f of features?.features ?? []) {
-      const lk = look?.(f) ?? { fill: '#a3ee5b', stroke: '#0b0b0b' };
+      const lk = look?.(f) ?? { fill: '#c6ea4b', stroke: '#2a62e8' };
       const style = { color: lk.stroke, weight: lk.weight ?? 2, fillColor: lk.fill, fillOpacity: lk.fillOpacity ?? 0.6, dashArray: lk.dash };
       const gj = Lf.geoJSON(f as unknown as GeoJSON.Feature, {
         style: () => style,
@@ -104,9 +104,9 @@ export function OsmMap({
       if (b.isValid()) bounds.push(b.getSouthWest(), b.getNorthEast());
     }
     const pts = drawing?.points ?? [];
-    if (pts.length >= 3) Lf.polygon(pts.map((p) => [p.lat, p.lng] as [number, number]), { color: '#0b0b0b', weight: 2, fillColor: '#a3ee5b', fillOpacity: 0.35 }).addTo(g);
-    else if (pts.length === 2) Lf.polyline(pts.map((p) => [p.lat, p.lng] as [number, number]), { color: '#0b0b0b', weight: 2 }).addTo(g);
-    pts.forEach((p, i) => Lf.circleMarker([p.lat, p.lng], { radius: 7, color: '#0b0b0b', weight: 2, fillColor: '#a3ee5b', fillOpacity: 1 })
+    if (pts.length >= 3) Lf.polygon(pts.map((p) => [p.lat, p.lng] as [number, number]), { color: '#2a62e8', weight: 2, fillColor: '#2a62e8', fillOpacity: 0.2 }).addTo(g);
+    else if (pts.length === 2) Lf.polyline(pts.map((p) => [p.lat, p.lng] as [number, number]), { color: '#2a62e8', weight: 2 }).addTo(g);
+    pts.forEach((p, i) => Lf.circleMarker([p.lat, p.lng], { radius: 7, color: '#2a62e8', weight: 2, fillColor: '#ffffff', fillOpacity: 1 })
       .bindTooltip(String(i + 1), { permanent: true, direction: 'top', offset: [0, -6] }).addTo(g));
     if (bounds.length && !drawing) m.fitBounds(Lf.latLngBounds(bounds), { padding: [24, 24], maxZoom: 18 });
   }

@@ -45,7 +45,7 @@ export default function Notifications() {
   }
 
   return (
-    <Screen ground="ink" back title="Notifications" footer={<Button title="Save" loading={act.busy} disabled={!prefs.data} onPress={() => void save()} />}>
+    <Screen back title="Notifications" footer={<Button title="Save" loading={act.busy} disabled={!prefs.data} onPress={() => void save()} />}>
       <LoadState loading={prefs.loading} problem={prefs.problem} onRetry={prefs.reload} hasData={!!prefs.data} />
       <Panel style={{ gap: space[2] }}>
         <Label>This phone</Label>

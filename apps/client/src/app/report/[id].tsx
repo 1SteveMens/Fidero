@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { brand, font, radius, space } from '@tenmina/tokens';
+import { brand, font, radius, space, paper, verdict } from '@tenmina/tokens';
 import { Button, Label, Panel, Rise, Screen, T } from '@tenmina/ui';
 import { LoadState, day, shortHash, useGet, words } from '@tenmina/mobile';
 
@@ -41,7 +41,7 @@ export default function ReportScreen() {
 
   return (
     <Screen
-      ground="ink"
+     
       back
       title={d ? `Report ${d.reference}` : 'Report'}
       trailing={d ? <Label>{`V${d.version}`}</Label> : undefined}
@@ -54,8 +54,8 @@ export default function ReportScreen() {
             <Panel tone={tone}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <T v="display" color={brand.ink} style={{ fontSize: 46, lineHeight: 50 }}>{WORD[v]}</T>
-                <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: brand.ink, alignItems: 'center', justifyContent: 'center' }}>
-                  <Ionicons name={mark} size={26} color={tone === 'lime' ? brand.lime : tone === 'amber' ? brand.amber : brand.red} />
+                <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: paper.ground, alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name={mark} size={26} color={tone === 'lime' ? brand.limeDeep : tone === 'amber' ? verdict.amber.text : brand.red} />
                 </View>
               </View>
               <T v="headline" color={brand.ink} style={{ fontSize: 18, lineHeight: 23 }}>{HEAD[v]}</T>
@@ -73,7 +73,7 @@ export default function ReportScreen() {
               <Panel style={{ gap: 0, paddingVertical: space[2] }}>
                 <Label style={{ paddingVertical: space[2] }}>Must happen before you pay</Label>
                 {d.conditions.map((c, i) => (
-                  <View key={c.id} style={{ flexDirection: 'row', gap: space[3], paddingVertical: space[3], borderTopWidth: 1, borderTopColor: '#2C2C2C' }}>
+                  <View key={c.id} style={{ flexDirection: 'row', gap: space[3], paddingVertical: space[3], borderTopWidth: 1, borderTopColor: paper.line }}>
                     <View style={{ width: 22, height: 22, borderRadius: 7, backgroundColor: brand.paper, alignItems: 'center', justifyContent: 'center' }}>
                       <T v="footnote" color={brand.ink} style={{ fontFamily: font.heavy }}>{String(i + 1)}</T>
                     </View>
@@ -87,8 +87,8 @@ export default function ReportScreen() {
             </Rise>
           ) : null}
           <Rise delay={220}>
-            <View style={{ flexDirection: 'row', gap: space[3], borderRadius: radius.lg, borderWidth: 1, borderColor: '#2C2C2C', padding: space[4] }}>
-              <Ionicons name="lock-closed" size={18} color={brand.lime} />
+            <View style={{ flexDirection: 'row', gap: space[3], borderRadius: radius.lg, borderWidth: 1, borderColor: paper.line, padding: space[4] }}>
+              <Ionicons name="lock-closed" size={18} color={brand.limeDeep} />
               <View style={{ flex: 1, gap: space[2] }}>
                 <T v="mono">{`Sealed · ${shortHash(d.pdf_sha256)}`}</T>
                 <T v="footnote" muted>If anyone changes the PDF, this fingerprint will not match. Anyone you share it with can check it on the Tenmina website.</T>

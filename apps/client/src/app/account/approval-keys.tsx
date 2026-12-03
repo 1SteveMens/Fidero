@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { brand, space } from '@tenmina/tokens';
+import { brand, space, paper } from '@tenmina/tokens';
 import { Button, Chip, Label, Panel, Screen, T } from '@tenmina/ui';
 import { LoadState, ProblemBox, day, forgetApprovalKey, itemsOf, localApprovalKey, toProblem, useGet, useSession, when, type Problem } from '@tenmina/mobile';
 import { EnrolBiometric } from '../../components/EnrolBiometric';
@@ -60,11 +60,11 @@ export default function ApprovalKeys() {
   }
 
   return (
-    <Screen ground="ink" back title="Phones that can approve">
+    <Screen back title="Phones that can approve">
       <T v="callout" muted>Approve payments with Face ID or a fingerprint instead of typing the code. Each phone has its own key; your face or fingerprint never leaves the phone.</T>
       {!me?.mfa_enabled && me?.second_factor !== 'sms' ? (
         <Panel style={{ borderWidth: 2, borderColor: brand.orange, backgroundColor: 'transparent' }}>
-          <Label color={brand.orange}>Confirm your mobile number first</Label>
+          <Label color={brand.goldText}>Confirm your mobile number first</Label>
           <T v="callout">Turning on Face ID needs a code we text you, once. Confirm your number to get it.</T>
           <Button title="Confirm your number" variant="dark" onPress={() => router.push('/account/phone')} />
         </Panel>
@@ -93,7 +93,7 @@ export default function ApprovalKeys() {
           {others.length ? (
             <Panel style={{ gap: space[3] }}>
               {others.map((k, i) => (
-                <View key={k.id} style={{ gap: space[2], paddingTop: i ? space[3] : 0, borderTopWidth: i ? 1 : 0, borderTopColor: '#2C2C2C' }}>
+                <View key={k.id} style={{ gap: space[2], paddingTop: i ? space[3] : 0, borderTopWidth: i ? 1 : 0, borderTopColor: paper.line }}>
                   <KeyRow k={k} />
                   <Button title={`Remove ${k.device_name}`} variant="danger" loading={busy} onPress={() => void remove(k)} />
                 </View>
@@ -112,7 +112,7 @@ export default function ApprovalKeys() {
 function KeyRow({ k }: { k: ApprovalKey }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-      <Ionicons name={k.platform === 'ios' ? 'phone-portrait-outline' : 'phone-portrait'} size={24} color={brand.lime} />
+      <Ionicons name={k.platform === 'ios' ? 'phone-portrait-outline' : 'phone-portrait'} size={24} color={brand.limeDeep} />
       <View style={{ flex: 1, gap: 2 }}>
         <T v="headline">{k.device_name}</T>
         <Label>{`Added ${day(k.created_at)} · ${k.last_used_at ? `last used ${when(k.last_used_at)}` : 'not used yet'}`}</Label>

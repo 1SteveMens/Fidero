@@ -4,20 +4,20 @@ The **Tenmina** app for clients, family members and tenants, for iOS and Android
 
 This first build runs on **sample data** from `@tenmina/shared` (`createSampleApi`). Nothing here moves money: approvals change sample state only, and the server will enforce every rule again.
 
-## Design direction: Bloc, moving to cobalt and lime
+## Design: cobalt and lime
 
-On 3 December 2026 the founder chose **cobalt and lime** for all four front ends (`docs/decisions/2026-12-03-cobalt-and-lime.md`, `docs/specs/03` section 6.1f, prototype in `docs/specs/03-prototype-cobalt/`). This app is rebuilt in it next. Until then the code below is still Bloc.
+On 3 December 2026 the founder chose **cobalt and lime** for all four front ends (`docs/decisions/2026-12-03-cobalt-and-lime.md`, `docs/specs/03` section 6.1f, prototype in `docs/specs/03-prototype-cobalt/`). It replaces Bloc (section 6.1a), kept as a record.
 
-The founder chose **Bloc** on 12 November 2026. The full rules are in `docs/specs/03` section 6.1a, and the mockups in `docs/specs/03-mockups/bloc/`.
+The shared values and components are rebuilt (step 1 of the rebuild, `packages/tokens` design version 4 and `packages/ui`). This app's screens are restyled to the new colours; laying each screen out as in the prototype is step 2.
 
-- Black or white grounds. Lime for proof and the main action, orange only for what needs the client, yellow only for the Amber verdict.
-- Bricolage Grotesque for words and numbers, IBM Plex Mono for references, dates and labels (`@expo-google-fonts`).
-- Money held at the bank shows as account cards side by side, each with a turning seal. No card network logo or chip.
-- Approvals: a ticket with the amount and exactly who is paid, every condition ticked, the approval chain (you, two Tenmina staff, the bank), a six-box code, then **press and hold** for 1.2 seconds. With VoiceOver or TalkBack, a double tap approves.
-- A Bloc tab bar on both platforms. Motion everywhere is short and stops when the phone asks for reduced motion.
-- In system dark mode every screen is black.
+- Light and flat: every screen is white, no gradients or drop shadows. The system dark setting does not change the app; only the camera keeps a dark ground.
+- Cobalt for Tenmina and its actions, lime for proof and the main money action, gold for what needs the client (a border or a fill, never text), verdict colours only on a verdict.
+- DM Sans for all text (`@expo-google-fonts/dm-sans`).
+- Money held at the bank shows as one flat cobalt account card, with commitments listed under it. The card shape is only for money in the account.
+- Approvals: a ticket with the amount and exactly who is paid, every condition ticked, the approval chain (you, two Tenmina staff, the bank), a six-box code, then **press and hold**: an ink bar fills cobalt in 1.5 seconds. With VoiceOver or TalkBack, a double tap approves.
+- A white tab bar with a line on top; the current tab is cobalt. Motion only when the person acts.
 
-Tokens live in `packages/tokens` (version 3). Components are in `src/components`: `ui.tsx` (text, panels, chips, steps, buttons, hold, code field), `money.tsx` (account cards, seal, ticket), `ApprovalSheet.tsx`, `TabBar.tsx` and `Mark.tsx`.
+Tokens live in `packages/tokens` (design version 4). Components are in `packages/ui`: `ui.tsx` (text, panels, chips, steps, buttons, hold, code field), `money.tsx` (account card, progress ring, money box, ticket), `TabBar.tsx` and `Mark.tsx`; the approval sheet is `src/components/ApprovalSheet.tsx`.
 
 ## Run it
 

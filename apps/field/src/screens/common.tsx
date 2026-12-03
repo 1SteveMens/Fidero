@@ -34,7 +34,7 @@ export function CaptureButton({ subjectType, subjectId, reqKey, label, kind = 'p
       })}
     >
       <Ionicons name={icon} size={18} color={count > 0 ? brand.lime : p.text} />
-      {count > 0 ? <T v="headline" color={brand.lime} style={{ fontSize: 14 }}>{String(count)}</T> : null}
+      {count > 0 ? <T v="headline" color={brand.limeDeep} style={{ fontSize: 14 }}>{String(count)}</T> : null}
     </Pressable>
   );
 }
@@ -79,7 +79,7 @@ export function OnlineChip() {
 export function SearchStrip() {
   return (
     <Panel tone="raised" style={{ flexDirection: 'row', alignItems: 'flex-start', paddingVertical: space[3] }}>
-      <Ionicons name="document-lock-outline" size={20} color={brand.lime} />
+      <Ionicons name="document-lock-outline" size={20} color={brand.limeDeep} />
       <T v="callout" style={{ flex: 1 }}>
         Search results come from Tenmina's office through the registry's own channel, not from you. Do not collect or photograph one for us.
       </T>
@@ -91,7 +91,7 @@ export function SearchStrip() {
 export function ConflictStrip({ who }: { who?: string }) {
   return (
     <Panel tone="raised" style={{ flexDirection: 'row', alignItems: 'flex-start', paddingVertical: space[3] }}>
-      <Ionicons name="shield-checkmark-outline" size={20} color={brand.lime} />
+      <Ionicons name="shield-checkmark-outline" size={20} color={brand.limeDeep} />
       <T v="callout" style={{ flex: 1 }}>
         {`You have no link to ${who ?? 'the contractor or the client'}. If that changes, tell Tenmina before you start. Your pay is the same whatever you find.`}
       </T>

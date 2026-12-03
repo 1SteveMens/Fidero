@@ -94,7 +94,7 @@ export default function FileScreen() {
 
   return (
     <Screen
-      ground="ink"
+     
       back
       title={title}
       footer={link ? <Button title="Share or save" icon="share-outline" variant="dark" loading={sharing} onPress={() => void share()} /> : undefined}

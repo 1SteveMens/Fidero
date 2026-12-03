@@ -15,7 +15,7 @@ export default function SignIn() {
     router.replace({ pathname: '/face-id', params: { next: after } });
   }
   return (
-    <Screen ground="ink" back title="Sign in">
+    <Screen back title="Sign in">
       <T v="callout" muted>Use the email address or mobile number you signed up with.</T>
       <SignInForm
         onSignedIn={() => void next()}

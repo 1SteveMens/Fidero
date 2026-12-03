@@ -1,19 +1,19 @@
 import { useEffect } from 'react';
 import { Redirect, Stack, SplashScreen, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { brand } from '@tenmina/tokens';
+import { brand, paper } from '@tenmina/tokens';
 import { useBlocFonts } from '@tenmina/ui';
 import { SessionProvider, StartingScreen, UpdateRequiredScreen, useSession } from '@tenmina/mobile';
 
 void SplashScreen.preventAutoHideAsync();
 
-/** Approvals open as sheets on a black ground; everything else draws its own header. */
+/** Approvals open as sheets on a white ground; everything else draws its own header. */
 const sheet = {
   presentation: 'formSheet' as const,
   sheetAllowedDetents: [0.96],
   sheetGrabberVisible: true,
   sheetCornerRadius: 28,
-  contentStyle: { backgroundColor: brand.ink },
+  contentStyle: { backgroundColor: paper.ground },
 };
 
 /** Screens that work signed out. Every other link waits for sign-in; it never approves anything by itself. */
@@ -33,7 +33,7 @@ function Root() {
   return (
     <>
       {status === 'signedOut' && first && !PUBLIC.includes(first) && first !== '(tabs)' ? <Redirect href="/welcome" /> : null}
-      <StatusBar style="auto" />
+      <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="welcome" options={{ animation: 'fade' }} />

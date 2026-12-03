@@ -38,7 +38,7 @@ export default function FaceIdOffer() {
     })();
   }, [me, next]);
 
-  if (!me || !support) return <Screen ground="ink"><View /></Screen>;
+  if (!me || !support) return <Screen><View /></Screen>;
 
   async function skip() {
     if (me) await markBiometricOffered(me.id, 'not_now');
@@ -46,7 +46,7 @@ export default function FaceIdOffer() {
   }
 
   return (
-    <Screen ground="ink">
+    <Screen>
       <View style={{ paddingTop: space[7], gap: space[4] }}>
         <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: brand.lime, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name={support.label === 'Face ID' || support.label === 'face unlock' ? 'scan-outline' : 'finger-print'} size={36} color={brand.ink} />
@@ -56,7 +56,7 @@ export default function FaceIdOffer() {
         <Panel style={{ gap: space[3] }}>
           {ABOUT.map(([icon, text]) => (
             <View key={text} style={{ flexDirection: 'row', gap: space[3], alignItems: 'center' }}>
-              <Ionicons name={icon} size={22} color={brand.lime} />
+              <Ionicons name={icon} size={22} color={brand.limeDeep} />
               <T v="callout" style={{ flex: 1 }}>{text}</T>
             </View>
           ))}

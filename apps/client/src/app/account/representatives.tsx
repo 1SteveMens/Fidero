@@ -51,7 +51,7 @@ export default function Representatives() {
   const ready = f.email.includes('@') && !!f.case;
   return (
     <Screen
-      ground="ink"
+     
       back
       title="Representatives"
       footer={

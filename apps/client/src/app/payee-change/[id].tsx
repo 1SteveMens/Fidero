@@ -49,7 +49,7 @@ export default function PayeeChangeSheet() {
 
   if (!data.data) {
     return (
-      <Screen ground="ink">
+      <Screen>
         <LoadState loading={data.loading} problem={data.problem} onRetry={data.reload} hasData={false} />
       </Screen>
     );
@@ -91,7 +91,7 @@ export default function PayeeChangeSheet() {
       <Panel>
         <Label>Old account</Label>
         <T v="callout">{`${ch.previous_account_name || '—'} ••${ch.previous_last4 || '—'}`}</T>
-        <Label color={brand.orange}>New account</Label>
+        <Label color={brand.goldText}>New account</Label>
         <T v="headline">{`${ch.account_name} ••${ch.account_last4}`}</T>
         <View style={{ gap: space[1] }}>
           <T v="footnote" muted>{`Reason given: ${ch.reason || '—'}`}</T>

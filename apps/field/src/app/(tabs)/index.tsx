@@ -11,7 +11,7 @@ import type { Job } from '../../types';
 function JobCard({ job, next, sent, onPress }: { job: Job; next: boolean; sent: boolean; onPress: () => void }) {
   return (
     <Panel
-      tone={next ? 'orange' : 'surface'}
+      tone={next ? 'raised' : 'surface'}
       onPress={onPress}
       accessibilityLabel={`${job.title}. ${job.address}. ${sent ? 'Sent' : next ? 'Next' : ''}`}
       style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}
@@ -22,10 +22,10 @@ function JobCard({ job, next, sent, onPress }: { job: Job; next: boolean; sent: 
       </View>
       <View style={{ flex: 1 }}>
         <T v="headline" color={next ? brand.ink : undefined} style={{ fontSize: 16 }}>{job.title}</T>
-        <T v="footnote" color={next ? '#3A1408' : undefined} muted={!next}>{`${KIND_LABEL[job.kind] ?? job.kind} · ${job.address || '—'}`}</T>
-        {!job.accepts_submissions && job.state_reason ? <T v="footnote" color={next ? '#3A1408' : undefined} muted={!next}>{job.state_reason}</T> : null}
+        <T v="footnote" muted>{`${KIND_LABEL[job.kind] ?? job.kind} · ${job.address || '—'}`}</T>
+        {!job.accepts_submissions && job.state_reason ? <T v="footnote" muted>{job.state_reason}</T> : null}
       </View>
-      <ArrowBox arrow={next ? brand.orange : brand.lime} />
+      <ArrowBox />
     </Panel>
   );
 }
@@ -57,7 +57,7 @@ export default function Jobs() {
       </Rise>
       {waiting > 0 ? (
         <Panel tone="raised" onPress={() => router.push('/queue')} accessibilityLabel={`${waiting} ${waiting === 1 ? 'item' : 'items'} saved on this phone. Open the upload queue.`} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], borderRadius: radius.md + 2, padding: space[3], minHeight: 44 }}>
-          <Ionicons name="cloud-upload-outline" size={20} color={brand.lime} />
+          <Ionicons name="cloud-upload-outline" size={20} color={brand.limeDeep} />
           <T v="callout" style={{ flex: 1 }}>{`${waiting} ${waiting === 1 ? 'item' : 'items'} saved on this phone. ${online ? 'Sending now.' : 'They upload when you have signal.'}`}</T>
           <Ionicons name="chevron-forward" size={18} color={ink.textMuted} />
         </Panel>

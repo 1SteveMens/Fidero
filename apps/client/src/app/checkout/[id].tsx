@@ -56,7 +56,7 @@ export default function Checkout() {
 
   return (
     <Screen
-      ground="ink"
+     
       back
       eyebrow="Payment provider · test"
       title={momo ? 'Approve on your phone' : 'Card details'}
@@ -98,7 +98,7 @@ export default function Checkout() {
             </Panel>
           ) : momo ? (
             <Panel style={{ gap: space[2] }}>
-              <Ionicons name="phone-portrait-outline" size={26} color={brand.lime} />
+              <Ionicons name="phone-portrait-outline" size={26} color={brand.limeDeep} />
               <T v="headline">We sent a payment prompt to your mobile money number.</T>
               <T v="callout" muted>Enter your PIN on the prompt to approve it. Then come back here.</T>
             </Panel>
@@ -116,7 +116,7 @@ export default function Checkout() {
             </>
           )}
           <View style={{ flexDirection: 'row', gap: space[3] }}>
-            <Ionicons name="shield-checkmark-outline" size={18} color={brand.lime} />
+            <Ionicons name="shield-checkmark-outline" size={18} color={brand.limeDeep} />
             <T v="footnote" muted style={{ flex: 1 }}>{`${d.note} Tenmina never sees or keeps card numbers: only the brand and the last 4 digits come back.`}</T>
           </View>
           <ProblemBox problem={act.problem} />
