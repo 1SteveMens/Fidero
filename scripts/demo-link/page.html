@@ -1,0 +1,126 @@
+<meta charset="utf-8">
+<title>Tenmina app demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: the real client app, framed only as much as a demo needs
+   IDEA the phone app itself, opened in a browser
+   PICTURE the app is the page; a short note sits over it at first
+   COLOUR white app on a pale cobalt-grey surround, cobalt #2A62E8 action
+   TYPE system sans for the note; the app loads DM Sans itself
+   LAYOUT phone: the app fills the screen; wider: the app at 430px, centred */
+:root{color-scheme:light}
+html,body{height:100%;margin:0}
+body{overflow:hidden;background:#ffffff;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#13141F}
+#root{display:flex;height:100%;flex:1}
+@media (min-width:600px){
+  body{background:#E8EEFD}
+  #root{max-width:430px;margin:0 auto;background:#fff;border-left:1px solid #D5DCEE;border-right:1px solid #D5DCEE}
+}
+#demo-note{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(19,20,31,.45);padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
+#demo-note[hidden]{display:none}
+#demo-note .card{background:#fff;border-radius:22px;max-width:398px;width:100%;padding:22px 20px 18px}
+#demo-note h1{font-size:22px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+#demo-note p{margin:0 0 12px;color:#4A4D5E;font-size:15px}
+#demo-note ul{margin:0 0 16px;padding-left:18px;font-size:15px}
+#demo-note li{margin-bottom:6px}
+#demo-note b{color:#13141F}
+#demo-note button{width:100%;min-height:50px;border:0;border-radius:25px;background:#2A62E8;color:#fff;font:600 16px/1 inherit;font-family:inherit;cursor:pointer}
+#demo-note button:focus-visible{outline:3px solid #C6EA4B;outline-offset:2px}
+</style>
+
+<div id="root"></div>
+
+<div id="demo-note" role="dialog" aria-modal="true" aria-labelledby="demo-title">
+  <div class="card">
+    <h1 id="demo-title">Tenmina app, demo</h1>
+    <p>The real client app, running in your browser on sample data for a test client, Ama Mensah.</p>
+    <ul>
+      <li>Sign in with <b>ama@example.com</b> and any password.</li>
+      <li>Any 6-digit code works.</li>
+      <li>Approvals run to the end, but nothing is sent or saved. Reload to start again.</li>
+      <li>New orders, errands and family members show a demo notice instead.</li>
+      <li>Face ID needs the phone app; here the code stands in for it.</li>
+    </ul>
+    <button type="button" id="demo-go">Open the app</button>
+  </div>
+</div>
+
+<script>
+{
+  const API = 'https://demo-api.tenmina.invalid';
+  const realFetch = window.fetch.bind(window);
+
+  // The page is not served from the site root, so relative paths need a fixed base,
+  // and the app routes on the path, so the path is set to "/" before it starts.
+  const here = location.href.replace(/[#?].*$/, '').replace(/[^/]*$/, '');
+  window.__demoBase = here;
+  const base = document.createElement('base');
+  base.href = here;
+  document.head.prepend(base);
+  try { history.replaceState(null, '', '/'); } catch (e) { /* the app then opens on its not-found screen */ }
+
+  // Storage may be blocked in a private window; the app then keeps its sign-in in memory.
+  try { localStorage.setItem('tenmina.demo', '1'); } catch (e) {
+    try {
+      let m = {};
+      Object.defineProperty(window, 'localStorage', { configurable: true, value: {
+        getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); },
+        removeItem: (k) => { delete m[k]; }, clear: () => { m = {}; }, key: (i) => Object.keys(m)[i] ?? null,
+        get length() { return Object.keys(m).length; } } });
+    } catch (e2) { /* nothing more to do */ }
+  }
+
+  let data = {};
+  const ready = realFetch(new URL('data.json', here)).then((r) => r.json()).then((d) => { data = d; }).catch(() => {});
+
+  const json = (status, body) => new Response(status === 204 ? null : JSON.stringify(body), { status, headers: { 'content-type': status >= 400 ? 'application/problem+json' : 'application/json' } });
+  const problem = (status, title, detail, code) => json(status, { type: 'about:blank', title, status, detail, code });
+  const fromRecord = (r) => {
+    const body = r.b64 ? Uint8Array.from(atob(r.body), (c) => c.charCodeAt(0)) : r.body;
+    return new Response(body, { status: r.status, headers: { 'content-type': r.type || 'application/json' } });
+  };
+
+  // Writes that only change the state of something already there play through.
+  const PLAY = [
+    /^\/v1\/auth\/mfa\/step-up$/, /^\/v1\/auth\/logout$/,
+    /\/client-approval$/, /\/client-decline$/, /\/quote-approvals$/, /\/keep-in-account$/, /^\/v1\/account\/commitments$/,
+    /^\/v1\/me\/notifications\/(read-all|[^/]+\/read)$/, /\/acceptances$/, /\/handover-confirmations$/, /\/activate$/,
+    /\/evidence-complete$/, /^\/v1\/me\/push-devices$/,
+  ];
+
+  function answer(method, path) {
+    const key = `${method} ${path}`;
+    const bare = path.replace(/\?.*$/, '');
+    if (method === 'GET') {
+      if (data[key]) return fromRecord(data[key]);
+      const near = Object.keys(data).find((k) => k.startsWith('GET ') && k.slice(4).replace(/\?.*$/, '') === bare);
+      if (near) return fromRecord(data[near]);
+      return problem(404, 'Not in the demo', 'This screen has no sample data in the demo.', 'not_found');
+    }
+    if (bare === '/v1/auth/token' || bare === '/v1/auth/refresh') {
+      return data['POST /v1/auth/token'] ? fromRecord(data['POST /v1/auth/token']) : problem(503, 'Demo not loaded', 'Reload the page.', 'error');
+    }
+    if (bare === '/v1/auth/mfa/sms') return json(200, { sent_to: '+44 \u2022\u2022\u2022\u2022 101' });
+    if (bare === '/v1/auth/mfa/challenge') return problem(409, 'Not in the demo', 'Face ID needs the phone app. Use the code instead.', 'demo');
+    if (PLAY.some((re) => re.test(bare))) return json(200, { status: 'ok', demo: true });
+    return problem(422, 'Demo only', 'This is a demo with sample data, so nothing is sent or saved. In the real app this step goes to Tenmina.', 'demo');
+  }
+
+  window.fetch = async function (input, init) {
+    const req = input instanceof Request ? input : null;
+    const url = req ? req.url : String(input instanceof URL ? input.href : input);
+    if (!url.startsWith(API)) return realFetch(input, init);
+    const method = String((init && init.method) || (req && req.method) || 'GET').toUpperCase();
+    await ready;
+    await new Promise((r) => setTimeout(r, 150));
+    return answer(method, url.slice(API.length));
+  };
+
+  const note = document.getElementById('demo-note');
+  const go = document.getElementById('demo-go');
+  go.addEventListener('click', () => { note.hidden = true; });
+  go.focus();
+}
+</script>
+<!--APP-SCRIPTS-->
