@@ -3,7 +3,7 @@ import { Animated, Platform, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { brand, font, holdToApproveMs, space, paper } from '@tenmina/tokens';
-import { Button, Chip, HoldButton, MoneyBox, Panel, Pulse, Rise, Screen, T, Tick, haptic, usePalette, useReducedMotion, useScreenReader } from '@tenmina/ui';
+import { Button, Chip, HoldButton, MoneyBox, Panel, Rise, Screen, StepTrail, T, haptic, useReducedMotion, useScreenReader } from '@tenmina/ui';
 import { Field, ProblemBox, SecondFactorInput, methodWords, money, useSecondFactor, type ApiMoney, type ApprovalMethod, type Problem } from '@tenmina/mobile';
 
 /** Who approves, in order. Two different Tenmina staff, then the bank pays (RUL-05, RUL-11). */
@@ -217,7 +217,6 @@ function Approved({ amount, payee, message, after, how }: { amount: ApiMoney; pa
     if (reduced) return;
     Animated.spring(pop, { toValue: 1, friction: 5, tension: 80, useNativeDriver: Platform.OS !== 'web' }).start();
   }, [pop, reduced]);
-  const p = usePalette();
   const next = after ?? [
     { title: 'Tenmina staff, first check', detail: 'Checking the conditions again' },
     { title: 'Tenmina staff, second check', detail: 'A different person checks again' },
@@ -238,26 +237,7 @@ function Approved({ amount, payee, message, after, how }: { amount: ApiMoney; pa
       </View>
       <Rise delay={300}>
         <Panel>
-          {rows.map((r, i) => (
-            <View key={r.title} style={{ flexDirection: 'row', gap: space[3] }}>
-              <View style={{ alignItems: 'center' }}>
-                {r.state === 'done' ? (
-                  <Tick size={30} />
-                ) : r.state === 'now' ? (
-                  <Pulse size={30} radius={9} color={brand.cobalt}>
-                    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: brand.paper }} />
-                  </Pulse>
-                ) : (
-                  <View style={{ width: 30, height: 30, borderRadius: 9, borderWidth: 2, borderColor: p.lineStrong }} />
-                )}
-                {i < rows.length - 1 ? <View style={{ width: 2, flex: 1, minHeight: 16, backgroundColor: r.state === 'done' ? brand.limeDeep : p.line }} /> : null}
-              </View>
-              <View style={{ flex: 1, paddingBottom: i < rows.length - 1 ? space[4] : 0 }}>
-                <T v="headline">{r.title}</T>
-                <T v="footnote" muted>{r.detail}</T>
-              </View>
-            </View>
-          ))}
+          <StepTrail steps={rows.map((r, i) => ({ id: String(i), title: r.title, detail: r.detail, state: r.state === 'done' ? 'done' : r.state === 'now' ? 'current' : 'upcoming' }))} />
         </Panel>
       </Rise>
     </Screen>
