@@ -1,6 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { brand } from '@tenmina/tokens';
+import { View } from 'react-native';
 import { Chip, Label, Panel, Screen, T } from '@tenmina/ui';
 import { KV, LoadState, day, money, useGet, words, type ApiMoney } from '@tenmina/mobile';
 
@@ -26,12 +25,20 @@ export default function PolicyScreen() {
   const p = useGet<Policy>(`/v1/insurance/policies/${id}`);
   const d = p.data;
   return (
-    <Screen ground="paper" back eyebrow={d?.policy_number} title={d?.product_name ?? 'Policy'}>
+    <Screen ground="paper" back title="Cover" eyebrow="A policy from a licensed insurer">
       <LoadState loading={p.loading} problem={p.problem} onRetry={p.reload} hasData={!!d} />
       {d ? (
         <>
-          <Chip label={words(d.status)} tone={d.status === 'active' ? 'lime' : 'paper'} />
-          <KV
+          <Panel>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Chip label={words(d.status)} tone={d.status === 'active' ? 'ok' : 'surface'} />
+              <T v="footnote" muted>{`Policy ${d.policy_number}`}</T>
+            </View>
+            <View style={{ gap: 2 }}>
+              <T v="headline" style={{ fontSize: 17 }}>{d.product_name}</T>
+              <T v="footnote" muted>{`From ${d.insurer_name}, a licensed insurer`}</T>
+            </View>
+            <KV
             rows={[
               ['Insurer', d.insurer_name],
               ['Cover from', day(d.starts_on)],
@@ -40,11 +47,9 @@ export default function PolicyScreen() {
               ['Paid', d.premium_route === 'client_direct_to_insurer' ? 'By you, straight to the insurer' : 'From your held money, to the insurer'],
               ['To claim', d.claim_contact],
             ]}
-          />
-          <Panel tone="raised" style={{ flexDirection: 'row' }}>
-            <Ionicons name="umbrella-outline" size={20} color={brand.cobalt} />
-            <T v="footnote" style={{ flex: 1 }}>{d.statement}</T>
+            />
           </Panel>
+          <T v="footnote" muted>{d.statement}</T>
           {d.status_note ? (
             <Panel>
               <Label>Note</Label>

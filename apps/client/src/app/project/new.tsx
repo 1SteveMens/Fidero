@@ -63,11 +63,11 @@ export default function NewProject() {
 
   return (
     <Screen ground="paper" back eyebrow="Projects" title="Start a project" footer={<Button title="Start the project" disabled={!ready} loading={act.busy} onPress={() => void start()} />}>
-      <Panel style={{ gap: 0, paddingVertical: space[2] }}>
+      <View>
         <Label>What kind</Label>
         <Choice selected={kind === 'construction'} onPress={() => setKind('construction')} title="Build on a checked plot" detail="A quantity surveyor prices the work, a vetted contractor builds, and an inspector checks every stage before it is paid." />
         <Choice selected={kind === 'funds'} onPress={() => setKind('funds')} title="Fund a project at home" detail="A shop, a farm, a fit-out. Money goes only to named, checked suppliers against their invoices." />
-      </Panel>
+      </View>
 
       <Field label="Name" value={f.title} onChange={set('title')} placeholder={kind === 'funds' ? 'For example: Poultry farm, Nsawam' : 'For example: Family house, Kasoa'} />
       <Field label="What it is" value={f.description} onChange={set('description')} multiline />
@@ -83,7 +83,7 @@ export default function NewProject() {
             </Panel>
           ) : null}
           {plots.length ? (
-            <Panel style={{ gap: 0, paddingVertical: space[2] }}>
+            <View>
               {plots.map((a) => (
                 <Choice
                   key={a.id}
@@ -93,7 +93,7 @@ export default function NewProject() {
                   detail={`${a.reference}${a.verified_at ? ' · checked by Tenmina' : ' · not checked yet'}`}
                 />
               ))}
-            </Panel>
+            </View>
           ) : null}
         </View>
       ) : null}
@@ -106,11 +106,11 @@ export default function NewProject() {
         hint={kind === 'construction' ? "Your first estimate. The quantity surveyor's bill of quantities replaces it." : 'The stages below must add up to it.'}
       />
 
-      <Panel style={{ gap: 0, paddingVertical: space[2] }}>
+      <View>
         <Label>How payments go</Label>
         <Choice selected={f.payment_route === 'escrow'} onPress={() => set('payment_route')('escrow')} title="The bank holds the money" detail="The partner bank pays each stage after you and two Tenmina staff approve." />
         <Choice selected={f.payment_route === 'client_direct'} onPress={() => set('payment_route')('client_direct')} title="I pay each payee myself" detail="Only to the verified payee Tenmina names, after the stage is checked." />
-      </Panel>
+      </View>
 
       {kind === 'funds' ? (
         <>

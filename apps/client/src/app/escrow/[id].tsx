@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { brand, space } from '@tenmina/tokens';
-import { Button, Chip, Label, Panel, Rise, Screen, T, Tick, usePalette } from '@tenmina/ui';
+import { space } from '@tenmina/tokens';
+import { Button, Chip, Panel, Rise, Screen, T, Tick, usePalette } from '@tenmina/ui';
 import { KV, LoadState, ProblemBox, Section, day, itemsOf, money, moneyOf, useAction, useGet, useSession } from '@tenmina/mobile';
 import { ActionRow, Figures } from '../../components/rows';
 import { ESCROW_STATUS, commitmentState, type AccountCommitment, type Escrow, type Instruction } from '../../lib';
@@ -36,14 +36,13 @@ export default function EscrowScreen() {
 
   useEffect(() => { if (d?.kind === 'held_funds') router.replace('/money'); }, [d?.kind]);
   return (
-    <Screen ground="paper" back eyebrow={d ? `${d.reference} · ${d.country}` : 'Commitment'}>
+    <Screen ground="paper" back title={d ? (d.kind === 'held_funds' ? 'Money held for family and bills' : d.title) : 'Commitment'} eyebrow={d ? `${d.reference} · ${d.country}` : undefined}>
       <LoadState loading={e.loading} problem={e.problem} onRetry={e.reload} hasData={!!d} />
       {d ? (
         <>
           <Rise delay={40} style={{ gap: space[2] }}>
-            <T v="title" header>{d.kind === 'held_funds' ? 'Money held for family and bills' : d.title}</T>
             <View style={{ flexDirection: 'row', gap: space[2], flexWrap: 'wrap' }}>
-              <Chip label={ESCROW_STATUS[d.status] ?? d.status} tone={d.status === 'released' ? 'lime' : 'paper'} />
+              <Chip label={ESCROW_STATUS[d.status] ?? d.status} tone={d.status === 'released' ? 'ok' : 'surface'} />
               {Number(d.agreed_price.amount) > 0 ? <Chip label={`Price ${money(d.agreed_price)}`} tone="surface" /> : null}
             </View>
           </Rise>
@@ -60,11 +59,11 @@ export default function EscrowScreen() {
           ) : null}
 
           {myParty ? (
-            <Panel tone="orange">
-              <Label color={brand.ink}>Needs you</Label>
-              <T v="headline" color={brand.ink}>Accept the escrow terms</T>
-              <T v="footnote" color={brand.goldText}>Nothing is paid in or out until every party accepts the same terms.</T>
-              <Button title="I accept the terms" variant="dark" loading={accept.busy} onPress={() => void acceptTerms()} />
+            <Panel tone="gold">
+              <View style={{ alignSelf: 'flex-start' }}><Chip label="Needs you" tone="gold" /></View>
+              <T v="headline">Accept the escrow terms</T>
+              <T v="footnote" muted>Nothing is paid in or out until every party accepts the same terms.</T>
+              <Button title="I accept the terms" loading={accept.busy} onPress={() => void acceptTerms()} />
             </Panel>
           ) : null}
           <ProblemBox problem={accept.problem} />
@@ -94,17 +93,17 @@ export default function EscrowScreen() {
 
           {d.conditions.length ? (
             <Section title={`Conditions · ${d.conditions.filter((c) => c.status === 'closed').length} of ${d.conditions.length} met`}>
-              <Panel style={{ gap: 0, paddingVertical: space[1] }}>
+              <View>
                 {d.conditions.map((c, i) => (
                   <View key={c.id} style={{ flexDirection: 'row', gap: space[3], alignItems: 'center', paddingVertical: space[3], borderTopWidth: i ? 1 : 0, borderTopColor: pal.line }}>
-                    {c.status === 'closed' ? <Tick /> : <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: pal.lineStrong }} />}
+                    {c.status === 'closed' ? <Tick /> : <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: pal.surface }} />}
                     <View style={{ flex: 1 }}>
                       <T v="callout">{c.text}</T>
-                      {c.closed_at ? <Label>{`Met ${day(c.closed_at)}`}</Label> : <Label>Open</Label>}
+                      <T v="footnote" muted>{c.closed_at ? `Met ${day(c.closed_at)}` : 'Open'}</T>
                     </View>
                   </View>
                 ))}
-              </Panel>
+              </View>
             </Section>
           ) : null}
 
@@ -120,21 +119,9 @@ export default function EscrowScreen() {
 
           {pi?.available ? (
             <Section title="Pay into your Tenmina account">
+              <KV rows={[['Bank', pi.bank_name], ['Account name', pi.account_name], ['Account number', pi.account_number], ['Your reference', pi.reference], ['Currency', pi.currency]]} />
               <Panel tone="raised">
-                <Label>Pay the bank, never Tenmina</Label>
-                <T v="headline" style={{ fontSize: 15 }}>{pi.bank_name}</T>
-                {[
-                  ['Account name', pi.account_name],
-                  ['Account number', pi.account_number],
-                  ['Reference', pi.reference],
-                  ['Currency', pi.currency],
-                ].map(([k, v]) => (
-                  <View key={k} style={{ flexDirection: 'row', gap: space[3] }}>
-                    <T v="footnote" muted style={{ width: 110 }}>{k}</T>
-                    <T v="mono" color={brand.ink} style={{ flex: 1, fontSize: 14 }}>{v}</T>
-                  </View>
-                ))}
-                <T v="footnote" muted>{pi.note}</T>
+                <T v="footnote">{pi.note || 'Pay the bank, never Tenmina.'}</T>
               </Panel>
             </Section>
           ) : null}

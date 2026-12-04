@@ -117,7 +117,7 @@ function KeyRow({ k }: { k: ApprovalKey }) {
         <T v="headline">{k.device_name}</T>
         <Label>{`Added ${day(k.created_at)} · ${k.last_used_at ? `last used ${when(k.last_used_at)}` : 'not used yet'}`}</Label>
       </View>
-      <Chip label="On" tone="lime" />
+      <Chip label="On" tone="ok" />
     </View>
   );
 }

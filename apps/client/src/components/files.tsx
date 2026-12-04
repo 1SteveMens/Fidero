@@ -6,7 +6,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Crypto from 'expo-crypto';
 import { File as FsFile } from 'expo-file-system';
 import { space } from '@tenmina/tokens';
-import { Button, ListRow, Panel, T } from '@tenmina/ui';
+import { Button, ListRow, T } from '@tenmina/ui';
 import { ProblemBox, day, itemsOf, newUuid, toProblem, useApi, useGet, type MobileApi, type Problem } from '@tenmina/mobile';
 import { typeFromName } from '../lib';
 
@@ -230,10 +230,10 @@ export function EvidenceFiles({ subjectType, subjectId, empty = 'No files yet.',
   if (!list.data) return null;
   if (!rows.length) return <T v="footnote" muted>{empty}</T>;
   return (
-    <Panel style={{ paddingVertical: space[1], gap: 0 }}>
+    <View>
       {rows.map((e, i) => (
         <FileRow key={e.id} id={e.id} name={e.original_name || e.description} type={e.content_type} detail={`${e.uploaded_by_name || 'Tenmina'} · ${day(e.created_at)}`} last={i === rows.length - 1} />
       ))}
-    </Panel>
+    </View>
   );
 }

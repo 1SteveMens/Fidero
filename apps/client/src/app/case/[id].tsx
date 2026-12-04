@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { CaseStep } from '@tenmina/shared';
 import { brand, space } from '@tenmina/tokens';
-import { Button, Chip, Label, Panel, Rise, Screen, StepTrail, T, VerdictChip, usePalette } from '@tenmina/ui';
+import { Button, Chip, Label, Panel, Screen, StepTrail, T, VerdictChip } from '@tenmina/ui';
 import { LoadState, Section, day, useApi, useGet, useSession, words } from '@tenmina/mobile';
 import { AddFile, EvidenceFiles, FileRow } from '../../components/files';
 
@@ -27,7 +27,6 @@ const LINES: Record<string, string> = { land: 'Land check', building: 'Building 
 
 /** Case tracker (SCR-PTL-12, W-07): every step, the latest message with its next date, reports and requests. */
 export default function CaseScreen() {
-  const pal = usePalette('paper');
   const { id } = useLocalSearchParams<{ id: string }>();
   const api = useApi();
   const { me } = useSession();
@@ -45,43 +44,37 @@ export default function CaseScreen() {
   const report = d?.reports.find((r) => r.status === 'released');
 
   return (
-    <Screen ground="paper" back eyebrow={d ? `${d.reference} · ${d.country}` : 'Case'}>
+    <Screen ground="paper" back title={d?.title ?? 'Case'} eyebrow={d ? `${LINES[d.product_line] ?? words(d.product_line)} · ${d.reference}` : undefined}>
       <LoadState loading={c.loading} problem={c.problem} onRetry={c.reload} hasData={!!d} />
       {d ? (
         <>
-          <Rise delay={40} style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space[3] }}>
-            <View style={{ flex: 1 }}>
-              <T v="title" header>{d.title}</T>
-              <T v="callout" muted>{LINES[d.product_line] ?? words(d.product_line)}</T>
-            </View>
-            {steps.length ? (
-              <View style={{ alignItems: 'flex-end' }}>
-                <T v="display" style={{ fontSize: 40, lineHeight: 42 }}>
-                  {done}
-                  <T v="display" color={pal.textMuted} style={{ fontSize: 40, lineHeight: 42 }}>{`/${steps.length}`}</T>
-                </T>
-                <Label>Steps done</Label>
-              </View>
-            ) : null}
-          </Rise>
-
           {d.latest_status ? (
-            <Panel tone="raised">
-              <Label>{`Latest · ${day(d.latest_status.message_date)}`}</Label>
-              <T v="headline">{d.latest_status.text}</T>
-              {d.latest_status.next_expected_date ? <T v="footnote" muted>{`Next update by ${day(d.latest_status.next_expected_date)}`}</T> : null}
+            <Panel tone="raised" style={{ gap: space[1] }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space[3] }}>
+                <T v="headline" style={{ fontSize: 15 }}>Latest</T>
+                <T v="headline" style={{ fontSize: 15 }}>{day(d.latest_status.message_date)}</T>
+              </View>
+              <T v="callout">{d.latest_status.text}</T>
+              <T v="footnote" muted>{[`${done} of ${steps.length} steps done`, d.latest_status.next_expected_date ? `next update by ${day(d.latest_status.next_expected_date)}` : ''].filter(Boolean).join(' · ')}</T>
             </Panel>
           ) : null}
           {d.status === 'on_hold' && d.hold_reason ? (
             <Panel>
-              <Chip label="On hold" tone="paper" />
+              <Chip label="On hold" tone="surface" />
               <T v="callout">{d.hold_reason}</T>
             </Panel>
           ) : null}
 
-          {report ? <Button title="Read the report" icon="document-text" variant="dark" onPress={() => router.push(`/report/${report.id}`)} /> : null}
+          {report ? <Button title="Read the report" icon="document-text" variant="primary" onPress={() => router.push(`/report/${report.id}`)} /> : null}
 
           {steps.length ? <StepTrail steps={steps} /> : null}
+
+          {!report && ['land', 'building', 'offplan'].includes(d.product_line) && d.status !== 'cancelled' ? (
+            <Panel tone="gold" style={{ gap: space[1] }}>
+              <T v="headline" style={{ fontSize: 15 }}>Do not pay the seller yet.</T>
+              <T v="callout">Wait for the report. If you buy, the price can be held at the partner bank until the title is transferred.</T>
+            </Panel>
+          ) : null}
 
           {d.document_requests.length ? (
             <Section title="Documents we asked for">
@@ -106,7 +99,7 @@ export default function CaseScreen() {
                   <Panel key={r.id}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
                       <T v="headline" style={{ flex: 1 }}>{r.title || r.description || 'Document'}</T>
-                      <Chip label={r.status === 'received' ? 'Received' : words(r.status)} tone={r.status === 'received' ? 'lime' : 'paper'} icon={r.status === 'received' ? 'checkmark' : undefined} />
+                      <Chip label={r.status === 'received' ? 'Received' : words(r.status)} tone={r.status === 'received' ? 'ok' : 'surface'} icon={r.status === 'received' ? 'checkmark' : undefined} />
                     </View>
                     {r.received_evidence ? <FileRow id={r.received_evidence} name="The file you sent" type="" detail={r.received_at ? `Sent ${day(r.received_at)}` : undefined} last /> : null}
                   </Panel>

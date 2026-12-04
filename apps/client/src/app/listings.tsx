@@ -1,7 +1,7 @@
 import { Image, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { brand, radius, space } from '@tenmina/tokens';
-import { Chip, Label, Panel, Screen, T, haptic, usePalette } from '@tenmina/ui';
+import { Chip, Label, Screen, T, haptic, usePalette } from '@tenmina/ui';
 import { Empty, LoadState, apiBaseUrl, day, itemsOf, money, useGet, useSession, words, type ApiMoney } from '@tenmina/mobile';
 
 export interface Listing {
@@ -61,8 +61,8 @@ export default function Listings() {
             {img ? <Image source={{ uri: img }} style={{ width: '100%', aspectRatio: 4 / 3, backgroundColor: p.line }} accessibilityLabel={`Photo of ${l.title}`} /> : null}
             <View style={{ padding: space[4], gap: space[1] }}>
               <View style={{ flexDirection: 'row', gap: space[2], alignItems: 'center' }}>
-                {l.badge ? <Chip label="Tenmina Verified" tone="lime" icon="checkmark" /> : null}
-                {l.reserved ? <Chip label="Reserved" tone="paper" /> : null}
+                {l.badge ? <Chip label="Tenmina Verified" tone="ok" icon="checkmark" /> : null}
+                {l.reserved ? <Chip label="Reserved" tone="surface" /> : null}
               </View>
               <T v="headline">{l.title}</T>
               <T v="amount" style={{ fontSize: 22, lineHeight: 28 }}>{money(l.price)}</T>

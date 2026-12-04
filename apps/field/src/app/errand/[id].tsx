@@ -47,7 +47,7 @@ export default function ErrandScreen() {
         return (
           <Panel key={s.id} style={{ gap: space[2] }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-              {done ? <Tick /> : <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: pal.lineStrong }} />}
+              {done ? <Tick /> : <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: pal.surface }} />}
               <View style={{ flex: 1 }}>
                 <T v="headline" style={{ fontSize: 15 }}>{`${s.seq}. ${s.description}`}</T>
                 <Label>{`${s.plain}${Number(s.official_fee.amount) > 0 ? ` · fee ${money(s.official_fee)}, paid by the bank` : ''}`}</Label>

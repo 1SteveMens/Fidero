@@ -1,7 +1,8 @@
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { space } from '@tenmina/tokens';
-import { Button, Chip, Label, Panel, Screen, T, Tick, usePalette } from '@tenmina/ui';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { brand, space } from '@tenmina/tokens';
+import { Button, Chip, Label, Panel, Screen, T, usePalette } from '@tenmina/ui';
 import { KV, LoadState, Section, clock, day, money, useGet, words, type ApiMoney } from '@tenmina/mobile';
 
 interface CareVisit {
@@ -36,12 +37,12 @@ export default function CareVisitScreen() {
   const v = useGet<CareVisit>(`/v1/care-visits/${id}`);
   const d = v.data;
   return (
-    <Screen ground="paper" back eyebrow={d?.plan_reference} title={d ? `Visit to ${d.family_member.full_name}` : 'Visit'}>
+    <Screen ground="paper" back eyebrow={d ? `${day(d.window_start)} · ${d.carer.name}, carer · ${d.plan_reference}` : undefined} title={d ? `Care visit · ${d.family_member.full_name}` : 'Care visit'}>
       <LoadState loading={v.loading} problem={v.problem} onRetry={v.reload} hasData={!!d} />
       {d ? (
         <>
           <View style={{ flexDirection: 'row', gap: space[2] }}>
-            <Chip label={words(d.status)} tone={d.status === 'confirmed' || d.status === 'paid' ? 'lime' : 'paper'} />
+            <Chip label={words(d.status)} tone={d.status === 'confirmed' || d.status === 'paid' ? 'ok' : 'surface'} />
           </View>
           <KV
             rows={[
@@ -52,21 +53,25 @@ export default function CareVisitScreen() {
               ['Paid', d.paid_at ? `${money(d.fee)} on ${day(d.paid_at)}` : d.fee ? `${money(d.fee)} after the family confirms` : '—'],
             ]}
           />
-          <Section title="The plan">
-            <Panel style={{ gap: 0, paddingVertical: space[1] }}>
+          <Section title={d.items.some((i) => i.outcome === 'done') ? 'Checked' : 'The plan'}>
+            <View>
               {d.items.map((i, n) => (
                 <View key={i.key} style={{ flexDirection: 'row', gap: space[3], alignItems: 'center', paddingVertical: space[3], borderTopWidth: n ? 1 : 0, borderTopColor: pal.line }}>
-                  {i.outcome === 'done' ? <Tick /> : <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: pal.lineStrong }} />}
+                  {i.outcome === 'done' ? (
+                    <Ionicons name="checkmark" size={18} color={brand.limeDeep} />
+                  ) : (
+                    <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: pal.lineStrong }} />
+                  )}
                   <View style={{ flex: 1 }}>
                     <T v="callout">{i.label}</T>
-                    <Label>{[words(i.outcome), reading(i.reading), i.reason, i.evidence ? 'photo' : ''].filter(Boolean).join(' · ')}</Label>
+                    <T v="footnote" muted>{[words(i.outcome), reading(i.reading), i.reason, i.evidence ? 'sealed photo' : ''].filter(Boolean).join(' · ')}</T>
                   </View>
                 </View>
               ))}
-            </Panel>
+            </View>
           </Section>
           {d.confirmation ? (
-            <Panel>
+            <Panel tone="raised">
               <Label>Family confirmation</Label>
               <T v="callout">{d.confirmation.family_confirmed_at ? `Confirmed ${day(d.confirmation.family_confirmed_at)}.` : `A code went to ${d.confirmation.sent_to} by ${words(d.confirmation.channel)}. The carer never sees it.`}</T>
             </Panel>

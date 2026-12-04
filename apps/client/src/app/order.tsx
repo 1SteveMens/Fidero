@@ -3,7 +3,7 @@ import { Platform, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as DocumentPicker from 'expo-document-picker';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { brand, space } from '@tenmina/tokens';
+import { space } from '@tenmina/tokens';
 import { Button, Choice, DotStepper, Label, Panel, Screen, T, Tick, usePalette } from '@tenmina/ui';
 import { Field, ProblemBox, addressLabel, money, toProblem, useApi, useCountry, useGet, useLoad, useSession, words, type ApiMoney, type Problem } from '@tenmina/mobile';
 
@@ -117,18 +117,16 @@ export default function Order() {
         </View>
       }
     >
-      <Panel>
-        <DotStepper labels={STEPS} done={step} />
-      </Panel>
+      <DotStepper labels={STEPS} done={step} />
 
       {step === 0 ? (
         <>
-          <Panel style={{ gap: 0 }}>
+          <View>
             <Label>What are you buying?</Label>
             <Choice selected={assetType === 'plot'} onPress={() => setAssetType('plot')} title="A plot of land" detail="Registry searches, site visit, survey overlay, lawyer" />
             <Choice selected={assetType === 'building'} onPress={() => setAssetType('building')} title="A house or building" detail="As for land, plus the structure and permits" />
-          </Panel>
-          <Panel style={{ gap: 0 }}>
+          </View>
+          <View>
             <Label>How deep a check?</Label>
             {[...(tiers.data ?? [])].sort((a, b) => Number(a.price.amount) - Number(b.price.amount)).map((t) => (
               <Choice
@@ -139,7 +137,7 @@ export default function Order() {
                 detail={[t.guide_for_you ? `about ${money(t.guide_for_you)}` : '', t.local_price ? money(t.local_price) : '', t.turnaround_days ? `${t.turnaround_days} days` : '', t.requires_same_seller ? 'further plot, same seller' : ''].filter(Boolean).join(' · ')}
               />
             ))}
-          </Panel>
+          </View>
           <ProblemBox problem={tiers.problem} />
         </>
       ) : null}
@@ -173,12 +171,12 @@ export default function Order() {
         <>
           <Field label="Seller's name" value={sellerName} onChange={setSellerName} />
           <Field label="Seller's phone" value={sellerPhone} onChange={setSellerPhone} keyboardType="phone-pad" placeholder={country.phone_prefix ? `${country.phone_prefix} …` : undefined} hint="We call the seller to arrange the site visit. Never pay the seller before the report." />
-          <Panel style={{ gap: 0 }}>
+          <View>
             <Label>How did you hear about Tenmina?</Label>
             {(leads.data?.lead_sources ?? []).map((l) => (
               <Choice key={l} selected={lead === l} onPress={() => setLead(l)} title={words(l)} />
             ))}
-          </Panel>
+          </View>
         </>
       ) : null}
 

@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Linking, Pressable, Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { brand, radius, space, type, paper } from '@tenmina/tokens';
+import { brand, font, radius, space, type, paper } from '@tenmina/tokens';
 import { Button, Chip, CodeField, Label, Panel, Rise, Screen, T, Tick, haptic, usePalette, type ChipTone, type IconName } from '@tenmina/ui';
 import { apiBaseUrl, toProblem, type Problem, type UpdateRequired } from './api';
 import { useAction, useGet } from './hooks';
@@ -100,24 +100,26 @@ export function Section({ title, children, right }: { title: string; children: R
   );
 }
 
-/** Label and value rows, for details. */
+/** Label and value rows, for details (prototype ".dl"): the label muted on the left, the value on the right, thin lines between. */
 export function KV({ rows }: { rows: [string, ReactNode][] }) {
   const p = usePalette();
   return (
-    <Panel style={{ paddingVertical: space[1], gap: 0 }}>
+    <View>
       {rows.map(([k, v], i) => (
-        <View key={k} style={{ flexDirection: 'row', gap: space[3], paddingVertical: space[3], borderTopWidth: i ? 1 : 0, borderTopColor: p.line }}>
-          <T v="callout" muted style={{ width: 120 }}>{k}</T>
-          <View style={{ flex: 1 }}>{typeof v === 'string' || typeof v === 'number' ? <T v="callout">{String(v)}</T> : v}</View>
+        <View key={k} style={{ flexDirection: 'row', gap: space[3], paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: p.line }}>
+          <T v="callout" muted style={{ flexShrink: 0, maxWidth: '45%' }}>{k}</T>
+          <View style={{ flex: 1, alignItems: 'flex-end' }}>
+            {typeof v === 'string' || typeof v === 'number' ? <T v="callout" style={{ fontFamily: font.semibold, textAlign: 'right' }}>{String(v)}</T> : v}
+          </View>
         </View>
       ))}
-    </Panel>
+    </View>
   );
 }
 
 /** A status chip: lime when done, orange when it waits for this person, plain otherwise. */
 export function StatusChip({ label, tone }: { label: string; tone?: ChipTone }) {
-  return <Chip label={label} tone={tone ?? 'paper'} />;
+  return <Chip label={label} tone={tone ?? 'surface'} />;
 }
 
 /* ---------- Text fields ---------- */

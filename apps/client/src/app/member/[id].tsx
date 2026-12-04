@@ -1,7 +1,7 @@
 import { Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { space } from '@tenmina/tokens';
-import { Button, Label, Panel, Screen, T, usePalette } from '@tenmina/ui';
+import { Button, Label, Screen, T, usePalette } from '@tenmina/ui';
 import { LoadState, ProblemBox, Section, day, money, words, useAction, useGet, type ApiMoney } from '@tenmina/mobile';
 import { Figures } from '../../components/rows';
 import { openFile } from '../../components/files';
@@ -44,7 +44,7 @@ export default function MemberStatement() {
         <>
           {totals.length || d.held_at_bank ? <Figures items={[...totals.slice(0, 3).map(([k, v]) => [words(k), v] as [string, ApiMoney]), ...(d.held_at_bank ? ([['Held at the bank', d.held_at_bank]] as [string, ApiMoney][]) : [])]} /> : null}
           <Section title={`Statement · ${d.lines.length} lines`}>
-            <Panel style={{ gap: 0, paddingVertical: space[1] }}>
+            <View>
               {[...d.lines].reverse().map((l, i) => (
                 <Pressable
                   key={`${l.type}-${l.id}-${i}`}
@@ -60,7 +60,7 @@ export default function MemberStatement() {
                   <Label>{`${day(l.at)} · ${words(l.type)} · ${words(l.status)}${l.route ? ` · ${l.route === 'held_funds' ? 'paid by the bank' : 'paid by you'}` : ''}`}</Label>
                 </Pressable>
               ))}
-            </Panel>
+            </View>
           </Section>
           {d.note ? <T v="footnote" muted>{d.note}</T> : null}
           <ProblemBox problem={pdf.problem} />

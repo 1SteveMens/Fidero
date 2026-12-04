@@ -105,7 +105,7 @@ export default function PayFee() {
             <T v="amount" style={{ fontSize: 34, lineHeight: 40 }}>{money(d.price)}</T>
             {d.local_price && d.local_price.currency !== d.price.currency ? <T v="footnote" muted>{`About ${money(d.local_price)}`}</T> : null}
             <View style={{ flexDirection: 'row', gap: space[2] }}>
-              {d.paid_at ? <Chip label="Paid" tone="lime" icon="checkmark" /> : <Chip label={words(d.status)} tone="paper" />}
+              {d.paid_at ? <Chip label="Paid" tone="ok" icon="checkmark" /> : <Chip label={words(d.status)} tone="surface" />}
             </View>
           </Panel>
           {d.paid_at ? (
@@ -122,11 +122,11 @@ export default function PayFee() {
             </Panel>
           ) : (
             <>
-              <Panel style={{ gap: 0, paddingVertical: space[2] }}>
+              <View>
                 <Label>How you pay</Label>
                 <Choice selected={method === 'card'} onPress={() => setMethod('card')} title="Card" detail="Visa or Mastercard, through the payment provider" />
                 <Choice selected={method === 'mobile_money'} onPress={() => setMethod('mobile_money')} title="Mobile money" detail="You approve a prompt on your phone" />
-              </Panel>
+              </View>
               {method === 'mobile_money' ? (
                 <Field label="Mobile money number" value={phone} onChange={setPhone} keyboardType="phone-pad" hint="The prompt goes to this number. Tenmina keeps only the last 4 digits." />
               ) : null}

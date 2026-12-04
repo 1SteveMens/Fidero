@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Redirect, Stack, SplashScreen, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { brand, paper } from '@tenmina/tokens';
+import { paper } from '@tenmina/tokens';
 import { useBlocFonts } from '@tenmina/ui';
 import { SessionProvider, StartingScreen, UpdateRequiredScreen, useSession } from '@tenmina/mobile';
 

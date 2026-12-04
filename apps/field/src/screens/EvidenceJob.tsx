@@ -122,7 +122,7 @@ export function EvidenceJobScreen({ job }: { job: Job }) {
               return (
                 <View key={r.key} style={{ paddingVertical: space[3], borderTopWidth: i ? 1 : 0, borderTopColor: pal.line, gap: space[2] }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-                    {ok ? <Tick /> : <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: pal.lineStrong }} />}
+                    {ok ? <Tick /> : <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: pal.surface }} />}
                     <View style={{ flex: 1 }}>
                       <T v="callout">{r.label ?? r.key}</T>
                       <Label>{media ? `${countLabel(r.media, n)}${r.required === false ? ' · optional' : ''}` : r.required === false ? 'Optional' : 'Needed'}</Label>

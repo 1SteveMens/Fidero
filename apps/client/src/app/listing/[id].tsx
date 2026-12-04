@@ -65,8 +65,8 @@ export default function ListingScreen() {
             </ScrollView>
           ) : null}
           <View style={{ flexDirection: 'row', gap: space[2], flexWrap: 'wrap' }}>
-            {d.badge ? <Chip label="Tenmina Verified" tone="lime" icon="checkmark" /> : <Chip label={words(d.status)} tone="paper" />}
-            {d.reserved ? <Chip label="Reserved" tone="paper" /> : null}
+            {d.badge ? <Chip label="Tenmina Verified" tone="ok" icon="checkmark" /> : <Chip label={words(d.status)} tone="surface" />}
+            {d.reserved ? <Chip label="Reserved" tone="surface" /> : null}
           </View>
           <T v="amount" style={{ fontSize: 30, lineHeight: 36 }}>{money(d.price)}</T>
           {d.description ? <T v="callout">{d.description}</T> : null}

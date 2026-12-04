@@ -1,9 +1,10 @@
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { brand, space } from '@tenmina/tokens';
-import { Button, Chip, DotStepper, Label, Panel, Screen, T, Tick, usePalette } from '@tenmina/ui';
+import { font, space } from '@tenmina/tokens';
+import { Button, Chip, DotStepper, Panel, Screen, T, usePalette } from '@tenmina/ui';
 import { LoadState, ProblemBox, Section, day, money, useAction, useApi, useGet, words, type ApiMoney } from '@tenmina/mobile';
 import { AddFile, FileRow } from '../../components/files';
+import { StageMark } from '../../components/rows';
 
 interface Errand {
   id: string;
@@ -53,60 +54,58 @@ export default function ErrandScreen() {
       <LoadState loading={e.loading} problem={e.problem} onRetry={e.reload} hasData={!!d} />
       {d ? (
         <>
-          <Chip label={words(d.status)} tone={d.status === 'completed' ? 'lime' : 'paper'} />
+          <Chip label={words(d.status)} tone={d.status === 'completed' ? 'ok' : 'surface'} />
           <T v="callout">{d.status_text}</T>
           {d.steps.length ? (
-            <Panel>
-              <DotStepper labels={d.steps.map((s) => s.key.slice(0, 8).toUpperCase())} done={done} />
-            </Panel>
+            <DotStepper labels={d.steps.map((s) => `Step ${s.seq}`)} done={done} />
           ) : null}
 
           {d.fee_order_id && !d.fee_paid_at ? (
-            <Panel tone="orange" onPress={() => router.push(`/pay-fee/${d.fee_order_id}`)}>
-              <Label color={brand.ink}>Needs you</Label>
-              <T v="headline" color={brand.ink}>{`Pay Tenmina's charge, ${money(d.tenmina_charge)}`}</T>
+            <Panel tone="gold" onPress={() => router.push(`/pay-fee/${d.fee_order_id}`)}>
+              <View style={{ alignSelf: 'flex-start' }}><Chip label="Needs you" tone="gold" /></View>
+              <T v="headline">{`Pay Tenmina's charge, ${money(d.tenmina_charge)}`}</T>
             </Panel>
           ) : null}
           {waitingApproval?.release_instruction_id ? (
-            <Panel tone="orange" onPress={() => router.push(`/release/${waitingApproval.release_instruction_id}`)}>
-              <Label color={brand.ink}>Needs you</Label>
-              <T v="headline" color={brand.ink}>{`Approve the official fee for step ${waitingApproval.seq}`}</T>
-              <T v="footnote" color={brand.goldText}>{`${money(waitingApproval.official_fee)}, paid straight to the agency.`}</T>
+            <Panel tone="gold" onPress={() => router.push(`/release/${waitingApproval.release_instruction_id}`)}>
+              <View style={{ alignSelf: 'flex-start' }}><Chip label="Needs you" tone="gold" /></View>
+              <T v="headline">{`Approve the official fee for step ${waitingApproval.seq}`}</T>
+              <T v="footnote" muted>{`${money(waitingApproval.official_fee)}, paid straight to the agency.`}</T>
             </Panel>
           ) : null}
           {d.handover && !d.handover.confirmed_at && d.status === 'handed_over' ? (
-            <Panel tone="orange">
-              <Label color={brand.ink}>Needs you</Label>
-              <T v="headline" color={brand.ink}>Confirm you received the document</T>
-              <Button title="I have it" variant="dark" loading={act.busy} onPress={() => void confirmHandover()} />
+            <Panel tone="gold">
+              <View style={{ alignSelf: 'flex-start' }}><Chip label="Needs you" tone="gold" /></View>
+              <T v="headline">Confirm you received the document</T>
+              <Button title="I have it" loading={act.busy} onPress={() => void confirmHandover()} />
             </Panel>
           ) : null}
           <ProblemBox problem={act.problem} />
 
           <Section title="Steps">
-            <Panel style={{ gap: 0, paddingVertical: space[1] }}>
+            <View>
               {d.steps.map((s, i) => (
                 <View key={s.id} style={{ flexDirection: 'row', gap: space[3], alignItems: 'center', paddingVertical: space[3], borderTopWidth: i ? 1 : 0, borderTopColor: pal.line }}>
-                  {s.status === 'done' ? <Tick /> : <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: pal.lineStrong }} />}
+                  <StageMark n={s.seq} done={s.status === 'done'} />
                   <View style={{ flex: 1 }}>
-                    <T v="callout">{`${s.seq}. ${s.description}`}</T>
-                    <Label>{`${s.plain}${Number(s.official_fee.amount) > 0 ? ` · official fee ${money(s.official_fee)}` : ''}`}</Label>
+                    <T v="callout" style={{ fontFamily: font.bold }}>{s.description}</T>
+                    <T v="footnote" muted>{`${s.plain}${Number(s.official_fee.amount) > 0 ? ` · official fee ${money(s.official_fee)}` : ''}`}</T>
                   </View>
                 </View>
               ))}
-            </Panel>
+            </View>
           </Section>
 
           {d.documents.length ? (
             <Section title="Documents">
-              <Panel style={{ gap: 0, paddingVertical: space[1] }}>
+              <View>
                 {d.documents.map((doc, i) => {
                   const canSend = ['missing', 'pending', 'rejected', 'uploaded'].includes(doc.status) && ['draft', 'documents_pending', 'ordered', 'funded'].includes(d.status);
                   return (
                     <View key={doc.key} style={{ paddingVertical: space[3], borderTopWidth: i ? 1 : 0, borderTopColor: pal.line, gap: space[2] }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
                         <T v="callout" style={{ flex: 1 }}>{`${doc.label}${doc.required ? '' : ' (if you have it)'}`}</T>
-                        <Chip label={words(doc.status)} tone={doc.status === 'accepted' ? 'lime' : doc.status === 'rejected' || doc.status === 'missing' ? 'orange' : 'paper'} />
+                        <Chip label={words(doc.status)} tone={doc.status === 'accepted' ? 'ok' : doc.status === 'rejected' || doc.status === 'missing' ? 'gold' : 'surface'} />
                       </View>
                       {doc.reject_reason ? <T v="footnote">{doc.reject_reason}</T> : null}
                       {doc.evidence ? <FileRow id={doc.evidence} name={doc.label} type="" detail={doc.uploaded_at ? `Sent ${day(doc.uploaded_at)}` : undefined} last /> : null}
@@ -122,20 +121,20 @@ export default function ErrandScreen() {
                     </View>
                   );
                 })}
-              </Panel>
+              </View>
             </Section>
           ) : null}
 
           {d.result_evidence || d.handover?.evidence || d.steps.some((s) => s.acknowledgement_evidence || s.receipt_evidence) ? (
             <Section title="Proof from the agent">
-              <Panel style={{ gap: 0, paddingVertical: space[1] }}>
+              <View>
                 {d.result_evidence ? <FileRow id={d.result_evidence} name="The document" type="" detail={d.result_checked_at ? `Checked by Tenmina ${day(d.result_checked_at)}` : 'Waiting for Tenmina to check it'} /> : null}
                 {d.handover?.evidence ? <FileRow id={d.handover.evidence} name="Proof of handover" type="" /> : null}
                 {d.steps.flatMap((s) => [
                   s.acknowledgement_evidence ? <FileRow key={`a${s.id}`} id={s.acknowledgement_evidence} name={`Step ${s.seq}: acknowledgement`} type="image/jpeg" /> : null,
                   s.receipt_evidence ? <FileRow key={`r${s.id}`} id={s.receipt_evidence} name={`Step ${s.seq}: official receipt`} type="image/jpeg" /> : null,
                 ])}
-              </Panel>
+              </View>
             </Section>
           ) : null}
         </>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { space } from '@tenmina/tokens';
-import { Button, Chip, Choice, Label, Panel, Screen, T } from '@tenmina/ui';
+import { Button, Chip, Choice, Label, Screen, T } from '@tenmina/ui';
 import { LoadState, Section, day, money, useApi, useGet, words, type ApiMoney } from '@tenmina/mobile';
 import { InlineApproval } from '../../components/InlineApproval';
 import { AddFile, EvidenceFiles, FileRow } from '../../components/files';
@@ -45,11 +45,11 @@ export default function RepairScreen() {
       {d ? (
         <>
           <View style={{ flexDirection: 'row', gap: space[2] }}>
-            <Chip label={words(d.status)} tone={d.paid_at ? 'lime' : 'paper'} />
-            {d.urgent ? <Chip label="Urgent" tone="paper" /> : null}
+            <Chip label={words(d.status)} tone={d.paid_at ? 'ok' : 'surface'} />
+            {d.urgent ? <Chip label="Urgent" tone="surface" /> : null}
           </View>
           {d.description ? <T v="callout">{d.description}</T> : null}
-          <Panel style={{ gap: 0 }}>
+          <View>
             <Label>{`Quotes · ${d.quotes.length} of ${d.quotes_needed} needed`}</Label>
             {d.quotes.map((q) => (
               <Choice
@@ -60,16 +60,16 @@ export default function RepairScreen() {
                 detail={`Paid to ${q.payee.name} ••${q.payee.account_last4} · ${q.track_record.completed} jobs done · valid to ${day(q.valid_until)}`}
               />
             ))}
-          </Panel>
+          </View>
           {d.quotes.some((q) => q.quote_evidence) ? (
             <Section title="The quotes">
-              <Panel style={{ paddingVertical: space[1], gap: 0 }}>
+              <View>
                 {d.quotes
                   .filter((q) => q.quote_evidence)
                   .map((q, i, all) => (
                     <FileRow key={q.id} id={q.quote_evidence as string} name={`Quote from ${q.contractor.name}`} type="" detail={money(q.amount)} last={i === all.length - 1} />
                   ))}
-              </Panel>
+              </View>
             </Section>
           ) : null}
           {blockers.map((b) => (

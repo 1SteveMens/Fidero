@@ -1,8 +1,8 @@
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { space } from '@tenmina/tokens';
+import { font, space } from '@tenmina/tokens';
 import { Button, Chip, Label, Panel, Screen, T, usePalette } from '@tenmina/ui';
-import { LoadState, Section, day, money, useApi, useLoad, words, type ApiMoney } from '@tenmina/mobile';
+import { LoadState, Section, day, initials, money, useApi, useLoad, words, type ApiMoney } from '@tenmina/mobile';
 import { Figures } from '../../components/rows';
 import { InlineApproval } from '../../components/InlineApproval';
 
@@ -57,7 +57,7 @@ export default function EventScreen() {
       <LoadState loading={data.loading} problem={data.problem} onRetry={data.reload} hasData={!!d} />
       {d ? (
         <>
-          <Chip label={words(d.status)} tone="paper" />
+          <Chip label={words(d.status)} tone="surface" />
           {waiting.map((p) => (
             <InlineApproval
               key={p.id}
@@ -82,22 +82,27 @@ export default function EventScreen() {
             </Panel>
           ))}
           <Section title="Vendors">
-            {d.vendors.map((v) => (
-              <Panel key={v.id} style={{ gap: space[1] }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
-                  <T v="headline" style={{ flex: 1, fontSize: 15 }}>{v.name}</T>
-                  <Chip label={words(v.status)} tone={v.status === 'verified' ? 'lime' : 'paper'} />
+            <View>
+              {d.vendors.map((v, i) => (
+                <View key={v.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], borderTopWidth: i ? 1 : 0, borderTopColor: pal.line }}>
+                  <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: pal.surface, alignItems: 'center', justifyContent: 'center' }}>
+                    <T v="footnote" style={{ fontFamily: font.heavy }}>{initials(v.name)}</T>
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <T v="headline" style={{ fontSize: 15 }}>{v.name}</T>
+                    <T v="footnote" muted>{`${words(v.kind)}${v.quote ? ` · quote ${money(v.quote)}` : ''}${v.payee ? ` · ••${v.payee.account_last4}` : ''}`}</T>
+                    {v.blockers.map((b) => (
+                      <T key={b.message} v="footnote" muted>{b.message}</T>
+                    ))}
+                  </View>
+                  <Chip label={v.status === 'verified' ? 'Checked' : words(v.status)} tone={v.status === 'verified' ? 'ok' : 'surface'} />
                 </View>
-                <Label>{`${words(v.kind)}${v.quote ? ` · quote ${money(v.quote)}` : ''}${v.payee ? ` · ••${v.payee.account_last4}` : ''}`}</Label>
-                {v.blockers.map((b) => (
-                  <T key={b.message} v="footnote" muted>{b.message}</T>
-                ))}
-              </Panel>
-            ))}
+              ))}
+            </View>
           </Section>
           {payments.length ? (
             <Section title="Payments">
-              <Panel style={{ gap: 0, paddingVertical: space[1] }}>
+              <View>
                 {payments.map((p, i) => (
                   <View key={p.id} style={{ paddingVertical: space[3], borderTopWidth: i ? 1 : 0, borderTopColor: pal.line, gap: 2 }}>
                     <View style={{ flexDirection: 'row', gap: space[2] }}>
@@ -108,7 +113,7 @@ export default function EventScreen() {
                     {p.missing.length ? <T v="footnote" muted>{`Waiting for: ${p.missing.join(', ')}`}</T> : null}
                   </View>
                 ))}
-              </Panel>
+              </View>
             </Section>
           ) : null}
           {d.confirmer ? <T v="footnote" muted>{`${d.confirmer.name} confirms deliveries on the day, with a code on their own phone.`}</T> : null}

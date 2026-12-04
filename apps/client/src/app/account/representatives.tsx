@@ -78,7 +78,7 @@ export default function Representatives() {
               <T v="headline">{r.full_name || r.email}</T>
               <Label>{`${r.read_only ? 'Read only' : 'Can act'}${r.subject_type ? ` · ${words(r.subject_type)}` : ' · everything'}${r.expires_at ? ` · until ${day(r.expires_at)}` : ''}`}</Label>
             </View>
-            <Chip label={r.status === 'pending' ? 'Invited' : words(r.status)} tone={r.status === 'active' ? 'lime' : 'paper'} />
+            <Chip label={r.status === 'pending' ? 'Invited' : words(r.status)} tone={r.status === 'active' ? 'ok' : 'surface'} />
           </View>
           {r.status === 'active' || r.status === 'pending' ? (
             <Button
@@ -102,11 +102,11 @@ export default function Representatives() {
           <Label>Which case</Label>
           {cases.loading && !cases.data ? <T v="callout" muted>Loading your cases</T> : null}
           {cases.data && !myCases.length ? <T v="callout" muted>You have no case yet. A representative follows one case.</T> : null}
-          <Panel style={{ gap: 0, paddingVertical: space[1] }}>
+          <View>
             {myCases.map((c) => (
               <Choice key={c.id} selected={f.case === c.id} onPress={() => setF({ ...f, case: c.id })} title={c.title || c.reference} detail={`${c.reference} · ${words(c.status)}`} />
             ))}
-          </Panel>
+          </View>
           <View style={{ borderLeftWidth: 3, borderLeftColor: brand.lime, paddingLeft: space[3] }}>
             <T v="footnote" muted>They see the case and its updates. They cannot approve, pay or change who gets paid.</T>
           </View>

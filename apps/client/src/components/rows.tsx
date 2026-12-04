@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { brand, radius, space, paper } from '@tenmina/tokens';
+import { brand, font, radius, space, paper } from '@tenmina/tokens';
 import { ArrowBox, Button, Chip, IconTile, Label, ListRow, NeedsYou, Panel, Pill, T, haptic, usePalette, type IconName } from '@tenmina/ui';
 import { money, useGet, type ApiMoney } from '@tenmina/mobile';
 import { iconFor, routeFor, type Home, type HomeItem } from '../lib';
@@ -59,7 +59,7 @@ export function NeedsYouList({ items, limit = 5 }: { items: HomeItem[]; limit?: 
         onPress={() => router.push(routeFor(first.link, first.title, first.status_text))}
       />
       {shown.length ? (
-        <Panel style={{ paddingVertical: space[1], gap: 0 }}>
+        <View>
           {shown.map((i, n) => (
             <ListRow
               key={`${i.kind}-${i.id}`}
@@ -71,7 +71,7 @@ export function NeedsYouList({ items, limit = 5 }: { items: HomeItem[]; limit?: 
               last={n === shown.length - 1}
             />
           ))}
-        </Panel>
+        </View>
       ) : null}
       {rest.length > limit ? <Button title={all ? 'Show fewer' : `Show all ${items.length}`} variant="quiet" onPress={() => setAll((a) => !a)} /> : null}
     </View>
@@ -83,7 +83,7 @@ export function ItemList({ items, empty }: { items: HomeItem[]; empty?: string }
   items = [...items.filter((i) => i.needs_action), ...items.filter((i) => !i.needs_action)];
   if (!items.length) return empty ? <T v="callout" muted>{empty}</T> : null;
   return (
-    <Panel style={{ paddingVertical: space[1], gap: 0 }}>
+    <View>
       {items.map((r, i) => (
         <ListRow
           key={`${r.kind}-${r.id}`}
@@ -95,7 +95,7 @@ export function ItemList({ items, empty }: { items: HomeItem[]; empty?: string }
           last={i === items.length - 1}
         />
       ))}
-    </Panel>
+    </View>
   );
 }
 
@@ -126,15 +126,58 @@ export function StartTile({ icon, title, detail, tone, href, onPress }: { icon: 
 }
 
 /** Money figures in a row of small panels (held at the bank, waiting, available). */
-export function Figures({ items }: { items: [string, ApiMoney | null | undefined][] }) {
+export function Figures({ items, children }: { items: [string, ApiMoney | null | undefined][]; children?: ReactNode }) {
+  // One card (prototype c-build): three figures to a row, anything under them (a stage bar) across the width.
+  const cols = items.length === 4 ? 2 : Math.min(items.length, 3);
   return (
-    <View style={{ flexDirection: 'row', gap: space[2], flexWrap: 'wrap' }}>
-      {items.map(([label, m]) => (
-        <Panel key={label} style={{ flexGrow: 1, flexBasis: 140, gap: 2, paddingVertical: space[3] }}>
-          <T v="footnote" muted>{label}</T>
-          <T v="headline" style={{ fontSize: 17 }}>{money(m)}</T>
-        </Panel>
+    <Panel style={{ gap: space[3] }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space[3] }}>
+        {items.map(([label, m]) => (
+          <View key={label} style={{ width: `${100 / cols}%`, paddingRight: space[2], gap: 2 }}>
+            <T v="footnote" muted style={{ fontSize: 11.5 }}>{label}</T>
+            <T v="headline" numberOfLines={1} style={{ fontSize: items.length > 2 ? 15.5 : 17 }}>{money(m).replace(/\.00$/, '')}</T>
+          </View>
+        ))}
+      </View>
+      {children}
+    </Panel>
+  );
+}
+
+/** Stages as short bars with their names under them (prototype ".steps"): deep lime done, cobalt now, grey to come. */
+export function StageBar({ stages }: { stages: { name: string; state: 'done' | 'now' | 'later' }[] }) {
+  const p = usePalette();
+  const shown = stages.length > 6 ? stages.map((s) => ({ ...s, name: '' })) : stages;
+  const now = stages.findIndex((s) => s.state === 'now');
+  const done = stages.filter((s) => s.state === 'done').length;
+  return (
+    <View
+      accessibilityRole="progressbar"
+      accessibilityLabel={`${done} of ${stages.length} done${now >= 0 ? `, now ${stages[now].name}` : ''}`}
+      aria-valuemin={0}
+      aria-valuemax={stages.length}
+      aria-valuenow={done}
+      style={{ flexDirection: 'row', gap: 6 }}
+    >
+      {shown.map((s, i) => (
+        <View key={i} style={{ flex: 1, gap: 5 }}>
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: s.state === 'done' ? brand.limeDeep : s.state === 'now' ? brand.cobalt : p.lineStrong }} />
+          {s.name ? (
+            <T v="footnote" numberOfLines={1} color={s.state === 'done' ? brand.limeDeep : s.state === 'now' ? p.text : p.textMuted} style={{ fontSize: 11.5, fontFamily: s.state === 'later' ? undefined : font.bold }}>
+              {s.state === 'done' ? `\u2713 ${s.name}` : s.name}
+            </T>
+          ) : null}
+        </View>
       ))}
+    </View>
+  );
+}
+
+/** A numbered square, or a lime one with a tick when done (prototype c-build stages). */
+export function StageMark({ n, done }: { n: number; done: boolean }) {
+  return (
+    <View style={{ width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? brand.lime : paper.surface }}>
+      {done ? <Ionicons name="checkmark" size={20} color={brand.ink} /> : <T v="headline" style={{ fontFamily: font.heavy }}>{String(n)}</T>}
     </View>
   );
 }

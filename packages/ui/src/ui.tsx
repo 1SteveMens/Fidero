@@ -142,12 +142,13 @@ export function Screen({
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: minTouch }}>
                 {back ? <IconButton icon="chevron-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  {eyebrow ? <T v="footnote" muted>{eyebrow}</T> : null}
+                  {eyebrow && !(back && title) ? <T v="footnote" muted>{eyebrow}</T> : null}
                   {title ? (
-                    <T v={back ? 'title' : 'largeTitle'} header numberOfLines={2}>
+                    <T v={back ? 'title' : 'largeTitle'} header numberOfLines={2} style={back ? { fontSize: 19, lineHeight: 24 } : undefined}>
                       {title}
                     </T>
                   ) : null}
+                  {eyebrow && back && title ? <T v="footnote" muted numberOfLines={2}>{eyebrow}</T> : null}
                 </View>
                 {trailing}
               </View>
@@ -241,25 +242,25 @@ export function Segmented<K extends string>({ options, value, onChange, label }:
 export type PanelTone = 'surface' | 'raised' | 'lime' | 'gold' | 'orange' | 'amber' | 'red' | 'ground';
 
 /** Colours of a panel, and the palette its contents draw with (tokens `blocks`). */
-export function usePanelColors(tone: PanelTone): { bg: string; fg: string; muted: string; palette: Palette | null; border?: string } {
+export function usePanelColors(tone: PanelTone): { bg: string; fg: string; muted: string; palette: Palette | null; border?: string; borderWidth?: number } {
   const p = usePalette();
   const onInk = p.ground === ink.ground;
   switch (tone) {
-    case 'raised': {
-      const palette = onInk ? blocks.raisedOnInk : blocks.raisedOnPaper;
-      return { bg: blockBackground('raised', onInk), fg: palette.text, muted: palette.textMuted, palette };
-    }
+    case 'raised':
+      // A note (prototype ".panel.fill"): grey, no edge. On the camera's dark ground it keeps its raised tone.
+      if (onInk) return { bg: blockBackground('raised', true), fg: blocks.raisedOnInk.text, muted: blocks.raisedOnInk.textMuted, palette: blocks.raisedOnInk };
+      return { bg: p.surface, fg: p.text, muted: p.textMuted, palette: null };
     case 'lime':
     case 'amber':
     case 'red':
       return { bg: blockBackground(tone, onInk), fg: blocks[tone].text, muted: blocks[tone].textMuted, palette: blocks[tone] };
     case 'gold':
     case 'orange':
-      return { bg: brand.goldTint, fg: blocks.gold.text, muted: blocks.gold.textMuted, palette: blocks.gold };
-    case 'ground':
-      return { bg: p.ground, fg: p.text, muted: p.textMuted, palette: null, border: p.lineStrong };
+      // Needs you (prototype: a white card with a 1.5 point gold edge).
+      return { bg: p.ground, fg: p.text, muted: p.textMuted, palette: null, border: brand.gold, borderWidth: 1.5 };
     default:
-      return { bg: p.surface, fg: p.text, muted: p.textMuted, palette: null };
+      // A card (prototype ".panel"): white with a thin edge. 'surface' and 'ground' are the same card.
+      return { bg: p.ground, fg: p.text, muted: p.textMuted, palette: null, border: p.lineStrong };
   }
 }
 
@@ -277,7 +278,7 @@ export function Panel({
   accessibilityLabel?: string;
 }) {
   const c = usePanelColors(tone);
-  const base: ViewStyle = { backgroundColor: c.bg, borderRadius: radius.lg, padding: space[4], gap: space[3], borderWidth: c.border ? 1 : 0, borderColor: c.border };
+  const base: ViewStyle = { backgroundColor: c.bg, borderRadius: radius.lg, padding: space[4], gap: space[3], borderWidth: c.border ? (c.borderWidth ?? 1) : 0, borderColor: c.border };
   const inner = c.palette ? <PaletteContext.Provider value={c.palette}>{children}</PaletteContext.Provider> : children;
   if (!onPress) return <View style={[base, style]}>{inner}</View>;
   return (
@@ -521,61 +522,39 @@ export function SegBar({ done, total, current = true, onDark }: { done: number; 
   );
 }
 
-function StepMarker({ state, round }: { state: 'done' | 'current' | 'upcoming'; round?: boolean }) {
-  const p = usePalette();
-  const r = round ? 13 : 9;
-  if (state === 'done')
-    return (
-      <View style={{ width: 26, height: 26, borderRadius: r, backgroundColor: brand.limeTrack, alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name="checkmark" size={15} color={brand.limeDeep} />
-      </View>
-    );
-  if (state === 'current')
-    return (
-      <View style={{ width: 26, height: 26, borderRadius: r, backgroundColor: brand.cobalt, alignItems: 'center', justifyContent: 'center' }}>
-        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: brand.paper }} />
-      </View>
-    );
-  return <View style={{ width: 26, height: 26, borderRadius: r, backgroundColor: p.ground, borderWidth: 2, borderColor: fieldLine }} />;
-}
 
-/** The vertical step trail for a case: deep lime ticks, a cobalt "now", empty steps to come. */
+/**
+ * The steps of a case as a plain list (prototype c-check): a round 28 point marker, deep lime tick on its track when
+ * done, a cobalt dot on its tint for now, grey for later; the title and its detail beside it.
+ */
 export function StepTrail({ steps, onStep }: { steps: CaseStep[]; onStep?: (s: CaseStep) => (() => void) | undefined }) {
   const p = usePalette();
   return (
     <View>
       {steps.map((s, i) => {
-        const last = i === steps.length - 1;
         const press = onStep?.(s);
-        const content = (
-          <View style={{ flex: 1, paddingBottom: last ? 0 : space[4], gap: 2 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2], flexWrap: 'wrap' }}>
-              <T v="headline" style={{ fontSize: 15, textDecorationLine: press ? 'underline' : 'none' }} muted={s.state === 'upcoming'}>
-                {s.title}
-              </T>
-              {s.state === 'current' ? <Chip tone="cobalt" label="Now" /> : null}
-            </View>
+        const marker = (
+          <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: s.state === 'done' ? brand.limeTrack : s.state === 'current' ? brand.cobaltTint : p.surface }}>
+            {s.state === 'done' ? <Ionicons name="checkmark" size={15} color={brand.limeDeep} /> : s.state === 'current' ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: brand.cobalt }} /> : null}
+          </View>
+        );
+        const text = (
+          <View style={{ flex: 1, gap: 1 }}>
+            <T v="headline" style={{ fontSize: 15, textDecorationLine: press ? 'underline' : 'none' }}>{s.title}</T>
             {s.detail ? <T v="footnote" muted>{s.detail}</T> : null}
           </View>
         );
-        return (
-          <View
-            key={s.id}
-            style={{ flexDirection: 'row', gap: space[3] }}
-            accessible={!press}
-            accessibilityLabel={`${s.title}. ${s.state === 'done' ? 'Done' : s.state === 'current' ? 'Now' : 'Later'}. ${s.detail ?? ''}`}
-          >
-            <View style={{ alignItems: 'center' }}>
-              <StepMarker state={s.state} />
-              {!last ? <View style={{ width: 2, flex: 1, minHeight: 14, backgroundColor: s.state === 'done' ? brand.limeDeep : p.lineStrong }} /> : null}
-            </View>
-            {press ? (
-              <Pressable onPress={press} accessibilityRole="link" style={{ flex: 1 }}>
-                {content}
-              </Pressable>
-            ) : (
-              content
-            )}
+        const row = { flexDirection: 'row' as const, gap: space[3], paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: p.line };
+        const label = `${s.title}. ${s.state === 'done' ? 'Done' : s.state === 'current' ? 'Now' : 'Later'}. ${s.detail ?? ''}`;
+        return press ? (
+          <Pressable key={s.id} onPress={press} accessibilityRole="link" accessibilityLabel={label} style={row}>
+            {marker}
+            {text}
+          </Pressable>
+        ) : (
+          <View key={s.id} style={row} accessible accessibilityLabel={label}>
+            {marker}
+            {text}
           </View>
         );
       })}
@@ -589,17 +568,30 @@ export function DotStepper({ labels, done }: { labels: string[]; done: number })
   const n = labels.length;
   const text = `Step ${Math.min(done + 1, n)} of ${n}: ${labels[Math.min(done, n - 1)] ?? ''}`;
   return (
-    <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: n, now: done, text }} aria-valuemin={0} aria-valuemax={n} aria-valuenow={done} aria-valuetext={text}>
-      <View style={{ position: 'absolute', left: `${50 / n}%`, right: `${50 / n}%`, top: 12, height: 2, backgroundColor: p.lineStrong }} />
-      <View style={{ position: 'absolute', left: `${50 / n}%`, width: `${(done / n) * 100}%`, top: 12, height: 2, backgroundColor: brand.limeDeep }} />
-      <View style={{ flexDirection: 'row' }}>
-        {labels.map((l, i) => (
-          <View key={l} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
-            <StepMarker state={i < done ? 'done' : i === done ? 'current' : 'upcoming'} round />
-            <T v="footnote" color={i <= done ? p.text : p.textMuted} style={{ fontSize: 11.5, textAlign: 'center' }}>{l}</T>
+    <View
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: n, now: done, text }}
+      aria-valuemin={0}
+      aria-valuemax={n}
+      aria-valuenow={done}
+      aria-valuetext={text}
+      style={{ flexDirection: 'row', gap: 6 }}
+    >
+      {labels.map((l, i) => {
+        const state = i < done ? 'done' : i === done ? 'now' : 'later';
+        return (
+          <View key={l} style={{ flex: 1, gap: 5 }}>
+            <View style={{ height: 6, borderRadius: 3, backgroundColor: state === 'done' ? brand.limeDeep : state === 'now' ? brand.cobalt : p.lineStrong }} />
+            <T
+              v="footnote"
+              color={state === 'done' ? brand.limeDeep : state === 'now' ? p.text : p.textMuted}
+              style={{ fontSize: 12, fontFamily: state === 'later' ? undefined : font.bold }}
+            >
+              {state === 'done' ? `\u2713 ${l}` : l}
+            </T>
           </View>
-        ))}
-      </View>
+        );
+      })}
     </View>
   );
 }

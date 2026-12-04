@@ -56,7 +56,7 @@ export default function DisputeScreen() {
       <LoadState loading={dsp.loading} problem={dsp.problem} onRetry={dsp.reload} hasData={!!d} />
       {d ? (
         <>
-          <Chip label={words(d.status)} tone="paper" />
+          <Chip label={words(d.status)} tone="surface" />
           <T v="callout">{d.reason}</T>
           <KV
             rows={[

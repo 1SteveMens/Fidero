@@ -1,5 +1,6 @@
+import { View } from 'react-native';
 import { useEffect, useState } from 'react';
-import { brand, space } from '@tenmina/tokens';
+import { space } from '@tenmina/tokens';
 import { Button, Label, Panel, Screen, SwitchRow, T } from '@tenmina/ui';
 import { LoadState, ProblemBox, pushChoice, registerPush, setPushChoice, toProblem, useAction, useApi, useGet, words, type Problem } from '@tenmina/mobile';
 
@@ -54,7 +55,7 @@ export default function Notifications() {
         <ProblemBox problem={pushProblem} />
       </Panel>
       {items.length ? (
-        <Panel style={{ paddingVertical: space[1], gap: 0 }}>
+        <View>
           {items.map((p, i) => (
             <SwitchRow
               key={p.channel}
@@ -65,7 +66,7 @@ export default function Notifications() {
               last={i === items.length - 1}
             />
           ))}
-        </Panel>
+        </View>
       ) : null}
       <T v="footnote" muted>Lock-screen messages never show amounts or report findings.</T>
       <ProblemBox problem={act.problem} />

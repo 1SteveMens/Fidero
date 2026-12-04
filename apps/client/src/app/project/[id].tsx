@@ -1,9 +1,9 @@
 import { ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { brand, space } from '@tenmina/tokens';
-import { Button, Chip, Label, Panel, Screen, SegBar, T, Tick, usePalette } from '@tenmina/ui';
+import { space } from '@tenmina/tokens';
+import { Button, Chip, Label, Panel, Screen, T, usePalette } from '@tenmina/ui';
 import { Empty, LoadState, Section, day, itemsOf, money, useLoad, words, type ApiMoney } from '@tenmina/mobile';
-import { ActionRow, Figures } from '../../components/rows';
+import { ActionRow, Figures, StageBar, StageMark } from '../../components/rows';
 import { EvidenceThumb } from '../../components/EvidenceThumb';
 import type { Instruction } from '../../lib';
 
@@ -76,20 +76,17 @@ export default function ProjectScreen() {
 
           <Figures
             items={[
-              ['Budget', d.budget],
-              ['Paid', d.paid],
               ['Held at the bank', d.held_at_bank ?? d.remaining],
+              ['Paid out', d.paid],
+              ['Budget', d.budget],
               ...(d.defect_value_held && Number(d.defect_value_held.amount) > 0 ? ([['Held for defects', d.defect_value_held]] as [string, ApiMoney][]) : []),
             ]}
-          />
-          {d.milestones.length ? (
-            <View style={{ gap: space[2] }}>
-              <SegBar done={paidCount} total={d.milestones.length} current={d.milestones.some((m) => m.needs_client)} />
-              <Label>{`${paidCount} of ${d.milestones.length} milestones paid${d.contractor ? ` · ${d.contractor}` : ''}${d.inspector ? ` · inspector ${d.inspector}` : ''}`}</Label>
-            </View>
-          ) : null}
+          >
+            {d.milestones.length ? <StageBar stages={d.milestones.map((m, i) => ({ name: m.name, state: m.status === 'paid' ? 'done' : i === paidCount ? 'now' : 'later' }))} /> : null}
+          </Figures>
+          {d.milestones.length ? <T v="footnote" muted>{`${paidCount} of ${d.milestones.length} stages paid${d.contractor ? ` · ${d.contractor}` : ''}${d.inspector ? ` · inspector ${d.inspector}` : ''}`}</T> : null}
 
-          <Section title="Milestones">
+          <Section title="Stages">
             {/* A project being set up has no milestones yet: say so, rather than show an empty panel. */}
             {!d.milestones.length ? (
               <Empty
@@ -98,18 +95,18 @@ export default function ProjectScreen() {
                 detail={`Tenmina is setting up this project${d.contractor ? ` with ${d.contractor}` : ''}. The milestones and what each one pays show here once they are agreed.`}
               />
             ) : null}
-            {d.milestones.length ? <Panel style={{ gap: 0, paddingVertical: space[1] }}>
+            {d.milestones.length ? <View>
               {d.milestones.map((m, i) => (
                 <View key={m.id} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], borderTopWidth: i ? 1 : 0, borderTopColor: pal.line }}>
-                  {m.status === 'paid' ? <Tick /> : <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: m.needs_client ? brand.orange : pal.lineStrong }} />}
+                  <StageMark n={i + 1} done={m.status === 'paid'} />
                   <View style={{ flex: 1 }}>
                     <T v="headline" style={{ fontSize: 15 }}>{m.name}</T>
-                    <Label>{`${money(m.amount)} · ${words(m.status)}`}</Label>
+                    <T v="footnote" muted>{m.status === 'paid' && Number(m.paid?.amount) > 0 ? `Paid ${money(m.paid)}` : words(m.status)}</T>
                   </View>
-                  {m.needs_client ? <Chip label="Needs you" tone="orange" /> : null}
+                  {m.needs_client ? <Chip label="Needs you" tone="gold" /> : <T v="headline" muted style={{ fontSize: 14 }}>{money(m.amount)}</T>}
                 </View>
               ))}
-            </Panel> : null}
+            </View> : null}
           </Section>
 
           {d.inspections.length ? (
@@ -118,7 +115,7 @@ export default function ProjectScreen() {
                 <Panel key={x.id} style={{ gap: space[1] }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
                     <T v="headline" style={{ flex: 1, fontSize: 15 }}>{x.milestone}</T>
-                    <Chip label={x.outcome ? OUTCOME[x.outcome] ?? words(x.outcome) : words(x.status)} tone="paper" />
+                    <Chip label={x.outcome ? OUTCOME[x.outcome] ?? words(x.outcome) : words(x.status)} tone={x.outcome === 'pass' ? 'ok' : x.outcome === 'fail' ? 'red' : 'surface'} />
                   </View>
                   <Label>{`${x.inspector}${x.scheduled_for ? ` · ${day(x.scheduled_for)}` : ''}`}</Label>
                   {x.defects.map((df) => (
@@ -146,7 +143,7 @@ export default function ProjectScreen() {
 
           {d.payments.length ? (
             <Section title="Payments">
-              <Panel style={{ gap: 0, paddingVertical: space[1] }}>
+              <View>
                 {d.payments.map((p, i) => (
                   <View key={p.id} style={{ paddingVertical: space[3], borderTopWidth: i ? 1 : 0, borderTopColor: pal.line, gap: 2 }}>
                     <View style={{ flexDirection: 'row', gap: space[2] }}>
@@ -156,7 +153,7 @@ export default function ProjectScreen() {
                     <Label>{`${p.payee} · ${p.paid_at ? `paid ${day(p.paid_at)}` : words(p.status)}`}</Label>
                   </View>
                 ))}
-              </Panel>
+              </View>
             </Section>
           ) : null}
           {data.data.project.escrow_id ? <Button title="Open the escrow at the bank" variant="quiet" icon="lock-closed-outline" onPress={() => router.push(`/escrow/${data.data?.project.escrow_id}`)} /> : null}

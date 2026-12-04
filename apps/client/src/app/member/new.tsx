@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { space } from '@tenmina/tokens';
-import { Button, Choice, Label, Panel, Screen, T, Tick, usePalette } from '@tenmina/ui';
+import { Button, Choice, Label, Screen, T, Tick, usePalette } from '@tenmina/ui';
 import { Field, ProblemBox, useAction, useCountry } from '@tenmina/mobile';
 
 const RELATIONSHIPS = ['mother', 'father', 'sibling', 'child', 'nephew', 'niece', 'grandparent', 'spouse', 'other'];
@@ -29,7 +29,7 @@ export default function NewMember() {
   return (
     <Screen ground="paper" back title="Add a family member" footer={<Button title="Add" disabled={name.trim().length < 2 || phone.trim().length < 7} loading={act.busy} onPress={() => void save()} />}>
       <Field label="Full name" value={name} onChange={setName} />
-      <Panel style={{ gap: 0 }}>
+      <View>
         <Label>Relationship to you</Label>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space[4] }}>
           {RELATIONSHIPS.map((r) => (
@@ -38,7 +38,7 @@ export default function NewMember() {
             </View>
           ))}
         </View>
-      </Panel>
+      </View>
       <Field label="Their mobile number" value={phone} onChange={setPhone} keyboardType="phone-pad" placeholder={country.phone_prefix ? `${country.phone_prefix} …` : undefined} hint="For visit codes and confirmations on their own phone." />
       <Field label="Where they live" value={address} onChange={setAddress} placeholder="Area and town" />
       <Pressable onPress={() => setConfirms((c) => !c)} accessibilityRole="checkbox" accessibilityState={{ checked: confirms }} style={{ flexDirection: 'row', gap: space[3], alignItems: 'center', minHeight: 44 }}>

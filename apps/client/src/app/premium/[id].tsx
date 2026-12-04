@@ -40,7 +40,7 @@ export default function PremiumScreen() {
         <>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
             <T v="title" style={{ flex: 1 }}>{money(d.amount)}</T>
-            <Chip label={words(d.status)} tone={d.paid_at ? 'lime' : 'paper'} />
+            <Chip label={words(d.status)} tone={d.paid_at ? 'ok' : 'surface'} />
           </View>
           {d.route === 'client_direct_to_insurer' && d.pay_to && !d.client_reported_at && !d.paid_at ? (
             <>

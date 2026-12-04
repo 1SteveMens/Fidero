@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { brand, space } from '@tenmina/tokens';
-import { Button, Chip, Label, Panel, Screen, StepTrail, T } from '@tenmina/ui';
+import { space } from '@tenmina/tokens';
+import { Button, Chip, Panel, Screen, StepTrail, T } from '@tenmina/ui';
 import type { CaseStep } from '@tenmina/shared';
-import { Field, LoadState, ProblemBox, day, money, useAction, useGet, words, type ApiMoney } from '@tenmina/mobile';
+import { Field, KV, LoadState, ProblemBox, Section, day, money, useAction, useGet, words, type ApiMoney } from '@tenmina/mobile';
 
 interface FeePayment {
   id: string;
@@ -60,36 +60,34 @@ export default function FeePaymentScreen() {
       <LoadState loading={p.loading} problem={p.problem} onRetry={p.reload} hasData={!!d} />
       {d ? (
         <>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
-            <T v="title" style={{ flex: 1 }}>{money(d.amount)}</T>
-            <Chip label={words(d.status)} tone={d.receipt_received_at ? 'lime' : 'paper'} />
+          <View style={{ gap: space[1] }}>
+            <Chip label={d.receipt_received_at ? 'Paid' : words(d.status)} tone={d.receipt_received_at ? 'ok' : 'cobalt'} />
+            <T v="amount" style={{ fontSize: 40, lineHeight: 46 }}>{money(d.amount)}</T>
+            <T v="footnote" muted>{direct ? 'You pay the institution directly, from your own bank.' : 'Paid by the partner bank from your held money.'}</T>
           </View>
-          <T v="callout" muted>{direct ? 'You pay the institution directly.' : 'Paid by the partner bank from your held money.'}</T>
           <StepTrail steps={steps} />
 
           {direct && d.pay_to && !d.client_reported_at ? (
             <>
+              <Section title="Pay this account, from your own bank">
+                <KV
+                  rows={[
+                    ['Bank', d.pay_to.bank_name],
+                    ['Account name', d.pay_to.account_name],
+                    ['Account number', d.pay_to.account_number],
+                    ['Amount', money(d.pay_to.amount)],
+                    ['Reference', d.pay_to.reference],
+                  ]}
+                />
+              </Section>
               <Panel tone="raised">
-                <Label>Pay this account, from your own bank</Label>
-                {[
-                  ['Bank', d.pay_to.bank_name],
-                  ['Account name', d.pay_to.account_name],
-                  ['Account number', d.pay_to.account_number],
-                  ['Amount', money(d.pay_to.amount)],
-                  ['Reference', d.pay_to.reference],
-                ].map(([k, v]) => (
-                  <View key={k} style={{ flexDirection: 'row', gap: space[3] }}>
-                    <T v="footnote" muted style={{ width: 110 }}>{k}</T>
-                    <T v="mono" color={brand.ink} style={{ flex: 1, fontSize: 14 }}>{v}</T>
-                  </View>
-                ))}
-                <T v="footnote" muted>{d.pay_to.note}</T>
+                <T v="footnote" style={{ lineHeight: 18 }}>{d.pay_to.note}</T>
               </Panel>
-              <Panel tone="orange">
-                <Label color={brand.ink}>Needs you</Label>
-                <T v="headline" color={brand.ink}>Tell us when you have paid</T>
+              <Panel tone="gold">
+                <Chip label="Needs you" tone="gold" />
+                <T v="headline">Tell us when you have paid</T>
                 <Field label="Your transfer reference (optional)" value={ref} onChange={setRef} />
-                <Button title="I have paid" variant="dark" loading={act.busy} onPress={() => void reportPaid()} />
+                <Button title="I have paid" loading={act.busy} onPress={() => void reportPaid()} />
               </Panel>
             </>
           ) : null}

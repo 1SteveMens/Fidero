@@ -40,7 +40,7 @@ export function CaptureButton({ subjectType, subjectId, reqKey, label, kind = 'p
 }
 
 /** Shown after a job is submitted: saved on the phone, sent when there is signal. */
-export function Submitted({ title, detail, ground = 'ink' }: { title: string; detail: string; ground?: 'ink' | 'paper' }) {
+export function Submitted({ title, detail, ground = 'paper' }: { title: string; detail: string; ground?: 'ink' | 'paper' }) {
   return (
     <Screen ground={ground} footer={<Button title="Back to my jobs" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}>
       <View style={{ alignItems: 'center', paddingTop: space[8], gap: space[4] }}>

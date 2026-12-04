@@ -72,7 +72,7 @@ export default function CarePlanScreen() {
       {d ? (
         <>
           <View style={{ flexDirection: 'row', gap: space[2], flexWrap: 'wrap' }}>
-            <Chip label={words(d.status)} tone={d.status === 'active' ? 'lime' : 'paper'} />
+            <Chip label={words(d.status)} tone={d.status === 'active' ? 'ok' : 'surface'} />
             <Chip label={`${money(d.visit_fee)} a visit`} tone="surface" />
           </View>
 
@@ -113,20 +113,20 @@ export default function CarePlanScreen() {
           />
 
           <Section title="What the carer does">
-            <Panel style={{ gap: 0, paddingVertical: space[1] }}>
+            <View>
               {d.items.map((i, n) => (
                 <ListRow key={i.id} icon="checkbox-outline" iconTone="surface" title={i.label} detail={[i.photo_required ? 'Photo' : '', i.reading_required ? `${words(i.reading_kind)} reading` : ''].filter(Boolean).join(' · ') || undefined} last={n === d.items.length - 1} />
               ))}
-            </Panel>
+            </View>
           </Section>
 
           <Section title={`Visits · ${mine.length}`}>
             {mine.length ? (
-              <Panel style={{ gap: 0, paddingVertical: space[1] }}>
+              <View>
                 {mine.slice(0, 12).map((v, n) => (
                   <ListRow key={v.id} icon="heart-outline" iconTone={v.status === 'confirmed' ? 'lime' : 'ink'} title={day(v.window_start)} detail={`${words(v.status)} · ${v.items_done} of ${v.items.length} done`} onPress={() => router.push(`/care-visit/${v.id}`)} last={n === Math.min(mine.length, 12) - 1} />
                 ))}
-              </Panel>
+              </View>
             ) : (
               <T v="callout" muted>No visits yet.</T>
             )}

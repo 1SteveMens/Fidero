@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { brand, space } from '@tenmina/tokens';
-import { Label, ListRow, Panel, Screen, T, usePalette, type IconName } from '@tenmina/ui';
+import { Label, ListRow, Screen, T, usePalette, type IconName } from '@tenmina/ui';
 
 export interface HelpAnswer {
   q: string;
@@ -38,7 +38,7 @@ export function helpContacts(): Contact[] {
  * person at Tenmina, and the safety rule that Tenmina never asks for a code.
  * Nothing here sends the person to the website.
  */
-export function HelpScreen({ answers, ground = 'ink', extra }: { answers: HelpAnswer[]; ground?: 'ink' | 'paper'; extra?: ReactNode }) {
+export function HelpScreen({ answers, ground = 'paper', extra }: { answers: HelpAnswer[]; ground?: 'ink' | 'paper'; extra?: ReactNode }) {
   const p = usePalette(ground);
   const [open, setOpen] = useState<number | null>(null);
   const contacts = helpContacts();
@@ -53,7 +53,7 @@ export function HelpScreen({ answers, ground = 'ink', extra }: { answers: HelpAn
       </View>
 
       <Label>Common questions</Label>
-      <Panel style={{ paddingVertical: space[1], gap: 0 }}>
+      <View>
         {answers.map((x, i) => (
           <Pressable
             key={x.q}
@@ -69,17 +69,17 @@ export function HelpScreen({ answers, ground = 'ink', extra }: { answers: HelpAn
             {open === i ? <T v="callout" muted>{x.a}</T> : null}
           </Pressable>
         ))}
-      </Panel>
+      </View>
 
       {extra}
 
       <Label>Talk to a person</Label>
       {contacts.length ? (
-        <Panel style={{ paddingVertical: space[1], gap: 0 }}>
+        <View>
           {contacts.map((c, i) => (
             <ListRow key={c.url} icon={c.icon} title={c.title} detail={c.detail} onPress={() => void Linking.openURL(c.url)} last={i === contacts.length - 1} />
           ))}
-        </Panel>
+        </View>
       ) : (
         <T v="callout" muted>Phone, WhatsApp and email help are not set up in this version of the app yet.</T>
       )}

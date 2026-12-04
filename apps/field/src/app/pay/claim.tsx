@@ -65,7 +65,7 @@ export default function Claim() {
       <Input label={country.currency ? `Amount (${country.currency})` : 'Amount'} value={amount} onChange={(v) => setAmount(v.replace(/[^0-9.]/g, ''))} keyboardType="decimal-pad" />
       <Input label="Date paid (YYYY-MM-DD)" value={date} onChange={setDate} />
       <Panel style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-        {receipts.length ? <Tick /> : <View style={{ width: 22, height: 22, borderRadius: 7, borderWidth: 2, borderColor: pal.lineStrong }} />}
+        {receipts.length ? <Tick /> : <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: pal.surface }} />}
         <View style={{ flex: 1 }}>
           <T v="headline" style={{ fontSize: 15 }}>The receipt</T>
           <T v="footnote" muted>Photograph it with this app. One receipt pays once.</T>

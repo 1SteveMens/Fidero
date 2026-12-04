@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { brand, space } from '@tenmina/tokens';
-import { Button, Choice, CodeField, Label, Panel, Screen, T, Tick } from '@tenmina/ui';
+import { Button, Choice, CodeField, Label, Screen, T, Tick } from '@tenmina/ui';
 import { Field, ProblemBox, toProblem, useApi, useGet, useSession, type Person, type Problem } from '@tenmina/mobile';
 
 interface Country {
@@ -86,12 +86,12 @@ export default function SignUp() {
   const ready = name.trim().length > 1 && /@/.test(email) && phone.trim().length > 6 && password.length >= 10 && agree;
   return (
     <Screen back title="Create your account" footer={<Button title="Create account" icon="arrow-forward" disabled={!ready} loading={busy} onPress={() => void create()} />}>
-      <Panel style={{ gap: 0 }}>
+      <View>
         <Label>Where is the work done?</Label>
         {(countries.data ?? []).map((c) => (
           <Choice key={c.code} selected={country === c.code} onPress={() => setCountry(c.code)} title={c.name} detail={`Prices in ${c.currency}`} />
         ))}
-      </Panel>
+      </View>
       <Field label="Full name, as on your passport" value={name} onChange={setName} />
       <Field label="Email address" value={email} onChange={setEmail} keyboardType="email-address" autoComplete="email" />
       <Field label="Mobile number with country code" value={phone} onChange={setPhone} keyboardType="phone-pad" autoComplete="tel" placeholder={prefix ? `${prefix} or +44 …` : '+44 …'} />

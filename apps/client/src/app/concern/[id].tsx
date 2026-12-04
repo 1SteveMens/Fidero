@@ -25,7 +25,7 @@ export default function ConcernScreen() {
       <LoadState loading={c.loading} problem={c.problem} onRetry={c.reload} hasData={!!d} />
       {d ? (
         <>
-          <Chip label={words(d.status)} tone={d.closed_at ? 'lime' : 'paper'} />
+          <Chip label={words(d.status)} tone={d.closed_at ? 'ok' : 'surface'} />
           <KV rows={[['About', d.family_member.full_name], ['Raised', day(d.raised_at)], ['How serious', words(d.severity)]]} />
           <Panel>
             <Label>What we did</Label>

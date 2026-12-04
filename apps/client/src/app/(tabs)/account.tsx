@@ -77,7 +77,7 @@ export default function Account() {
             icon="card-outline"
             title="Paying Tenmina's fees"
             detail={web ? 'On the Tenmina website, never inside the app' : 'With the payment provider in the app'}
-            trailing={<Chip label={web ? 'Website' : 'In app'} tone="paper" />}
+            trailing={<Chip label={web ? 'Website' : 'In app'} tone="surface" />}
           />
           <ListRow
             icon="wallet-outline"

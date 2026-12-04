@@ -38,8 +38,8 @@ export function InlineApproval({ title, amount, payee, note, onApprove, onDone }
   }
 
   return (
-    // The black strip: its contents take the black palette from the panel, in light and dark mode alike.
-    <Panel tone="raised">
+    // Needs you: a white card with the gold edge (prototype c-event-approve).
+    <Panel tone="gold">
       <Label color={brand.goldText}>Needs you · you approve first</Label>
       <T v="headline">{title}</T>
       <T v="amount" style={{ fontSize: 30, lineHeight: 36 }}>{money(amount)}</T>
