@@ -1,52 +1,41 @@
-import { View } from 'react-native';
 import { router } from 'expo-router';
 import { space } from '@tenmina/tokens';
-import { IconButton, Rise, Screen, T } from '@tenmina/ui';
-import { LoadState, Section } from '@tenmina/mobile';
-import { ItemList, NeedsYouList, StartTile, useHome } from '../../components/rows';
+import { Button, Rise, Screen } from '@tenmina/ui';
+import { LoadState } from '@tenmina/mobile';
+import { Group, Lead, TabTitle, WidePill, useHome } from '../../components/rows';
+import type { HomeItem } from '../../lib';
 
-const CASES = ['case', 'report', 'partner_order'];
-const MONEY = ['escrow', 'held_funds', 'release_approval', 'bank_account'];
-const LISTINGS = ['listing_reservation', 'listing_enquiry'];
+const CHECKS = ['case', 'report', 'partner_order', 'document_request'];
 
-/** Property (03 2.3a): orders and cases, reports, escrows and listings, in one place. */
+/**
+ * Property (03 2.3a; prototype c-property): the land or house check in progress, "Order a land check", then what was
+ * checked, building, what we manage, money held at the bank for a deal, and listings.
+ */
 export default function Property() {
   const home = useHome();
-  const items = (home.data?.items ?? []).filter((i) => ['property', 'escrow', 'listings', ''].includes(i.line) && !i.family_member_id);
-  const needs = items.filter((i) => i.needs_action);
-  const rest = items.filter((i) => !i.needs_action);
+  const all = (home.data?.items ?? []).filter((i) => !i.family_member_id);
+  const of = (lines: string[], kinds?: string[]) => all.filter((i) => lines.includes(i.line) && (!kinds || kinds.includes(i.kind)));
+  const checks = of(['property'], CHECKS);
+  const lead: HomeItem | undefined = checks.find((i) => i.needs_action && i.kind === 'case') ?? checks.find((i) => i.kind === 'case' && !/released/i.test(i.status_text) && i.status_text);
+  const rest = (xs: HomeItem[]) => xs.filter((i) => i !== lead);
 
   return (
-    <Screen ground="paper" tabs title="Property" trailing={<IconButton icon="add" tone="lime" label="Check a plot or a house" onPress={() => router.push('/order')} />}>
+    <Screen ground="paper" tabs>
+      <TabTitle title="Property" sub="Land checks before you buy, and your building projects." />
       <LoadState loading={home.loading} problem={home.problem} onRetry={home.reload} hasData={!!home.data} />
       {home.data ? (
         <>
-          <Rise>
-            <NeedsYouList items={needs} />
+          <Rise style={{ gap: space[3] }}>
+            {lead ? <Lead item={lead} /> : null}
+            <WidePill title="Order a land check" onPress={() => router.push('/order')} />
+            <Button title="Check a house instead" variant="quiet" onPress={() => router.push({ pathname: '/order', params: { line: 'building' } })} />
           </Rise>
-          <Rise delay={80}>
-            <Section title="Cases and reports">
-              <ItemList items={rest.filter((i) => CASES.includes(i.kind) && i.line === 'property')} empty="No property cases yet." />
-            </Section>
-          </Rise>
-          <Rise delay={140}>
-            <Section title="Money held at the bank">
-              <ItemList items={rest.filter((i) => MONEY.includes(i.kind) && i.line !== 'family')} empty="No escrows yet." />
-            </Section>
-          </Rise>
-          {rest.some((i) => LISTINGS.includes(i.kind)) ? (
-            <Rise delay={200}>
-              <Section title="Listings">
-                <ItemList items={rest.filter((i) => LISTINGS.includes(i.kind))} />
-              </Section>
-            </Rise>
-          ) : null}
-          <T v="headline" header style={{ fontSize: 18, marginTop: space[2] }}>Start something new</T>
-          <View style={{ flexDirection: 'row', gap: space[2] }}>
-            <StartTile icon="location-outline" title="Check a plot" detail="Searches, survey, legal" tone="lime" href="/order" />
-            <StartTile icon="home-outline" title="Check a house" detail="Structure, title, rates" tone="cobalt" href={{ pathname: '/order', params: { line: 'building' } }} />
-            <StartTile icon="list-outline" title="Verified listings" detail="Checked plots and homes" tone="surface" href="/listings" />
-          </View>
+          <Group label="Checks and reports" items={rest(checks)} empty="Nothing checked yet. A land check comes back as Green, Amber or Red." />
+          <Group label="Building" items={of(['construction'])} />
+          <Group label="Managed for you" items={of(['pmg'])} />
+          <Group label="Money held at the bank for a deal" items={of(['escrow'], ['escrow', 'release_approval', 'payee_change'])} />
+          <Group label="Listings" items={of(['listings'])} />
+          <Button title="Browse verified listings" variant="soft" icon="list-outline" onPress={() => router.push('/listings')} />
         </>
       ) : null}
     </Screen>

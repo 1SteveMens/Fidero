@@ -8,7 +8,7 @@ This first build runs on **sample data** from `@tenmina/shared` (`createSampleAp
 
 On 3 December 2026 the founder chose **cobalt and lime** for all four front ends (`docs/decisions/2026-12-03-cobalt-and-lime.md`, `docs/specs/03` section 6.1f, prototype in `docs/specs/03-prototype-cobalt/`). It replaces Bloc (section 6.1a), kept as a record.
 
-The shared values and components are rebuilt (step 1 of the rebuild, `packages/tokens` design version 4 and `packages/ui`). This app's screens are restyled to the new colours; laying each screen out as in the prototype is step 2.
+The shared values and components are rebuilt (step 1 of the rebuild, `packages/tokens` design version 4 and `packages/ui`). Step 2 laid this app's main screens out as in the prototype (4 December 2026): the five tabs, Approve a payment (`ApprovalSheet`) and Statement. The tab headers, lead card, lists and service tiles are in `src/components/rows.tsx`; bank-confirmed activity is `src/components/activity.tsx`. Two prototype pieces wait for their API: New commitment (FR-ESC-029) and the monthly statement PDFs. The Money tab keeps a Needs you card above the commitments, so nothing that needs the client is hidden behind a toggle.
 
 - Light and flat: every screen is white, no gradients or drop shadows. The system dark setting does not change the app; only the camera keeps a dark ground.
 - Cobalt for Tenmina and its actions, lime for proof and the main money action, gold for what needs the client (a border or a fill, never text), verdict colours only on a verdict.
@@ -53,8 +53,12 @@ pnpm -r test
 |---|---|
 | `/welcome`, `/sign-in`, `/sign-up` | Welcome; sign in with the authenticator code when MFA is on (SCR-PTL-03); sign up with email and phone codes (SCR-PTL-02, 37) |
 | `/turn-on-notifications` | Turn on notifications? (SCR-APP-01); registers the install with `/v1/me/push-devices` |
-| `/` | Home (SCR-PTL-36): account cards with the seal, quick actions, Needs you, everything else |
-| `/property`, `/family`, `/projects`, `/account` | The other tabs |
+| `/` | Money (SCR-PTL-36): the account card, Pay in, Set aside and Statements, Needs you, then Commitments or Activity |
+| `/property` | Property: the check in progress, Order a land check, checks and reports, building, managed, money held for a deal, listings |
+| `/family` | Family: family members as cards, payments, bills and cover, visits, checked schools and hospitals |
+| `/projects` | Errands: the errand in progress, Start an errand, coming up, project funds, disputes, everything we can do at home |
+| `/account` | You: security, account and money settings, help |
+| `/statement` | Statement (SCR-PTL-59): bank-confirmed activity by month (`/v1/account/activity`) |
 | `/order` | Order a report in four steps with the site plan (SCR-PTL-06 to 09) |
 | `/pay-fee/[id]` | Pay Tenmina's fee (SCR-APP-06): in `web` mode it opens the website checkout in the browser, never an in-app purchase |
 | `/case/[id]`, `/report/[id]` | Case tracker and report viewer (SCR-PTL-12, 14) |

@@ -1,12 +1,12 @@
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { brand, space } from '@tenmina/tokens';
-import { Button, Chip, Label, ListRow, Panel, Rise, Screen, T } from '@tenmina/ui';
+import { brand, font, space } from '@tenmina/tokens';
+import { Button, Chip, Label, ListRow, Rise, Screen, T } from '@tenmina/ui';
 import { APP_VERSION, initials, itemsOf, localApprovalKey, useCountry, useGet, useSession } from '@tenmina/mobile';
 
 /**
- * Account (SCR-PTL-20, 21, 34 and SCR-APP-04): who you are, security, how fees
+ * You (prototype c-you; SCR-PTL-20, 21, 34 and SCR-APP-04): who you are, security, how fees
  * are paid, your data. Everything opens inside the app: the mobile number for
  * codes by text message (FR-ACC-015), bank accounts, representatives and help.
  */
@@ -25,19 +25,19 @@ export default function Account() {
 
   return (
     <Screen tabs>
-      <Rise style={{ flexDirection: 'row', alignItems: 'center', gap: space[4] }}>
-        <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: brand.lime, alignItems: 'center', justifyContent: 'center' }}>
-          <T v="title" color={brand.ink}>{initials(me?.full_name)}</T>
+      <Rise style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: brand.lime, alignItems: 'center', justifyContent: 'center' }}>
+          <T v="headline" color={brand.ink} style={{ fontSize: 18, fontFamily: font.heavy }}>{initials(me?.full_name)}</T>
         </View>
-        <View style={{ flex: 1 }}>
-          <T v="title" header>{me?.full_name ?? ''}</T>
-          <Label>{`${me?.email ?? ''} · identity ${me?.id_check_status === 'passed' ? 'checked' : 'not checked yet'}`}</Label>
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <T v="largeTitle" header numberOfLines={1} style={{ fontSize: 22, lineHeight: 28 }}>{me?.full_name ?? ''}</T>
+          <T v="footnote" muted numberOfLines={1}>{[me?.phone_masked, me?.id_check_status === 'passed' ? 'identity checked' : 'identity not checked yet'].filter(Boolean).join(' · ')}</T>
         </View>
       </Rise>
 
       <Rise delay={80}>
-        <Label style={{ marginBottom: space[2] }}>Security</Label>
-        <Panel style={{ paddingVertical: space[1], gap: 0 }}>
+        <Label style={{ marginBottom: space[1] }}>Security</Label>
+        <View>
           <ListRow
             icon="chatbubble-ellipses-outline"
             title="Mobile number"
@@ -49,29 +49,29 @@ export default function Account() {
                   : `${me?.phone_masked ?? ''} · codes for sign-in and the website`
             }
             onPress={() => router.push('/account/phone')}
-            trailing={me?.sms_pause ? <Chip label="Paused" tone="orange" /> : me?.phone_verified ? <Chip label="Confirmed" tone="lime" /> : <Chip label="Confirm" tone="orange" />}
+            trailing={me?.sms_pause ? <Chip label="Paused" tone="gold" /> : me?.phone_verified ? <Chip label="Confirmed" tone="ok" /> : <Chip label="Confirm" tone="gold" />}
           />
           <ListRow
             icon="scan-outline"
             title="Face ID or fingerprint for approvals"
             detail={faceId ? 'On for this phone · manage phones' : 'Approve without typing a code'}
             onPress={() => router.push('/account/approval-keys')}
-            trailing={faceId ? <Chip label="On" tone="lime" /> : <Chip label="Off" tone="paper" />}
+            trailing={faceId ? <Chip label="On" tone="ok" /> : <Chip label="Off" tone="surface" />}
           />
           <ListRow
             icon="key-outline"
             title="Authenticator app"
             detail={me?.mfa_enabled ? 'Replaces the text message code' : 'Optional, instead of codes by text'}
             onPress={() => router.push('/account/security')}
-            trailing={me?.mfa_enabled ? <Chip label="On" tone="lime" /> : <Chip label="Off" tone="paper" />}
+            trailing={me?.mfa_enabled ? <Chip label="On" tone="ok" /> : <Chip label="Off" tone="surface" />}
             last
           />
-        </Panel>
+        </View>
       </Rise>
 
       <Rise delay={140}>
-        <Label style={{ marginBottom: space[2] }}>Money and settings</Label>
-        <Panel style={{ paddingVertical: space[1], gap: 0 }}>
+        <Label style={{ marginBottom: space[1] }}>Money and settings</Label>
+        <View>
           <ListRow icon="business-outline" title="Where your money is held" detail="At the partner bank, in your own accounts. Tenmina never holds it." />
           <ListRow
             icon="card-outline"
@@ -93,18 +93,18 @@ export default function Account() {
             onPress={() => router.push('/account/representatives')}
           />
           <ListRow icon="flag-outline" title="Country" detail={country.currency ? `${country.name} · prices in ${country.currency}` : country.name} last />
-        </Panel>
+        </View>
       </Rise>
 
       <Rise delay={200}>
-        <Label style={{ marginBottom: space[2] }}>Privacy</Label>
-        <Panel style={{ paddingVertical: space[1], gap: 0 }}>
+        <Label style={{ marginBottom: space[1] }}>Privacy</Label>
+        <View>
           <ListRow icon="shield-checkmark-outline" title="My data" detail="Ask for a copy of what we hold" onPress={() => router.push('/account/data')} />
-          <ListRow icon="trash-outline" iconTone="orange" title="Delete my account" detail="What is deleted and what we must keep" onPress={() => router.push('/account/delete')} last />
-        </Panel>
+          <ListRow icon="trash-outline" title="Delete my account" detail="What is deleted and what we must keep" onPress={() => router.push('/account/delete')} last />
+        </View>
       </Rise>
 
-      <Button title="Get help" variant="dark" icon="help-circle-outline" onPress={() => router.push('/help')} />
+      <Button title="Talk to us" variant="soft" icon="help-circle-outline" onPress={() => router.push('/help')} />
       <Button
         title="Sign out"
         variant="quiet"

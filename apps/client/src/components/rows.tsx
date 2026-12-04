@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { router, type Href } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { brand, radius, space, paper } from '@tenmina/tokens';
-import { ArrowBox, Button, IconTile, ListRow, NeedsYou, Panel, T, haptic, usePalette, type IconName } from '@tenmina/ui';
+import { ArrowBox, Button, Chip, IconTile, Label, ListRow, NeedsYou, Panel, Pill, T, haptic, usePalette, type IconName } from '@tenmina/ui';
 import { money, useGet, type ApiMoney } from '@tenmina/mobile';
 import { iconFor, routeFor, type Home, type HomeItem } from '../lib';
 
@@ -136,5 +136,86 @@ export function Figures({ items }: { items: [string, ApiMoney | null | undefined
         </Panel>
       ))}
     </View>
+  );
+}
+
+/* ---------- Tab pieces from the prototype (03 6.1f) ---------- */
+
+/** A tab's heading and the one line under it (".h1" and ".small.mut" in the prototype). */
+export function TabTitle({ title, sub, trailing }: { title: string; sub: string; trailing?: ReactNode }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space[3] }}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <T v="largeTitle" header style={{ fontSize: 26, lineHeight: 32 }}>{title}</T>
+        <T v="footnote" muted style={{ fontSize: 13 }}>{sub}</T>
+      </View>
+      {trailing}
+    </View>
+  );
+}
+
+/** The one thing in progress on a tab, as a grey panel: a chip, its name, where it is, and a chevron. */
+export function Lead({ item }: { item: HomeItem }) {
+  return (
+    <Panel tone="ground" onPress={() => router.push(routeFor(item.link, item.title, item.status_text))} accessibilityLabel={`${item.needs_action ? 'Needs you' : 'In progress'}. ${item.title}. ${item.status_text}`} style={{ gap: space[2] }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Chip tone={item.needs_action ? 'gold' : 'cobalt'} label={item.needs_action ? 'Needs you' : 'In progress'} />
+        <Ionicons name="chevron-forward" size={16} color={paper.textMuted} />
+      </View>
+      <T v="title" style={{ fontSize: 19, lineHeight: 24 }}>{item.title}</T>
+      {item.status_text ? <T v="footnote" muted>{item.amount ? `${money(item.amount)} · ${item.status_text}` : item.status_text}</T> : null}
+    </Panel>
+  );
+}
+
+/** A full-width lime action under the lead (".pill.lime", 50 high). */
+export function WidePill({ title, onPress }: { title: string; onPress: () => void }) {
+  return (
+    <View style={{ flexDirection: 'row', height: 50 }}>
+      <Pill title={title} icon="add" tone="lime" onPress={onPress} />
+    </View>
+  );
+}
+
+/**
+ * A labelled list on white (".label" then ".list"): grey icon boxes, the title, amount and state, a gold "Needs you"
+ * chip on what needs the client, else a chevron. Shows `limit` rows, then "Show all".
+ */
+export function Group({ label, items, limit = 4, empty }: { label: string; items: HomeItem[]; limit?: number; empty?: string }) {
+  const [all, setAll] = useState(false);
+  if (!items.length && !empty) return null;
+  const sorted = [...items.filter((i) => i.needs_action), ...items.filter((i) => !i.needs_action)];
+  const shown = all ? sorted : sorted.slice(0, limit);
+  return (
+    <View>
+      <Label style={{ marginBottom: space[1] }}>{label}</Label>
+      {!items.length ? <T v="callout" muted style={{ paddingVertical: space[2] }}>{empty}</T> : null}
+      {shown.map((r, i) => (
+        <ListRow
+          key={`${r.kind}-${r.id}`}
+          icon={iconFor(r.kind)}
+          iconTone="surface"
+          title={r.title}
+          detail={r.amount ? `${money(r.amount)} · ${r.status_text}` : r.status_text}
+          trailing={r.needs_action ? <Chip tone="gold" label="Needs you" /> : undefined}
+          onPress={() => router.push(routeFor(r.link, r.title, r.status_text))}
+          last={i === shown.length - 1 && sorted.length <= limit}
+        />
+      ))}
+      {sorted.length > limit ? <Button title={all ? 'Show fewer' : `Show all ${sorted.length}`} variant="quiet" onPress={() => setAll((a) => !a)} /> : null}
+    </View>
+  );
+}
+
+/** A tile in "Everything we can do at home": a white icon box on grey, a name and one line. */
+export function ServiceTile({ icon, title, detail, href }: { icon: IconName; title: string; detail: string; href: Href }) {
+  return (
+    <Panel onPress={() => router.push(href)} accessibilityLabel={`${title}. ${detail}`} style={{ flex: 1, minHeight: 112, padding: space[3], gap: space[2] }}>
+      <IconTile name={icon} tone="paper" />
+      <View>
+        <T v="headline" style={{ fontSize: 14, lineHeight: 18 }}>{title}</T>
+        <T v="footnote" muted style={{ fontSize: 11.5, lineHeight: 15 }}>{detail}</T>
+      </View>
+    </Panel>
   );
 }
