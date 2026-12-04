@@ -24,7 +24,7 @@ from core.errors import DomainError, Forbidden, Invalid, NotFound, StateConflict
 from core.events import publish
 from core.ids import uuid7
 
-from . import access
+from . import access, pdf_scan
 from .models import (
     AccessLog, Evidence, EvidenceLink, FingerprintCheck, IntegrityIncident, IntegrityRun, IssuedDocument, Preview,
     RetentionDeletion, ScanResult, UploadSlot,
@@ -117,8 +117,7 @@ def content_problem(data: bytes, content_type: str) -> str | None:
     if ct == "application/pdf":
         if not data.lstrip()[:5] == b"%PDF-":
             return "not_what_it_claims"
-        if re.search(rb"/(JavaScript|JS|Launch|EmbeddedFile)\b", data):
-            return "pdf_active_content"
+        return pdf_scan.problem(data)
     return None
 
 
