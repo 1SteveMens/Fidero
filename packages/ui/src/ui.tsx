@@ -222,7 +222,7 @@ export function Segmented<K extends string>({ options, value, onChange, label }:
                 onChange(o.key);
               }
             }}
-            style={{ flex: 1, minHeight: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? brand.paper : 'transparent' }}
+            style={{ flex: 1, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? brand.paper : 'transparent' }}
           >
             <Text style={[type.headline, { fontSize: 14.5, lineHeight: 18, fontFamily: on ? font.heavy : font.semibold, color: on ? brand.ink : p.textMuted }]}>{o.label}</Text>
           </Pressable>

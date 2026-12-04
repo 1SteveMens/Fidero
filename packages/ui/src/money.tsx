@@ -59,7 +59,7 @@ export function ProgressRing({ progress, label, size = 44 }: { progress: number;
   const p = Math.max(0, Math.min(1, progress));
   const c = 2 * Math.PI * 18;
   return (
-    <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }} style={{ width: size, height: size }}>
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p * 100)} style={{ width: size, height: size }}>
       <Svg width={size} height={size} viewBox="0 0 44 44">
         <Circle cx={22} cy={22} r={18} fill="none" stroke={brand.limeTrack} strokeWidth={5} />
         {p > 0 ? <Circle cx={22} cy={22} r={18} fill="none" stroke={brand.limeDeep} strokeWidth={5} strokeLinecap="round" strokeDasharray={`${c * p} ${c}`} transform="rotate(-90 22 22)" /> : null}
