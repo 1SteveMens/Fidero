@@ -5,7 +5,7 @@ System, database, API, security and infrastructure design for the Tenmina platfo
 | Item | Value |
 |---|---|
 | Document | 02 of 6 in `docs/specs/` |
-| Version | 0.14, working draft |
+| Version | 0.15, working draft |
 | Date | 3 December 2026 |
 | Owner | Product and engineering lead (to be hired; founder acts until then) `[TO VERIFY]` |
 | Status | Draft. For review. Not yet baselined |
@@ -41,6 +41,7 @@ Every figure in this document is a working assumption, not verified data. Unknow
 | 0.12 | 3 December 2026 | Aligned to 01 v0.23 (decision `docs/decisions/2026-12-03-own-set-aside-pots.md`): a client can create a commitment of their own (FR-ESC-029). `esc_escrow` gains kind `own` with `name`, `purpose` and `target_date`; an own commitment needs no asset and its `agreed_amount` is an optional target. New endpoints to create one, add a payee to it and move its money back to the free balance, and for monthly statement PDFs built from bank-confirmed lines (FR-ESC-014). |
 | 0.13 | 3 December 2026 | Aligned to 01 v0.24 (decision `docs/decisions/2026-12-03-task-chat.md`): task chat, module CHT. New tables `cht_thread`, `cht_message` and `cht_report`; the block lists live in country configuration (`adm_config_version` kind `chat_lists`). New endpoints for threads, messages, reports and mute; messages reach the apps by push and a websocket while the thread is open. RUL-37 is enforced on the server before a message is stored as sent. |
 | 0.14 | 3 December 2026 | Aligned to 01 v0.25 (decision `docs/decisions/2026-12-03-travel-allowance.md`): travel allowances. New tables `pro_fare_band`, `pro_base` and `pro_travel_allowance` in 6.14; expense claim kinds `ride_hailing` and `hired_taxi`, with approval before a hired taxi; `fare_table` configuration kind; endpoints for allowances, bases and the fare table; threat model row extended (FR-PRO-011 to FR-PRO-013, RUL-38). | Product and engineering lead (acting) |
+| 0.15 | 4 December 2026 | Endpoint `GET /v1/account/activity`: the client's running statement as lines (FR-ESC-014), built only from confirmed `esc_bank_event` rows on the account's lines, newest first. A move between the free balance and a commitment is one line (its credit leg); misdirected credits are left out (RUL-34). Used by the Money tab's Activity and the app's Statement screen until the monthly PDFs exist. No schema change. | Product and engineering lead (acting) |
 
 ### Release staging of the architecture
 
@@ -3846,6 +3847,7 @@ Roles: CL client, SE seller, DV developer, CM case manager, RV reviewer, LW lawy
 | POST | `/v1/account/commitments/{id}/payees` | Add a verified payee to an own commitment; locked once added | CL own | FR-ESC-029, RUL-22, RUL-28 |
 | POST | `/v1/account/commitments/{id}/move-back` | Move an own commitment's money back to the free balance (a `commitment_return` move); the client's second factor, no staff approvals; refused while a release from it is waiting; counts when the bank confirms | CL own | FR-ESC-029, RUL-11, RUL-34 |
 | GET | `/v1/account/statements`, `/v1/account/statements/{yyyy-mm}.pdf`, `/v1/account/statements?from=&to=` | Monthly statements and a statement for chosen dates, as PDFs in Tenmina's design, built only from bank-confirmed lines | CL own | FR-ESC-014, FR-ESC-025 |
+| GET | `/v1/account/activity?country=&limit=` | The account's running statement as lines, newest first: money in, money out to a named payee, and moves inside the account (one line each); only bank-confirmed events, never misdirected credits; `limit` up to 200 | CL own | FR-ESC-014, RUL-34 |
 | GET | `/v1/accounts`, `/v1/accounts/{id}` | Clients' accounts with their commitments and the bank's position per account and per commitment | CM, RV, AD | FR-ESC-025, FR-ESC-019 |
 | GET | `/v1/escrows/{id}/funds` | Confirmed funds for any escrow, per currency from 01 v0.15: virtual account reference, held at the bank, awaiting the bank, latest bank figure and its status | CL own, CM, RV | FR-ESC-019, RUL-34 |
 | GET | `/v1/release-instructions?clock=due_today\|send_overdue\|bank_overdue` | Release clock queue: clock start, last approval, send-due and bank-pay-due dates | CM, RV | FR-ESC-018, NFR-PERF-06 |

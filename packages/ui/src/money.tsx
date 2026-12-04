@@ -96,28 +96,31 @@ export interface TenminaAccountCardData {
   href: string;
 }
 
+/** Balance size: 38 as in the prototype, smaller for a long figure so it stays on one line at 375 wide. */
+function balanceSize(text: string) {
+  return text.length > 16 ? 28 : text.length > 13 ? 32 : 38;
+}
+
 /**
  * The client's one Tenmina account (rule 2, decision 2026-11-17). The only thing shaped like a bank card: flat cobalt,
- * radius 24, a fine circle-line pattern, the balance, free to use and set aside. Never a wallet or a payment card:
- * the bank holds the money and releases it only on proof (RUL-01). Every text on it is white (5.2:1): lighter tints
- * of white fall below 4.5:1 on cobalt. Its commitments follow under it as rows with progress rings, not on the card.
+ * radius 24, a fine circle-line pattern, "Held at" the bank in a lime chip, the balance, free to use and set aside.
+ * Never a wallet or a payment card: the bank holds the money and releases it only on proof (RUL-01). Every text on it
+ * is white (5.2:1): lighter tints of white fall below 4.5:1 on cobalt. Its commitments are a separate list
+ * (`CommitmentList`); pass `rows` to show them under the card.
  */
-export function TenminaAccountCard({ account, holder, max = 4 }: { account: TenminaAccountCardData; holder: string; max?: number }) {
-  const p = usePalette();
-  const shown = account.commitments.slice(0, max);
+export function TenminaAccountCard({ account, holder, max = 4, rows = true }: { account: TenminaAccountCardData; holder: string; max?: number; rows?: boolean }) {
   const main = account.balances[0];
-  const open = (href: string) => {
-    haptic('tap');
-    router.push(href as never);
-  };
   const w = brand.paper;
   return (
     <View style={{ gap: space[2] }}>
       <Pressable
-        onPress={() => open(account.href)}
+        onPress={() => {
+          haptic('tap');
+          router.push(account.href as never);
+        }}
         accessibilityRole="button"
         accessibilityLabel={`Your Tenmina account, ${holder}, reference ${account.reference}. ${account.balances.map((b) => `${formatMoney(b.held)} held by ${account.heldAt}, ${formatMoney(b.free)} free to use, ${formatMoney(b.setAside)} set aside`).join('. ')}.`}
-        style={({ pressed }) => ({ borderRadius: radius.xl, backgroundColor: brand.cobalt, overflow: 'hidden', paddingHorizontal: 22, paddingVertical: space[5], minHeight: 200, opacity: pressed ? 0.92 : 1 })}
+        style={({ pressed }) => ({ borderRadius: radius.xl, backgroundColor: brand.cobalt, overflow: 'hidden', paddingHorizontal: 22, paddingVertical: space[5], minHeight: 210, opacity: pressed ? 0.92 : 1 })}
       >
         <CardLines />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[2] }}>
@@ -125,58 +128,64 @@ export function TenminaAccountCard({ account, holder, max = 4 }: { account: Tenm
           <Chip tone="lime" icon="shield-checkmark" label={`Held at ${account.heldAt}`} />
         </View>
         <T v="footnote" color={w} style={{ marginTop: space[4] }}>Balance</T>
-        {account.balances.map((b) => (
-          <T key={b.held.currency} v="amount" color={w} style={{ fontSize: 38, lineHeight: 42, letterSpacing: -1.2 }}>{formatMoney(b.held)}</T>
-        ))}
+        {account.balances.map((b) => {
+          const t = formatMoney(b.held);
+          const z = balanceSize(t);
+          return <T key={b.held.currency} v="amount" color={w} numberOfLines={1} style={{ fontSize: z, lineHeight: z + 4, letterSpacing: -1.2 }}>{t}</T>;
+        })}
         {main ? (
-          <View style={{ flexDirection: 'row', gap: space[3], marginTop: space[4] }}>
+          <View style={{ flexDirection: 'row', gap: space[3], marginTop: 'auto', paddingTop: space[4] }}>
             <View style={{ flex: 1 }}>
-              <T v="footnote" color={w}>Free to use</T>
-              {account.balances.map((b) => <T key={b.free.currency} v="headline" color={w} style={{ fontVariant: ['tabular-nums'] }}>{formatMoney(b.free)}</T>)}
+              <T v="footnote" color={w} style={{ fontSize: 12 }}>Free to use</T>
+              {account.balances.map((b) => <T key={b.free.currency} v="headline" color={w} numberOfLines={1} style={{ fontSize: 16, fontVariant: ['tabular-nums'] }}>{formatMoney(b.free)}</T>)}
             </View>
             <View style={{ flex: 1 }}>
-              <T v="footnote" color={w}>Set aside</T>
-              {account.balances.map((b) => <T key={b.setAside.currency} v="headline" color={w} style={{ fontVariant: ['tabular-nums'] }}>{formatMoney(b.setAside)}</T>)}
+              <T v="footnote" color={w} style={{ fontSize: 12 }}>Set aside</T>
+              {account.balances.map((b) => <T key={b.setAside.currency} v="headline" color={w} numberOfLines={1} style={{ fontSize: 16, fontVariant: ['tabular-nums'] }}>{formatMoney(b.setAside)}</T>)}
             </View>
           </View>
         ) : null}
-        <T v="footnote" color={w} numberOfLines={1} style={{ marginTop: space[3], fontSize: 11.5 }}>{`${holder} · ${account.reference}`}</T>
       </Pressable>
-      {shown.length ? (
-        <View>
-          {shown.map((c, i) => (
-            <Pressable
-              key={c.id}
-              onPress={() => open(c.href)}
-              accessibilityRole="button"
-              accessibilityLabel={`${c.kind}: ${c.label}. ${formatMoney(c.amount)} ${c.amountNote}. ${c.state}${c.needsYou ? ' Needs you.' : ''}`}
-              style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], minHeight: 56, borderTopWidth: i ? 1 : 0, borderTopColor: p.line, opacity: pressed ? 0.75 : 1 })}
-            >
-              {c.progress !== undefined ? (
-                <ProgressRing progress={c.progress} label={`${c.label}: ${Math.round(c.progress * 100)}%`} />
-              ) : (
-                <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: p.surface, alignItems: 'center', justifyContent: 'center' }}>
-                  <Ionicons name="wallet-outline" size={20} color={p.text} />
-                </View>
-              )}
-              {/* minWidth 0 lets a long name shrink and end in "…" instead of running under the amount */}
-              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                <T v="headline" style={{ fontSize: 15 }} numberOfLines={1}>{c.label}</T>
-                <T v="footnote" muted numberOfLines={1}>{`${c.kind} · ${c.state}`}</T>
-                {c.needsYou ? <Chip tone="gold" label="Needs you" /> : null}
-              </View>
-              <View style={{ alignItems: 'flex-end', flexShrink: 0 }}>
-                <T v="headline" style={{ fontSize: 15, fontVariant: ['tabular-nums'] }}>{formatMoney(c.amount)}</T>
-                <T v="footnote" muted>{c.amountNote}</T>
-              </View>
-            </Pressable>
-          ))}
-          {account.commitments.length > shown.length ? (
-            <Pressable onPress={() => open(account.href)} accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center' }}>
-              <T v="footnote" color={brand.cobaltText} style={{ fontFamily: font.bold, textDecorationLine: 'underline' }}>{`See all ${account.commitments.length} commitments`}</T>
-            </Pressable>
-          ) : null}
-        </View>
+      {rows ? <CommitmentList commitments={account.commitments} max={max} moreHref={account.href} /> : null}
+    </View>
+  );
+}
+
+/**
+ * The commitments inside the account (".item" rows with a ring in the prototype): a progress ring, the name, its kind
+ * and state (or a gold "needs you" chip), and the amount. `max` rows, then "See all".
+ */
+export function CommitmentList({ commitments, max = 50, moreHref }: { commitments: AccountCommitmentRow[]; max?: number; moreHref?: string }) {
+  const p = usePalette();
+  const shown = commitments.slice(0, max);
+  const open = (href: string) => {
+    haptic('tap');
+    router.push(href as never);
+  };
+  if (!shown.length) return null;
+  return (
+    <View>
+      {shown.map((c, i) => (
+        <Pressable
+          key={c.id}
+          onPress={() => open(c.href)}
+          accessibilityRole="button"
+          accessibilityLabel={`${c.kind}: ${c.label}. ${formatMoney(c.amount)} ${c.amountNote}. ${c.state}${c.needsYou ? ' Needs you.' : ''}`}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], minHeight: 60, borderTopWidth: i ? 1 : 0, borderTopColor: p.line, opacity: pressed ? 0.75 : 1 })}
+        >
+          <ProgressRing progress={c.progress ?? 0} label={`${c.label}: ${Math.round((c.progress ?? 0) * 100)}% ${c.amountNote}`} />
+          {/* minWidth 0 lets a long name shrink and end in "…" instead of running under the amount */}
+          <View style={{ flex: 1, minWidth: 0, gap: 3, alignItems: 'flex-start' }}>
+            <T v="headline" style={{ fontSize: 15.5 }} numberOfLines={1}>{c.label}</T>
+            {c.needsYou ? <Chip tone="gold" label={`${c.kind} · needs you`} /> : <T v="footnote" muted numberOfLines={1}>{`${c.kind} · ${c.state}`}</T>}
+          </View>
+          <T v="headline" style={{ fontSize: 15, fontVariant: ['tabular-nums'], flexShrink: 0 }}>{formatMoney(c.amount)}</T>
+        </Pressable>
+      ))}
+      {moreHref && commitments.length > shown.length ? (
+        <Pressable onPress={() => open(moreHref)} accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center' }}>
+          <T v="footnote" color={brand.cobaltText} style={{ fontFamily: font.bold, textDecorationLine: 'underline' }}>{`See all ${commitments.length} commitments`}</T>
+        </Pressable>
       ) : null}
     </View>
   );
@@ -201,12 +210,14 @@ export function MoneyBox({
   toDetail: string;
   /** The partner bank that sends it. */
   bank: string;
-  nameMatched?: boolean;
+  /** The bank's account-name check (FR-ESC-015): null while it is pending. */
+  nameMatched?: boolean | null;
 }) {
+  const check = nameMatched === null ? 'name check pending' : nameMatched ? 'name matched' : 'name not matched';
   const p = usePalette();
   const initials = to.split(/\s+/).map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase();
   return (
-    <View accessible accessibilityLabel={`Where the money goes. From ${from}. Sent by ${bank}, not Tenmina. To ${to}, ${toDetail}${nameMatched ? ', name matched' : ', name not matched'}.`} style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: p.lineStrong, padding: 18, gap: 6 }}>
+    <View accessible accessibilityLabel={`Where the money goes. From ${from}. Sent by ${bank}, not Tenmina. To ${to}${toDetail ? `, ${toDetail}` : ''}, ${check}.`} style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: p.lineStrong, padding: 18, gap: 6 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <MiniCard />
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -228,9 +239,9 @@ export function MoneyBox({
           <T v="footnote" muted style={{ fontFamily: font.bold, fontSize: 11.5 }}>To</T>
           <T v="headline" style={{ fontSize: 15 }}>{to}</T>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
-            <T v="footnote" muted>{`${toDetail} ·`}</T>
-            <Ionicons name={nameMatched ? 'checkmark' : 'close'} size={13} color={nameMatched ? brand.limeDeep : brand.red} />
-            <T v="footnote" color={nameMatched ? brand.limeDeep : brand.red} style={{ fontFamily: font.bold }}>{nameMatched ? 'name matched' : 'name not matched'}</T>
+            {toDetail ? <T v="footnote" muted>{`${toDetail} ·`}</T> : null}
+            {nameMatched === null ? null : <Ionicons name={nameMatched ? 'checkmark' : 'close'} size={13} color={nameMatched ? brand.limeDeep : brand.red} />}
+            <T v="footnote" color={nameMatched === null ? p.textMuted : nameMatched ? brand.limeDeep : brand.red} style={{ fontFamily: font.bold }}>{check}</T>
           </View>
         </View>
       </View>

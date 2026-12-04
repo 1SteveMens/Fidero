@@ -222,3 +222,16 @@ export const ESCROW_STATUS: Record<string, string> = {
   cancelled: 'Cancelled',
   disputed: 'In dispute',
 };
+
+/** One line of the account's running statement (GET /v1/account/activity, FR-ESC-014): bank-confirmed only. */
+export interface AccountActivity {
+  id: string; direction: 'in' | 'out' | 'move'; title: string; detail: string; amount: ApiMoney;
+  occurred_at: string; bank_reference: string; commitment: string | null;
+}
+
+/** How far a commitment has got: what is set aside or already paid, out of what was agreed (0 to 1). */
+export function commitmentProgress(c: AccountCommitment): number {
+  const agreed = Number(c.agreed.amount);
+  if (!agreed) return Number(c.set_aside.amount) > 0 ? 1 : 0;
+  return Math.max(0, Math.min(1, (Number(c.set_aside.amount) + Number(c.paid_out.amount)) / agreed));
+}

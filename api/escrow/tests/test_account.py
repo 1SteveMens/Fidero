@@ -397,3 +397,29 @@ def test_open_account_over_the_api(b, api):
     assert r.status_code == 201, r.content
     assert ClientAccount.objects.filter(client=client).count() == 1
     assert Escrow.objects.get(client=client, kind="held_funds").status in ("proposed", "agreed")
+
+
+def test_account_activity_is_only_bank_confirmed(b, acct, api):
+    """TC-ESC-014-05: GET /v1/account/activity lists only bank-confirmed events, newest first. A move into a
+    commitment is one line; a move still waiting for the bank is not shown; the money a payee got names them."""
+    client, free = acct
+    e = _agree_line(b, _purchase(b, client, "100000.00"))
+    waiting = b.fund(e, "30000.00", confirm=False, deposit=False)
+    c = api(client)
+    rows = c.get("/v1/account/activity").json()
+    assert [r["direction"] for r in rows] == ["in"]  # the pay in; the move waits for the bank
+    assert rows[0]["amount"] == {"amount": "200000.00", "currency": "GHS"}
+    b.confirm(waiting)
+    b.fund(Escrow.objects.get(pk=e.pk), "70000.00", deposit=False)
+    e = Escrow.objects.get(pk=e.pk)
+    b.close_all(e)
+    b.fresh(e)
+    e = services.sync_status(Escrow.objects.get(pk=e.pk))
+    b.confirm(b.approve_all(services.request_release(e, requested_by=b.cm)))
+    rows = c.get("/v1/account/activity").json()
+    assert [r["direction"] for r in rows] == ["out", "move", "move", "in"]
+    assert rows[0]["title"] == "Ato Estates Ltd" and rows[0]["commitment"] == str(e.pk)
+    assert rows[1]["title"] == "Set aside for Account test plot"
+    assert all(BankEvent.objects.get(pk=r["id"]).status == "confirmed" for r in rows)
+    assert c.get("/v1/account/activity?limit=1").json()[0]["id"] == rows[0]["id"]
+    assert api(b.new_client()).get("/v1/account/activity").status_code == 404

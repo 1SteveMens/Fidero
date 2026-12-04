@@ -252,6 +252,38 @@ def summary(acc: ClientAccount, *, include_closed=False) -> dict:
             "closed_commitments": commitments(acc).filter(status__in=("cancelled", "released")).count()}
 
 
+def activity(acc: ClientAccount, *, limit=50) -> list[dict]:
+    """The account's running statement (FR-ESC-014): only bank-confirmed events, newest first. A move between the
+    free balance and a commitment is one line (its credit leg); money credited by the bank's mistake is left out
+    (RUL-34). `direction` is in, out or move."""
+    evs = (BankEvent.objects.filter(escrow__account=acc, status="confirmed", misdirected=False)
+           .exclude(kind__in=("commitment_debit", "conversion_debit"))
+           .select_related("escrow", "instruction", "instruction__payee").order_by("-occurred_at", "-id")[:limit])
+    out = []
+    for ev in evs:
+        e, ins = ev.escrow, ev.instruction
+        where = "Free balance" if e.kind == "held_funds" else e.title
+        if ev.kind == "deposit":
+            row = ("in", f"Pay in from {ev.source_bank_name}" if ev.source_bank_name else "Pay in",
+                   f"Reference {ev.virtual_account_ref}" if ev.virtual_account_ref else where)
+        elif ev.kind == "release_confirmed":
+            payee = ins.payee.legal_name if ins and ins.payee_id else "Verified payee"
+            row = ("out", payee, " · ".join(x for x in (ins.subject_label if ins else "", where) if x))
+        elif ev.kind == "refund_confirmed":
+            row = ("out", "Returned to where it came from", where)
+        elif ev.kind == "commitment_credit":
+            row = ("move", "Moved to your free balance" if e.kind == "held_funds" else f"Set aside for {e.title}",
+                   "Inside your Tenmina account")
+        elif ev.kind == "conversion_credit":
+            row = ("move", f"Converted into {ev.currency}", where)
+        else:  # correction_debit
+            row = ("out", "Bank correction", ev.note or where)
+        out.append({"id": str(ev.pk), "direction": row[0], "title": row[1], "detail": row[2],
+                    "amount": _money(ev.amount, ev.currency), "occurred_at": ev.occurred_at.isoformat(),
+                    "bank_reference": ev.bank_reference, "commitment": None if e.kind == "held_funds" else str(e.pk)})
+    return out
+
+
 # ----------------------------------------------------------------- moving money inside the account (FR-ESC-027)
 
 def _approve_transfer(ins: ReleaseInstruction, client, method, at):

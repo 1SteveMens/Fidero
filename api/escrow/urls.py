@@ -25,6 +25,7 @@ urlpatterns = [
     path("payees/<uuid:payee_pk>/changes", views.PayeeChangeRequestView.as_view({"post": "create"}),
          name="payee-changes-create"),
     path("account", views.AccountView.as_view({"get": "retrieve", "post": "create"}), name="account"),
+    path("account/activity", views.account_activity, name="account-activity"),
     path("fx/comparison", views.fx_comparison, name="fx-comparison"),
     path("admin/fx-collections", views.fx_collect, name="fx-collect"),
     *router.urls,

@@ -17,7 +17,7 @@ import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { blockBackground, blocks, brand, ink, minTouch, radius, space, type, verdict as verdictColours, type Ground, type Palette } from '@tenmina/tokens';
+import { blockBackground, blocks, brand, font, ink, minTouch, radius, space, type, verdict as verdictColours, type Ground, type Palette } from '@tenmina/tokens';
 import type { CaseStep, Verdict } from '@tenmina/shared';
 import { GroundContext, PaletteContext, useGround, usePalette, useReducedMotion } from './theme';
 
@@ -164,7 +164,7 @@ export function Screen({
 }
 
 /** A round 44 point button: grey with an ink icon, or lime for the main money action. */
-export function IconButton({ icon, label, onPress, tone = 'surface' }: { icon: IconName; label: string; onPress: () => void; tone?: 'surface' | 'lime' | 'cobalt' }) {
+export function IconButton({ icon, label, onPress, tone = 'surface', dot }: { icon: IconName; label: string; onPress: () => void; tone?: 'surface' | 'lime' | 'cobalt'; dot?: boolean }) {
   const p = usePalette();
   const c = { surface: { bg: p.surface, fg: p.text }, lime: { bg: brand.lime, fg: brand.ink }, cobalt: { bg: brand.cobalt, fg: brand.paper } }[tone];
   return (
@@ -179,7 +179,56 @@ export function IconButton({ icon, label, onPress, tone = 'surface' }: { icon: I
       style={({ pressed }) => ({ width: minTouch, height: minTouch, borderRadius: minTouch / 2, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}
     >
       <Ionicons name={icon} size={20} color={c.fg} />
+      {/* A gold dot: something needs the person. The label says so too. */}
+      {dot ? <View style={{ position: 'absolute', top: 9, right: 10, width: 10, height: 10, borderRadius: 5, backgroundColor: brand.gold, borderWidth: 2, borderColor: c.bg }} /> : null}
     </Pressable>
+  );
+}
+
+/** A round-ended action (".pill" in the prototype): lime for the main money action, grey for the others. */
+export function Pill({ title, icon, tone = 'surface', onPress }: { title: string; icon?: IconName; tone?: 'surface' | 'lime'; onPress: () => void }) {
+  const p = usePalette();
+  return (
+    <Pressable
+      onPress={() => {
+        haptic('tap');
+        onPress();
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      style={({ pressed }) => ({ flex: 1, height: 46, borderRadius: 23, paddingHorizontal: space[3], flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: tone === 'lime' ? brand.lime : p.surface, opacity: pressed ? 0.8 : 1 })}
+    >
+      {icon ? <Ionicons name={icon} size={16} color={brand.ink} /> : null}
+      <Text numberOfLines={1} style={[type.headline, { fontSize: 14, lineHeight: 18, fontFamily: tone === 'lime' ? font.heavy : font.bold, color: brand.ink }]}>{title}</Text>
+    </Pressable>
+  );
+}
+
+/** Two or three choices in a grey track (".seg" in the prototype); the chosen one is white. */
+export function Segmented<K extends string>({ options, value, onChange, label }: { options: { key: K; label: string }[]; value: K; onChange: (k: K) => void; label: string }) {
+  const p = usePalette();
+  return (
+    <View accessibilityRole="tablist" accessibilityLabel={label} style={{ flexDirection: 'row', padding: 4, borderRadius: 16, backgroundColor: p.surface }}>
+      {options.map((o) => {
+        const on = o.key === value;
+        return (
+          <Pressable
+            key={o.key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            onPress={() => {
+              if (!on) {
+                haptic('tap');
+                onChange(o.key);
+              }
+            }}
+            style={{ flex: 1, minHeight: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? brand.paper : 'transparent' }}
+          >
+            <Text style={[type.headline, { fontSize: 14.5, lineHeight: 18, fontFamily: on ? font.heavy : font.semibold, color: on ? brand.ink : p.textMuted }]}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 

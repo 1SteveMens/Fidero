@@ -60,6 +60,7 @@ export default function PayeeChangeSheet() {
     <ApprovalSheet
       title="Approve a new bank account"
       source={escrow ? `For ${escrow.reference} · ${escrow.title}` : 'Payee change'}
+      from={escrow ? `Your account · ${escrow.title}` : 'Your Tenmina account'}
       amount={escrow?.agreed_price ?? { amount: '0', currency: country.currency }}
       description="Future payments from this escrow go to the new account below."
       payee={{ name: ch.account_name, bank: ch.bank_name.replace(/\s*\[TO VERIFY\]/, ''), last4: ch.account_last4, matched: ch.account_name_source === 'bank_name_check' ? true : null }}

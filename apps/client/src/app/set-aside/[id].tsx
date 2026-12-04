@@ -37,7 +37,8 @@ export default function SetAsideSheet() {
   return (
     <ApprovalSheet
       title={keeping ? 'Keep it in your account' : `Set aside for ${c.title}`}
-      source={keeping ? `${c.reference} is being cancelled` : `From your free balance${free ? ` of ${money(free)}` : ''}`}
+      source={keeping ? `${c.reference} is being cancelled` : `Your free balance${free ? ` is ${money(free)}` : ''}`}
+      from={keeping ? `Your account · ${c.title}` : 'Your account · free balance'}
       amount={amount}
       description={keeping ? 'Instead of a refund to the bank account it came from.' : 'Nobody is paid now. The bank keeps it for this deal only.'}
       payee={{ name: keeping ? 'Your free balance' : c.title, place: keeping ? undefined : (c.payees.length ? `Released only to ${c.payees.join(', ')}` : undefined), matched: null }}

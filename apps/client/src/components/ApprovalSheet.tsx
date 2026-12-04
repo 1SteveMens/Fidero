@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Platform, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { brand, holdToApproveMs, radius, space, paper } from '@tenmina/tokens';
-import { Button, HoldButton, Label, Panel, Pulse, Rise, Screen, T, Tick, haptic, usePalette, useReducedMotion, useScreenReader } from '@tenmina/ui';
-import { Field, ProblemBox, SecondFactorInput, initials, methodWords, money, useSecondFactor, type ApiMoney, type ApprovalMethod, type Problem } from '@tenmina/mobile';
+import { brand, font, holdToApproveMs, space, paper } from '@tenmina/tokens';
+import { Button, Chip, HoldButton, MoneyBox, Panel, Pulse, Rise, Screen, T, Tick, haptic, usePalette, useReducedMotion, useScreenReader } from '@tenmina/ui';
+import { Field, ProblemBox, SecondFactorInput, methodWords, money, useSecondFactor, type ApiMoney, type ApprovalMethod, type Problem } from '@tenmina/mobile';
 
 /** Who approves, in order. Two different Tenmina staff, then the bank pays (RUL-05, RUL-11). */
 const CHAIN = ['You', 'Staff 1', 'Staff 2', 'Bank pays'] as const;
@@ -19,9 +19,9 @@ export interface PayeeLine {
 }
 
 /**
- * One approval pattern for every payment (RUL-05, RUL-11, RUL-22): the amount
- * and exactly who is paid on a ticket, every condition ticked, the approval
- * chain, then press and hold. When the hold completes the phone asks for Face
+ * One approval pattern for every payment (RUL-05, RUL-11, RUL-22; prototype c-approve): the amount, Where the
+ * money goes (from the client's account, sent by the bank and not Tenmina, to the payee with the bank's name
+ * check), the proof and who approves, then press and hold. When the hold completes the phone asks for Face
  * ID or a fingerprint and steps up with this phone's approval key
  * (FR-ACC-014); without one, the code shows instead: the authenticator's if the
  * client set one up, else a code sent by SMS (FR-ACC-015). Silence is never
@@ -44,6 +44,8 @@ export function ApprovalSheet({
   children,
   chain = CHAIN,
   after,
+  from,
+  bank = 'the bank',
 }: {
   title: string;
   source: string;
@@ -59,6 +61,10 @@ export function ApprovalSheet({
   chain?: readonly string[];
   /** What happens after the client approves; by default two staff, then the bank. */
   after?: { title: string; detail: string }[];
+  /** Where the money comes from, for "Where the money goes", for example "Your account · Build at Kasoa". */
+  from?: string;
+  /** Who sends it: the partner bank by name, or "you" when the client pays an institution directly. */
+  bank?: string;
 }) {
   const screenReader = useScreenReader();
   const factor = useSecondFactor();
@@ -120,12 +126,12 @@ export function ApprovalSheet({
   const ready = blockers.length === 0;
   const matched = payee.matched !== false;
   const canApprove = ready && matched && factor.ready;
+  const approvals = chain.length === CHAIN.length && chain.every((c, i) => c === CHAIN[i]) ? 'You, then 2 Tenmina staff, then the bank pays' : chain.join(', then ');
 
   return (
     <Screen
-     
-      title={title}
-      eyebrow="You approve first"
+      back
+      trailing={ready ? <Chip tone="gold" label="Needs you" /> : undefined}
       footer={
         declining ? (
           <>
@@ -135,109 +141,71 @@ export function ApprovalSheet({
         ) : (
           <>
             <HoldButton label="Approve" holdMs={holdToApproveMs} screenReader={screenReader} disabled={!canApprove} loading={busy} onConfirm={() => void approve()} />
-            <Label style={{ textAlign: 'center' }}>Nothing moves until you approve</Label>
-            {onDecline && ready ? <Button title="Something is wrong: decline" variant="danger" onPress={() => setDeclining(true)} /> : null}
+            <T v="footnote" muted style={{ textAlign: 'center' }}>
+              {!ready || !matched ? 'Nothing moves until this is fixed' : factor.mode === 'biometric' ? `Then ${factor.label}. Nothing moves until you approve` : factor.ready ? 'Nothing moves until you approve' : 'Enter the code above, then hold to approve'}
+            </T>
+            {onDecline && ready ? <Button title="Something is wrong: decline" variant="quiet" onPress={() => setDeclining(true)} /> : null}
           </>
         )
       }
     >
-      <Rise delay={60}>
-        <Ticket
-          top={
-            <>
-              <Label color={brand.ink}>{source}</Label>
-              <T v="amount" color={brand.ink} style={{ fontSize: 38, lineHeight: 44 }}>{money(amount)}</T>
-              {description ? <T v="callout" color={brand.ink}>{description}</T> : null}
-            </>
-          }
-          bottom={
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-              <View style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: brand.cobaltTint, alignItems: 'center', justifyContent: 'center' }}>
-                <T v="headline" color={brand.cobaltText}>{initials(payee.name)}</T>
-              </View>
-              <View style={{ flex: 1, gap: 2 }}>
-                <T v="headline" color={brand.ink}>{payee.name}</T>
-                <Label color={matched ? brand.ink : brand.red}>
-                  {[payee.place, payee.bank, payee.last4 ? `••${payee.last4}` : undefined, payee.matched === null ? 'name check pending' : matched ? 'name matched' : 'name not matched']
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Label>
-              </View>
-              {payee.matched === null ? null : <Tick ok={matched} size={26} />}
-            </View>
-          }
-        />
-      </Rise>
+      <View style={{ gap: 2 }}>
+        <T v="callout" muted header style={{ fontFamily: font.semibold, fontSize: 15 }}>{title}</T>
+        <T v="amount" numberOfLines={1} style={{ fontSize: money(amount).length > 14 ? 36 : 44, lineHeight: 52, letterSpacing: -1.4 }}>{money(amount)}</T>
+        {description ? <T v="footnote" muted style={{ fontSize: 13 }}>{description}</T> : null}
+        <T v="footnote" muted style={{ fontSize: 13 }}>{source}</T>
+      </View>
 
-      {checks.length ? (
-        <Rise delay={160}>
-          <Panel style={{ paddingVertical: space[2], gap: 0 }}>
-            {checks.map((c, i) => (
-              <View key={`${c.label}-${i}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], borderBottomWidth: i < checks.length - 1 ? 1 : 0, borderBottomColor: paper.line }}>
-                <Tick ok={c.ok} />
-                <T v="callout" style={{ flex: 1 }}>{c.label}</T>
-                {c.detail ? <Label>{c.detail}</Label> : null}
-              </View>
-            ))}
-          </Panel>
-        </Rise>
-      ) : null}
+      <MoneyBox
+        from={from ?? 'Your Tenmina account'}
+        to={payee.name}
+        toDetail={[payee.place, payee.bank, payee.last4 ? `••• ${payee.last4}` : undefined].filter(Boolean).join(' · ')}
+        bank={bank}
+        nameMatched={payee.matched}
+      />
+
+      <View>
+        {checks.length ? (
+          <View style={{ flexDirection: 'row', gap: space[3], paddingVertical: space[3], borderBottomWidth: 1, borderBottomColor: paper.line }}>
+            <T v="callout" muted style={{ width: 84 }}>Proof</T>
+            <View style={{ flex: 1, gap: space[2] }}>
+              {checks.map((c, i) => (
+                <View key={`${c.label}-${i}`} accessible accessibilityLabel={`${c.ok ? 'Done' : 'Not done'}: ${c.label}${c.detail ? `, ${c.detail}` : ''}`} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
+                  <Ionicons name={c.ok ? 'checkmark' : 'close'} size={16} color={c.ok ? brand.limeDeep : brand.red} style={{ marginTop: 2 }} />
+                  <T v="callout" color={c.ok ? brand.limeDeep : brand.red} style={{ flex: 1, fontFamily: font.bold }}>{c.detail ? `${c.label} · ${c.detail}` : c.label}</T>
+                </View>
+              ))}
+            </View>
+          </View>
+        ) : null}
+        <View style={{ flexDirection: 'row', gap: space[3], paddingVertical: space[3] }}>
+          <T v="callout" muted style={{ width: 84 }}>Approvals</T>
+          <T v="callout" style={{ flex: 1, fontFamily: font.bold }}>{approvals}</T>
+        </View>
+      </View>
 
       {children}
 
-      <Rise delay={260}>
-        <View style={{ flexDirection: 'row', gap: 6 }} accessibilityLabel={`You approve first. Then ${chain.slice(1).join(', then ')}.`}>
-          {chain.map((c, i) => (
-            <View key={c} style={{ flex: 1, gap: 6 }}>
-              <View style={{ height: 8, borderRadius: 4, backgroundColor: i === 0 ? brand.cobalt : paper.line }} />
-              <Label color={i === 0 ? brand.cobaltText : undefined}>{i === 0 ? 'You · now' : c}</Label>
-            </View>
-          ))}
-        </View>
-      </Rise>
-
       {!ready ? (
-        <Panel style={{ borderWidth: 2, borderColor: brand.orange, backgroundColor: 'transparent' }}>
-          <Label color={brand.goldText}>Not ready for your approval</Label>
+        <Panel tone="ground" style={{ borderWidth: 1.5, borderColor: brand.gold }}>
+          <Chip tone="gold" label="Not ready for your approval" />
           {blockers.map((b) => (
             <T key={b} v="callout">{b}</T>
           ))}
         </Panel>
       ) : noMfa ? (
-        <Panel style={{ borderWidth: 2, borderColor: brand.orange, backgroundColor: 'transparent' }}>
-          <Label color={brand.goldText}>Confirm your mobile number first</Label>
+        <Panel tone="ground" style={{ borderWidth: 1.5, borderColor: brand.gold }}>
+          <Chip tone="gold" label="Confirm your mobile number first" />
           <T v="callout">Every approval needs a second check: Face ID or a fingerprint on this phone, or a code we text you. Confirm your number to get the codes.</T>
-          <Button title="Confirm your number" variant="dark" onPress={() => router.push('/account/phone')} />
+          <Button title="Confirm your number" variant="primary" onPress={() => router.push('/account/phone')} />
         </Panel>
       ) : declining ? (
         <Field label="Why are you declining?" value={reason} onChange={setReason} multiline hint="Tenmina staff read this before anything else happens." />
       ) : (
-        <Rise delay={340}>
-          <SecondFactorInput factor={factor} />
-        </Rise>
+        <SecondFactorInput factor={factor} />
       )}
       <ProblemBox problem={problem} />
     </Screen>
-  );
-}
-
-/** The amount above a tear line, who gets paid below. Used only where money is about to move. */
-function Ticket({ top, bottom }: { top: ReactNode; bottom: ReactNode }) {
-  const [tear, setTear] = useState<number>();
-  return (
-    <View style={{ backgroundColor: brand.paper, borderRadius: radius.xl, borderWidth: 1, borderColor: paper.line, overflow: 'hidden' }}>
-      <View onLayout={(e) => setTear(e.nativeEvent.layout.height)} style={{ padding: space[5], paddingBottom: space[4], gap: 4 }}>
-        {top}
-      </View>
-      <View style={{ marginHorizontal: space[4], borderTopWidth: 2, borderStyle: 'dashed', borderColor: paper.lineStrong }} />
-      <View style={{ padding: space[5], paddingTop: space[4] }}>{bottom}</View>
-      {tear !== undefined ? (
-        <>
-          <View pointerEvents="none" style={{ position: 'absolute', left: -11, top: tear - 10, width: 22, height: 22, borderRadius: 11, backgroundColor: paper.ground, borderWidth: 1, borderColor: paper.line }} />
-          <View pointerEvents="none" style={{ position: 'absolute', right: -11, top: tear - 10, width: 22, height: 22, borderRadius: 11, backgroundColor: paper.ground, borderWidth: 1, borderColor: paper.line }} />
-        </>
-      ) : null}
-    </View>
   );
 }
 
@@ -262,11 +230,11 @@ function Approved({ amount, payee, message, after, how }: { amount: ApiMoney; pa
   return (
     <Screen footer={<Button title="Done" onPress={() => router.back()} />}>
       <View style={{ alignItems: 'center', paddingTop: space[6], gap: space[4] }}>
-        <Animated.View style={{ transform: [{ scale: pop }], width: 104, height: 104, borderRadius: 52, backgroundColor: brand.lime, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name="checkmark" size={56} color={brand.ink} />
+        <Animated.View style={{ transform: [{ scale: pop }], width: 84, height: 84, borderRadius: 42, backgroundColor: brand.lime, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="checkmark" size={44} color={brand.ink} />
         </Animated.View>
-        <T v="display" header style={{ textAlign: 'center' }}>Your approval is in.</T>
-        <T v="callout" muted style={{ textAlign: 'center' }}>{`${money(amount)}. ${message}`}</T>
+        <T v="largeTitle" header style={{ textAlign: 'center' }}>{`You approved ${money(amount)}`}</T>
+        <T v="callout" muted style={{ textAlign: 'center' }}>{message}</T>
       </View>
       <Rise delay={300}>
         <Panel>

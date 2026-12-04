@@ -45,7 +45,8 @@ export default function ReleaseSheet() {
   return (
     <ApprovalSheet
       title="Approve this payment"
-      source={`From ${ins.escrow_reference} · ${day(ins.created_at)}`}
+      source={`${ins.escrow_reference} · asked ${day(ins.created_at)}`}
+      from={`Your account · ${escrow?.title ?? ins.escrow_reference}`}
       amount={ins.money}
       description={ins.subject_label || ins.reason}
       payee={{ name: ins.payee_name, last4: ins.payee_account_last4, matched: mismatch ? false : true }}

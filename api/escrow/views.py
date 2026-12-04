@@ -551,6 +551,22 @@ class AccountView(viewsets.ViewSet):
         return Response(summary(acc), status=201)
 
 
+@extend_schema(responses=OpenApiTypes.OBJECT, parameters=[OpenApiParameter("country", str),
+                                                          OpenApiParameter("limit", int)])
+@api_view(["GET"])
+def account_activity(request):
+    """GET /v1/account/activity: the client's running statement, built only from bank-confirmed events
+    (FR-ESC-014). Newest first; `limit` up to 200 (default 50)."""
+    from .accounts import activity
+
+    acc, _ = _my_account(request)
+    try:
+        limit = max(1, min(200, int(request.query_params.get("limit", 50))))
+    except ValueError:
+        raise Invalid("limit must be a whole number.", code="validation-error")
+    return Response(activity(acc, limit=limit))
+
+
 class AccountCommitmentViewSet(viewsets.ViewSet):
     """The commitments inside the client's account, and setting money aside for one from the free balance."""
 

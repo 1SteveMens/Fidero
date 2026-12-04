@@ -8,7 +8,7 @@ Test strategy, test cases, acceptance criteria and traceability for the Tenmina 
 |---|---|
 | Document | 05 of 6 in `docs/specs/` |
 | Title | Testing and acceptance |
-| Version | 0.17 |
+| Version | 0.18 |
 | Date | 3 December 2026 |
 | Status | Draft. For review. Not yet baselined |
 | Owner | QA and test lead (role to be filled), for the founder as product owner |
@@ -36,6 +36,7 @@ Test strategy, test cases, acceptance criteria and traceability for the Tenmina 
 | 0.15 | 3 December 2026 | QA and test architect | Aligned to 01 v0.26: TC-CHT-003-02 sends disguised forms; new TC-CHT-003-04 for messages that must still be sent. |
 | 0.16 | 3 December 2026 | QA and test architect | Aligned to 01 v0.27: new TC-CHT-003-05 for Twi and Fante words, mixed-language messages and Akan letters. |
 | 0.17 | 3 December 2026 | QA and test architect | Aligned to 01 v0.28: TC-CHT-003-05 covers Ga and Ewe, and Ewe letters typed without them. |
+| 0.18 | 4 December 2026 | QA and test architect | Aligned to 02 v0.15: TC-ESC-014-05, the client's activity lines are bank-confirmed only. |
 
 Every figure in this document is a working assumption, not verified data. Unknown numbers are marked `[TO VERIFY]`. Test tooling named here is a proposal. The engineering lead confirms it before R1 build starts.
 
@@ -769,6 +770,7 @@ Each test case also verifies the acceptance criteria of the user story with the 
 | TC-ESC-014-02 | FR-ESC-014 | Release exceeds the amount held at the bank | Amount held lower than the invoice | Approve | Blocked; client asked to top up; no instruction | P1 | Y | R1 |
 | TC-ESC-014-03 | FR-ESC-014 | Top-up and statement | Part of the amount held already used | Client deposits more; bank confirms | Amount held increased only after bank confirmation; statement line added; two deposits never double-counted (duplicate confirmation) | P1 | Y | R1 |
 | TC-ESC-014-04 | FR-ESC-014 | Refund of the amount held | Client closes the held funds | Two-person cancellation and refund (FR-ESC-013) | Refund instruction for the exact amount still held at the bank; statement closes at zero | P1 | Y | R1 |
+| TC-ESC-014-05 | FR-ESC-014 | Activity lines for the client | A pay in confirmed; a set-aside sent but not yet confirmed | Client opens Activity; the bank confirms the set-aside; a release is paid | Only confirmed lines are listed, newest first; the unconfirmed set-aside is not shown until the bank confirms it; a move into a commitment is one line; a release names the payee; another client gets 404 | P1 | Y | R2 |
 | TC-ESC-015-01 | FR-ESC-015 | Payee name matches | Verified institution; account name equal after normalising case and spacing | Approve release | Allowed (TC-RUL-22-01) | P1 | Y | R1 |
 | TC-ESC-015-02 | FR-ESC-015 | Payee name mismatch | Account name differs | Approve release through UI and API | Blocked; reviewer alerted (TC-RUL-22-02) | P1 | Y | R1 |
 | TC-ESC-015-03 | FR-ESC-015 | Payee substituted after approval | Release approved; payee account edited before sending | Send | Approvals invalidated; send blocked; alert (TC-SEC-35) | P1 | Y | R1 |
@@ -2348,7 +2350,7 @@ Read each row left to right: business requirement, feature, functional requireme
 | BR-05 | BR-05 | F-23 | FR-ESC-011 | Should | R2 | US-ESC-011 | TC-ESC-011-01, TC-ESC-011-02 | — |
 | BR-05 | BR-05 | F-23 | FR-ESC-012 | Could | R2 | US-ESC-012 | TC-ESC-012-01 | — |
 | BR-05 | RUL-05 | F-08 | FR-ESC-013 | Must | R1 | US-ESC-013 | TC-ESC-013-01, TC-ESC-013-02 | TC-RUL-05-01, TC-RUL-05-02, TC-RUL-05-03, TC-RUL-05-04, TC-RUL-05-05 |
-| BR-17 | BR-17 | F-08, F-29, F-30, F-32 | FR-ESC-014 | Must | R1 | US-ESC-014 | TC-ESC-014-01, TC-ESC-014-02, TC-ESC-014-03, TC-ESC-014-04 | PAT-11 |
+| BR-17 | BR-17 | F-08, F-29, F-30, F-32 | FR-ESC-014 | Must | R1 | US-ESC-014 | TC-ESC-014-01, TC-ESC-014-02, TC-ESC-014-03, TC-ESC-014-04, TC-ESC-014-05 | PAT-11 |
 | BR-17, BR-10 | RUL-22 | F-08, F-29 | FR-ESC-015 | Must | R1 | US-ESC-015 | TC-ESC-015-01, TC-ESC-015-02, TC-ESC-015-03, TC-ESC-015-04, TC-ESC-015-05, TC-ESC-015-06 | TC-RUL-22-01, TC-RUL-22-02, TC-RUL-22-04, TC-RUL-22-06, TC-SEC-35, PAT-12, TC-RUL-22-08 |
 | BR-05 | RUL-28, RUL-22 | F-08 | FR-ESC-016 | Must | R1 | US-ESC-016 | TC-ESC-016-01, TC-ESC-016-02, TC-ESC-016-03, TC-ESC-016-04, TC-ESC-016-05, TC-ESC-016-06, TC-ESC-016-07 | TC-RUL-28-01, TC-RUL-28-02, TC-RUL-28-03, TC-RUL-28-04, TC-RUL-28-05, TC-RUL-28-06, TC-STM-ESC-27, TC-SEC-48, TC-E2E-J02-08 |
 | BR-05 | RUL-29 | F-08 | FR-ESC-017 | Must | R1 | US-ESC-017 | TC-ESC-017-01, TC-ESC-017-02, TC-ESC-017-03, TC-ESC-017-04, TC-ESC-017-05 | TC-RUL-29-01, TC-RUL-29-02, TC-RUL-29-03, TC-RUL-29-05, TC-STM-ESC-13, TC-STM-ESC-28, TC-SEC-48, PAT-29, PAT-30 |
