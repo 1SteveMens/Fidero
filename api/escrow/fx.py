@@ -102,14 +102,14 @@ def _fees(schedule, from_currency, to_currency, rate):
     return out, q(total)
 
 
-def _limits(details, amount):
+def _limits(details, amount, currency):
     lim = details.get("limit_per_transfer")
     if not lim:
         return "", 1, False
     lim = Decimal(str(lim))
     n = math.ceil(Decimal(amount) / lim)
     over = n > int(details.get("max_transfers_per_day", 99))
-    text = f"Up to {lim:,.2f} per transfer" + (f"; this amount needs {n} transfers" if n > 1 else "")
+    text = f"Up to {fmt(lim, currency)} per transfer" + (f"; this amount needs {n} transfers" if n > 1 else "")
     if over:
         text += ". Over this route's daily limit."
     return text, n, over
@@ -154,7 +154,7 @@ def _route_figures(e: Escrow, route, provider, from_currency, amount, ref, clien
     delivered = _down(amount * rate - fees_to)
     if delivered <= 0:
         return None, "The amount does not cover the fees."
-    limits_text, transfers, over = _limits(lim if isinstance(lim, dict) else {}, amount)
+    limits_text, transfers, over = _limits(lim if isinstance(lim, dict) else {}, amount, from_currency)
     return {"route": route, "provider_partner_id": str(provider.pk), "provider": provider.name,
             "from_currency": from_currency, "from_amount": f"{amount:.2f}", "to_currency": to_currency,
             "reference_rate": str(ref.rate), "reference_source": ref.source_partner.name,
@@ -252,14 +252,14 @@ def issue_quote(e: Escrow, by, *, purpose, route, from_currency, from_amount, pr
     run = _best_run(e.country, pair_from, pair_to, q(from_amount))
     best = _best_claim(run, route, provider)
     minutes = int(setting("fx_quote_valid_minutes", e.country, 15))
-    lines = [f"{fig['from_amount']} {pair_from} to {pair_to} by {fig['provider']} ({route.replace('_', ' ')})",
+    lines = [f"{fmt(fig['from_amount'], pair_from)} to {pair_to} by {fig['provider']} ({route.replace('_', ' ')})",
              f"Reference rate {fig['reference_rate']} from {fig['reference_source']} at "
              f"{fig['reference_published_at']}", f"Rate offered {fig['offered_rate']}",
              f"Margin {fig['margin_pct']}% of the reference rate"]
-    lines += [f"Fee: {f['name']} {f['amount']} {f['currency']}" for f in fig["fees"]]
-    lines += [f"Amount delivered: {fig['expected_to_amount']} {pair_to}", NO_MARGIN_LINE]
+    lines += [f"Fee: {f['name']} {fmt(f['amount'], f['currency'])}" for f in fig["fees"]]
+    lines += [f"Amount delivered: {fmt(fig['expected_to_amount'], pair_to)}", NO_MARGIN_LINE]
     if Decimal(fig["partner_payment_to_tenmina"]) > 0:
-        lines.append(f"{fig['provider']} pays Tenmina {fig['partner_payment_to_tenmina']} {pair_from} for this "
+        lines.append(f"{fig['provider']} pays Tenmina {fmt(fig['partner_payment_to_tenmina'], pair_from)} for this "
                      "deposit.")
     if fig["is_estimate"]:
         lines.append(fig["note"])
@@ -521,7 +521,8 @@ def _record_conversion(e, qt: FxQuote, *, route, credit, debit, from_amount, to_
             findings.append(f"Margin {margin}% is above the programme margin {pr.margin_pct}% "
                             f"(+{pr.tolerance_pct}% tolerance).")
         if Decimal(applied_fees) > qt.fees_total_to:
-            findings.append(f"Fees {applied_fees} are above the quoted {qt.fees_total_to}.")
+            findings.append(f"Fees {fmt(applied_fees, qt.to_currency)} are above the quoted "
+                            f"{fmt(qt.fees_total_to, qt.to_currency)}.")
     elif route == "transfer_partner":
         tol = Decimal(str(setting("fx_delivery_tolerance", e.country, "1.00")))
         if short > tol:

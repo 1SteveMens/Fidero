@@ -12,13 +12,16 @@ import re
 from datetime import datetime, timezone as dt_tz
 
 from core.adapters import get_adapter
+from core.money import iso_money_text
 
 _REPL = {"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-",
          "…": "...", " ": " ", "•": "-"}
 
 
 def latin(text) -> str:
-    s = str(text if text is not None else "")
+    """Text the built-in fonts can draw. They have no cedi, naira or euro sign, so money
+    goes back to ISO codes here ('GH₵ 1,850' prints as 'GHS 1,850')."""
+    s = iso_money_text(str(text if text is not None else ""))
     for k, v in _REPL.items():
         s = s.replace(k, v)
     return s.encode("latin-1", "replace").decode("latin-1")

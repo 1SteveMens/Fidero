@@ -23,7 +23,7 @@ from audit.services import record
 from core import state
 from core.errors import Forbidden, Invalid, NotFound, SameApprover, StateConflict
 from core.events import publish
-from core.money import q
+from core.money import money_text, q
 from core.permissions import has_role
 
 from .models import (Allocation, AllocationOverlap, Allottee, Authority, Match, Representative, RevenueShare,
@@ -448,6 +448,6 @@ def mark_share_paid(s: RevenueShare, by, *, reference) -> RevenueShare:
     s.paid_reference = reference.strip()
     s = state.transition(s, "rec_revenue_share", "paid", actor=by, extra_fields=["paid_reference"])
     for r in s.authority.representatives.filter(active=True):
-        _notify(r.person, "rec_share_paid", f"Tenmina paid {s.currency} {s.amount:,.2f} for "
+        _notify(r.person, "rec_share_paid", f"Tenmina paid {money_text(s.amount, s.currency)} for "
                 f"{s.case_count} cases that used your records.", obj=s, link="/records/revenue-shares")
     return s

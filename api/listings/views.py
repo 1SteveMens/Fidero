@@ -16,6 +16,7 @@ from rest_framework.response import Response
 
 from core.errors import Invalid, NotFound
 from core.idempotency import idempotent
+from core.money import money_text
 
 from . import selectors, services
 from .models import Enquiry, Listing, ListingMedia, Reservation, SellerScreening
@@ -299,7 +300,7 @@ class ListingViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
 def _render_page(x) -> str:
     """Small, fast HTML: title, description, canonical link, JSON-LD and the badge. No scripts."""
     e = html.escape
-    price = f"{x.price_currency} {x.price_amount:,.2f}"
+    price = money_text(x.price_amount, x.price_currency)
     desc = (x.description or f"{x.title} in {x.locality}")[:155]
     ld = {"@context": "https://schema.org", "@type": "Offer", "name": x.title, "description": desc,
           "price": f"{x.price_amount:.2f}", "priceCurrency": x.price_currency,

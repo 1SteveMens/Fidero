@@ -19,6 +19,7 @@ from audit.services import record
 from core import state
 from core.errors import DomainError, Forbidden, Invalid, NotFound, StateConflict
 from core.events import publish
+from core.money import money_text
 from core.permissions import has_role
 from countries.models import Country
 from countries.selectors import config
@@ -592,7 +593,8 @@ def _record_reward(order: Order):
         from notifications.services import notify
 
         notify(code.owner, "referral_reward_owed", subject="Someone you referred has ordered",
-               body=f"Thank you. A reward of {reward.currency} {reward.amount:.2f} is owed to you for a referral.",
+               body=f"Thank you. A reward of {money_text(reward.amount, reward.currency)} is owed to you for a "
+                    "referral.",
                link="/referrals", subject_obj=reward)
     return reward
 

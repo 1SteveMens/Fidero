@@ -6,6 +6,7 @@ from datetime import timedelta
 from django.db.models import Q
 from django.utils import timezone
 
+from core.money import money_text as fmt  # noqa: F401  money in text (DA-03)
 from core.permissions import has_role
 
 log = logging.getLogger("fees")
@@ -93,10 +94,6 @@ def audit(actor, action, obj, data=None, country=None):
 
     record(actor=actor, action=action, entity=_subject_type(obj) or obj.__class__.__name__.lower(), entity_id=obj.pk,
            data=data or {}, country=country if country is not None else getattr(obj, "country", None))
-
-
-def fmt(amount, currency) -> str:
-    return f"{currency} {amount:,.2f}"
 
 
 def new_reference(prefix, country) -> str:

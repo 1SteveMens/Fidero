@@ -3,6 +3,7 @@ import re
 from decimal import Decimal, InvalidOperation
 
 from core.errors import Invalid
+from core.money import iso_money_text, money_text
 
 from . import catalogue
 
@@ -56,7 +57,7 @@ def _amount_text(value, country, phone: bool) -> str:
         return "" if phone else str(value)
     if phone and above_threshold(d, cur, country):
         return HIDDEN_AMOUNT
-    return f"{cur} {d:,.2f}".strip()
+    return money_text(d, cur)
 
 
 def above_threshold(amount: Decimal, currency: str, country) -> bool:
@@ -105,9 +106,10 @@ def render(text: str, context: dict, *, channel: str, country=None, allows_code=
 URL = re.compile(r"https?://\S+", re.I)
 LONG_NUMBER = re.compile(r"(?<![\d.])\d[\d \-]{6,}\d(?![\d.])")
 CODE_WORDS = re.compile(r"\b(code|pin|otp|password|passcode)\b\W{0,3}[A-Za-z0-9]{3,10}", re.I)
-MONEY = re.compile(r"(?:(USD|GHS|GBP|EUR|NGN|KES|US\$|\$|£|€|₵|GH₵)\s?([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s?"
-                   r"(USD|GHS|GBP|EUR|NGN|KES|cedis))", re.I)
-SYMBOLS = {"$": "USD", "US$": "USD", "£": "GBP", "€": "EUR", "₵": "GHS", "GH₵": "GHS", "CEDIS": "GHS"}
+MONEY = re.compile(r"(?:(USD|GHS|GBP|EUR|NGN|KES|CAD|US\$|C\$|GH₵|KSh|\$|£|€|₵|₦)\s?([\d,]+(?:\.\d+)?)|"
+                   r"([\d,]+(?:\.\d+)?)\s?(USD|GHS|GBP|EUR|NGN|KES|CAD|cedis))", re.I)
+SYMBOLS = {"$": "USD", "US$": "USD", "C$": "CAD", "£": "GBP", "€": "EUR", "₵": "GHS", "GH₵": "GHS", "₦": "NGN",
+           "KSH": "KES", "CEDIS": "GHS"}
 BLOCKED_LINK_PARTS = ("evidence", "signature=", "x-amz", "token=", "/files/", "download")
 
 
@@ -148,3 +150,10 @@ def sanitize(text: str, *, channel: str, country=None, allows_code=False) -> str
         out = CODE_WORDS.sub("[hidden]", out)
     out = LONG_NUMBER.sub(_long_number, out)
     return re.sub(r"[ \t]{2,}", " ", out).strip()
+
+
+def for_channel(text: str, channel: str) -> str:
+    """SMS keeps to the GSM-7 character set: currency signs go back to ISO codes
+    ('GH₵ 1,850' is sent as 'GHS 1,850'), so a message is not sent as dearer
+    UCS-2 parts. Email, in-app, WhatsApp and push keep the signs (DA-03, 5.6)."""
+    return iso_money_text(text) if channel == "sms" else text

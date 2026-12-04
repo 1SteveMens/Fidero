@@ -3,11 +3,13 @@ hashed and stored write-once as reports are, ADR-15). Black and white only:
 pay documents carry no verdict colour (RUL-26)."""
 from datetime import datetime, timezone as dt_tz
 
+from core.money import iso_money_text
+
 _REPL = {"‘": "'", "’": "'", "“": '"', "”": '"', "–": "-", "—": "-", "…": "..."}
 
 
 def _latin(text) -> str:
-    s = str(text if text is not None else "")
+    s = iso_money_text(str(text if text is not None else ""))  # the built-in fonts have no cedi sign
     for k, v in _REPL.items():
         s = s.replace(k, v)
     return s.encode("latin-1", "replace").decode("latin-1")

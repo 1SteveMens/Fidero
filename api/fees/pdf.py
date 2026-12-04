@@ -2,6 +2,8 @@
 count, never a re-render."""
 from datetime import datetime, timezone as dt_tz
 
+from core.money import money_text
+
 
 def _latin(text) -> str:
     from reports.pdf import latin
@@ -31,7 +33,7 @@ def render_statement(data: dict, *, client_name: str) -> bytes:
     pdf.set_font("Helvetica", "", 9)
     for line in data["lines"]:
         amt = line.get("amount")
-        money = f"{amt['currency']} {float(amt['amount']):,.2f}" if amt else ""
+        money = money_text(amt["amount"], amt["currency"]) if amt else ""
         text = (f"{line['at'][:10]}  {line['type'].upper():8}  {line['institution']}  {line['reference']}  "
                 f"{line.get('description') or ''}  {money}  [{line['status']}]")
         pdf.multi_cell(0, 5, _latin(text), new_x="LMARGIN", new_y="NEXT")
@@ -42,16 +44,20 @@ def render_statement(data: dict, *, client_name: str) -> bytes:
     pdf.cell(0, 7, "Totals", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 9)
     for t in data["totals"]:
-        pdf.cell(0, 5, _latin(f"{t['currency']}: billed {t['invoiced']}, paid {t['paid']}, awaiting payment "
-                              f"{t['awaiting_payment']}"), new_x="LMARGIN", new_y="NEXT")
+        cur = t["currency"]
+        pdf.cell(0, 5, _latin(f"Billed {money_text(t['invoiced'], cur)}, paid {money_text(t['paid'], cur)}, "
+                              f"awaiting payment {money_text(t['awaiting_payment'], cur)}"), new_x="LMARGIN",
+                 new_y="NEXT")
     pdf.ln(3)
     pdf.set_font("Helvetica", "B", 11)
     pdf.cell(0, 7, "Held at the bank", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 9)
     for h in data["held_at_bank"]:
-        pdf.cell(0, 5, _latin(f"{h['escrow_reference']}: held {h['held_at_bank']['currency']} "
-                              f"{h['held_at_bank']['amount']}, awaiting the bank {h['awaiting_bank']['amount']}, "
-                              f"available {h['available_to_instruct']['amount']}"), new_x="LMARGIN", new_y="NEXT")
+        held, waiting, free = h["held_at_bank"], h["awaiting_bank"], h["available_to_instruct"]
+        pdf.cell(0, 5, _latin(f"{h['escrow_reference']}: held {money_text(held['amount'], held['currency'])}, "
+                              f"awaiting the bank {money_text(waiting['amount'], waiting['currency'])}, "
+                              f"available {money_text(free['amount'], free['currency'])}"), new_x="LMARGIN",
+                 new_y="NEXT")
     if not data["held_at_bank"]:
         pdf.cell(0, 5, "Nothing is held at the bank.", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(4)

@@ -150,11 +150,26 @@ def test_phone_messages_carry_no_sensitive_content(seeded, people, gh):
     small = services.notify(kofi, "money_update", channels=("sms",), to_address="+15550002",
                             context={"subject_label": "Payment sent", "amount": {"amount": "120.00",
                                                                                    "currency": "GHS"}})[0]
-    assert "GHS 120.00" in small.body
+    assert "GHS 120" in small.body and "GH₵" not in small.body   # SMS keeps ISO codes (GSM-7)
     free = policy.sanitize("Paid USD 9,000 to account 0123456789012, code 482913, see "
                            "https://files.example/evidence/abc?signature=x", channel="sms", country=gh)
     assert "0123456789012" not in free and "482913" not in free and "evidence" not in free
     assert "9,000" not in free
+
+
+def test_money_signs_in_app_and_email_iso_codes_by_sms(seeded, people):
+    """DA-03, 5.6: in-app and email write the currency's sign; SMS writes the ISO code so it stays in GSM-7."""
+    kofi = people["client2"]
+    sms, email, in_app = services.notify(
+        kofi, "money_update", channels=("sms", "email", "in_app"), to_address="+15550002",
+        body=f"The bank paid GH\u20b5 1,850 to the school. A refund of \u2212\u00a312.50 is pending.",
+        context={"subject_label": "Payment sent", "amount": {"amount": "120.00", "currency": "GHS"}})
+    assert "GH₵ 1,850" in in_app.body and "−£12.50" in in_app.body
+    assert "GH₵ 1,850" in email.body and "GHS" not in email.body
+    assert "₵" not in sms.body and "\u2212" not in sms.body and "GHS 120" in sms.body
+    assert policy.for_channel("Pay GH₵ 1,850 now", "sms") == "Pay GHS 1,850 now"
+    assert policy.for_channel("Pay GH₵ 1,850 now", "whatsapp") == "Pay GH₵ 1,850 now"
+    assert policy.for_channel("Pay GH₵ 1,850 now", "email") == "Pay GH₵ 1,850 now"
 
 
 def test_push_text_is_generic(seeded, people):

@@ -41,6 +41,7 @@ from audit.services import record, security_event
 from core import state
 from core.errors import DomainError, Forbidden, Invalid, MfaRequired, NotFound, RuleBlocked, StateConflict
 from core.events import publish
+from core.money import money_text
 from core.permissions import has_role
 
 from . import catalogue
@@ -103,10 +104,6 @@ def _alert_cms(errand, template, body, needs_action=True):
 def _audit(actor, action, obj, data=None):
     record(actor=actor, action=action, entity=obj._meta.db_table, entity_id=obj.pk, data=data or {},
            country=getattr(obj, "country", None) or getattr(getattr(obj, "errand", None), "country", None))
-
-
-def _fmt(amount, currency):
-    return f"{currency} {Decimal(amount):,.2f}"
 
 
 def _require_fresh_mfa(mfa_at):
@@ -290,11 +287,12 @@ def funding_blockers(errand: Errand) -> list[dict]:
                     "message": "Tenmina's charge is not paid yet (card or mobile money)."})
     need = remaining_fees(errand)
     if need > 0:
-        have = available_to_instruct(errand.escrow, errand.official_fees_currency) if errand.escrow_id else ZERO
+        cur = errand.official_fees_currency
+        have = available_to_instruct(errand.escrow, cur) if errand.escrow_id else ZERO
         if have < need:
             out.append({"rule": "FR-TSK-002", "code": "official-fees-short",
-                        "message": f"The partner bank holds {_fmt(max(have, ZERO), errand.official_fees_currency)} "
-                                   f"for you; the official fees need {_fmt(need, errand.official_fees_currency)}."})
+                        "message": f"The partner bank holds {money_text(max(have, ZERO), cur)} for you; the "
+                                   f"official fees need {money_text(need, cur)}."})
     return out
 
 
@@ -671,7 +669,8 @@ def step_payable_blockers(step: ErrandStep, payee=None, amount=None) -> list[dic
                         "message": "The agent is paid by Tenmina, never from the client's money."})
     if amount is not None and Decimal(amount) != step.official_fee_amount:
         out.append({"rule": "RUL-22", "code": "step-amount",
-                    "message": f"The fee for step {step.seq} is {_fmt(step.official_fee_amount, step.official_fee_currency)}."})
+                    "message": f"The fee for step {step.seq} is "
+                               f"{money_text(step.official_fee_amount, step.official_fee_currency)}."})
     return out
 
 

@@ -1,7 +1,6 @@
 """Small helpers shared by the BLD and PRJ services. Not an interface for other modules."""
 import logging
 from datetime import date
-from decimal import Decimal
 
 from django.db.models import Q
 from django.utils import timezone
@@ -9,6 +8,7 @@ from django.utils import timezone
 from administration import flags
 from audit.services import record
 from core.errors import Forbidden
+from core.money import money_text as fmt  # noqa: F401  money in text (DA-03)
 from core.permissions import has_role
 
 log = logging.getLogger("construction")
@@ -59,10 +59,6 @@ def cfg(country, project_type, key, default=None):
 
     d = DEFAULTS.get(key) if default is None else default
     return config(country, f"{area_for(project_type)}.{key}", d)
-
-
-def fmt(amount, currency) -> str:
-    return f"{currency} {Decimal(amount):,.2f}"
 
 
 def is_staff(person, country=None) -> bool:

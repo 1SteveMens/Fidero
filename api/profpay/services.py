@@ -45,7 +45,7 @@ from core import approvals, state
 from core.errors import (DomainError, Forbidden, Invalid, NotFound, PayeeNotVerified, RuleBlocked, SameApprover,
                          StateConflict)
 from core.events import publish
-from core.money import q
+from core.money import money_text, q
 from core.permissions import has_role
 
 from . import adapters
@@ -528,7 +528,8 @@ def draft_rate_card(by, *, country, role, unit, rate, valid_from, scope_key="sta
                                    created_by=by)
     card.approval_request = approvals.request_approval(
         "pro_rate_card_change", card.pk, by, required=1, country=country,
-        summary=f"{country.code} {role} rate per {unit} ({scope.key}) v{version}: {currency} {rate} from {valid_from}")
+        summary=f"{country.code} {role} rate per {unit} ({scope.key}) v{version}: {money_text(rate, currency)} "
+                f"from {valid_from}")
     card.save(update_fields=["approval_request"])
     _audit(by, "pro_rate_card.drafted", card, {"role": role, "unit": unit, "scope": scope.key, "rate": rate,
                                                "version": version, "valid_from": valid_from})
@@ -562,7 +563,8 @@ def update_rate_card(card: RateCard, by, *, rate=None, valid_from=None, _refused
         approvals.withdraw(card.approval_request, by)
         card.approval_request = approvals.request_approval(
             "pro_rate_card_change", card.pk, by, required=1, country=card.country,
-            summary=f"{card.role} per {card.unit}: {card.currency} {card.rate} from {card.valid_from} (changed)")
+            summary=f"{card.role} per {card.unit}: {money_text(card.rate, card.currency)} from {card.valid_from} "
+                    "(changed)")
         card.save(update_fields=["approval_request"])
     _audit(by, "pro_rate_card.updated", card, {"rate": card.rate, "valid_from": card.valid_from})
     return card
@@ -744,7 +746,7 @@ def _create_payable(agreement, *, work_kind, work_ref, work_period=None, event_i
                source="pro_payable", source_id=p.pk, on=_local_date(country, accepted_at),
                description=f"{agreement.role.replace('_', ' ').capitalize()}: {work_kind.replace('_', ' ')}")
     _notify(agreement.professional, "pro_payable_created",
-            f"Accepted work is now payable: {p.currency} {p.gross:,.2f} before tax, due by {p.due_by:%d %B %Y}.",
+            f"Accepted work is now payable: {money_text(p.gross, p.currency)} before tax, due by {p.due_by:%d %B %Y}.",
             subject="New payable in My pay", obj=p, link=f"/me/pay/payables/{p.pk}")
     return p
 
@@ -915,7 +917,7 @@ def hold_payable(p: Payable, by, *, reason: str, note: str, _refused=None) -> Pa
         raise StateConflict(f"This payable is {p.status}; only an unpaid payable not in a run can be held.")
     _hold(p, reason, by, note.strip())
     _notify(p.agreement.professional, "pro_payable_held",
-            f"A payable of {p.currency} {p.gross:,.2f} is on hold while a review is done: {note.strip()}",
+            f"A payable of {money_text(p.gross, p.currency)} is on hold while a review is done: {note.strip()}",
             obj=p, link=f"/me/pay/payables/{p.pk}")
     return p
 
@@ -975,7 +977,7 @@ def check_overdue(today=None) -> int:
                                               "professional_id": p.agreement.professional_id,
                                               "country": p.country.code})
             _alert(p.country, ("CM", "RV"), "pro_payable_overdue",
-                   f"Pay for {p.agreement.professional.full_name} ({p.currency} {p.gross:,.2f}) was due on "
+                   f"Pay for {p.agreement.professional.full_name} ({money_text(p.gross, p.currency)}) was due on "
                    f"{p.due_by:%d %B %Y} and is not paid.", obj=p, link=f"/pro/payables/{p.pk}")
         n += 1
     return n
@@ -1040,7 +1042,7 @@ def submit_claim(person, *, kind, description, amount, incurred_on, receipt_evid
     _audit(person, "pro_expense.submitted", c, {"kind": kind, "amount": amount,
                                                "needs_second_approval": c.needs_second_approval})
     _alert(country, ("CM",), "pro_expense_submitted",
-           f"{person.full_name} claimed {currency} {amount:,.2f} for {kind.replace('_', ' ')}.", obj=c,
+           f"{person.full_name} claimed {money_text(amount, currency)} for {kind.replace('_', ' ')}.", obj=c,
            link=f"/pro/expense-claims/{c.pk}")
     return c
 
@@ -1051,7 +1053,7 @@ def _claim_approved(c: ExpenseClaim, actor):
     _case_cost(c.case, item_type="fees" if c.kind == "official_search_fee" else "travel" if c.kind == "travel"
                else "other", amount=c.amount, currency=c.currency, source="pro_expense", source_id=c.pk,
                on=c.incurred_on, description=f"Expense: {c.description}"[:200])
-    _notify(c.claimant, "pro_expense_approved", f"Your claim for {c.currency} {c.amount:,.2f} is approved. It joins "
+    _notify(c.claimant, "pro_expense_approved", f"Your claim for {money_text(c.amount, c.currency)} is approved. It joins "
             "the next payment run.", obj=c, link=f"/me/pay/expense-claims/{c.pk}")
 
 
@@ -1079,10 +1081,10 @@ def decide_claim(c: ExpenseClaim, by, *, decision: str, note="", _refused=None) 
     c.approved_by, c.approved_at = by, _now()
     if c.needs_second_approval:
         why = "it has no receipt" if c.receipt_evidence_id is None else \
-            f"it is above the limit of {c.currency} {c.limit_amount:,.2f}"
+            f"it is above the limit of {money_text(c.limit_amount, c.currency)}"
         c.approval_request = approvals.request_approval(
             "pro_expense_exception", c.pk, by, required=1, country=c.country,
-            summary=f"Expense {c.currency} {c.amount:,.2f} by {c.claimant.full_name}: second approval, {why}")
+            summary=f"Expense {money_text(c.amount, c.currency)} by {c.claimant.full_name}: second approval, {why}")
         c.save(update_fields=["approved_by", "approved_at", "approval_request", "decision_note"])
         _audit(by, "pro_expense.first_approval", c, {"needs_second_approval": True})
         _alert(c.country, STAFF, "pro_expense_exception",
@@ -1270,7 +1272,7 @@ def submit_run(run: PaymentRun, by) -> PaymentRun:
     run.prepared_by = by
     run.approval_request = approvals.request_approval(
         "pro_payment_run", run.pk, by, required=1, country=run.country,
-        summary=f"Payment run {run.reference}: {run.line_count} lines, {run.currency} {run.total_net:,.2f} net")
+        summary=f"Payment run {run.reference}: {run.line_count} lines, {money_text(run.total_net, run.currency)} net")
     state.transition(run, "pro_payment_run", "pending_approval", actor=by,
                      extra_fields=["prepared_by", "approval_request"])
     for p in staff_in(run.country, "PY"):
@@ -1566,7 +1568,8 @@ def import_confirmation(run: PaymentRun, by, *, data: bytes, content_type="text/
         elif r["status"] in ("paid", "confirmed", "success", "successful", "completed"):
             if r["amount"] is not None and q(r["amount"]) != line.net:
                 line.outcome = "unconfirmed"
-                line.resolution_note = f"The bank reported {r['amount']}, the line is {line.net}."
+                line.resolution_note = (f"The bank reported {money_text(r['amount'], line.currency)}, the line is "
+                                        f"{money_text(line.net, line.currency)}.")
                 line.save(update_fields=["outcome", "resolution_note"])
                 counts["unconfirmed"] += 1
             else:
@@ -1666,10 +1669,6 @@ def check_bank_letter(line: PaymentLine, by, *, accept=True, note="") -> Payment
 
 # =========================================================================== documents (FR-PRO-007)
 
-def _money(currency, amount) -> str:
-    return f"{currency} {Decimal(amount):,.2f}"
-
-
 def _deduction_rows(line) -> list[tuple[str, str]]:
     rows = []
     cfgs = {p.country_config_id: p.country_config for p in line.payables.select_related("country_config")}
@@ -1678,10 +1677,10 @@ def _deduction_rows(line) -> list[tuple[str, str]]:
         for d in (cfg.data.get("pro", {}) or {}).get("other_deductions", []) or []:
             if isinstance(d, dict) and d.get("name") and d["name"] not in names:
                 names.append(d["name"])
-    rows.append(("Withholding tax", f"- {_money(line.currency, line.withholding)}"))
+    rows.append(("Withholding tax", f"- {money_text(line.withholding, line.currency)}"))
     if line.other_deductions:
         rows.append((f"Other deductions ({', '.join(names) or 'as configured'})",
-                     f"- {_money(line.currency, line.other_deductions)}"))
+                     f"- {money_text(line.other_deductions, line.currency)}"))
     return rows
 
 
@@ -1690,17 +1689,17 @@ def _issue_advice(line: PaymentLine, by):
         return
     a, run = line.agreement, line.run
     items = [(f"{p.work_kind.replace('_', ' ').capitalize()} accepted {p.accepted_at:%d %b %Y}",
-              _money(p.currency, p.gross)) for p in line.payables.order_by("accepted_at")]
-    items += [(f"Expense: {c.description[:60]}", _money(c.currency, c.amount)) for c in line.expenses.all()]
+              money_text(p.gross, p.currency)) for p in line.payables.order_by("accepted_at")]
+    items += [(f"Expense: {c.description[:60]}", money_text(c.amount, c.currency)) for c in line.expenses.all()]
     vers = sorted({p.country_config.version for p in line.payables.select_related("country_config")})
     doc = {"title": "Remittance advice", "issued_at": line.confirmed_at or _now(),
            "header": [f"Tenmina pays {a.professional.full_name} ({a.role.replace('_', ' ')})",
                       f"Agreement {a.reference}. Payment run {run.reference}, line {line.reference}.",
                       f"Paid to account ending {line.account_last4} ({line.account_name}).",
                       f"Paid from Tenmina's operating account. Bank reference {line.bank_reference or '-'}."],
-           "rows": items + [("Gross fees", _money(line.currency, line.gross))] + _deduction_rows(line)
-           + [("Reimbursed expenses", f"+ {_money(line.currency, line.reimbursed_expenses)}"),
-              ("Net paid", _money(line.currency, line.net))],
+           "rows": items + [("Gross fees", money_text(line.gross, line.currency))] + _deduction_rows(line)
+           + [("Reimbursed expenses", f"+ {money_text(line.reimbursed_expenses, line.currency)}"),
+              ("Net paid", money_text(line.net, line.currency))],
            "notes": [f"Tax rules from the {run.country.name} configuration, version(s) "
                      f"{', '.join(str(v) for v in vers) or '-'}. Expenses carry no withholding unless the "
                      "country's rules say so.",
@@ -1715,8 +1714,8 @@ def _issue_advice(line: PaymentLine, by):
                             other_deductions=line.other_deductions, reimbursed_expenses=line.reimbursed_expenses,
                             net=line.net, currency=line.currency)
     _notify(a.professional, "pro_remittance_advice",
-            f"You were paid {_money(line.currency, line.net)} (gross {_money(line.currency, line.gross)}, tax "
-            f"{_money(line.currency, line.withholding)}). Your remittance advice is in My pay.",
+            f"You were paid {money_text(line.net, line.currency)} (gross {money_text(line.gross, line.currency)}, tax "
+            f"{money_text(line.withholding, line.currency)}). Your remittance advice is in My pay.",
             subject="Payment made", obj=line.run, link="/me/pay/statements")
 
 
@@ -1746,11 +1745,12 @@ def generate_statements(country, tax_year: int, *, by=None) -> list[Document]:
                "header": [f"{a.professional.full_name}, {a.role.replace('_', ' ')}, agreement {a.reference}",
                           f"Tax status: {a.tax_status.replace('_', ' ')}. {len(docs)} payments in the tax year."],
                "rows": [(f"{d.payment_line.reference} ({(d.payment_line.confirmed_at or d.issued_at):%d %b %Y})",
-                         _money(cur, d.net)) for d in sorted(docs, key=lambda x: x.issued_at)]
-               + [("Gross fees", _money(cur, tot["gross"])), ("Withholding tax", _money(cur, tot["withholding"])),
-                  ("Other deductions", _money(cur, tot["other_deductions"])),
-                  ("Reimbursed expenses", _money(cur, tot["reimbursed_expenses"])),
-                  ("Net paid", _money(cur, tot["net"]))],
+                         money_text(d.net, cur)) for d in sorted(docs, key=lambda x: x.issued_at)]
+               + [("Gross fees", money_text(tot["gross"], cur)),
+                  ("Withholding tax", money_text(tot["withholding"], cur)),
+                  ("Other deductions", money_text(tot["other_deductions"], cur)),
+                  ("Reimbursed expenses", money_text(tot["reimbursed_expenses"], cur)),
+                  ("Net paid", money_text(tot["net"], cur))],
                "notes": ["These totals add up to your remittance advices for the year."]}
         ev = _store(country, by, render(doc), name=f"statement-{a.reference}-{tax_year}.pdf",
                     content_type="application/pdf", owner_type="pro_agreement", owner_id=a.pk)

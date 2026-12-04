@@ -27,6 +27,7 @@ from audit.services import record
 from core import approvals, state
 from core.errors import DomainError, Forbidden, Invalid, NotFound, StateConflict
 from core.events import publish
+from core.money import money_text
 from core.permissions import has_role
 from countries.models import Country
 from countries.selectors import config
@@ -220,8 +221,8 @@ def sync_payment(payment: FeePayment, *, provider=None):
     if st.status == "success":
         if Decimal(st.amount) != payment.amount or st.currency != payment.currency:
             _issue("amount_mismatch", payment.country, payment=payment, provider_ref=payment.provider_ref,
-                   detail=f"The provider reports {st.currency} {st.amount} for a payment of "
-                          f"{payment.currency} {payment.amount}. Not confirmed.")
+                   detail=f"The provider reports {money_text(st.amount, st.currency)} for a payment of "
+                          f"{money_text(payment.amount, payment.currency)}. Not confirmed.")
             return payment
         return confirm_payment(payment, card_brand=st.card_brand, card_last4=st.card_last4,
                                wallet_last4=st.wallet_last4)
@@ -261,7 +262,7 @@ def confirm_payment(payment: FeePayment, *, card_brand="", card_last4="", wallet
         paid_by_other = order.status == "paid" and order.paid_payment_id != p.pk
         _issue("duplicate_payment" if paid_by_other else "payment_on_closed_order", p.country, payment=p,
                provider_ref=p.provider_ref or "",
-               detail=f"Payment of {p.currency} {p.amount} confirmed for order {order.reference}, which is "
+               detail=f"Payment of {money_text(p.amount, p.currency)} confirmed for order {order.reference}, which is "
                       f"{order.status}. Review it for a refund to the original method.")
     issue_receipt(p)
     return p
@@ -347,7 +348,7 @@ def _act_on_event(provider, ev) -> str:
             country = Country.objects.filter(currency=st.currency).first() or Country.objects.filter(
                 status="active").order_by("activated_at").first()
             _issue("unlinked_payment", country, provider_ref=ev.provider_ref,
-                   detail=f"The provider took {st.currency} {st.amount} under reference {ev.provider_ref}, which "
+                   detail=f"The provider took {money_text(st.amount, st.currency)} under reference {ev.provider_ref}, which "
                           f"is not linked to any Tenmina fee order or invoice. Review it for a refund.")
             return "unlinked"
         return "unknown_reference"
@@ -402,7 +403,7 @@ def issue_receipt(p: FeePayment) -> Receipt:
            data={"number": number, "payment_id": p.pk, "amount": p.amount, "currency": p.currency}, country=p.country)
     publish("receipt.issued", r.pk, {"receipt_id": r.pk, "payment_id": p.pk, "number": number})
     _notify(p.payer, "fee_receipt", f"Receipt {number}",
-            f"Thank you. We received {p.currency} {p.amount:.2f} for {desc}. Receipt number {number}.", obj=r,
+            f"Thank you. We received {money_text(p.amount, p.currency)} for {desc}. Receipt number {number}.", obj=r,
             link=f"/payments/{p.pk}/receipt")
     return r
 
@@ -425,7 +426,7 @@ def _credit_note(refund: Refund) -> Receipt:
     record(action="credit_note.issued", entity="receipt", entity_id=r.pk,
            data={"number": number, "refund_id": refund.pk}, country=p.country)
     _notify(p.payer, "fee_credit_note", f"Refund {number}",
-            f"We refunded {refund.currency} {refund.amount:.2f} to {_method_detail(p)}. Credit note {number}.",
+            f"We refunded {money_text(refund.amount, refund.currency)} to {_method_detail(p)}. Credit note {number}.",
             obj=r, link=f"/payments/{p.pk}/receipt")
     return r
 
@@ -526,7 +527,7 @@ def record_offline_payment(actor, *, order=None, invoice=None, amount, currency,
            country=country)
     if needs_approval:
         req = approvals.request_approval("offline_fee_payment", p.pk, actor, required=2, country=country,
-                                         summary=f"Offline payment {currency} {amount} ({reference})")
+                                         summary=f"Offline payment {money_text(amount, currency)} ({reference})")
         p.approval_request = req
         p.save(update_fields=["approval_request"])
         if order is not None:
@@ -568,12 +569,12 @@ def request_refund(actor, payment: FeePayment, *, amount=None, reason: str):
     amount = p.amount if amount in (None, "") else Decimal(str(amount)).quantize(Decimal("0.01"))
     left = refundable_amount(p)
     if amount <= 0 or amount > left:
-        raise Invalid(f"The refund can be at most {p.currency} {left:.2f}.", code="refund-too-large",
+        raise Invalid(f"The refund can be at most {money_text(left, p.currency)}.", code="refund-too-large",
                       extra={"refundable": {"amount": f"{left:.2f}", "currency": p.currency}})
     r = Refund.objects.create(country=p.country, payment=p, amount=amount, currency=p.currency,
                               reason=reason.strip(), requested_by=actor)
     req = approvals.request_approval("refund", r.pk, actor, required=2, country=p.country,
-                                     summary=f"Refund {p.currency} {amount} of {_describe(p)[0]}")
+                                     summary=f"Refund {money_text(amount, p.currency)} of {_describe(p)[0]}")
     r.approval_request = req
     r.save(update_fields=["approval_request"])
     record(actor=actor, action="refund.requested", entity="fee_refund", entity_id=r.pk,
@@ -638,7 +639,7 @@ def execute_refund(r: Refund):
             state.transition(r, "pay_refund", "processing", event="refund.processing",
                              payload={"refund_id": r.pk, "manual": True})
         _notify_staff(p.country, "offline_refund_due", "Pay back an offline fee payment",
-                      f"Pay {r.currency} {r.amount:.2f} back to {p.source_account_name} at {p.source_bank_name}"
+                      f"Pay {money_text(r.amount, r.currency)} back to {p.source_account_name} at {p.source_bank_name}"
                       f"{' ending ' + p.source_account_number[-4:] if p.source_account_number else ''}, the account "
                       f"it came from, then record the bank's reference and proof.", obj=r)
         return r
@@ -663,7 +664,7 @@ def execute_refund(r: Refund):
         r.save(update_fields=["failure_message"])
     if not ReconIssue.objects.filter(refund=r, kind="refund_failed", status="open").exists():
         _issue("refund_failed", p.country, payment=p, refund=r, provider_ref=p.provider_ref or "",
-               detail=f"The provider could not refund {r.currency} {r.amount:.2f} to the original payment method: "
+               detail=f"The provider could not refund {money_text(r.amount, r.currency)} to the original payment method: "
                       f"{r.failure_message} The refund stays open. It can go only to the original method, or "
                       f"through the RUL-29 exception path.")
     return r
@@ -793,7 +794,7 @@ def issue_invoice(inv: Invoice, actor=None):
                               "order_id": inv.order_id, "amount": inv.amount, "currency": inv.currency},
                      extra_fields=["issued_at", "due_on"])
     _notify(inv.bill_to_person, "seller_invoice_issued", f"Invoice {inv.number}",
-            f"Tenmina invoice {inv.number} for {inv.currency} {inv.amount:.2f}: {inv.description}. "
+            f"Tenmina invoice {inv.number} for {money_text(inv.amount, inv.currency)}: {inv.description}. "
             f"Due {inv.due_on:%d %B %Y}.", obj=inv, needs_action=True, link=f"/seller-invoices/{inv.pk}")
     return inv
 
@@ -929,10 +930,11 @@ def import_settlement(actor, *, country: Country, settlement_date: date, items=N
             continue
         issues += 1
         detail = {
-            "unmatched": f"Settlement line {it.provider_ref} for {it.currency} {it.amount} matches no Tenmina payment.",
+            "unmatched": f"Settlement line {it.provider_ref} for {money_text(it.amount, it.currency)} matches no "
+                         "Tenmina payment.",
             "duplicate": f"Payment {it.provider_ref} was settled twice.",
-            "amount_mismatch": f"Settlement of {it.currency} {it.amount} for {it.provider_ref} differs from the "
-                               f"payment of {p.currency} {p.amount}." if p else "",
+            "amount_mismatch": f"Settlement of {money_text(it.amount, it.currency)} for {it.provider_ref} differs from the "
+                               f"payment of {money_text(p.amount, p.currency)}." if p else "",
         }[status]
         _issue({"unmatched": "unmatched_line", "duplicate": "duplicate_line",
                 "amount_mismatch": "amount_mismatch"}[status], country, payment=p, line=line, run=run,
@@ -944,7 +946,7 @@ def import_settlement(actor, *, country: Country, settlement_date: date, items=N
         .exclude(settlement_lines__match_status__in=["matched", "amount_mismatch"]))
     for p in unsettled:
         if _issue("missing_settlement", country, payment=p, run=run, provider_ref=p.provider_ref or "",
-                  detail=f"Payment {p.provider_ref} of {p.currency} {p.amount} confirmed on "
+                  detail=f"Payment {p.provider_ref} of {money_text(p.amount, p.currency)} confirmed on "
                          f"{p.confirmed_at:%d %B %Y} has no settlement line yet."):
             issues += 1
     run.matched, run.issues = matched, issues

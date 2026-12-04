@@ -31,7 +31,7 @@ from audit.services import record
 from core import state
 from core.errors import DomainError, Forbidden, Invalid, NotFound, PayeeNotVerified, RuleBlocked, StateConflict
 from core.events import publish
-from core.money import q
+from core.money import money_text, q
 from core.permissions import has_role
 
 from . import adapters
@@ -121,10 +121,6 @@ def _alert_staff(country, template, body, *, obj=None, link="", roles=("CM",), n
     people = [prop.case_manager] if prop is not None and prop.case_manager_id else list(staff_in(country, *roles))
     for p in people:
         _notify(p, template, body, obj=obj, link=link, needs_action=needs_action, category="task")
-
-
-def _fmt(amount, currency):
-    return f"{currency} {Decimal(amount):,.2f}"
 
 
 def _money(value, country, field="amount"):
@@ -662,13 +658,13 @@ def record_tenancy(prop, by, *, tenant_email, tenant_name, agreement_evidence_id
                                        "tenant_id": tenant.pk, "country": prop.country.code})
     _notify(tenant, "pmg_tenant_welcome",
             (f"Welcome to Tenmina. " if created else "") +
-            f"Your tenancy of {prop.title} is recorded. Pay {_fmt(amount, currency)} each {period.replace('_', ' ')} "
+            f"Your tenancy of {prop.title} is recorded. Pay {money_text(amount, currency)} each {period.replace('_', ' ')} "
             f"period by day {due_day} to {prop.owner.full_name}'s own account ending {acct.last4} at "
             f"{acct.bank_name}, with the reference {ref}. Never pay rent to Tenmina. "
             + ("Sign in with this email and choose 'Forgot password' to set your password." if created else ""),
             obj=t, link=f"/tenancies/{t.pk}", channels=("in_app", "email"))
     _notify(prop.owner, "pmg_tenancy_recorded",
-            f"{tenant.full_name} is recorded as the tenant of {prop.title}, paying {_fmt(amount, currency)} into "
+            f"{tenant.full_name} is recorded as the tenant of {prop.title}, paying {money_text(amount, currency)} into "
             f"your account ending {acct.last4}.", obj=t, link=f"{property_link(prop)}/timeline")
     return t
 
@@ -724,8 +720,9 @@ def rent_status_text(p: RentPeriod, mandate_on_file: bool) -> str:
     if p.status == "received":
         return f"Received on {p.received_on:%d %B %Y}, from your bank's statement."
     if p.status == "partial":
-        return f"{_fmt(p.received_amount, p.expected_currency)} of {_fmt(p.expected_amount, p.expected_currency)} " \
-               f"received, from your bank's statement."
+        cur = p.expected_currency
+        return f"{money_text(p.received_amount, cur)} of {money_text(p.expected_amount, cur)} received, from " \
+               f"your bank's statement."
     if p.status == "written_off":
         return "Written off."
     if not mandate_on_file:
@@ -761,7 +758,7 @@ def _apply_line(period: RentPeriod, line, method, by=None):
                          extra_fields=fields, payload=payload)
     acct = prop.rent_account
     _notify(prop.owner, "pmg_rent_received",
-            f"Rent of {_fmt(line.amount, line.currency)} for {prop.title} reached your account ending "
+            f"Rent of {money_text(line.amount, line.currency)} for {prop.title} reached your account ending "
             f"{acct.last4 if acct else ''} on {line.booked_on:%d %B %Y}, according to your bank's statement.",
             obj=period, link=f"{property_link(prop)}/rent-periods", category="money")
     return period
@@ -817,7 +814,7 @@ def _unmatched(prop, line, why):
     publish("rent.unmatched_line", line.pk, {"property_id": prop.pk, "statement_line_id": line.pk,
                                             "amount": line.amount, "currency": line.currency,
                                             "booked_on": line.booked_on})
-    text = (f"A credit of {_fmt(line.amount, line.currency)} on {line.booked_on:%d %B %Y} in the rent account for "
+    text = (f"A credit of {money_text(line.amount, line.currency)} on {line.booked_on:%d %B %Y} in the rent account for "
             f"{prop.title} did not match a rent period. {why}")
     _notify(prop.owner, "pmg_rent_unmatched", text + " Your case manager will check it with you.", obj=prop,
             link=f"{property_link(prop)}/rent-periods")
@@ -978,7 +975,7 @@ def rent_watch(today: date | None = None) -> dict:
                                  payload={"period_id": p.pk, "tenancy_id": t.pk, "property_id": prop.pk,
                                           "owner_id": prop.owner_id, "tenant_id": t.tenant_id, "due_on": p.due_on,
                                           "amount": p.expected_amount, "currency": p.expected_currency})
-            text = f"Rent of {_fmt(p.expected_amount, p.expected_currency)} for {prop.title}, due on " \
+            text = f"Rent of {money_text(p.expected_amount, p.expected_currency)} for {prop.title}, due on " \
                    f"{p.due_on:%d %B %Y}, is not in the bank's statement for the owner's account."
             _notify(prop.owner, "pmg_rent_late", text, obj=p, link=f"{property_link(prop)}/rent-periods",
                     category="money")
@@ -1477,7 +1474,7 @@ def approve_quote(r: Repair, owner, *, quote_id, confirm_amount, mfa_at=None) ->
     except Exception:  # noqa: BLE001
         log.exception("could not resolve the quote action")
     _alert_staff(r.country, "pmg_repair_approved",
-                 f"The owner approved {qt.payee.legal_name}'s quote of {_fmt(qt.quote_amount, qt.quote_currency)} for "
+                 f"The owner approved {qt.payee.legal_name}'s quote of {money_text(qt.quote_amount, qt.quote_currency)} for "
                  f"'{r.title}'. Record Tenmina's acceptance and the bank's virtual account for escrow {e.reference}.",
                  obj=r, prop=prop, link=f"/back-office/escrows/{e.pk}")
     _notify(qt.contractor, "pmg_quote_approved",
@@ -1612,7 +1609,8 @@ def repair_release_check(ins) -> list[dict]:
                     "message": "A repair pays only the contractor whose quote the owner approved."})
     elif ins.amount > qt.quote_amount:
         out.append({"rule": "RUL-11", "code": "amount-above-quote",
-                    "message": f"The payment is more than the approved quote ({_fmt(qt.quote_amount, qt.quote_currency)})."})
+                    "message": f"The payment is more than the approved quote "
+                               f"({money_text(qt.quote_amount, qt.quote_currency)})."})
     if ins.payee_id and ins.payee.person_id and is_tenant_of(ins.payee.person, r.property):
         out.append({"rule": "RUL-22", "code": "payee-not-verified", "message": "The tenant is never a payee."})
     return out
@@ -1687,7 +1685,7 @@ def timeline(prop) -> list[dict]:
                       "photos": [_photo(i) for i in insp.photo_ids], "id": str(insp.pk)})
     for t in prop.tenancies.all():
         items.append({"date": t.starts_on, "kind": "tenancy_started", "title": f"Tenancy of {t.tenant.full_name}",
-                      "status": t.status, "detail": f"{_fmt(t.rent_amount, t.rent_currency)} {t.period}",
+                      "status": t.status, "detail": f"{money_text(t.rent_amount, t.rent_currency)} {t.period}",
                       "photos": [], "id": str(t.pk)})
         mandate = live_mandate(prop) is not None
         for p in t.periods.all():

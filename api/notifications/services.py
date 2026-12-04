@@ -252,7 +252,7 @@ def compose(code, channel, *, person=None, body="", subject="", context=None, li
     if phone:
         text = policy.sanitize(text, channel=channel, country=country, allows_code=allows_code)
         subj = policy.sanitize(subj, channel=channel, country=country)
-    return subj, text, t
+    return policy.for_channel(subj, channel), policy.for_channel(text, channel), t
 
 
 # --- notify() -----------------------------------------------------------------------
@@ -313,7 +313,7 @@ def _one(person, code, ch, *, body, subject, link, needs_action, to_address, con
     m = Message.objects.create(
         person=person, to_address=_address(person, ch, to_address, prefs) if ch != "in_app" else "",
         channel=ch, template=code, template_version=t, category=category, language=language, country=country,
-        subject=subj, body=text or body or "", link=policy.safe_link(link) if phone else link,
+        subject=subj, body=policy.for_channel(text or body or "", ch), link=policy.safe_link(link) if phone else link,
         subject_type=subject_type, subject_id=str(subject_id or ""), needs_action=needs_action,
         group_id=group, fallback_of=fallback_of)
     ok, reason = channel_allowed(person, ch, category, prefs)

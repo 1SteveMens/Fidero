@@ -1,12 +1,12 @@
 """Small helpers shared by the ESC services. Not for other modules."""
 import logging
 from datetime import date, datetime
-from decimal import Decimal
 
 from django.db.models import Q
 from django.utils import timezone
 
 from audit.services import record
+from core.money import money_text as fmt  # noqa: F401  money in text (DA-03)
 from core.permissions import has_role
 
 log = logging.getLogger("escrow")
@@ -62,10 +62,6 @@ def add_working_days(country, d: date, n: int) -> date:
     from countries.selectors import add_working_days as add
 
     return add(country, d, n)
-
-
-def fmt(amount, currency) -> str:
-    return f"{currency} {Decimal(amount):,.2f}"
 
 
 def is_staff(p, country=None) -> bool:

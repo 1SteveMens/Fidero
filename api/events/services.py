@@ -22,7 +22,7 @@ from audit.services import record
 from core import state
 from core.errors import DomainError, Forbidden, Invalid, NotFound, PayeeNotVerified, RuleBlocked, StateConflict
 from core.events import publish
-from core.money import q
+from core.money import money_text, q
 from core.permissions import has_role
 
 from .models import COMMITTED, EVENT_KINDS, PAYMENT_KINDS, VENDOR_KINDS, Event, Vendor, VendorPayment
@@ -97,10 +97,6 @@ def _alert_staff(event, template, body, *, obj=None, link=""):
     for p in people:
         _notify(p, template, body, obj=obj, link=link or f"/back-office/events/{event.pk}", needs_action=True,
                 category="task")
-
-
-def _fmt(amount, currency):
-    return f"{currency} {Decimal(amount):,.2f}"
 
 
 def _is_uuid(v) -> bool:
@@ -261,7 +257,7 @@ def change_budget(e: Event, by, *, budget, reason) -> Event:
     if amount < committed(e):
         raise RuleBlocked("The budget cannot be less than what is already committed to vendors.",
                           code="budget-exceeded", blocking_reasons=[{"rule": "FR-EVT-003",
-                                                                     "message": f"Committed {_fmt(committed(e), currency)}"}])
+                                                                     "message": f"Committed {money_text(committed(e), currency)}"}])
     e.budget_history = [*e.budget_history, {"from": f"{e.budget_amount:.2f}", "to": f"{amount:.2f}",
                                             "at": _now().isoformat(), "by": str(by.pk), "reason": reason.strip()}]
     e.budget_amount = amount
@@ -288,8 +284,8 @@ def budget_warnings(e: Event) -> list[dict]:
     qt = quotes_total(e)
     if qt > e.budget_amount:
         out.append({"code": "quotes-over-budget",
-                    "message": f"Vendor quotes total {_fmt(qt, e.budget_currency)}, more than the budget of "
-                               f"{_fmt(e.budget_amount, e.budget_currency)}."})
+                    "message": f"Vendor quotes total {money_text(qt, e.budget_currency)}, more than the budget of "
+                               f"{money_text(e.budget_amount, e.budget_currency)}."})
     return out
 
 
@@ -564,9 +560,9 @@ def propose_payment(e: Event, by, *, vendor_id, kind, amount, quote_evidence_id=
         share = Decimal(str(_cfg(e.country, "deposit_share_pct", 50)))  # assumption [TO VERIFY]
         cap = q(v.quote_amount * share / 100)
         if amount > cap:
-            raise RuleBlocked(f"A deposit is at most {share}% of the signed quote ({_fmt(cap, currency)}).",
+            raise RuleBlocked(f"A deposit is at most {share}% of the signed quote ({money_text(cap, currency)}).",
                               code="deposit-too-large",
-                              blocking_reasons=[{"rule": "FR-EVT-002", "message": f"Cap {_fmt(cap, currency)}"}])
+                              blocking_reasons=[{"rule": "FR-EVT-002", "message": f"Cap {money_text(cap, currency)}"}])
         if v.payments.filter(kind="deposit").exclude(status="rejected").exists():
             raise StateConflict("This vendor already has a deposit.", code="deposit-exists")
     elif e.confirmer_family_member_id is None:
@@ -576,8 +572,8 @@ def propose_payment(e: Event, by, *, vendor_id, kind, amount, quote_evidence_id=
         raise RuleBlocked("This payment would take the event over its budget. The client can raise the budget.",
                           code="budget-exceeded",
                           blocking_reasons=[{"rule": "FR-EVT-003", "message":
-                                             f"Committed {_fmt(committed(e), currency)} of "
-                                             f"{_fmt(e.budget_amount, currency)}"}])
+                                             f"Committed {money_text(committed(e), currency)} of "
+                                             f"{money_text(e.budget_amount, currency)}"}])
     p = VendorPayment.objects.create(country=e.country, event=e, vendor=v, kind=kind, amount=amount,
                                      currency=currency, description=description or "",
                                      quote_evidence=quote[0] if quote else (v.quote_evidence if kind == "deposit"
@@ -649,7 +645,7 @@ def _advance(p: VendorPayment, by=None):
                      payload={"payment_id": p.pk, "event_id": p.event_id, "vendor_id": p.vendor_id, "kind": p.kind,
                               "amount": p.amount, "currency": p.currency})
     _notify(p.event.client, "evt_payment_approval",
-            f"Please approve {_fmt(p.amount, p.currency)} to {p.vendor.name} ({p.kind}) for '{p.event.name}'. "
+            f"Please approve {money_text(p.amount, p.currency)} to {p.vendor.name} ({p.kind}) for '{p.event.name}'. "
             "Nothing is paid until you approve.", obj=p, link=f"/vendor-payments/{p.pk}", needs_action=True,
             category="approval")
     return p
@@ -822,7 +818,7 @@ def payment_release_check(ins) -> list[dict]:
                     "message": "An event payment goes only to the vendor's own verified payee."})
     if ins.amount > p.amount:
         out.append({"rule": "RUL-11", "code": "amount-above-approval",
-                    "message": f"The instruction is more than the approved {_fmt(p.amount, p.currency)}."})
+                    "message": f"The instruction is more than the approved {money_text(p.amount, p.currency)}."})
     return out
 
 
@@ -840,8 +836,8 @@ def on_release_confirmed(payload):
     if e.status == "funded":
         state.transition(e, "evt_event", "in_progress", payload={"event_id": e.pk})
     _notify(e.client, "evt_payment_receipt",
-            f"The bank paid {_fmt(p.amount, p.currency)} to {p.vendor.name} for '{e.name}'. Your receipt is in the "
-            "event's payments.", obj=p, link=f"{event_link(e)}/receipts", category="money")
+            f"The bank paid {money_text(p.amount, p.currency)} to {p.vendor.name} for '{e.name}'. Your receipt is "
+            "in the event's payments.", obj=p, link=f"{event_link(e)}/receipts", category="money")
     return p
 
 

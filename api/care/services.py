@@ -50,7 +50,7 @@ from audit.services import record, security_event
 from core import state
 from core.errors import DomainError, Forbidden, Invalid, MfaRequired, NotFound, RuleBlocked, StateConflict
 from core.events import publish
-from core.money import q
+from core.money import money_text, q
 from core.permissions import has_role
 
 from .models import (ITEM_KINDS, WEEKDAYS, CarePlan, CarePlanItem, Carer, Concern, Confirmation, Visit,
@@ -1662,7 +1662,7 @@ def payable_blockers(v: Visit, payee=None, amount=None) -> list[dict]:
                     "message": "A visit is paid only to its carer's or agency's verified account."})
     if amount is not None and q(amount) != v.fee_amount:
         out.append({"rule": "RUL-23", "code": "visit-amount",
-                    "message": f"A visit pays its agreed fee of {v.fee_amount:.2f} {v.fee_currency}."})
+                    "message": f"A visit pays its agreed fee of {money_text(v.fee_amount, v.fee_currency)}."})
     return out
 
 
