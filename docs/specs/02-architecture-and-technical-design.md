@@ -2372,6 +2372,9 @@ CREATE UNIQUE INDEX one_active_standing_approval
 -- subject), the approval is 'active', and instructions under it this calendar month plus this amount do
 -- not exceed monthly_max. Above that amount the client approves the payment on its own. Raising
 -- monthly_max needs a new approval; withdrawal takes effect at once for instructions not yet approved.
+-- The visit must belong to that plan and the step to that errand, on the same client's account: staff
+-- cannot attach a standing approval to any other payment. Preparing such an instruction is refused, and
+-- esc_instruction_rules checks the same match again at approval and sending.
 ```
 
 **Held funds and the running statement (FR-ESC-014).** No table stores a running figure. The view below is the only source of "held at the bank" and is computed from bank-confirmed events.

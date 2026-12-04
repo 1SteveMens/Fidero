@@ -8,7 +8,8 @@ text " ON " in capitals: core.dbsql.install() reads it as a table name.
 - esc_instruction_rules: a verified payee on every instruction (RUL-22),
   never the client, a relative or a representative, the right payee kind
   for the subject; at approval and sending, two staff approvals (RUL-05),
-  the client's approval (RUL-11), no open condition (RUL-06), no freeze
+  the client's approval or a standing approval that covers this very
+  visit or errand step (RUL-11), no open condition (RUL-06), no freeze
   (RUL-15, RUL-32), no bank mismatch and never more than the escrow's own
   confirmed funds (RUL-34), the locked payee account after its cooling-off
   (RUL-28), and refunds only to source (RUL-29).
@@ -190,8 +191,19 @@ SQL = [
                       AND r.status = 'approved') THEN
         RAISE EXCEPTION 'RUL-05: two staff approvals are needed' USING ERRCODE = 'check_violation';
       END IF;
+      -- RUL-11: without the client's own approval, only an active standing approval of the same client covers
+      -- a payment, and only a visit of its own care plan or a step of its own errand.
       IF NEW.kind IN ('release','partial_release','conversion') AND NEW.client_approved_at IS NULL
-         AND NEW.standing_approval_id IS NULL THEN
+         AND NOT EXISTS (SELECT 1 FROM esc_standing_approval sa
+                          WHERE sa.id = NEW.standing_approval_id AND sa.status = 'active'
+                            AND sa.escrow_id = NEW.escrow_id AND sa.client_id = e.client_id
+                            AND NEW.kind = 'partial_release'
+                            AND ((sa.subject_kind = 'care_plan' AND NEW.subject_type = 'care_visit'
+                                  AND EXISTS (SELECT 1 FROM care_visit v
+                                               WHERE v.id = NEW.subject_id AND v.plan_id = sa.subject_id))
+                              OR (sa.subject_kind = 'errand' AND NEW.subject_type = 'errand_step'
+                                  AND EXISTS (SELECT 1 FROM tsk_errand_step st
+                                               WHERE st.id = NEW.subject_id AND st.errand_id = sa.subject_id)))) THEN
         RAISE EXCEPTION 'RUL-11: the client has not approved' USING ERRCODE = 'check_violation';
       END IF;
       IF NEW.kind IN ('release','partial_release') AND EXISTS (

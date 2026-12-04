@@ -11,7 +11,7 @@ import { dedicatedHref, SUBJECT_LABEL } from '@/components/core/approvalLinks';
 import type { Approval, Instruction, Page } from '@/components/core/types';
 
 type Tab = 'me' | 'others' | 'client' | 'released' | 'other';
-type Mark = 'ok' | 'you' | 'wait' | 'no' | 'none';
+type Mark = 'ok' | 'standing' | 'you' | 'wait' | 'no' | 'none';
 
 /** Moves inside a client's account pay nobody and have no staff step (FR-ESC-027); they are not shown here. */
 const isPayment = (i: Instruction) => !!i.payee_name && i.kind !== 'commitment_fund' && i.kind !== 'commitment_return';
@@ -20,6 +20,7 @@ function MarkCell({ m }: { m: Mark }) {
   if (m === 'ok') return <span className="okt" aria-label="Done"><Icon name="tick" size={14} stroke={3} /></span>;
   if (m === 'you') return <span className="chip chip-cobalt" style={{ minHeight: 20, fontSize: 11, padding: '0 7px' }}>You</span>;
   if (m === 'no') return <span style={{ color: 'var(--red)' }} aria-label="Returned"><Icon name="close" size={14} stroke={2.6} /></span>;
+  if (m === 'standing') return <span className="okt" aria-label="Standing approval"><Icon name="tick" size={14} stroke={3} /></span>;
   if (m === 'none') return <span className="muted" aria-label="No client approval on record">—</span>;
   return <span className="muted" aria-label="Waiting"><Icon name="circle" size={14} stroke={2.6} /></span>;
 }
@@ -60,7 +61,7 @@ export default function Approvals() {
   const selected = shown.find((i) => i.id === sel) ?? shown[0];
 
   const marks = (i: Instruction): [Mark, Mark, Mark] => {
-    const client: Mark = i.client_approved_at ? 'ok' : i.status === 'awaiting_client' ? 'wait' : 'none';
+    const client: Mark = i.client_approved_at ? 'ok' : i.client_approval_method === 'standing' ? 'standing' : i.status === 'awaiting_client' ? 'wait' : 'none';
     const slot = (n: number): Mark => {
       const a = i.approvals[n];
       if (a) return a.decision === 'reject' ? 'no' : 'ok';
@@ -122,6 +123,7 @@ function Selected({ i, mine, canRelease }: { i: Instruction; mine: boolean; canR
   const turn = i.status === 'pending_approval' && !mine && canRelease;
   const items: { label: string; state: 'done' | 'now' | 'next'; detail?: string }[] = [
     i.client_approved_at ? { label: 'Client', state: 'done', detail: `Approved ${dayTime(i.client_approved_at)}${i.client_approval_method === 'totp_code' ? ' · code checked' : ''}` }
+      : i.client_approval_method === 'standing' ? { label: 'Client', state: 'done', detail: `Standing approval for this ${i.subject_type === 'errand_step' ? 'errand' : 'care plan'}, up to a monthly amount (RUL-11)` }
       : i.status === 'awaiting_client' ? { label: 'Client', state: 'now', detail: 'Has not approved yet' }
         : { label: 'Client', state: 'next', detail: 'No client approval on record for this release' },
     ...[0, 1].map((n) => a[n]

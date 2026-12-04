@@ -77,6 +77,47 @@ def test_standing_approval_covers_care_visits_up_to_the_month(b, monkeypatch):
     assert second.status == "awaiting_client"  # above the month's limit the client approves it alone
 
 
+def test_standing_approval_covers_only_its_own_line(b, codes, monkeypatch):
+    """RUL-11: a standing approval for a care plan never covers another payment from the same account. Staff who
+    attach it to anything else are refused, and the database refuses it again if the services are bypassed."""
+    from django.db import DatabaseError, transaction
+
+    from care.services import prepare_payment
+    from escrow import blockers
+    from escrow.models import StandingApproval
+
+    care = _care(b, monkeypatch)
+    plan = care.plan()
+    hf = b.held_funds("2000.00", client=b.client)
+    sa = services.create_standing_approval(hf, hf.client, subject_kind="care_plan", subject_id=plan.pk,
+                                           monthly_max="250.00", mfa_at=timezone.now())
+    services.lock_payee(hf, b.payee("carer"), client_approved_at=timezone.now())
+    # Attached to a school bill, or to a visit that is not in this plan: refused before anything is prepared.
+    for subject_type, payee in (("fee_invoice", "school"), ("care_visit", "carer")):
+        with pytest.raises(RuleBlocked) as ei:
+            services.request_release(Escrow.objects.get(pk=hf.pk), requested_by=b.cm, payee=b.payee(payee),
+                                     amount="100.00", subject_type=subject_type, subject_id=uuid.uuid4(),
+                                     standing_approval=sa)
+        assert "standing-approval-mismatch" in codes(ei.value)
+    assert not ReleaseInstruction.objects.filter(standing_approval=sa).exists()
+    # A real visit of the plan is covered. If the standing approval stops matching it, staff cannot approve it.
+    ins = prepare_payment(care.confirm(care.checked_out(plan)), b.cm)
+    assert ins.status == "pending_approval" and ins.client_approval_method == "standing"
+    StandingApproval.objects.filter(pk=sa.pk).update(subject_id=uuid.uuid4())
+    with pytest.raises(RuleBlocked) as ei:
+        b.approve_all(ReleaseInstruction.objects.get(pk=ins.pk), client=False)
+    assert "client-approval-missing" in codes(ei.value)
+    # With the service check switched off, PostgreSQL still refuses to approve it: both staff sign, yet it is
+    # never approved or sent, and a direct update is refused.
+    monkeypatch.setattr(blockers, "standing_approval_covers", lambda i: i.standing_approval)
+    b.approve_all(ReleaseInstruction.objects.get(pk=ins.pk), client=False)
+    ins.refresh_from_db()
+    assert ins.approval_request.status == "approved"
+    assert ins.status == "pending_approval"
+    with pytest.raises(DatabaseError, match="RUL-11"), transaction.atomic():
+        ReleaseInstruction.objects.filter(pk=ins.pk).update(status="approved")
+
+
 def _bld(b):
     from construction.tests.helpers import Builder
 

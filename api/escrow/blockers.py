@@ -207,9 +207,31 @@ def funds_reasons(ins, stage) -> list[dict]:
     return out
 
 
+# RUL-11: what each kind of standing approval may pay. Nothing else is ever covered.
+STANDING_SUBJECTS = {"care_plan": "care_visit", "errand": "errand_step"}
+
+
+def standing_approval_matches(sa, ins) -> bool:
+    """RUL-11: a standing approval covers only its own line: a visit of the care plan, or a step of the errand,
+    that the client approved, on that client's own account. Attaching it to any other payment covers nothing."""
+    from django.apps import apps
+
+    if sa is None or ins.kind != "partial_release" or not ins.subject_id:
+        return False
+    if STANDING_SUBJECTS.get(sa.subject_kind) != ins.subject_type:
+        return False
+    if sa.escrow_id != ins.escrow_id or sa.client_id != ins.escrow.client_id:
+        return False
+    if sa.subject_kind == "care_plan":
+        return apps.get_model("care", "Visit").objects.filter(pk=ins.subject_id, plan_id=sa.subject_id).exists()
+    return apps.get_model("errands", "ErrandStep").objects.filter(pk=ins.subject_id, errand_id=sa.subject_id).exists()
+
+
 def standing_approval_covers(ins) -> StandingApproval | None:
     sa = ins.standing_approval
     if sa is None or sa.status != "active" or sa.escrow_id != ins.escrow_id or sa.currency != ins.currency:
+        return None
+    if not standing_approval_matches(sa, ins):
         return None
     today = timezone.now()
     month_start = today.replace(day=1, hour=0, minute=0, second=0, microsecond=0)

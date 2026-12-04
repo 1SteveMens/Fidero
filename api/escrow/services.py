@@ -732,6 +732,8 @@ def request_release(e: Escrow, *, payee=None, amount=None, subject_type=None, su
     if subject_type and subject_type not in dict(ReleaseInstruction._meta.get_field("subject_type").choices):
         raise Invalid(f"Unknown subject type '{subject_type}'.", code="validation-error")
     iid = uuid7()
+    if standing_approval is not None and standing_approval.status != "active":
+        standing_approval = None  # withdrawn: the client approves this payment themselves
     ins = ReleaseInstruction(
         id=iid, country=e.country, escrow=e, kind=kind, subject_type=subject_type, subject_id=subject_id,
         subject_label=subject_label or registry.label_for(subject_type, subject_id) or reason or "",
@@ -739,12 +741,17 @@ def request_release(e: Escrow, *, payee=None, amount=None, subject_type=None, su
         standing_approval=standing_approval, amount=q(amount), holdback_amount=q(holdback_amount or 0),
         currency=(currency or e.currency).upper(), prepared_by=requested_by, reason=reason or "",
         release_part=release_part, clock_started_at=_clock_start(e, release_part))
+    from .blockers import standing_approval_covers, standing_approval_matches
+
+    if standing_approval is not None and not standing_approval_matches(standing_approval, ins):
+        raise RuleBlocked("This standing approval does not cover this payment. The client approves it.",
+                          blocking_reasons=[{"rule": "RUL-11", "code": "standing-approval-mismatch",
+                                             "message": "A standing approval covers only visits of its own care plan "
+                                                        "or steps of its own errand, for the same client."}])
     raise_if_blocked(ins, "prepare")
     ins.approval_request = approvals.request_approval(
         "escrow_release", iid, requested_by, required=2, country=e.country,
         summary=f"{kind.replace('_', ' ')} {fmt(ins.amount, ins.currency)} to {payee.legal_name} from {e.reference}")
-    from .blockers import standing_approval_covers
-
     covered = standing_approval is not None and standing_approval_covers(ins) is not None
     ins.status = "pending_approval" if covered else "awaiting_client"
     if covered:
