@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { space } from '@tenmina/tokens';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, Choice, Input, Label, Panel, Screen, T, Tick, usePalette } from '@tenmina/ui';
 import { newUuid, useCountry } from '@tenmina/mobile';
 import { useField } from '../../store';
@@ -55,17 +56,17 @@ export default function Claim() {
   return (
     <Screen ground="paper" back title="Claim an expense" footer={<Button title="Send the claim" icon="cloud-upload-outline" disabled={!ready} onPress={submit} />}>
       <OfflineBanner />
-      <Panel style={{ gap: 0 }}>
+      <View>
         <Label>What was it?</Label>
         {KINDS.map((k) => (
           <Choice key={k.key} selected={kind === k.key} onPress={() => setKind(k.key)} title={k.title} detail={k.detail} />
         ))}
-      </Panel>
+      </View>
       <Input label="What for" value={description} onChange={setDescription} placeholder="For example: search fee at Lands Commission, Accra" />
       <Input label={country.currency ? `Amount (${country.currency})` : 'Amount'} value={amount} onChange={(v) => setAmount(v.replace(/[^0-9.]/g, ''))} keyboardType="decimal-pad" />
       <Input label="Date paid (YYYY-MM-DD)" value={date} onChange={setDate} />
-      <Panel style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
-        {receipts.length ? <Tick /> : <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: pal.surface }} />}
+      <Panel tone="raised" style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+        {receipts.length ? <Tick /> : <Ionicons name="receipt-outline" size={22} color={pal.text} />}
         <View style={{ flex: 1 }}>
           <T v="headline" style={{ fontSize: 15 }}>The receipt</T>
           <T v="footnote" muted>Photograph it with this app. One receipt pays once.</T>

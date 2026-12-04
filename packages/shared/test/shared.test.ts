@@ -33,12 +33,12 @@ const opts = { todayIso: '2027-04-03', freshSearchWindowDays: 14 };
 
 describe('formatMoney', () => {
   it('groups thousands and keeps two decimals', () => {
-    expect(formatMoney({ amountMinor: 8_500_000, currency: 'GHS' })).toBe('GHS 85,000.00');
-    expect(formatMoney({ amountMinor: 186_005, currency: 'GHS' })).toBe('GHS 1,860.05');
-    expect(formatMoney({ amountMinor: 0, currency: 'USD' })).toBe('USD 0.00');
+    expect(formatMoney({ amountMinor: 8_500_000, currency: 'GHS' })).toBe('GH₵ 85,000');
+    expect(formatMoney({ amountMinor: 186_005, currency: 'GHS' })).toBe('GH₵ 1,860.05');
+    expect(formatMoney({ amountMinor: 0, currency: 'USD' })).toBe('US$ 0');
   });
   it('shows negatives with a minus sign', () => {
-    expect(formatMoney({ amountMinor: -21_000, currency: 'GHS' })).toBe('−GHS 210.00');
+    expect(formatMoney({ amountMinor: -21_000, currency: 'GHS' })).toBe('−GH₵ 210');
   });
 });
 

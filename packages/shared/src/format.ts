@@ -19,13 +19,36 @@ function groupThousands(whole: string): string {
   return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 
-/** "GHS 85,000.00". Written by hand so it renders the same on every engine. */
+/**
+ * How each currency is written before an amount (docs/specs/03 DA-03, amended 4 December 2026). Keyed by ISO code,
+ * never by country: a Ghana screen can show dollars and pounds too. Dollars keep their country, so a client in the
+ * US or Canada is never unsure which dollar. A currency not listed is written with its ISO code.
+ */
+export const CURRENCY_SIGN: Readonly<Record<string, string>> = {
+  GHS: 'GH₵',
+  NGN: '₦',
+  KES: 'KSh',
+  USD: 'US$',
+  CAD: 'C$',
+  GBP: '£',
+  EUR: '€',
+};
+
+/** "GH₵ 85,000", "£118.50", "US$ 180": the sign, then the amount. A sign of more than one character is followed by a space. */
+export function moneyText(currency: string, whole: string, cents: string, negative = false): string {
+  const sign = CURRENCY_SIGN[currency] ?? currency;
+  const gap = [...sign].length > 1 ? ' ' : '';
+  const amount = `${groupThousands(whole)}${/^0*$/.test(cents) ? '' : `.${cents}`}`;
+  return `${negative ? '−' : ''}${sign}${gap}${amount}`;
+}
+
+/** "GH₵ 85,000" or "GH₵ 1,860.05". Written by hand so it renders the same on every engine. Never rounded: pesewas show when there are any. */
 export function formatMoney(money: Money): string {
   const negative = money.amountMinor < 0;
   const abs = Math.abs(Math.round(money.amountMinor));
   const whole = Math.floor(abs / 100).toString();
   const cents = (abs % 100).toString().padStart(2, '0');
-  return `${negative ? '−' : ''}${money.currency} ${groupThousands(whole)}.${cents}`;
+  return moneyText(money.currency, whole, cents, negative);
 }
 
 /** "14 March" from "2027-03-14". Reads the string, never the device clock or time zone. */

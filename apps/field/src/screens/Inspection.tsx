@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { space } from '@tenmina/tokens';
-import { Button, Choice, Input, Label, Panel, Rise, Screen, T, YesNo, haptic, usePalette } from '@tenmina/ui';
+import { brand, font, space } from '@tenmina/tokens';
+import { Button, Input, Label, Panel, Screen, T, YesNo, haptic, usePalette } from '@tenmina/ui';
 import { day, moneyOf, useCountry } from '@tenmina/mobile';
 import { jobKey, useField } from '../store';
 import type { Job } from '../types';
 import { CheckCard } from './CheckIn';
-import { CaptureButton, ConflictStrip, OfflineBanner, Submitted, useDone } from './common';
+import { CaptureButton, ConflictStrip, OfflineBanner, SealedThumb, Submitted, useDone } from './common';
 
 type Result = 'pass' | 'pass_with_defects' | 'fail';
 interface DefectDraft {
@@ -90,40 +90,54 @@ export function InspectionScreen({ job }: { job: Job }) {
     queue({ kind: 'inspection', label: `Inspection result: ${job.title}`, subjectType: job.subject_type, subjectId: job.subject_id, path: '/v1/mobile/inspections', body, needs });
   }
 
+  const allPhotos = capturesFor(job.subject_type, job.subject_id);
+  const choose = (r: Result) => {
+    haptic('tap');
+    setResult(r);
+    keep({ result: r });
+  };
+
   return (
     <Screen
       ground="paper"
       back
       title={job.title}
-      eyebrow={`${answered} of ${job.checklist.length} checked${job.previous_pass_at ? ` · last pass ${day(job.previous_pass_at)}` : ''}`}
-      footer={<Button title={blockers.length ? `Submit result · ${blockers[0]}` : 'Submit result'} disabled={blockers.length > 0 || !job.accepts_submissions} onPress={submit} />}
+      eyebrow={[job.address, `${answered} of ${job.checklist.length} checked`, job.previous_pass_at ? `last pass ${day(job.previous_pass_at)}` : ''].filter(Boolean).join(' · ')}
+      footer={
+        <>
+          <Button title={blockers.length ? `Submit result · ${blockers[0]}` : 'Submit result'} disabled={blockers.length > 0 || !job.accepts_submissions} onPress={submit} />
+          <T v="footnote" muted style={{ textAlign: 'center' }}>No signal? It is saved here and sent later.</T>
+        </>
+      }
     >
       <OfflineBanner />
       <ConflictStrip who={(job.details.contractor as string | undefined) ?? 'the contractor or the client'} />
-      <T v="callout" muted>{job.address}</T>
       {job.point ? <CheckCard job={job} kind="checkin" done={saved.checkin} onDone={(at, why) => keep({ checkin: at, checkinWhy: why })} /> : null}
       {!job.accepts_submissions ? (
-        <Panel>
-          <Label>Not open yet</Label>
+        <Panel tone="raised">
+          <T v="headline" style={{ fontSize: 15 }}>Not open yet</T>
           <T v="callout">{job.state_reason || 'The contractor has not submitted this milestone yet.'}</T>
         </Panel>
       ) : null}
 
-      {job.checklist.map((item, i) => (
-        <Rise key={item.key} delay={40 + i * 40}>
-          <Panel style={{ gap: space[2] }}>
+      <View>
+        <Label>Checklist</Label>
+        {job.checklist.map((item, i) => (
+          <View key={item.key} style={{ paddingVertical: space[3], gap: space[1], borderTopWidth: i ? 1 : 0, borderTopColor: pal.line }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
-              <T v="headline" style={{ flex: 1, fontSize: 15 }}>{item.label ?? item.key}</T>
+              <T v="callout" style={{ flex: 1, fontFamily: font.bold }}>{item.label ?? item.key}</T>
               <CaptureButton subjectType={job.subject_type} subjectId={job.subject_id} reqKey={item.key} label={item.label ?? item.key} count={photos(item.key)} compact />
               <YesNo label={item.label ?? item.key} value={answers[item.key] === 'na' ? undefined : (answers[item.key] as 'yes' | 'no' | undefined)} onChange={(v) => answer(item.key, v)} />
             </View>
-            <Pressable onPress={() => answer(item.key, 'na')} accessibilityRole="radio" accessibilityState={{ selected: answers[item.key] === 'na' }} accessibilityLabel={`${item.label ?? item.key}: not applicable`} style={{ alignSelf: 'flex-start', minHeight: 44, minWidth: 44, justifyContent: 'center' }}>
-              <Label color={answers[item.key] === 'na' ? pal.text : undefined}>{answers[item.key] === 'na' ? '● Not applicable' : '○ Not applicable'}</Label>
+            <Pressable onPress={() => answer(item.key, 'na')} accessibilityRole="radio" accessibilityState={{ selected: answers[item.key] === 'na' }} accessibilityLabel={`${item.label ?? item.key}: not applicable`} style={{ alignSelf: 'flex-start', minHeight: 44, minWidth: 44, justifyContent: 'center', marginVertical: -6 }}>
+              <T v="footnote" color={answers[item.key] === 'na' ? brand.cobaltText : pal.textMuted} style={{ fontFamily: answers[item.key] === 'na' ? font.bold : undefined }}>
+                {answers[item.key] === 'na' ? '✓ Not applicable' : 'Not applicable'}
+              </T>
             </Pressable>
             {answers[item.key] === 'no' && !defects.some((d) => d.itemKey === item.key) ? (
               <Button
                 title="Add as a defect"
-                variant="dark"
+                variant="soft"
                 icon="add"
                 onPress={() => {
                   haptic('tap');
@@ -134,15 +148,29 @@ export function InspectionScreen({ job }: { job: Job }) {
                 }}
               />
             ) : null}
-          </Panel>
-        </Rise>
-      ))}
+          </View>
+        ))}
+      </View>
+
+      {allPhotos.length ? (
+        <View>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+            <Label>{`Photos · ${allPhotos.length} sealed`}</Label>
+            {job.point ? <T v="footnote" muted style={{ fontSize: 11.5 }}>Place recorded with each</T> : null}
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {allPhotos.map((c) => (
+              <SealedThumb key={c.id} uri={c.uri} video={c.kind === 'video'} label={job.checklist.find((x) => x.key === c.requirementKey)?.label ?? c.requirementKey.replace(/_/g, ' ')} at={c.takenAt} />
+            ))}
+          </View>
+        </View>
+      ) : null}
 
       {defects.length ? (
         <View style={{ gap: space[2] }}>
           <Label>{`Defects · ${moneyOf(holdback.toFixed(2), currency)} held back`}</Label>
           {defects.map((d) => (
-            <Panel key={d.n} style={{ gap: space[2] }}>
+            <Panel key={d.n} tone="raised" style={{ gap: space[2] }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
                 <T v="headline" style={{ flex: 1, fontSize: 15 }}>{`Defect ${d.n}`}</T>
                 <CaptureButton subjectType={job.subject_type} subjectId={job.subject_id} reqKey={`defect_${d.n}`} label={`Defect ${d.n}`} count={photos(`defect_${d.n}`)} />
@@ -163,23 +191,44 @@ export function InspectionScreen({ job }: { job: Job }) {
         </View>
       ) : null}
 
-      <Panel style={{ gap: 0 }}>
+      <View style={{ gap: space[2] }}>
         <Label>Result</Label>
-        <Choice selected={result === 'pass'} onPress={() => (setResult('pass'), keep({ result: 'pass' }))} title="Pass" />
-        <Choice selected={result === 'pass_with_defects'} onPress={() => (setResult('pass_with_defects'), keep({ result: 'pass_with_defects' }))} title="Pass with defects" detail="Each defect needs photos and a value, held back until fixed" />
-        <Choice selected={result === 'fail'} onPress={() => (setResult('fail'), keep({ result: 'fail' }))} title="Fail" detail="The milestone is not paid until it passes" />
+        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 6 }}>
+          {(
+            [
+              ['pass', 'Pass', 1],
+              ['pass_with_defects', 'Pass with defects', 1.4],
+              ['fail', 'Fail', 1],
+            ] as const
+          ).map(([v, l, grow]) => (
+            <Pressable
+              key={v}
+              onPress={() => choose(v)}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: result === v }}
+              accessibilityLabel={`Result: ${l}`}
+              style={({ pressed }) => ({ flex: grow, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: result === v ? brand.cobalt : pal.surface, opacity: pressed ? 0.8 : 1 })}
+            >
+              <T v="headline" color={result === v ? brand.paper : pal.text} style={{ fontSize: 14 }}>{l}</T>
+            </Pressable>
+          ))}
+        </View>
+        {result === 'pass_with_defects' ? <T v="footnote" muted>Each defect needs photos and a value, held back until it is fixed.</T> : null}
         {result === 'fail' ? (
-          <Input
-            label="Why did it fail?"
-            value={reason}
-            onChange={(v) => {
-              setReason(v);
-              keep({ reason: v });
-            }}
-            multiline
-          />
+          <>
+            <T v="footnote" muted>The milestone is not paid until it passes.</T>
+            <Input
+              label="Why did it fail?"
+              value={reason}
+              onChange={(v) => {
+                setReason(v);
+                keep({ reason: v });
+              }}
+              multiline
+            />
+          </>
         ) : null}
-      </Panel>
+      </View>
       {blockers.length > 1 ? <T v="footnote" muted>{`Still needed: ${blockers.join(' · ')}`}</T> : null}
     </Screen>
   );

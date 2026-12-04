@@ -25,7 +25,7 @@ export default function JobScreen() {
   }, [live?.updated_at, key]);
   if (!job) {
     return (
-      <Screen back>
+      <Screen ground="paper" back>
         <Empty icon="cloud-offline-outline" title="This job is not on the phone" detail="It may have been reassigned or finished. Sync again from My jobs." />
       </Screen>
     );

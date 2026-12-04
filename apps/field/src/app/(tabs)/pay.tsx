@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { brand, space } from '@tenmina/tokens';
-import { Button, Chip, IconTile, Label, Panel, Rise, Screen, T, usePalette } from '@tenmina/ui';
+import { font, space } from '@tenmina/tokens';
+import { Button, Label, ListRow, Panel, Screen, T, usePalette } from '@tenmina/ui';
 import { day, itemsOf, money, toProblem, useApi, useCountry, useSession, when, words, type ApiMoney, type Problem } from '@tenmina/mobile';
 import { useField } from '../../store';
 
@@ -65,23 +65,22 @@ function sum(list: ApiMoney[]): ApiMoney | null {
 }
 
 /**
- * My pay (W-40; SCR-MOB-19 to 22; FR-PRO-002, FR-PRO-008, RUL-26). Black,
- * white and lime only: no yellow, red or orange next to an amount, so nothing
- * hints that pay depends on a verdict or a result.
+ * Pay (W-40; SCR-MOB-19 to 22; FR-PRO-002, FR-PRO-008, RUL-26). No gold or red
+ * next to an amount, so nothing hints that pay depends on a verdict or a result.
  */
 export default function Pay() {
   const pal = usePalette();
   const { hasRole } = useSession();
   const { pay, problem, refresh } = usePay();
   const country = useCountry();
-  // Carers and errand agents (CE) see My pay when Tenmina pays them under an agreement (an errand agent is paid
+  // Carers and errand agents (CE) see Pay when Tenmina pays them under an agreement (an errand agent is paid
   // per finished errand, FR-PRO-001); a carer paid from the family's money at the bank sees the note instead.
   const professional = hasRole('RN', 'SV', 'IN', 'QS', 'LW') || (hasRole('CE') && !!pay?.agreement);
 
   if (!professional || problem?.status === 403) {
     return (
       <Screen ground="paper" tabs title="Pay">
-        <Panel style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
+        <Panel tone="raised" style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
           <Ionicons name="information-circle-outline" size={22} color={pal.text} />
           <T v="callout" style={{ flex: 1 }}>
             {hasRole('CT')
@@ -93,61 +92,58 @@ export default function Pay() {
     );
   }
 
+  const month = new Date().toISOString().slice(0, 7);
+  const monthName = new Date().toLocaleDateString('en-GB', { month: 'long' });
   const unpaid = (pay?.payables ?? []).filter((p) => p.status !== 'paid' && p.status !== 'cancelled');
-  const thisMonth = (pay?.payables ?? []).filter((p) => p.status === 'paid' && (p.paid_at ?? '').slice(0, 7) === new Date().toISOString().slice(0, 7));
+  const thisMonth = (pay?.payables ?? []).filter((p) => p.status === 'paid' && (p.paid_at ?? '').slice(0, 7) === month);
+  const currency = pay?.payables[0]?.net.currency ?? country.currency;
+  const dest = pay?.agreement?.destination;
   return (
-    <Screen ground="paper" tabs title="My pay" trailing={pay ? <Label>{`As of ${when(pay.at)}`}</Label> : undefined}>
+    <Screen ground="paper" tabs title="Pay" eyebrow={pay ? `As of ${when(pay.at)}` : undefined}>
       {!pay ? (
-        <Panel>
+        <Panel tone="raised">
           <T v="callout">{problem ? problem.detail : 'Loading your pay. It needs signal the first time.'}</T>
-          <Button title="Try again" variant="dark" onPress={() => void refresh()} />
+          <Button title="Try again" onPress={() => void refresh()} />
         </Panel>
       ) : (
         <>
-          <Rise style={{ flexDirection: 'row', gap: space[2] }}>
-            <Panel style={{ flex: 1, gap: space[1] }}>
+          <Panel>
+            <T v="footnote" muted>{`Paid in ${monthName}`}</T>
+            <T v="amount" numberOfLines={1} style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1 }}>{money(sum(thisMonth.map((p) => p.net)) ?? { amount: '0', currency })}</T>
+            <T v="footnote" muted>
+              {`${thisMonth.length} ${thisMonth.length === 1 ? 'job' : 'jobs'} · paid by Tenmina from its own account${dest ? ` to ${dest.bank_name.replace(/\s*\[TO VERIFY\]/, '')} ••${dest.account_last4}` : ''}`}
+            </T>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space[2], paddingTop: space[2], borderTopWidth: 1, borderTopColor: pal.line }}>
               <T v="footnote" muted>Accepted, not yet paid</T>
-              <T v="title" style={{ fontSize: 20 }}>{money(sum(unpaid.map((p) => p.net)) ?? { amount: '0', currency: pay.payables[0]?.net.currency ?? country.currency })}</T>
-            </Panel>
-            <Panel style={{ flex: 1, gap: space[1] }}>
-              <T v="footnote" muted>Paid this month</T>
-              <T v="title" style={{ fontSize: 20 }}>{money(sum(thisMonth.map((p) => p.net)) ?? { amount: '0', currency: pay.payables[0]?.net.currency ?? country.currency })}</T>
-            </Panel>
-          </Rise>
-          <Panel tone="raised" style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <IconTile name="business-outline" tone="lime" size={44} />
-            <View style={{ flex: 1 }}>
-              <T v="headline">{pay.agreement ? `Agreement ${pay.agreement.reference}` : 'Your agreement'}</T>
-              <T v="footnote" muted>{pay.agreement?.destination ? `Paid by Tenmina from its own account, to ${pay.agreement.destination.bank_name.replace(/\s*\[TO VERIFY\]/, '')} ••${pay.agreement.destination.account_last4}` : 'Paid by Tenmina from its own account'}</T>
+              <T v="footnote" style={{ fontFamily: font.bold }}>{money(sum(unpaid.map((p) => p.net)) ?? { amount: '0', currency })}</T>
             </View>
           </Panel>
           <View style={{ flexDirection: 'row', gap: space[2] }}>
             <View style={{ flex: 1 }}>
-              <Button title="Claim an expense" variant="dark" icon="receipt-outline" onPress={() => router.push('/pay/claim')} />
+              <Button title="Expenses" variant="money" icon="car-outline" onPress={() => router.push('/pay/claim')} />
             </View>
             <View style={{ flex: 1 }}>
-              <Button title="Statements" variant="dark" icon="document-text-outline" onPress={() => router.push('/pay/statements')} />
+              <Button title="Statements" variant="soft" onPress={() => router.push('/pay/statements')} />
             </View>
           </View>
-          <Rise delay={120}>
-            <T v="headline" header style={{ fontSize: 18, marginBottom: space[1] }}>Jobs and pay</T>
+          <View>
+            <Label>Recent</Label>
             {pay.payables.length ? (
               pay.payables.map((p, i) => (
-                <Panel key={p.id} tone="ground" onPress={() => router.push({ pathname: '/pay/[id]', params: { id: p.id } })} style={{ paddingHorizontal: 0, paddingVertical: space[3], borderRadius: 0, borderBottomWidth: i < pay.payables.length - 1 ? 1 : 0, borderBottomColor: pal.line, gap: 2 }}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space[2] }}>
-                    <T v="headline" style={{ fontSize: 15, flex: 1 }}>{`${words(p.work_kind)}${p.case_reference ? ` · ${p.case_reference}` : ''}`}</T>
-                    <T v="headline" style={{ fontSize: 15 }}>{money(p.net)}</T>
-                  </View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
-                    <Label style={{ flex: 1 }}>{`${p.accepted_at ? `Accepted ${day(p.accepted_at)}` : 'Not accepted yet'}${p.due_by ? ` · due by ${day(p.due_by)}` : ''}`}</Label>
-                    <Chip label={words(p.status)} tone={p.status === 'paid' ? 'lime' : 'paper'} />
-                  </View>
-                </Panel>
+                <ListRow
+                  key={p.id}
+                  icon="briefcase-outline"
+                  title={`${words(p.work_kind)}${p.case_reference ? ` · ${p.case_reference}` : ''}`}
+                  detail={[p.paid_at ? `Paid ${day(p.paid_at)}` : p.accepted_at ? `Accepted ${day(p.accepted_at)}` : 'Not accepted yet', p.status !== 'paid' ? words(p.status) : '', p.due_by && p.status !== 'paid' ? `due by ${day(p.due_by)}` : ''].filter(Boolean).join(' · ')}
+                  trailing={<T v="headline" style={{ fontSize: 15 }}>{money(p.net)}</T>}
+                  onPress={() => router.push({ pathname: '/pay/[id]', params: { id: p.id } })}
+                  last={i === pay.payables.length - 1}
+                />
               ))
             ) : (
               <T v="callout" muted>No pay yet. Accepted work shows here.</T>
             )}
-          </Rise>
+          </View>
           <T v="footnote" muted>Your pay is the same whatever a report or an inspection finds.</T>
         </>
       )}

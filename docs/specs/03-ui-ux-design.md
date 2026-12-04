@@ -53,7 +53,7 @@ Every figure in this document is a working assumption, not verified data. Unknow
 |---|---|---|
 | DA-01 | Clients confirm approvals (escrow terms, milestone approval, cedi re-pricing) with a one-time code. This is the client's step, not a release. | FR-ACC-003 asks for MFA for "any user who approves a release". RUL-11 says the client approves. See issue I-05. |
 | DA-02 | Prices show in the client's chosen display currency, but the charge is made in USD for cards and GHS for mobile money. | Confirmed by FR-ORD-002 in 01 v0.3 (issue I-09 closed). Kept as the display rule. |
-| DA-03 | Money uses ISO codes (`USD 450.00`, `GHS 5,400.00`), not symbols. | `$` is ambiguous for clients in the US and Canada. Screen readers read codes reliably. |
+| DA-03 | Money uses each currency's sign (`GH₵ 5,400`, `₦12,000`, `£118.50`), and dollars always name their country (`US$ 450`, `C$ 300`). A currency with no listed sign uses its ISO code. Amended 4 December 2026 by the founder; until then it was ISO codes only. | Clients read GH₵ more easily than GHS, as in the approved cobalt and lime mockups. A bare `$` stays ambiguous for clients in the US and Canada, so it is never used. |
 | DA-04 | The hash check computes the PDF hash in the browser. The PDF never leaves the user's device. | Privacy. FR-RPT-008 says "anyone" can check. |
 | DA-05 | The back office is used on laptops by office staff, and on phones by runners, surveyors and lawyers for their own tasks. | FR-CASE-006. |
 | DA-06 | Retired. 01 v0.3 NFR-A11Y-01 now holds the field app to WCAG 2.2 AA from R2. | Issue I-06 closed. The ID is not reused. |
@@ -95,7 +95,7 @@ The principles come from 01 section B2. Each one changes what a user sees.
 2. Status first, detail second. The answer to "what is happening?" is above the fold on a 360 px wide phone.
 3. Never colour alone. Verdicts and states use icon, word and colour together.
 4. Never a dead end. Every error, empty and blocked state says what to do next.
-5. No hidden money. Every amount shows its currency code and who holds it.
+5. No hidden money. Every amount shows its currency (sign or code, DA-03) and who holds it.
 6. Irreversible actions need a clear summary and a deliberate confirm (section 5.3). Reversible actions use undo.
 7. Name who gets paid. Every released or planned payment shows the payee's name and the last four digits of its verified account (RUL-22). Rent says it goes to the owner's own account (RUL-24). Insurance says whose policy it is (RUL-25).
 8. Country on every object. Each case, payment, property and visit shows its country and currency, taken from configuration.
@@ -2756,7 +2756,8 @@ Verdicts are never colour alone (WCAG 1.4.1). Each uses a distinct **shape**, a 
 
 ### 5.6 Money display
 
-- Always show the currency code before the amount: `USD 18,000.00`, `GHS 101,500.00` (DA-03). Two decimals for money. Thousands separated with commas.
+- Always show the currency's sign before the amount: `US$ 18,000`, `GH₵ 101,500`, `GH₵ 1,860.05` (DA-03). Whole amounts drop `.00`; any pesewas or cents always show, so an amount is never rounded. Thousands separated with commas. The signs are kept in one table by ISO code (`CURRENCY_SIGN` in `packages/shared/src/format.ts`), never per country. Form fields still name the ISO code: `Amount (GHS)`.
+- SMS keeps ISO codes (`GHS 1,850`): the cedi and naira signs are outside the GSM-7 character set and would make each text a dearer UCS-2 message. PDFs drawn with the built-in fonts also print ISO codes. Email, in-app, WhatsApp and push keep the signs (the API's `money_text` in `api/core/money.py`, same table).
 - Say who holds it: "held by Partner Bank", "paid to the contractor by Partner Bank". Never "your Tenmina balance".
 - Guide conversions are marked "(guide only)" in smaller text and are never used in a button label. A rate quote (CMP-33) is not a guide: it is what the client accepts before money converts, and it always shows its parts (5.6e).
 - Cedi re-pricing (RUL-18, FR-BLD-007) shows the agreed amount, the new amount, the change as amount and percentage, the reason, the source of the guide and its date, then the amount to pay now. The client ticks "I have seen the new price" before approving.

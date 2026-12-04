@@ -142,13 +142,13 @@ export function Screen({
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: minTouch }}>
                 {back ? <IconButton icon="chevron-back" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /> : null}
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  {eyebrow && !(back && title) ? <T v="footnote" muted>{eyebrow}</T> : null}
+                  {eyebrow && !title ? <T v="footnote" muted>{eyebrow}</T> : null}
                   {title ? (
                     <T v={back ? 'title' : 'largeTitle'} header numberOfLines={2} style={back ? { fontSize: 19, lineHeight: 24 } : undefined}>
                       {title}
                     </T>
                   ) : null}
-                  {eyebrow && back && title ? <T v="footnote" muted numberOfLines={2}>{eyebrow}</T> : null}
+                  {eyebrow && title ? <T v="footnote" muted numberOfLines={2}>{eyebrow}</T> : null}
                 </View>
                 {trailing}
               </View>
@@ -837,9 +837,7 @@ export function YesNo({ value, onChange, label }: { value?: 'yes' | 'no'; onChan
           borderRadius: 22,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: on ? brand.cobalt : p.ground,
-          borderWidth: on ? 0 : 1.5,
-          borderColor: fieldLine,
+          backgroundColor: on ? brand.cobalt : p.surface,
           opacity: pressed ? 0.8 : 1,
         })}
       >

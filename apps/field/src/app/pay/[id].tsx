@@ -24,7 +24,7 @@ export default function PayableScreen() {
           <Panel>
             <Label>Net to you</Label>
             <T v="amount" style={{ fontSize: 34, lineHeight: 40 }}>{money(d.net)}</T>
-            <Chip label={words(d.status)} tone={d.status === 'paid' ? 'lime' : 'paper'} />
+            <Chip label={words(d.status)} tone={d.status === 'paid' ? 'ok' : 'surface'} />
           </Panel>
           <KV
             rows={[

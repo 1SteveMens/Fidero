@@ -3,13 +3,15 @@ import { day, initials, money, moneyOf, shortHash, toMinor, words } from '../src
 
 describe('money as the API sends it', () => {
   it('formats decimal strings without rounding', () => {
-    expect(money({ amount: '1850.00', currency: 'GHS' })).toBe('GHS 1,850.00');
-    expect(money({ amount: '180000', currency: 'GHS' })).toBe('GHS 180,000.00');
-    expect(money({ amount: '0.5', currency: 'USD' })).toBe('USD 0.50');
-    expect(money({ amount: '12.345', currency: 'GHS' })).toBe('GHS 12.345');
-    expect(money({ amount: '-25.00', currency: 'GHS' })).toBe('−GHS 25.00');
+    expect(money({ amount: '1850.00', currency: 'GHS' })).toBe('GH₵ 1,850');
+    expect(money({ amount: '180000', currency: 'GHS' })).toBe('GH₵ 180,000');
+    expect(money({ amount: '0.5', currency: 'USD' })).toBe('US$ 0.50');
+    expect(money({ amount: '12.345', currency: 'GHS' })).toBe('GH₵ 12.345');
+    expect(money({ amount: '-25.00', currency: 'GHS' })).toBe('−GH₵ 25');
     expect(money(null)).toBe('—');
-    expect(moneyOf('300', 'GHS')).toBe('GHS 300.00');
+    expect(moneyOf('300', 'GHS')).toBe('GH₵ 300')
+    expect(money({ amount: '118.50', currency: 'GBP' })).toBe('£118.50');
+    expect(money({ amount: '7500', currency: 'XOF' })).toBe('XOF 7,500');;
   });
 
   it('converts to minor units for the shared Bloc cards', () => {

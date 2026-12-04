@@ -135,7 +135,7 @@ export function Figures({ items, children }: { items: [string, ApiMoney | null |
         {items.map(([label, m]) => (
           <View key={label} style={{ width: `${100 / cols}%`, paddingRight: space[2], gap: 2 }}>
             <T v="footnote" muted style={{ fontSize: 11.5 }}>{label}</T>
-            <T v="headline" numberOfLines={1} style={{ fontSize: items.length > 2 ? 15.5 : 17 }}>{money(m).replace(/\.00$/, '')}</T>
+            <T v="headline" numberOfLines={1} style={{ fontSize: items.length > 2 ? 15.5 : 17 }}>{money(m)}</T>
           </View>
         ))}
       </View>

@@ -69,7 +69,7 @@ export default function ManagedScreen() {
                   <Label>Rent</Label>
                   {rent ? (
                     <T v="title" style={{ fontSize: 24 }}>
-                      {money(rent).replace(/\.00$/, '')}
+                      {money(rent)}
                       <T v="footnote" muted>{'  a month'}</T>
                     </T>
                   ) : null}

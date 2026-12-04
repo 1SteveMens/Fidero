@@ -4,9 +4,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { brand, radius, space } from '@tenmina/tokens';
-import { Button, GroundContext, Input, Label, Panel, Screen, Seal, T, Tick, haptic } from '@tenmina/ui';
-import { clock, shortHash } from '@tenmina/mobile';
+import { brand, font, paper, space } from '@tenmina/tokens';
+import { Button, GroundContext, Input, Label, Panel, Screen, T, haptic } from '@tenmina/ui';
+import { KV, clock, day, shortHash } from '@tenmina/mobile';
 import { makeCapture, siteCheck } from '../capture';
 import { useField, useJob } from '../store';
 import type { Capture as CaptureT } from '../types';
@@ -155,58 +155,52 @@ function Review({ draft, label, onRetake, onUse }: { draft: Draft; label: string
 
   return (
     <Screen
-      ground="ink"
+      ground="paper"
       title="Check this capture"
       eyebrow={label}
       footer={
-        <View style={{ flexDirection: 'row', gap: space[2] }}>
-          <View style={{ flex: 1 }}>
-            <Button title="Retake" icon="refresh" variant="dark" onPress={onRetake} />
-          </View>
-          <View style={{ flex: 1.4 }}>
-            <Button
-              title={draft.kind === 'video' ? 'Use this video' : 'Use this photo'}
-              icon="checkmark"
-              loading={busy}
-              disabled={check.far && why.trim().length < 5}
-              onPress={() => {
-                setBusy(true);
-                void onUse(check.far ? why.trim() : undefined).finally(() => setBusy(false));
-              }}
-            />
-          </View>
-        </View>
+        <>
+          <Button
+            title={draft.kind === 'video' ? 'Use this video' : 'Use this photo'}
+            loading={busy}
+            disabled={check.far && why.trim().length < 5}
+            onPress={() => {
+              setBusy(true);
+              void onUse(check.far ? why.trim() : undefined).finally(() => setBusy(false));
+            }}
+          />
+          <Button title="Take it again" variant="soft" onPress={onRetake} />
+        </>
       }
     >
-      <View style={{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: '#1A1A1A', aspectRatio: 3 / 4, maxHeight: 400, alignSelf: 'stretch' }}>
+      <View style={{ borderRadius: 18, overflow: 'hidden', backgroundColor: paper.surface, aspectRatio: 4 / 3.4, maxHeight: 340, alignSelf: 'stretch' }}>
         {draft.kind === 'photo' ? (
           <Image source={{ uri: draft.uri }} style={{ flex: 1 }} resizeMode="cover" accessibilityLabel={`Photo for ${label}`} />
         ) : (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space[2] }}>
-            <Ionicons name="videocam" size={48} color={brand.lime} />
+            <Ionicons name="videocam-outline" size={44} color={paper.textMuted} />
             <T v="callout" muted>Video saved</T>
           </View>
         )}
-        <View style={{ position: 'absolute', right: space[3], top: space[3], backgroundColor: 'rgba(11,11,11,0.78)', borderRadius: 60 }}>
-          <Seal id="capture-seal" ring="#A3EE5B" text="#A3EE5B" check="#A3EE5B" size={96} words="SEALED WHEN KEPT · CAMERA ONLY · " />
+        <View style={{ position: 'absolute', left: 10, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, height: 26, borderRadius: 13, backgroundColor: brand.lime }}>
+          <Ionicons name="checkmark" size={12} color={brand.ink} />
+          <T v="footnote" color={brand.ink} style={{ fontSize: 12, fontFamily: font.bold }}>{`Sealed when kept · ${clock(draft.takenAt)}`}</T>
         </View>
       </View>
 
-      <Panel style={{ gap: space[3] }}>
-        {job ? <Label color={brand.lime}>{job.address || job.title}</Label> : null}
-        <View style={{ flexDirection: 'row', gap: space[3], alignItems: 'center' }}>
-          {check.far ? <Ionicons name="alert-circle" size={22} color={brand.orange} /> : <Tick />}
-          <T v="callout" color={check.far ? brand.orange : undefined} style={{ flex: 1 }}>{check.text}</T>
-        </View>
-        <View style={{ flexDirection: 'row', gap: space[3], alignItems: 'center' }}>
-          <Tick />
-          <T v="callout" style={{ flex: 1 }}>{`Taken at ${clock(draft.takenAt)}, with this app`}</T>
-        </View>
-        <View style={{ flexDirection: 'row', gap: space[3], alignItems: 'center' }}>
-          <Tick />
-          <T v="callout" style={{ flex: 1 }}>{`Fingerprint ${shortHash(draft.sha256)} · ${Math.round(draft.size / 1024)} KB`}</T>
-        </View>
-      </Panel>
+      <KV
+        rows={[
+          ['Taken', `${day(draft.takenAt)}, ${clock(draft.takenAt)} · with this app`],
+          ['Place', check.text],
+          ['Seal code', `${shortHash(draft.sha256)} · ${Math.round(draft.size / 1024)} KB`],
+        ]}
+      />
+      {check.far ? (
+        <Panel tone="gold" style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Ionicons name="alert-circle-outline" size={20} color={brand.goldText} />
+          <T v="callout" style={{ flex: 1 }}>Taken away from the site. Say why below. Tenmina reviews it.</T>
+        </Panel>
+      ) : null}
 
       {check.far ? <Input label="Why was this taken away from the site?" value={why} onChange={setWhy} multiline placeholder="For example: the pillar is behind the neighbour's wall" hint="Tenmina reviews it. The client sees your reason." /> : null}
     </Screen>

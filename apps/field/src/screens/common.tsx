@@ -1,7 +1,8 @@
-import { Pressable, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { brand, radius, space } from '@tenmina/tokens';
+import { brand, font, space } from '@tenmina/tokens';
+import { clock } from '@tenmina/mobile';
 import { Button, Chip, Panel, Screen, T, haptic, usePalette } from '@tenmina/ui';
 import { useField } from '../store';
 import type { Job } from '../types';
@@ -23,8 +24,8 @@ export function CaptureButton({ subjectType, subjectId, reqKey, label, kind = 'p
         minWidth: 44,
         paddingHorizontal: compact ? 0 : space[3],
         borderRadius: 12,
-        backgroundColor: count > 0 ? brand.ink : p.ground,
-        borderWidth: count > 0 ? 0 : 2,
+        backgroundColor: count > 0 ? brand.limeTrack : p.ground,
+        borderWidth: count > 0 ? 0 : 1.5,
         borderColor: p.lineStrong,
         flexDirection: 'row',
         alignItems: 'center',
@@ -33,9 +34,25 @@ export function CaptureButton({ subjectType, subjectId, reqKey, label, kind = 'p
         opacity: pressed ? 0.8 : 1,
       })}
     >
-      <Ionicons name={icon} size={18} color={count > 0 ? brand.lime : p.text} />
+      <Ionicons name={icon} size={18} color={count > 0 ? brand.limeDeep : p.text} />
       {count > 0 ? <T v="headline" color={brand.limeDeep} style={{ fontSize: 14 }}>{String(count)}</T> : null}
     </Pressable>
+  );
+}
+
+/** A sealed capture as a small tile: the picture, what it shows, and the time it was sealed on the phone. */
+export function SealedThumb({ uri, label, at, video, size = 104 }: { uri: string; label: string; at: string; video?: boolean; size?: number }) {
+  const p = usePalette();
+  return (
+    <View accessible accessibilityLabel={`${video ? 'Video' : 'Photo'}: ${label}, sealed ${clock(at)}`} style={{ width: size, height: size * 0.92, borderRadius: 12, overflow: 'hidden', backgroundColor: p.surface }}>
+      {uri && !video ? <Image source={{ uri }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} resizeMode="cover" /> : null}
+      {video ? <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="videocam-outline" size={24} color={p.textMuted} /></View> : null}
+      <T v="footnote" numberOfLines={1} style={{ position: 'absolute', left: 8, top: 6, right: 8, fontSize: 11, fontFamily: font.bold }}>{label}</T>
+      <View style={{ position: 'absolute', left: 6, bottom: 6, flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 7, height: 20, borderRadius: 10, backgroundColor: brand.lime }}>
+        <Ionicons name="checkmark" size={11} color={brand.ink} />
+        <T v="footnote" color={brand.ink} style={{ fontSize: 10.5, fontFamily: font.bold }}>{`Sealed ${clock(at)}`}</T>
+      </View>
+    </View>
   );
 }
 
@@ -60,16 +77,16 @@ export function OfflineBanner() {
   if (online) return null;
   const n = ops.filter((o) => o.state !== 'sent').length;
   return (
-    <Panel tone="orange" style={{ flexDirection: 'row', alignItems: 'center', borderRadius: radius.md + 2, paddingVertical: space[3] }}>
-      <Ionicons name="cloud-offline" size={20} color={brand.ink} />
-      <T v="callout" color={brand.ink} style={{ flex: 1 }}>{`Offline. ${n ? `${n} ${n === 1 ? 'item is' : 'items are'} saved on this phone and upload` : 'Everything you do is saved on this phone and uploads'} when you have signal.`}</T>
+    <Panel tone="gold" style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space[3] }}>
+      <Ionicons name="cloud-offline-outline" size={20} color={brand.goldText} />
+      <T v="callout" style={{ flex: 1 }}>{`No signal. ${n ? `${n} ${n === 1 ? 'item is' : 'items are'} saved on this phone and upload` : 'Everything you do is saved on this phone and uploads'} when you have signal.`}</T>
     </Panel>
   );
 }
 
 export function OnlineChip() {
   const { online } = useField();
-  return online ? <Chip tone="lime" label="Online" /> : <Chip tone="orange" icon="cloud-offline" label="Offline" />;
+  return online ? <Chip tone="ok" label="Online" /> : <Chip tone="gold" icon="cloud-offline-outline" label="Offline" />;
 }
 
 /**

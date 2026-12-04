@@ -52,7 +52,7 @@ export default function Welcome() {
             <Rise delay={180} style={{ gap: space[4] }}>
               <T v="body" muted>{`Signed in as ${me?.full_name ?? ''}. This phone makes its own key to seal your photos and check-ins. Tenmina checks that this copy of the app is genuine.`}</T>
               {failed ? (
-                <Panel style={{ borderWidth: 2, borderColor: brand.orange, backgroundColor: 'transparent' }}>
+                <Panel tone="gold">
                   <Ionicons name="close-circle" size={24} color={brand.goldText} />
                   <T v="headline">This copy of Tenmina Field cannot be used.</T>
                   <T v="callout" muted>Install it from Google Play or the App Store, then sign in again.</T>

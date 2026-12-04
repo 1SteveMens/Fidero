@@ -1,4 +1,4 @@
-import type { Money } from '@tenmina/shared';
+import { moneyText, type Money } from '@tenmina/shared';
 
 /** Money as the API sends it: a decimal string and an ISO currency (02 section 7.1). */
 export interface ApiMoney {
@@ -6,7 +6,7 @@ export interface ApiMoney {
   currency: string;
 }
 
-/** "USD 1,850.00" in the money's own currency, written by hand so it reads the same on every phone. Amounts are never rounded. */
+/** "GH₵ 1,850" or "US$ 12.50" in the money's own currency, written by hand so it reads the same on every phone. Amounts are never rounded. */
 export function money(m: ApiMoney | null | undefined): string {
   if (!m || m.amount === undefined || m.amount === null) return '—';
   const raw = String(m.amount).trim();
@@ -14,7 +14,7 @@ export function money(m: ApiMoney | null | undefined): string {
   const [whole, frac = ''] = raw.replace(/^[-+]/, '').split('.');
   if (!/^\d+$/.test(whole || 'x')) return `${m.currency} ${raw}`;
   const cents = (frac + '00').slice(0, Math.max(2, frac.replace(/0+$/, '').length));
-  return `${negative ? '−' : ''}${m.currency} ${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}.${cents}`;
+  return moneyText(m.currency, whole, cents, negative);
 }
 
 /** Money from an amount and currency given separately. */

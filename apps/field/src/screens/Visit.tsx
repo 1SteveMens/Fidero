@@ -119,8 +119,8 @@ export function VisitScreen({ job }: { job: Job }) {
   }
 
   const concern = careVisit ? (
-    <Panel style={{ gap: space[2], borderWidth: 2, borderColor: paper.lineStrong, backgroundColor: 'transparent' }}>
-      <Label color={brand.goldText}>Raise a concern</Label>
+    <Panel style={{ gap: space[2] }}>
+      <T v="headline" style={{ fontSize: 15 }}>Raise a concern</T>
       {saved.concern ? (
         <T v="callout">{`Sent at ${clock(saved.concern)}. The family and a Tenmina reviewer hear about it today.`}</T>
       ) : (
@@ -135,16 +135,16 @@ export function VisitScreen({ job }: { job: Job }) {
                 }}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: concernKind === c }}
-                style={{ flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: concernKind === c ? brand.gold : paper.surface }}
+                style={{ flex: 1, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: concernKind === c ? brand.cobalt : paper.surface }}
               >
-                <T v="headline" color={brand.ink} style={{ fontSize: 14 }}>{c.charAt(0).toUpperCase() + c.slice(1)}</T>
+                <T v="headline" color={concernKind === c ? brand.paper : brand.ink} style={{ fontSize: 14 }}>{c.charAt(0).toUpperCase() + c.slice(1)}</T>
               </Pressable>
             ))}
           </View>
           {concernKind ? (
             <>
               <Input label="What happened?" value={concernText} onChange={setConcernText} multiline />
-              <Button title="Send the concern" variant="dark" disabled={concernText.trim().length < 5} onPress={sendConcern} />
+              <Button title="Send the concern" disabled={concernText.trim().length < 5} onPress={sendConcern} />
             </>
           ) : null}
         </>
@@ -154,15 +154,15 @@ export function VisitScreen({ job }: { job: Job }) {
 
   if (saved.checkout) {
     return (
-      <Screen back title="Visit finished">
+      <Screen ground="paper" back title="Visit finished">
         <View style={{ alignItems: 'center', paddingTop: space[6], gap: space[4] }}>
           <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: brand.lime, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="checkmark" size={52} color={brand.ink} />
           </View>
           <T v="display" header style={{ textAlign: 'center' }}>{`Checked out at ${clock(saved.checkout)}.`}</T>
         </View>
-        <Panel style={{ gap: space[3] }}>
-          <Label color={brand.limeDeep}>Next: the family confirms</Label>
+        <Panel tone="raised" style={{ gap: space[2] }}>
+          <T v="headline" style={{ fontSize: 15 }}>Next: the family confirms</T>
           <T v="callout">{`Tenmina sends ${family} a link and a code on their own phone. You never see the code, and nobody should ask you for it.`}</T>
           <T v="callout" muted>You are paid for this visit after the family confirms it.</T>
         </Panel>
@@ -174,7 +174,7 @@ export function VisitScreen({ job }: { job: Job }) {
 
   if (!saved.checkin) {
     return (
-      <Screen back title={job.title} eyebrow={`Care visit${job.due_at ? ` · from ${clock(job.due_at)}` : ''}`}>
+      <Screen ground="paper" back title={job.title} eyebrow={`Care visit${job.due_at ? ` · from ${clock(job.due_at)}` : ''}`}>
         <OfflineBanner />
         <T v="callout" muted>{job.address}</T>
         <CheckCard job={job} kind="checkin" onDone={(at, why) => keep({ checkin: at, checkinWhy: why })} />
@@ -194,7 +194,7 @@ export function VisitScreen({ job }: { job: Job }) {
   }
 
   return (
-    <Screen back title={job.title} eyebrow={`Checked in ${clock(saved.checkin)}${saved.checkinWhy ? ' · away from the address' : ' · at the address'}`}>
+    <Screen ground="paper" back title={job.title} eyebrow={`Checked in ${clock(saved.checkin)}${saved.checkinWhy ? ' · away from the address' : ' · at the address'}`}>
       <OfflineBanner />
       <Label>{`Plan · ${plan.length - left} of ${plan.length} recorded`}</Label>
       {plan.map((i) => {

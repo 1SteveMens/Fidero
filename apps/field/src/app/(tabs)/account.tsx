@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import { brand, space } from '@tenmina/tokens';
-import { Button, Chip, Label, ListRow, Panel, Rise, Screen, SwitchRow, T } from '@tenmina/ui';
+import { brand, font, space } from '@tenmina/tokens';
+import { Chip, Label, ListRow, Screen, SwitchRow, T } from '@tenmina/ui';
 import { APP_VERSION, initials, useSession, when, words } from '@tenmina/mobile';
 import { useField } from '../../store';
 
@@ -14,58 +14,56 @@ export default function Account() {
   const waiting = ops.filter((o) => o.state !== 'sent').length;
   const onPhone = captures.filter((c) => c.state !== 'stored').length;
   return (
-    <Screen tabs>
-      <Rise style={{ flexDirection: 'row', alignItems: 'center', gap: space[4] }}>
-        <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: brand.lime, alignItems: 'center', justifyContent: 'center' }}>
-          <T v="title" color={brand.ink}>{initials(me?.full_name)}</T>
+    <Screen ground="paper" tabs>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[4] }}>
+        <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: brand.lime, alignItems: 'center', justifyContent: 'center' }}>
+          <T v="headline" color={brand.ink} style={{ fontSize: 18, fontFamily: font.heavy }}>{initials(me?.full_name)}</T>
         </View>
         <View style={{ flex: 1 }}>
-          <T v="title" header>{me?.full_name ?? ''}</T>
-          <Label>{(me?.roles ?? []).map((r) => ROLE[r] ?? r).join(' · ')}</Label>
+          <T v="title" header style={{ fontSize: 22 }}>{me?.full_name ?? ''}</T>
+          <T v="footnote" muted>{(me?.roles ?? []).map((r) => ROLE[r] ?? r).join(' · ')}</T>
         </View>
-      </Rise>
-      <Rise delay={80}>
-        <Label style={{ marginBottom: space[2] }}>This phone</Label>
-        <Panel style={{ gap: 0, paddingVertical: space[1] }}>
-          <ListRow
-            icon="key-outline"
-            title="Registered to you"
-            detail={device ? `${words(device.alg)} key · since ${when(device.registeredAt)} · ${device.id.slice(0, 8)}` : 'Not registered'}
-            trailing={device ? <Chip tone="lime" label={words(device.status)} /> : undefined}
-          />
-          <ListRow icon="camera-outline" title="Evidence taken in this app" detail="Camera only. No gallery or files (RUL-08)" trailing={<Chip tone="paper" label={String(captures.length)} />} />
-          <ListRow icon="cloud-upload-outline" title="Waiting to upload" detail={`${onPhone} ${onPhone === 1 ? 'capture' : 'captures'} stored on the phone until Tenmina has them`} trailing={<Chip tone={waiting ? 'orange' : 'paper'} label={String(waiting)} />} />
-          <ListRow icon="sync-outline" title="Last sync" detail={lastSyncAt ? when(lastSyncAt) : 'Not yet'} />
-          <SwitchRow
-            icon="cloud-offline-outline"
-            title="Test: pretend there is no signal"
-            detail="Try the upload queue without airplane mode"
-            value={noSignal}
-            onChange={setNoSignal}
-            onTone="orange"
-            last
-          />
-        </Panel>
-      </Rise>
-      <Rise delay={160}>
-        <Label style={{ marginBottom: space[2] }}>Help</Label>
-        <Panel style={{ gap: 0, paddingVertical: space[1] }}>
-          <ListRow icon="help-circle-outline" title="Help and talk to Tenmina" onPress={() => router.push('/help')} />
-          <ListRow icon="trash-outline" iconTone="orange" title="Delete my account" detail="What is deleted and what we must keep (FR-APP-004)" onPress={() => router.push('/delete')} last />
-        </Panel>
-      </Rise>
-      {waiting ? <T v="footnote" muted>{`${waiting} ${waiting === 1 ? 'item is' : 'items are'} not sent yet. Send them before you sign out, or they stay on this phone.`}</T> : null}
-      <Button
-        title="Sign out"
-        variant="quiet"
-        disabled={waiting > 0}
-        onPress={() => {
-          void signOut()
-            .then(reset)
-            .then(() => router.replace('/welcome'));
-        }}
-      />
-      <Label style={{ textAlign: 'center' }}>{`Tenmina Field ${APP_VERSION} · ${api.header}`}</Label>
+      </View>
+      <View>
+        <Label>This phone</Label>
+        <ListRow
+          icon="key-outline"
+          title="Registered to you"
+          detail={device ? `${words(device.alg)} key · since ${when(device.registeredAt)} · ${device.id.slice(0, 8)}` : 'Not registered'}
+          trailing={device ? <Chip tone="ok" label={words(device.status)} /> : undefined}
+        />
+        <ListRow icon="camera-outline" title="Evidence taken in this app" detail="Camera only. No gallery or files (RUL-08)" trailing={<T v="headline" style={{ fontSize: 15 }}>{String(captures.length)}</T>} />
+        <ListRow icon="cloud-upload-outline" title="Waiting to upload" detail={`${onPhone} ${onPhone === 1 ? 'capture' : 'captures'} kept on the phone until Tenmina has them`} trailing={waiting ? <Chip tone="gold" label={String(waiting)} /> : <T v="headline" style={{ fontSize: 15 }}>0</T>} />
+        <ListRow icon="sync-outline" title="Last sync" detail={lastSyncAt ? when(lastSyncAt) : 'Not yet'} />
+        <SwitchRow
+          icon="cloud-offline-outline"
+          title="Test: pretend there is no signal"
+          detail="Try the upload queue without airplane mode"
+          value={noSignal}
+          onChange={setNoSignal}
+          last
+        />
+      </View>
+      <View>
+        <Label>Help</Label>
+        <ListRow icon="help-circle-outline" title="Help and talk to Tenmina" onPress={() => router.push('/help')} />
+        <ListRow
+          icon="log-out-outline"
+          title="Sign out"
+          detail={waiting ? `${waiting} ${waiting === 1 ? 'item is' : 'items are'} not sent yet. Send them first, or they stay on this phone.` : undefined}
+          onPress={
+            waiting
+              ? undefined
+              : () => {
+                  void signOut()
+                    .then(reset)
+                    .then(() => router.replace('/welcome'));
+                }
+          }
+        />
+        <ListRow icon="trash-outline" title="Delete my account" detail="What is deleted and what we must keep (FR-APP-004)" onPress={() => router.push('/delete')} last />
+      </View>
+      <T v="footnote" muted style={{ textAlign: 'center' }}>{`Tenmina Field ${APP_VERSION} · ${api.header}`}</T>
     </Screen>
   );
 }
