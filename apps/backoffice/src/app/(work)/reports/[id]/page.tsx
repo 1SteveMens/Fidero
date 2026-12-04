@@ -216,7 +216,7 @@ export default function ReportBuilder() {
           {r.status === 'approved' ? <div><Button variant="primary" busy={act.busy} onClick={() => act.run(() => call(client, 'POST', `/v1/reports/${id}/release`).then(reload), 'Released.')}>Try the release again</Button></div> : null}
           {r.pdf_sha256 ? (
             <div className="stack" style={{ gap: 4 }}>
-              <div className="label" style={{ color: '#a9a69e' }}>PDF fingerprint (SHA-256)</div>
+              <div className="label" style={{ color: 'var(--color-text-muted)' }}>PDF fingerprint (SHA-256)</div>
               <div className="mono" style={{ overflowWrap: 'anywhere', fontSize: 13 }}>{r.pdf_sha256}</div>
               <div className="mono" style={{ fontSize: 12, opacity: 0.8 }}>Released {dayTime(r.released_at)}</div>
             </div>

@@ -4,7 +4,8 @@ const API = process.env.TENMINA_API_URL || 'http://localhost:8000';
 
 export default {
   reactStrictMode: true,
-  transpilePackages: ['@tenmina/web-ui', '@tenmina/api-client'],
+  devIndicators: false,
+  transpilePackages: ['@tenmina/web-ui', '@tenmina/api-client', '@tenmina/shared'],
   async rewrites() {
     return [{ source: '/v1/:path*', destination: `${API}/v1/:path*` }];
   },

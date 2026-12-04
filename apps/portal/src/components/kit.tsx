@@ -1,10 +1,10 @@
 'use client';
-/* Client portal building blocks on top of @tenmina/web-ui (03, 6.1a and 6.1b). */
+/* Client portal building blocks on top of @tenmina/web-ui (03, 6.1f). */
 import Link from 'next/link';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ApiError, type Money as MoneyT } from '@tenmina/api-client';
 import {
-  Button, Dialog, HoldButton, Money, ProblemBox, Skeleton, Status, Ticket, call, useGet, useSession, useToast,
+  Button, Dialog, HoldButton, Icon, Money, ProblemBox, Skeleton, Status, call, useGet, useSession, useToast,
 } from '@tenmina/web-ui';
 import { toPortal } from '@/lib/links';
 import { FactorField, useWebFactor } from './secondfactor';
@@ -48,9 +48,10 @@ export function PageHead({ back, label, title, sub, right }: {
   );
 }
 
-/** Black ground for approvals, the report, money and Account (6.1a). Bleeds to the page edges. */
+/** Was the black ground of Bloc (6.1f). Cobalt and lime has no dark ground: it is now a plain stack, kept so the
+ * pages that use it need no change. */
 export function Ink({ children }: { children: React.ReactNode }) {
-  return <div className="ground-ink pt-ink"><div className="stack" style={{ gap: 16 }}>{children}</div></div>;
+  return <div className="stack" style={{ gap: 16 }}>{children}</div>;
 }
 
 export function Section({ title, count, action, children }: { title: string; count?: number; action?: React.ReactNode; children: React.ReactNode }) {
@@ -170,45 +171,87 @@ export function Upload({ subject, label = 'Upload a file', accept = 'image/*,app
   );
 }
 
+/** Where the money goes (prototype moneyBox): from the client's account at the bank, sent by the bank, to the verified
+ * payee. The bank pays, never Tenmina (RUL-01). */
+export function WhereMoneyGoes({ from = 'Your Tenmina account', bank, to, sub }: { from?: React.ReactNode; bank?: string | null; to: React.ReactNode; sub?: React.ReactNode }) {
+  const name = typeof to === 'string' ? to : '';
+  const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const bankName = (bank ?? '').replace(/\s*\[TO VERIFY\]/, '').trim();
+  return (
+    <section className="panel" aria-label="Where the money goes" style={{ padding: 18 }}>
+      <div className="row" style={{ gap: 14, flexWrap: 'nowrap' }}>
+        <span className="mcard" aria-hidden>tenmina</span>
+        <span style={{ minWidth: 0 }}><span className="label" style={{ display: 'block' }}>From</span><strong style={{ display: 'block' }}>{from}</strong></span>
+      </div>
+      <div className="row" style={{ gap: 14, padding: '6px 0', flexWrap: 'nowrap' }}>
+        <span style={{ width: 44, display: 'flex', justifyContent: 'center', flex: 'none' }}><span className="flow-v" aria-hidden /></span>
+        <span className="chip" style={{ fontWeight: 600, color: 'var(--color-text-muted)', background: 'var(--color-surface)' }}>Sent by {bankName || 'the bank'}, not Tenmina</span>
+      </div>
+      <div className="row" style={{ gap: 14, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
+        <span className="ico round lime" style={{ width: 44, height: 44, fontSize: 14, fontWeight: 800 }} aria-hidden>{ini || <Icon name="user" size={18} />}</span>
+        <span style={{ minWidth: 0 }}><span className="label" style={{ display: 'block' }}>To</span><strong style={{ display: 'block', overflowWrap: 'anywhere' }}>{to}</strong>{sub ? <span className="muted" style={{ fontSize: 13.5, display: 'block' }}>{sub}</span> : null}</span>
+      </div>
+    </section>
+  );
+}
+
 /**
- * The client's money approval (03, 5.4 and W-15): a ticket with the amount above the
- * tear and who is paid below it, then the code, then press and hold. The code is a
- * 6-digit code sent by SMS ("Send code", then the boxes), or the authenticator's for
- * a client who set one up (FR-ACC-003, FR-ACC-015). The hold steps up first, then
- * calls `onApprove("")`: the approval rests on that fresh step-up. Silence is never
- * approval: nothing happens until the client enters the code and holds.
+ * The client's money approval (03, 5.4, 6.1f and W-15; prototype p-approve): the amount, where the money goes, the
+ * proof and the approvals, then press and hold, then a code. The code is a 6-digit code sent by SMS, or the
+ * authenticator's for a client who set one up (FR-ACC-003, FR-ACC-015). The code steps up first, then calls
+ * `onApprove("")`: the approval rests on that fresh step-up. Silence is never approval: nothing happens until the
+ * client holds and enters the code.
  */
-export function ApproveMoney({ amount, payee, payeeLines, above, holdLabel = 'Hold to approve', onApprove, onDecline, declineLabel = 'Decline', disabled, note }: {
+export function ApproveMoney({ amount, payee, payeeLines, above, holdLabel = 'Hold to approve', onApprove, onDecline, declineLabel = 'Decline', disabled, note, from, bank, proof }: {
   amount: MoneyT | null; payee: React.ReactNode; payeeLines?: React.ReactNode; above?: React.ReactNode; holdLabel?: string;
   onApprove: (code: string) => Promise<unknown>; onDecline?: (reason: string) => Promise<unknown>; declineLabel?: string; disabled?: boolean; note?: React.ReactNode;
+  from?: React.ReactNode; bank?: string | null; proof?: React.ReactNode;
 }) {
   const f = useWebFactor();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [held, setHeld] = useState(false);
   const [decline, setDecline] = useState(false);
   const [reason, setReason] = useState('');
   async function go() {
     setBusy(true); setError(null);
-    try { await f.stepUp(); await onApprove(''); f.reset(); } catch (e) { setError(e); } finally { setBusy(false); }
+    try { await f.stepUp(); await onApprove(''); f.reset(); setHeld(false); } catch (e) { setError(e); } finally { setBusy(false); }
   }
   const canCode = f.method === 'totp' || f.method === 'sms';
   return (
     <div className="stack" style={{ gap: 14 }}>
-      <Ticket
-        top={<div className="stack" style={{ gap: 4 }}>{above}<div className="label" style={{ color: '#6a675f' }}>Amount</div><div style={{ fontSize: 34, fontWeight: 800 }}><Money value={amount} /></div></div>}
-        bottom={<div className="stack" style={{ gap: 4 }}><div className="label" style={{ color: '#6a675f' }}>Paid to</div><div style={{ fontWeight: 800, fontSize: 18 }}>{payee}</div>{payeeLines}
-          <div style={{ fontSize: 13, color: '#6a675f' }}>We never change who gets paid because of a message, email or call.</div></div>}
-      />
+      <div>
+        <div className="amount"><Money value={amount} /></div>
+        {above ? <div className="muted" style={{ fontSize: 14 }}>{above}</div> : null}
+      </div>
+      <WhereMoneyGoes from={from} bank={bank} to={payee} sub={payeeLines} />
+      <dl className="kv">
+        {proof ? <><dt>Proof</dt><dd>{proof}</dd></> : null}
+        <dt>Approvals</dt><dd>You, then 2 Tenmina staff</dd>
+      </dl>
       {note}
-      {!disabled ? <FactorField f={f} /> : null}
-      {canCode ? <HoldButton label={holdLabel} disabled={disabled || !f.ready || busy} onConfirm={() => void go()} /> : null}
+      {!disabled && !canCode ? <FactorField f={f} /> : null}
+      {canCode && !held ? (
+        <>
+          <HoldButton label={holdLabel} disabled={disabled || busy} onConfirm={() => { setError(null); f.reset(); setHeld(true); if (f.method === 'sms') void f.send(); }} />
+          <p className="muted" style={{ margin: 0, fontSize: 12.5, textAlign: 'center' }}>Then {f.method === 'sms' ? 'a code by text message' : 'the code from your authenticator app'}. We never change who gets paid because of a message, email or call.</p>
+        </>
+      ) : null}
+      {canCode && held ? (
+        <section className="panel stack" aria-label="Confirm it is you" style={{ gap: 12 }}>
+          <strong>Confirm it is you</strong>
+          <FactorField f={f} autoFocus />
+          <Button variant="primary" busy={busy} disabled={!f.ready} onClick={() => void go()} block>Approve the payment</Button>
+          <button type="button" className="btn btn-quiet btn-sm" onClick={() => { setHeld(false); f.reset(); }}>Not now</button>
+        </section>
+      ) : null}
       {busy ? <p className="muted" role="status" style={{ margin: 0 }}>Approving…</p> : null}
       {onDecline ? <Button variant="ghost" onClick={() => setDecline(true)}>{declineLabel}</Button> : null}
       <ProblemBox error={error} />
-      <Dialog open={decline} onClose={() => setDecline(false)} title={declineLabel} ink>
+      <Dialog open={decline} onClose={() => setDecline(false)} title={declineLabel}>
         <div className="stack">
           <label className="field"><span>Why (optional)</span><textarea className="textarea" value={reason} onChange={(e) => setReason(e.target.value)} /></label>
-          <Button variant="dark" busy={busy} onClick={async () => {
+          <Button variant="danger" busy={busy} onClick={async () => {
             setBusy(true); setError(null);
             try { await onDecline?.(reason); setDecline(false); } catch (e) { setError(e); } finally { setBusy(false); }
           }} block>{declineLabel}</Button>
@@ -221,7 +264,7 @@ export function ApproveMoney({ amount, payee, payeeLines, above, holdLabel = 'Ho
 
 export type AcctCardProps = { href?: string; title: string; reference?: string; amount: MoneyT | null; holder: string; bank?: string; note?: string };
 
-/** Money held at the bank as account cards side by side (6.1a). Never a wallet, never a payment card. */
+/** Money held at the bank as account cards side by side (6.1f). Never a wallet, never a payment card. */
 export function AcctRow({ children }: { children: React.ReactNode }) {
   return <div className="acct-row" role="list">{children}</div>;
 }
@@ -231,28 +274,23 @@ export function AcctCard(c: AcctCardProps) {
     <>
       <div className="spread" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
         <div style={{ minWidth: 0 }}>
-          <div className="label" style={{ color: '#a9a69e' }}>{c.title}</div>
+          <div className="label" style={{ color: 'var(--color-text-muted)' }}>{c.title}</div>
           {c.reference ? <div className="mono" style={{ fontSize: 13 }}>{c.reference}</div> : null}
         </div>
         <Seal />
       </div>
       <div style={{ fontSize: 24, fontWeight: 800, margin: '10px 0 2px', overflowWrap: 'anywhere' }}><Money value={c.amount} /></div>
-      {c.note ? <div style={{ fontSize: 13, color: '#a9a69e' }}>{c.note}</div> : null}
-      <div className="spread" style={{ fontSize: 13, marginTop: 'auto', paddingTop: 8 }}><span>{c.holder}</span><span style={{ color: '#a9a69e' }}>{c.bank}</span></div>
+      {c.note ? <div style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>{c.note}</div> : null}
+      <div className="spread" style={{ fontSize: 13, marginTop: 'auto', paddingTop: 8 }}><span>{c.holder}</span><span style={{ color: 'var(--color-text-muted)' }}>{c.bank}</span></div>
     </>
   );
   return c.href ? <Link role="listitem" href={c.href} className="acct-card">{inner}</Link> : <div role="listitem" className="acct-card">{inner}</div>;
 }
 
-export function Seal() {
-  return (
-    <svg className="seal" width="56" height="56" viewBox="0 0 100 100" aria-label="Held at the bank. Released on proof.">
-      <defs><path id="sealc" d="M50,50 m-36,0 a36,36 0 1,1 72,0 a36,36 0 1,1 -72,0" /></defs>
-      <circle cx="50" cy="50" r="48" fill="none" stroke="#a3ee5b" strokeWidth="2" />
-      <text fontSize="10.5" fontFamily="IBM Plex Mono, monospace" fill="#a3ee5b" letterSpacing="1"><textPath href="#sealc">HELD AT THE BANK · RELEASED ON PROOF ·</textPath></text>
-      <path d="M38 50l8 8 16-17" stroke="#a3ee5b" strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
+/** Where the money is: a solid lime chip, as on the prototype's account card. Tenmina never holds it (RUL-01). */
+export function Seal({ bank }: { bank?: string | null }) {
+  const name = (bank ?? '').replace(/\s*\[TO VERIFY\]/, '').trim();
+  return <span className="chip chip-solid" style={{ fontSize: 11.5, flex: 'none' }}><Icon name="shield" size={12} stroke={2.2} />{name ? `Held at ${name}` : 'Held at the bank'}</span>;
 }
 
 export function Copy({ value }: { value: string }) {

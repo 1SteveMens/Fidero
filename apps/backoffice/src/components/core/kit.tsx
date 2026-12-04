@@ -1,10 +1,10 @@
 'use client';
 /* Shared pieces for the property and money core of the back office (cases, reports, maps, escrow, payees).
- * Bloc rules (03, 6.1d): lime for proof and the main action, orange only for this person's step,
+ * Bloc rules (03, 6.1f): lime for proof and the main action, orange only for this person's step,
  * black blocks for "Release blocked" and money approvals, neutral chips for status. */
 import Link from 'next/link';
 import React, { useState } from 'react';
-import { ApiError } from '@tenmina/api-client';
+import { ApiError, formatMoney } from '@tenmina/api-client';
 import {
   Button, call, CodeBoxes, Dialog, Field, HoldButton, Input, ProblemBox, Select, Textarea, useSession, useToast,
 } from '@tenmina/web-ui';
@@ -35,13 +35,9 @@ export function dayTime(v?: string | null): string {
 
 export function money(amount?: string | number | null, currency?: string | null): string {
   if (amount === null || amount === undefined || amount === '') return '—';
-  const n = Number(amount);
-  try {
-    if (!currency) return n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    return new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(n);
-  } catch {
-    return `${currency ?? ''} ${n.toFixed(2)}`;
-  }
+  if (!currency) return Number(amount).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  // DA-03: the currency's sign ("GH₵ 25,800"), never rounded.
+  return formatMoney({ amount: String(amount), currency });
 }
 
 /** A titled block of the working area. */
@@ -264,7 +260,7 @@ export function str(v: string | boolean | undefined): string | undefined {
 }
 
 /**
- * The person's own approval slot on a money or report approval (6.1d): outlined in orange, a confirmation box,
+ * The person's own approval slot on a money or report approval (6.1f): outlined in gold, a confirmation box,
  * six code boxes, then press and hold. Steps up MFA and calls `onApprove`.
  */
 export function MySlot({ title, confirmText, holdLabel, onApprove, disabled, disabledReason, onReturn, returnLabel = 'Return with comment' }: {

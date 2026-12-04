@@ -19,7 +19,7 @@ export function PlotDrawer({ centre, points, onChange }: { centre: LngLat; point
       centre={centre}
       zoom={18}
       features={start}
-      look={() => ({ fill: '#0b0b0b', stroke: '#0b0b0b', radius: 4 })}
+      look={() => ({ fill: '#13141f', stroke: '#13141f', radius: 4 })}
       title={() => 'Your point'}
       drawing={{ points, onAdd: (p) => onChange([...points, p]) }}
       fallback={<GridDrawer centre={centre} points={points} onChange={onChange} />}
@@ -66,9 +66,9 @@ function GridDrawer({ centre, points, onChange }: { centre: LngLat; points: LngL
         <text x="282" y="16" fontSize="12" fontWeight="800" fill="var(--color-text)">N</text>
         <line x1="10" y1="288" x2="55" y2="288" stroke="var(--color-text)" strokeWidth="2" />
         <text x="10" y="282" fontSize="9" fill="var(--color-text)">30 m</text>
-        {xy.length > 2 ? <polygon points={xy.map((p) => `${p.x},${p.y}`).join(' ')} fill="rgba(163,238,91,.35)" stroke="#0b0b0b" strokeWidth="2" /> : null}
-        {xy.length === 2 ? <line x1={xy[0].x} y1={xy[0].y} x2={xy[1].x} y2={xy[1].y} stroke="#0b0b0b" strokeWidth="2" /> : null}
-        {xy.map((p, i) => <g key={i}><circle cx={p.x} cy={p.y} r="6" fill="#a3ee5b" stroke="#0b0b0b" strokeWidth="2" /><text x={p.x + 8} y={p.y - 6} fontSize="10" fontWeight="700" fill="var(--color-text)">{i + 1}</text></g>)}
+        {xy.length > 2 ? <polygon points={xy.map((p) => `${p.x},${p.y}`).join(' ')} fill="rgba(198,234,75,.45)" stroke="#13141f" strokeWidth="2" /> : null}
+        {xy.length === 2 ? <line x1={xy[0].x} y1={xy[0].y} x2={xy[1].x} y2={xy[1].y} stroke="#13141f" strokeWidth="2" /> : null}
+        {xy.map((p, i) => <g key={i}><circle cx={p.x} cy={p.y} r="6" fill="#557300" stroke="#13141f" strokeWidth="2" /><text x={p.x + 8} y={p.y - 6} fontSize="10" fontWeight="700" fill="var(--color-text)">{i + 1}</text></g>)}
       </svg>
       <Controls points={points} onChange={onChange} />
     </div>

@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import { Blocked, KV, Money, ProblemBox, Skeleton, When, useGet } from '@tenmina/web-ui';
 import { ApproveMoney, EvidenceLink, Ink, PageHead, Proof, Section, useAction, words, type Any } from '@/components/kit';
 
-/** An event vendor payment: evidence first, then the client's approval on black, then two Tenmina staff (RUL-11, RUL-22). */
+/** An event vendor payment: evidence first, then the client's approval, then two Tenmina staff (RUL-11, RUL-22). */
 export default function VendorPayment() {
   const { id } = useParams<{ id: string }>();
   const q = useGet<Any>(`/v1/vendor-payments/${id}`);

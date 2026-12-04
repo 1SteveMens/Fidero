@@ -18,7 +18,7 @@ async function sha256(f: File) {
   return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** W-08 · SCR-PTL-14: the report on black, verdict chip with icon and word, the PDF and its fingerprint. */
+/** W-08 · SCR-PTL-14: the report, verdict chip with icon and word, the PDF and its fingerprint. */
 export default function ReportViewer() {
   const { id } = useParams<{ id: string }>();
   const country = useCountry();
@@ -85,13 +85,13 @@ export default function ReportViewer() {
       ) : null}
       <section className="card stack">
         <Button variant="primary" busy={a.busy === 'pdf'} onClick={openPdf} block>Download the PDF</Button>
-        <div className="label" style={{ color: '#a9a69e' }}>Version {r.version} · released <When value={r.released_at} /> · SHA-256 fingerprint</div>
+        <div className="label" style={{ color: 'var(--color-text-muted)' }}>Version {r.version} · released <When value={r.released_at} /> · SHA-256 fingerprint</div>
         <div className="mono" style={{ fontSize: 14, overflowWrap: 'anywhere' }}>{groups(r.pdf_sha256 || '')}</div>
         <div className="row">
           {r.pdf_sha256 ? <Copy value={r.pdf_sha256} /> : null}
           <FilePick label="Check a PDF against it" accept="application/pdf" onFile={async (f) => setCheck((await sha256(f)) === r.pdf_sha256)} />
         </div>
-        {check === true ? <span className="proof">✓ This file is the report we released.</span> : check === false ? <span className="card" style={{ background: '#242424' }}>This file is not the report we released. Do not rely on it.</span> : null}
+        {check === true ? <span className="proof">✓ This file is the report we released.</span> : check === false ? <span className="unmatched">This file is not the report we released. Do not rely on it.</span> : null}
         <small className="muted">The check runs in your browser. The file is not sent anywhere.</small>
       </section>
       {v === 'green' || v === 'amber' ? (

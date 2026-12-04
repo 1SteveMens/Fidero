@@ -2,7 +2,7 @@ import type { ActionSpec, ColKind, SectionSpec } from '../spec';
 
 const panel = (kind: string) => ({ path: '/v1/panel-members', query: { kind, status: 'active' }, label: (m: Record<string, unknown>) => String(m.name) });
 
-/** Release approvals: on black, code first, then press and hold (03, 6.1d). */
+/** Release approvals:, code first, then press and hold (03, 6.1f). */
 export const paymentApproval: ActionSpec = {
   label: 'Approve release', path: '/v1/project-payments/{id}/approvals', tone: 'primary', ink: true, mfa: true, hold: true, roles: ['RV', 'AD'],
   fixed: { decision: 'approve' }, only: ['note'],

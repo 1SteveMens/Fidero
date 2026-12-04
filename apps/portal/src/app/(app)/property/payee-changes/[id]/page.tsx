@@ -8,7 +8,7 @@ import { FactorField, useWebFactor } from '@/components/secondfactor';
 
 const SOURCE: Record<string, string> = { bank_name_check: 'Account name confirmed by the bank', bank_letter: 'Account name from a bank letter', manual: 'Account name checked by hand' };
 
-/** W-42 · SCR-PTL-55: approve a payee change, on black, with the code (by SMS or the authenticator) and press and hold. Rejecting keeps the old payee. */
+/** W-42 · SCR-PTL-55: approve a payee change, with the code (by SMS or the authenticator) and press and hold. Rejecting keeps the old payee. */
 export default function PayeeChange() {
   const { id } = useParams<{ id: string }>();
   const f = useWebFactor();

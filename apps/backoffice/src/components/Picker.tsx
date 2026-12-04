@@ -1,5 +1,5 @@
 'use client';
-/* Searchable picker for forms that ask for a person or another record (03, 6.1d).
+/* Searchable picker for forms that ask for a person or another record (03, 6.1f).
  * Staff type two or more letters of a name or reference and choose from the list,
  * instead of pasting an ID. People come from GET /v1/people?search= (staff only,
  * scoped to their countries, emails masked); other records from each module's own

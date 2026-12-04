@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "openapi-fetch": "0.17.0"
+    "openapi-fetch": "0.17.0",
+    "@tenmina/shared": "workspace:*"
   },
   "devDependencies": {
     "openapi-typescript": "7.13.0",

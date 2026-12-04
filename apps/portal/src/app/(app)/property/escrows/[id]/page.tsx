@@ -46,7 +46,7 @@ export default function EscrowTracker() {
     <div className="stack" style={{ gap: 20 }}>
       <PageHead back={isClient ? { href: '/money', label: 'Your Tenmina account' } : { href: '/property', label: 'Property' }} label={`${kindWord(e.kind)} · commitment ${e.reference}`} title={e.title} />
       <div className="card-ink stack" style={{ gap: 6 }}>
-        <span className="label" style={{ color: '#a9a69e' }}>Now</span>
+        <span className="label" style={{ color: 'var(--color-text-muted)' }}>Now</span>
         <div style={{ fontSize: 18, fontWeight: 700 }}>{ESCROW_SENTENCE[e.status] ?? words(e.status)}</div>
       </div>
       <FreezeBanner e={e} />
@@ -73,7 +73,7 @@ export default function EscrowTracker() {
               <div className="acct-label">Set aside for this {kindWord(e.kind).toLowerCase()}</div>
               <div className="mono" style={{ fontSize: 13 }}>{detail.data?.account?.reference ?? pi.account_reference ?? e.reference}</div>
             </div>
-            <Seal />
+            <Seal bank={bank} />
           </div>
           <div className="acct-total">{c ? <Money value={c.set_aside} /> : (e.funds ?? []).map((f: Any) => <div key={f.currency}><Money value={money(f.held_at_bank, f.currency)} /></div>)}</div>
           {c ? (
@@ -87,7 +87,7 @@ export default function EscrowTracker() {
               <div className="acct-commit-state" style={{ marginTop: 10 }}>{commitmentState(c)}</div>
             </>
           ) : null}
-          <div className="acct-foot"><span>{(me?.full_name ?? '').toUpperCase()}</span><span style={{ color: '#a9a69e' }}>{bank}</span></div>
+          <div className="acct-foot"><span>{(me?.full_name ?? '').toUpperCase()}</span><span style={{ color: 'var(--color-text-muted)' }}>{bank}</span></div>
         </div>
         <p className="muted" style={{ margin: 0 }}>{bank} holds this money for this deal only, not Tenmina. It pays only {c?.payees?.length ? c.payees.join(', ') : 'the verified payee'}, on proof, after you approve. {Number(e.agreed_price?.amount) > 0 ? <>Price: <Money value={e.agreed_price} />.</> : null}</p>
         {Number(e.held_back_amount) > 0 ? <div className="card"><strong>Release 2 of 2.</strong> Held back until: {e.held_back_condition}. <Money value={money(e.held_back_amount, e.currency)} /></div> : null}

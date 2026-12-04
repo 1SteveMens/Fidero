@@ -42,7 +42,7 @@ export default function ProjectDashboard() {
           ...(db.guide_budget ? [['Guide', <span key="g"><Money value={db.guide_budget} /> (a guide, not a charge)</span>] as [string, React.ReactNode]] : []),
         ]} />
       </section>
-      {pr.escrow_id ? <Link className="card-ink card-link" href={`/property/escrows/${pr.escrow_id}`}><div className="label" style={{ color: '#a9a69e' }}>Held at the bank</div><Money value={db.held_at_bank} /> <span style={{ color: '#a9a69e' }}>· open the escrow</span></Link> : null}
+      {pr.escrow_id ? <Link className="card-ink card-link" href={`/property/escrows/${pr.escrow_id}`}><div className="label" style={{ color: 'var(--color-text-muted)' }}>Held at the bank</div><Money value={db.held_at_bank} /> <span style={{ color: 'var(--color-text-muted)' }}>· open the escrow</span></Link> : null}
       {pr.status === 'setup' && !funds ? <SetupSteps pr={pr} onDone={refresh} /> : null}
       {funds ? <Funds pr={pr} db={db} onDone={refresh} /> : null}
       <Section title={funds ? 'Stages' : 'Milestones'}>
@@ -138,7 +138,7 @@ function Funds({ pr, db, onDone }: { pr: Any; db: Any; onDone: () => void }) {
       <div className="card"><strong>{f.disclaimer}</strong></div>
       {agr.data && !agr.data.accepted_at ? (
         <section className="needs-you" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-          <div><div className="label" style={{ color: '#0b0b0b' }}>Needs you</div><strong>Read and accept the project agreement</strong><p style={{ whiteSpace: 'pre-wrap', fontSize: 14, margin: '6px 0 0' }}>{agr.data.text}</p></div>
+          <div><div className="label" style={{ color: '#13141f' }}>Needs you</div><strong>Read and accept the project agreement</strong><p style={{ whiteSpace: 'pre-wrap', fontSize: 14, margin: '6px 0 0' }}>{agr.data.text}</p></div>
           <Button variant="dark" busy={a.busy === 'agr'} onClick={() => a.run('agr', () => a.post(`/v1/projects/${pr.id}/agreement`), 'Accepted', () => { agr.mutate(); onDone(); })}>I accept</Button>
         </section>
       ) : agr.data?.accepted_at ? <Proof>Agreement accepted <When value={agr.data.accepted_at} /></Proof> : null}

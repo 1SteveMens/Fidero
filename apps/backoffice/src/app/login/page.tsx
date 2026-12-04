@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Button, CodeBoxes, Field, Input, Mark, ProblemBox, useSession } from '@tenmina/web-ui';
+import { Button, CodeBoxes, Field, Input, ProblemBox, useSession } from '@tenmina/web-ui';
 import { ApiError } from '@tenmina/api-client';
 
 export default function Login() {
@@ -30,9 +30,9 @@ export default function Login() {
   }
 
   return (
-    <main className="ground-ink" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 16 }}>
+    <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 16 }}>
       <form onSubmit={submit} className="stack" style={{ width: 'min(420px, 100%)' }}>
-        <div className="row"><Mark size={36} /><strong style={{ fontSize: 20 }}>Back office</strong></div>
+        <div><span className="bo-wordmark">tenmina</span><span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>Back office</span></div>
         <h1>Sign in</h1>
         <Field label="Email"><Input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></Field>
         <Field label="Password"><Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></Field>

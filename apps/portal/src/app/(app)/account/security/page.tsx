@@ -22,7 +22,7 @@ export default function Security() {
   const [off, setOff] = useState('');
   useEffect(() => {
     if (!setup?.otpauth_uri) return;
-    QRCode.toDataURL(setup.otpauth_uri, { margin: 1, width: 220, color: { dark: '#0b0b0b', light: '#ffffff' } }).then(setQr).catch(() => setQr(''));
+    QRCode.toDataURL(setup.otpauth_uri, { margin: 1, width: 220, color: { dark: '#13141f', light: '#ffffff' } }).then(setQr).catch(() => setQr(''));
   }, [setup]);
   if (!me) return null;
   return (

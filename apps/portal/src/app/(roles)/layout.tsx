@@ -1,12 +1,12 @@
 'use client';
 /* Portal pages for everyone who is not the client: professionals, sellers and developers, contractors,
    institution contacts, insurers, partners, family members, tenants and authority representatives
-   (03 section 2.1, DA-13). Same black top bar as the client portal; tabs suit the role; each section
+   (03 section 2.1, DA-13). Same white top bar as the client portal; tabs suit the role; each section
    opens only for its roles. */
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Mark, Skeleton, useSession } from '@tenmina/web-ui';
+import { Skeleton, useSession } from '@tenmina/web-ui';
 import { ROLE_HOME } from '@/lib/nav';
 import { SECTIONS, sectionFor, tabsFor } from '@/components/roles/sections';
 import { NotAllowed } from '@/components/roles/kit';
@@ -37,8 +37,8 @@ export default function RolesLayout({ children }: { children: React.ReactNode })
     <>
       <header className="pt-top">
         <div className="pt-top-inner">
-          <Link href={section?.prefix ?? '/'} aria-label="Tenmina" className="row" style={{ textDecoration: 'none', color: '#fff', fontWeight: 800, gap: 8 }}>
-            <Mark /> <span className="rl-brand">Tenmina</span>
+          <Link href={section?.prefix ?? '/'} aria-label="Tenmina" className="row" style={{ textDecoration: 'none', gap: 8 }}>
+            <span className="pt-wordmark">tenmina</span>
           </Link>
           <nav className="pt-tabs" aria-label="Sections">
             {tabs.map((t) => <Link key={t.href} href={t.href} aria-current={active(t.href) ? 'page' : undefined}>{t.label}</Link>)}

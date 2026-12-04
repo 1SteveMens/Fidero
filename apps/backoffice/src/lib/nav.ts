@@ -1,4 +1,4 @@
-/** Back office sections (03, 6.1d). Each module's screens live under its href. */
+/** Back office sections (03, 6.1f). Each module's screens live under its href. */
 export type NavItem = { href: string; label: string; roles?: string[]; countKey?: string };
 export type NavGroup = { label?: string; items: NavItem[] };
 

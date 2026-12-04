@@ -1,7 +1,7 @@
 'use client';
 /* Report sections for lawyers and surveyors (US-RPT-002, US-RPT-005, US-RPT-009): findings, the section
    verdict, signing with name, licence and time after a fresh second factor, section 11 conditions, and
-   the signing lawyer's approval (RUL-03). Reports are shown on black (03, 6.1a). */
+   the signing lawyer's approval (RUL-03). (03, 6.1f). */
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { Button, Card, Chip, Field, Input, KV, ProblemBox, Select, Skeleton, Status, Textarea, Verdict, When, useGet, useSession } from '@tenmina/web-ui';

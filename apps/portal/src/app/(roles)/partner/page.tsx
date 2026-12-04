@@ -57,7 +57,7 @@ export default function PartnerStatus() {
         <div className="card-ink stack">
           <div className="spread"><span className="mono">{full.report_reference}</span><Verdict value={full.verdict} /></div>
           <span>Released <When value={full.report_date} /></span>
-          {full.sections.map((s) => <div key={s.number} className="stack" style={{ gap: 2, borderBottom: '1px solid #2c2c2c', paddingBottom: 8 }}><div className="spread"><strong>{s.number}. {s.title}</strong>{s.verdict ? <Verdict value={s.verdict} /> : null}</div><span style={{ fontSize: 14 }}>{s.findings}</span></div>)}
+          {full.sections.map((s) => <div key={s.number} className="stack" style={{ gap: 2, borderBottom: '1px solid var(--color-line)', paddingBottom: 8 }}><div className="spread"><strong>{s.number}. {s.title}</strong>{s.verdict ? <Verdict value={s.verdict} /> : null}</div><span style={{ fontSize: 14 }}>{s.findings}</span></div>)}
           <span className="mono" style={{ fontSize: 12, overflowWrap: 'anywhere' }}>SHA-256 {full.pdf_sha256}</span>
         </div>
       ) : null}

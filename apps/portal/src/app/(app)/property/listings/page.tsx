@@ -62,7 +62,7 @@ function ListingMap({ fc, rows }: { fc?: Any; rows: Any[] }) {
     <svg viewBox="0 0 300 300" className="map-box" role="img" aria-label={`${pts.length} plots on the map`}>
       {pts.map((p) => (
         <a key={p.id} href={`/property/listings/${p.id}`}>
-          <circle cx={sx(p.geometry.coordinates[0])} cy={sy(p.geometry.coordinates[1])} r="9" fill="#a3ee5b" stroke="#0b0b0b" strokeWidth="2" />
+          <circle cx={sx(p.geometry.coordinates[0])} cy={sy(p.geometry.coordinates[1])} r="9" fill="#557300" stroke="#13141f" strokeWidth="2" />
           <title>{p.properties?.title}</title>
         </a>
       ))}

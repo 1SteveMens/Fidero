@@ -32,7 +32,7 @@ export default function Errand() {
       {(e.steps ?? []).filter((s: Any) => s.release_instruction_id && s.status === 'fee_instructed' && !s.paid_at).map((s: Any) => <NeedsYou key={s.id} title={`Step ${s.seq} fee: ${s.description}`} detail="Open it to see whether it waits for your approval. Nothing is paid until you approve." href={`/property/releases/${s.release_instruction_id}`} />)}
       {e.agency_payee && !e.agency_approved_at ? (
         <section className="needs-you" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-          <div><div className="label" style={{ color: '#0b0b0b' }}>Needs you</div><strong>Agree {e.agency_payee.legal_name} (account ending {e.agency_payee.last4}) as the payee</strong></div>
+          <div><div className="label" style={{ color: '#13141f' }}>Needs you</div><strong>Agree {e.agency_payee.legal_name} (account ending {e.agency_payee.last4}) as the payee</strong></div>
           <StepUpButton label="Agree the payee" variant="dark" onRun={() => a.post(`/v1/errands/${id}/agency-approvals`).then(refresh)} />
         </section>
       ) : null}

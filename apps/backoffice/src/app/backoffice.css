@@ -1,24 +1,31 @@
-/* Back office layout (03, 6.1d): black side bar 236 px, white working area. */
+/* Back office frame (03, 6.1f; prototype o-approvals): a white side bar 236 px with the wordmark, the sections in
+   groups with counts, and the person at the foot; the working area on a pale grey ground. Cobalt marks where you are. */
+body { background: #f7f7fa; }
 .bo { display: grid; grid-template-columns: 236px 1fr; min-height: 100vh; }
-.bo-side { background: #0b0b0b; color: #f7f6f2; padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
-.bo-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; font-weight: 800; }
-.bo-nav a { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 10px; text-decoration: none; color: #f7f6f2; font-weight: 600; font-size: 15px; }
-.bo-nav a:hover { background: #1a1a1a; }
-.bo-nav a[aria-current='page'] { background: #a3ee5b; color: #0b0b0b; }
-.bo-nav .count { font-family: var(--font-mono); font-size: 12px; }
-.bo-group { font: 600 10px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: #a9a69e; padding: 14px 12px 4px; }
-.bo-me { margin-top: auto; padding: 12px; border-top: 1px solid #2c2c2c; font-size: 14px; }
-.bo-main { padding: 24px clamp(16px, 3vw, 36px); min-width: 0; }
+.bo-side { background: var(--paper); color: var(--ink); border-right: 1px solid var(--color-line); padding: 24px 14px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.bo-brand { padding: 0 12px 14px; }
+.bo-wordmark { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; color: var(--cobalt-text); text-decoration: none; display: block; }
+.bo-nav a { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 11px; text-decoration: none; color: var(--ink); font-weight: 600; font-size: 14.5px; }
+.bo-nav a:hover { background: var(--color-surface); }
+.bo-nav a[aria-current='page'] { background: var(--cobalt-tint); color: var(--cobalt-text); font-weight: 800; }
+.bo-group { font: 700 12px var(--font-sans); color: var(--color-text-muted); padding: 16px 12px 4px; }
+.bo-me { margin-top: auto; padding: 14px 12px 0; border-top: 1px solid var(--color-line); font-size: 14px; }
+.bo-main { padding: 24px clamp(16px, 3vw, 32px); min-width: 0; }
+.bo-main .ground-ink, .bo-main .card-ink { background: var(--paper); box-shadow: inset 0 0 0 1px var(--color-line); }
+.bo-main .card { background: var(--paper); box-shadow: inset 0 0 0 1px var(--color-line); }
 .bo-top { display: none; }
 @media (max-width: 860px) {
   .bo { grid-template-columns: 1fr; align-content: start; }
-  .bo-side { position: fixed; inset: 0 30% 0 0; z-index: 40; transform: translateX(-100%); transition: transform .2s; height: 100vh; }
+  .bo-side { position: fixed; inset: 0 22% 0 0; z-index: 40; transform: translateX(-100%); transition: transform .2s; height: 100vh; }
   .bo-side.open { transform: none; }
-  .bo-top { display: flex; align-items: center; justify-content: space-between; background: #0b0b0b; color: #fff; padding: 10px 16px; position: sticky; top: 0; z-index: 30; }
+  .bo-top { display: flex; align-items: center; justify-content: space-between; background: var(--paper); color: var(--ink); border-bottom: 1px solid var(--color-line); padding: 8px 16px; min-height: 60px; position: sticky; top: 0; z-index: 30; }
   .bo-main { padding: 16px; }
 }
-/* Other black panels take the same dark tokens as .ground-ink (bloc.css), so what sits inside reads on black. */
-.strip-ink, .bo-side, .bo-top { --color-bg: #0b0b0b; --color-surface: #1a1a1a; --color-surface-2: #242424; --color-text: #f7f6f2; --color-text-muted: #a9a69e; --color-line: #2c2c2c; --color-line-strong: #3a3a3a; --color-raised: #ffffff; --color-on-raised: #0b0b0b; --color-focus: #a3ee5b; color-scheme: dark; }
+/* Approvals (prototype o-approvals): the table and the selected release beside it. */
+.ap { display: flex; gap: 18px; align-items: flex-start; }
+.ap-side { width: 300px; flex: none; position: sticky; top: 24px; display: flex; flex-direction: column; }
+.ap-mark { display: inline-grid; place-items: center; }
+@media (max-width: 1180px) { .ap { flex-direction: column; } .ap-side { width: 100%; position: static; } }
 /* Picker (components/Picker.tsx): search, then choose; the list sits in the flow so it is never cut off in a dialog. */
 .picker { display: flex; flex-direction: column; gap: 6px; }
 .picker-list { list-style: none; margin: 0; padding: 4px; border: 1.5px solid var(--color-line-strong); border-radius: var(--r-md); background: var(--color-bg); max-height: 280px; overflow-y: auto; }
@@ -26,3 +33,6 @@
 .picker-option[aria-selected='true'] { background: var(--color-surface-2); }
 .picker-note { padding: 10px 12px; color: var(--color-text-muted); font-size: 14px; }
 .picker-chosen { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 12px; min-height: 44px; border: 1.5px solid var(--color-line-strong); border-radius: var(--r-md); background: var(--color-bg); }
+.ap-table th { white-space: nowrap; }
+@media (min-width: 701px) { .ap-table td:first-child { min-width: 190px; } }
+@media (max-width: 700px) { .ap-table.responsive tr { padding: 10px 16px; } .ap-table.responsive tr:first-child { border-top: 0; } .ap-table.responsive td { padding-left: 0 !important; } }

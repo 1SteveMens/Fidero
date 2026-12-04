@@ -50,7 +50,7 @@ export default function PayeeChangeView() {
       <header className="stack" style={{ gap: 8 }}>
         <Link href="/payees?tab=changes" className="label" style={{ textDecoration: 'none' }}>← Payee changes</Link>
         <div className="label">Payee change · {words(x.kind)}{x.escrow ? <> · <Link href={`/escrow/${x.escrow}`} style={{ color: 'inherit' }}>escrow</Link></> : null}</div>
-        <div className="row" style={{ gap: 8 }}><span className="chip chip-ink" style={{ background: '#242424' }}>{cooling ? 'Cooling-off' : words(x.status)}</span></div>
+        <div className="row" style={{ gap: 8 }}><span className="chip chip-cobalt">{cooling ? 'Cooling-off' : words(x.status)}</span></div>
       </header>
       {cooling ? <Blocked>Release blocked to the new account until {dayTime(x.cooling_off_until)} ({left(x.cooling_off_until!)}). Shown on every affected escrow. No override.</Blocked> : null}
       {x.status === 'stopped' ? <Blocked title="Stopped">{x.stop_reason} The payee is suspended for review.</Blocked> : null}

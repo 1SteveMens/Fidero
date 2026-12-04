@@ -1,5 +1,5 @@
 'use client';
-/* Two-person release approval · SCR-BO-12 · W-15, on black. One sentence of who gets how much from where, the release
+/* Two-person release approval · SCR-BO-12 · W-15. One sentence of who gets how much from where, the release
  * clock, the gates ticked in lime, approval 1 shown done, this person's slot outlined in orange, six code boxes, press
  * and hold. Refunds use the same screen with "Refund" wording. No "send later" control (RUL-33). */
 import Link from 'next/link';
@@ -58,10 +58,10 @@ export default function ReleaseApproval() {
   return (
     <div className="ground-ink stack" style={{ gap: 18, borderRadius: 24, padding: 'clamp(16px, 3vw, 28px)', margin: 'calc(-1 * clamp(0px, 1vw, 8px))' }}>
       <header className="stack" style={{ gap: 8 }}>
-        <Link href={e ? `/escrow/${e.id}` : '/escrow'} className="label" style={{ textDecoration: 'none', color: '#a9a69e' }}>← {i.escrow_reference}</Link>
-        <div className="label" style={{ color: '#a9a69e' }}>{refund ? 'Refund approval' : transfer ? 'Move inside the client\'s account' : 'Release approval'} · {i.escrow_reference}{e ? ` · ${e.title}` : ''}</div>
+        <Link href={e ? `/escrow/${e.id}` : '/escrow'} className="label" style={{ textDecoration: 'none', color: 'var(--color-text-muted)' }}>← {i.escrow_reference}</Link>
+        <div className="label" style={{ color: 'var(--color-text-muted)' }}>{refund ? 'Refund approval' : transfer ? 'Move inside the client\'s account' : 'Release approval'} · {i.escrow_reference}{e ? ` · ${e.title}` : ''}</div>
         <div className="row" style={{ gap: 8 }}>
-          <span className="chip chip-ink" style={{ background: '#242424' }}>{words(i.status)}</span>
+          <span className="chip chip-cobalt">{words(i.status)}</span>
           <ClockChip clock={clock} />
           {i.release_part === 'held_back' ? <span className="chip">Held-back share</span> : null}
         </div>
@@ -86,7 +86,7 @@ export default function ReleaseApproval() {
         </div>} />
 
       <section className="stack" aria-label="Gates" style={{ gap: 0 }}>
-        <div className="label" style={{ color: '#a9a69e', marginBottom: 4 }}>Gates · all must pass</div>
+        <div className="label" style={{ color: 'var(--color-text-muted)', marginBottom: 4 }}>Gates · all must pass</div>
         <Gate ok={!!i.client_approved_at || i.client_approval_method === 'standing' || refund} title={refund ? 'Refund prepared from the bank-confirmed deposit' : i.client_approved_at ? `Client approved on ${dayTime(i.client_approved_at)}` : i.client_approval_method === 'standing' ? 'Covered by the client\'s standing approval' : 'Client has not approved yet'} rule="RUL-11" />
         {rows.filter((g) => g.key !== 'client').map((g) => <Gate key={g.key} ok={g.ok} title={g.title} rule={g.rule} detail={g.reasons.map((r) => r.message).join(' ')} />)}
       </section>
@@ -95,7 +95,7 @@ export default function ReleaseApproval() {
       {failing.length && ['awaiting_client', 'pending_approval', 'approved'].includes(i.status) ? (
         <Blocked title={`${refund ? 'Refund' : 'Release'} blocked`}>{failing.flatMap((g) => g.reasons.map((r) => r.message)).slice(0, 3).join(' ') || failing[0].title}</Blocked>
       ) : null}
-      {i.status === 'awaiting_client' ? <div className="strip-ink" style={{ background: '#1a1a1a' }}>Waiting for the client. Staff approvals open after the client approves.</div> : null}
+      {i.status === 'awaiting_client' ? <div className="strip-ink" style={{ background: 'var(--color-surface)' }}>Waiting for the client. Staff approvals open after the client approves.</div> : null}
 
       {transfer ? null : <div className="grid2">{slot(0)}{slot(1)}</div>}
 

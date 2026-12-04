@@ -302,6 +302,9 @@ importers:
 
   packages/api-client:
     dependencies:
+      '@tenmina/shared':
+        specifier: workspace:*
+        version: link:../shared
       openapi-fetch:
         specifier: 0.17.0
         version: 0.17.0

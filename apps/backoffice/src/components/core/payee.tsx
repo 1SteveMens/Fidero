@@ -1,5 +1,5 @@
 'use client';
-/* Bank name check result (FR-ESC-015). Red only for a name the bank did not match (6.1a). */
+/* Bank name check result (FR-ESC-015). Red only for a name the bank did not match (6.1f). */
 import { words } from './kit';
 
 export function NameMatch({ value }: { value: string }) {

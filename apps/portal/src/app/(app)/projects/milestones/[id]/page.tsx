@@ -57,7 +57,7 @@ export default function Milestone() {
       ) : null}
       {pay && pay.status === 'awaiting_client' ? (
         <ApproveMoney amount={pay.amount} payee={pay.payee?.account_name ?? pay.payee?.name}
-          above={Number(pay.holdback?.amount) > 0 ? <div style={{ color: '#6a675f', fontSize: 14 }}>Less defects held back: <Money value={pay.holdback} /></div> : null}
+          above={Number(pay.holdback?.amount) > 0 ? <div style={{ color: 'var(--color-text-muted)', fontSize: 14 }}>Less defects held back: <Money value={pay.holdback} /></div> : null}
           payeeLines={<div className="mono" style={{ fontSize: 14 }}>{pay.payee?.bank_name} · account ending {pay.payee?.account_last4}{pay.payee?.verified ? ' · verified' : ''}</div>}
           onApprove={(code) => a.post(`/v1/project-payments/${pay.id}/client-approval`, { confirm_amount: reprice?.changed ? reprice.amount : undefined, code }).then(() => { refresh(); a.show('Approved. Two Tenmina staff approve next.'); })}
           onDecline={(reason) => a.post(`/v1/project-payments/${pay.id}/client-decline`, { reason }).then(() => { refresh(); a.show('Declined. Nothing is paid.'); })}

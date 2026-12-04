@@ -155,7 +155,7 @@ function AgreeStep({ o, onBack, onDone }: { o: Any; onBack: () => void; onDone: 
           : <Button variant="ghost" disabled={!code} busy={a.busy === 'ref'} onClick={() => a.run('ref', () => a.post(`/v1/orders/${o.id}/referral`, { code }), 'Code applied', onDone)}>Apply</Button>}
       </div>
       <label className="row" style={{ alignItems: 'flex-start', flexWrap: 'nowrap', gap: 10 }}>
-        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} style={{ width: 24, height: 24, flex: 'none', accentColor: '#0b0b0b' }} />
+        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} style={{ width: 24, height: 24, flex: 'none', accentColor: '#13141f' }} />
         <span>I have read what the report covers and the terms, and I agree to them.</span>
       </label>
       <ProblemBox error={a.error} />

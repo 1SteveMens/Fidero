@@ -1,3 +1,4 @@
+import { moneyText } from '@tenmina/shared';
 /**
  * One typed client for the Tenmina API, shared by the portal, the back office
  * and both apps (document 02, 7.1, ADR-22). Types are generated from the
@@ -109,12 +110,14 @@ export async function unwrap<T>(p: Promise<{ data?: T; error?: unknown; response
 
 export type Money = { amount: string; currency: string };
 
-export function formatMoney(m: Money | null | undefined, locale = 'en-GB'): string {
+/** "GH₵ 85,000", "£118.50" (DA-03, 4 December 2026): the sign from @tenmina/shared, read from the decimal string so it
+ * is never rounded. An unknown currency shows its ISO code. `locale` is kept for older callers and not used. */
+export function formatMoney(m: Money | null | undefined, _locale = 'en-GB'): string {
+  void _locale;
   if (!m) return '—';
-  const n = Number(m.amount);
-  try {
-    return new Intl.NumberFormat(locale, { style: 'currency', currency: m.currency }).format(n);
-  } catch {
-    return `${m.currency} ${n.toFixed(2)}`;
-  }
+  const raw = String(m.amount).trim();
+  const negative = raw.startsWith('-');
+  const [whole = '0', frac = ''] = raw.replace(/^[-+]/, '').split('.');
+  const cents = frac.length < 2 ? frac.padEnd(2, '0') : frac;
+  return moneyText(m.currency, whole.replace(/^0+(?=\d)/, '') || '0', cents, negative && /[1-9]/.test(raw));
 }

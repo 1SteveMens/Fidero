@@ -2,7 +2,7 @@
 /* Map of GeoJSON: on OpenStreetMap tiles where the browser can reach them, else a plain SVG drawing
  * (the tile host is not reachable from every network). Plots in lime with an ink outline; overlay layers
  * in neutral greys told apart by pattern (dash on tiles); overlapping plots hatched or dashed in ink.
- * No red, orange or yellow: those colours keep their meanings (6.1a). Zoom with the buttons; drag to pan. */
+ * No red, orange or yellow: those colours keep their meanings (6.1f). Zoom with the buttons; drag to pan. */
 import { useMemo, useRef, useState } from 'react';
 import { OsmMap, type FeatureLook, type MapFeature } from '@tenmina/web-ui';
 
@@ -17,9 +17,9 @@ export function GeoMap(props: { data?: FC | null; onSelect?: (f: Feature) => voi
       const st = LAYER_STYLE[String(p.layer_kind ?? 'other')] ?? LAYER_STYLE.other;
       return { fill: st.fill.startsWith('url') ? '#cfccc4' : st.fill, stroke: st.stroke, fillOpacity: 0.45, dash: st.dash ?? (st.fill.startsWith('url') ? '2 4' : undefined), weight: 1.5 };
     }
-    if (p.kind === 'overlap') return { fill: '#0b0b0b', stroke: '#0b0b0b', fillOpacity: 0.3, dash: '6 3', weight: 3 };
+    if (p.kind === 'overlap') return { fill: '#13141f', stroke: '#13141f', fillOpacity: 0.3, dash: '6 3', weight: 3 };
     const sel = selected && (p.asset_id === selected || p.flag_id === selected);
-    return { fill: p.disputed ? '#0b0b0b' : '#a3ee5b', stroke: '#0b0b0b', fillOpacity: p.disputed ? 0.35 : 0.6, weight: sel ? 5 : 2, dash: p.disputed ? '4 3' : undefined };
+    return { fill: p.disputed ? '#13141f' : '#c6ea4b', stroke: '#13141f', fillOpacity: p.disputed ? 0.35 : 0.6, weight: sel ? 5 : 2, dash: p.disputed ? '4 3' : undefined };
   };
   const title = (f: MapFeature) => {
     const p = f.properties;
@@ -42,9 +42,9 @@ function Legend({ feats }: { feats: Feature[] }) {
   const hasOverlap = feats.some((f) => f.properties.kind === 'overlap');
   return (
     <div className="legend" aria-label="Legend">
-      <span><i style={{ background: '#a3ee5b', border: '1.5px solid #0b0b0b' }} />Plot</span>
-      {feats.some((f) => f.properties.disputed) ? <span><i style={{ background: 'repeating-linear-gradient(45deg,#0b0b0b 0 1px,#e9e6df 1px 5px)', border: '1.5px solid #0b0b0b' }} />Disputed plot</span> : null}
-      {hasOverlap ? <span><i style={{ background: 'repeating-linear-gradient(-45deg,#0b0b0b 0 2px,transparent 2px 6px)', border: '1.5px dashed #0b0b0b' }} />Overlapping plot</span> : null}
+      <span><i style={{ background: '#c6ea4b', border: '1.5px solid #13141f' }} />Plot</span>
+      {feats.some((f) => f.properties.disputed) ? <span><i style={{ background: 'repeating-linear-gradient(45deg,#13141f 0 1px,#f2f2f7 1px 5px)', border: '1.5px solid #13141f' }} />Disputed plot</span> : null}
+      {hasOverlap ? <span><i style={{ background: 'repeating-linear-gradient(-45deg,#13141f 0 2px,transparent 2px 6px)', border: '1.5px dashed #13141f' }} />Overlapping plot</span> : null}
       {kinds.map((k) => { const st = LAYER_STYLE[k] ?? LAYER_STYLE.other; return <span key={k}><i style={{ background: st.fill.startsWith('url') ? '#cfccc4' : st.fill, border: `1.5px ${st.dash ? 'dashed' : 'solid'} ${st.stroke}` }} />{st.label}</span>; })}
     </div>
   );
@@ -59,11 +59,11 @@ const LAYER_STYLE: Record<string, { fill: string; stroke: string; dash?: string;
   waterway: { fill: '#c9d3d6', stroke: '#5b6b70', label: 'Waterway' },
   wetland: { fill: '#c9d3d6', stroke: '#5b6b70', dash: '4 3', label: 'Wetland' },
   flood_zone: { fill: '#d6dadb', stroke: '#5b6b70', dash: '2 2', label: 'Flood zone' },
-  road_reserve: { fill: '#d9d6cf', stroke: '#6a675f', dash: '6 3', label: 'Road reserve' },
-  government_acquisition: { fill: 'url(#p-lines)', stroke: '#0b0b0b', label: 'Government acquisition' },
-  known_dispute: { fill: 'url(#p-cross)', stroke: '#0b0b0b', dash: '3 3', label: 'Known dispute area' },
-  planning_zone: { fill: '#e2dfd7', stroke: '#6a675f', label: 'Planning zone' },
-  other: { fill: '#e2dfd7', stroke: '#6a675f', label: 'Other layer' },
+  road_reserve: { fill: '#d9d6cf', stroke: 'var(--color-text-muted)', dash: '6 3', label: 'Road reserve' },
+  government_acquisition: { fill: 'url(#p-lines)', stroke: '#13141f', label: 'Government acquisition' },
+  known_dispute: { fill: 'url(#p-cross)', stroke: '#13141f', dash: '3 3', label: 'Known dispute area' },
+  planning_zone: { fill: '#e2e3ea', stroke: 'var(--color-text-muted)', label: 'Planning zone' },
+  other: { fill: '#e2e3ea', stroke: 'var(--color-text-muted)', label: 'Other layer' },
 };
 
 function rings(g: Geometry): number[][][] {
@@ -123,26 +123,26 @@ function SvgGeoMap({ data, onSelect, selected, height, noLegend }: { data?: FC |
           onPointerUp={() => { drag.current = null; }}>
           <defs>
             <pattern id="p-dots" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#dcdcd4" /><circle cx="4" cy="4" r="1.4" fill="#3a3a3a" /></pattern>
-            <pattern id="p-lines" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#e2dfd7" /><line x1="0" y1="0" x2="0" y2="8" stroke="#0b0b0b" strokeWidth="1.2" /></pattern>
-            <pattern id="p-cross" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#e9e6df" /><path d="M0 0L10 10M10 0L0 10" stroke="#0b0b0b" strokeWidth="0.8" /></pattern>
-            <pattern id="p-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#0b0b0b" strokeWidth="2" /></pattern>
+            <pattern id="p-lines" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#e2e3ea" /><line x1="0" y1="0" x2="0" y2="8" stroke="#13141f" strokeWidth="1.2" /></pattern>
+            <pattern id="p-cross" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#f2f2f7" /><path d="M0 0L10 10M10 0L0 10" stroke="#13141f" strokeWidth="0.8" /></pattern>
+            <pattern id="p-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#13141f" strokeWidth="2" /></pattern>
           </defs>
-          <rect x={-W * 40} y={-H * 40} width={W * 81} height={H * 81} fill="#e9e6df" />
+          <rect x={-W * 40} y={-H * 40} width={W * 81} height={H * 81} fill="#f2f2f7" />
           {[...feats].sort((a, b) => order(a) - order(b)).map((f, i) => {
             const p = f.properties;
             const sel = selected && (p.asset_id === selected || p.flag_id === selected);
             if (f.geometry.type === 'Point') {
               const [x, y] = proj(f.geometry.coordinates as number[]);
-              return <circle key={i} cx={x} cy={y} r={8 / view.z} fill="#a3ee5b" stroke="#0b0b0b" strokeWidth={stroke * 1.5} onClick={() => onSelect?.(f)} style={{ cursor: onSelect ? 'pointer' : 'default' }}><title>{String(p.reference ?? '')}</title></circle>;
+              return <circle key={i} cx={x} cy={y} r={8 / view.z} fill="#c6ea4b" stroke="#13141f" strokeWidth={stroke * 1.5} onClick={() => onSelect?.(f)} style={{ cursor: onSelect ? 'pointer' : 'default' }}><title>{String(p.reference ?? '')}</title></circle>;
             }
             if (p.kind === 'layer') {
               const st = LAYER_STYLE[String(p.layer_kind ?? 'other')] ?? LAYER_STYLE.other;
               return <path key={i} d={path(f.geometry)} fill={st.fill} fillOpacity={0.85} stroke={st.stroke} strokeWidth={stroke} strokeDasharray={st.dash} fillRule="evenodd"><title>{`${st.label}: ${String(p.name || p.layer_name || '')}${p.is_sample ? ' (sample)' : ''}`}</title></path>;
             }
             if (p.kind === 'overlap') {
-              return <path key={i} d={path(f.geometry)} fill="url(#p-hatch)" fillOpacity={0.6} stroke="#0b0b0b" strokeWidth={stroke * 2} strokeDasharray="6 3" onClick={() => onSelect?.(f)} style={{ cursor: 'pointer' }}><title>{`Overlapping plot ${String(p.other_reference ?? '')}`}</title></path>;
+              return <path key={i} d={path(f.geometry)} fill="url(#p-hatch)" fillOpacity={0.6} stroke="#13141f" strokeWidth={stroke * 2} strokeDasharray="6 3" onClick={() => onSelect?.(f)} style={{ cursor: 'pointer' }}><title>{`Overlapping plot ${String(p.other_reference ?? '')}`}</title></path>;
             }
-            return <path key={i} d={path(f.geometry)} fill={p.disputed ? 'url(#p-cross)' : '#a3ee5b'} fillOpacity={0.75} stroke="#0b0b0b" strokeWidth={stroke * (sel ? 4 : 2)} onClick={() => onSelect?.(f)} style={{ cursor: onSelect ? 'pointer' : 'default' }}><title>{`${String(p.reference ?? 'Plot')}${p.locality ? ` · ${String(p.locality)}` : ''}${p.disputed ? ' · disputed' : ''}`}</title></path>;
+            return <path key={i} d={path(f.geometry)} fill={p.disputed ? 'url(#p-cross)' : '#c6ea4b'} fillOpacity={0.75} stroke="#13141f" strokeWidth={stroke * (sel ? 4 : 2)} onClick={() => onSelect?.(f)} style={{ cursor: onSelect ? 'pointer' : 'default' }}><title>{`${String(p.reference ?? 'Plot')}${p.locality ? ` · ${String(p.locality)}` : ''}${p.disputed ? ' · disputed' : ''}`}</title></path>;
           })}
         </svg>
         <div style={{ position: 'absolute', right: 8, top: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>

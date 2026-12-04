@@ -1,5 +1,5 @@
 'use client';
-/* Stage payments to you across projects. On black: money (03, 6.1a). */
+/* Stage payments to you across projects. (03, 6.1f). */
 import { useGet } from '@tenmina/web-ui';
 import { EmptyText, Loaded, PageHead, items, type Page } from '@/components/roles/kit';
 import { PaymentCard } from '@/components/roles/PaymentCard';

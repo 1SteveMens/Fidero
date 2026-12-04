@@ -52,9 +52,9 @@ export function SetAside({ c, free, onDone }: { c: Commitment; free?: Any; onDon
       <div className="muted" style={{ fontSize: 14 }}>Still to set aside: <Money value={c.still_to_set_aside} />{free ? <>. Free balance: <Money value={free} /></> : null}.</div>
       {tooMuch ? <div className="banner-blocked" role="status">{n > left ? 'That is more than this deal still needs.' : 'Your free balance is not enough. Pay into your account first.'}</div> : null}
       <Ticket
-        top={<div className="stack" style={{ gap: 4 }}><div className="label" style={{ color: '#6a675f' }}>Set aside</div><div style={{ fontSize: 30, fontWeight: 800 }}><Money value={money(n.toFixed(2), c.currency)} /></div></div>}
-        bottom={<div className="stack" style={{ gap: 4 }}><div className="label" style={{ color: '#6a675f' }}>Inside your account, for</div><div style={{ fontWeight: 800, fontSize: 18 }}>{c.title}</div>
-          <div style={{ fontSize: 13, color: '#6a675f' }}>Nobody is paid now. The bank keeps it for this deal only. It is released only to {c.payees.length ? c.payees.join(', ') : 'the verified payee'}, on proof, after you approve.</div></div>}
+        top={<div className="stack" style={{ gap: 4 }}><div className="label" style={{ color: 'var(--color-text-muted)' }}>Set aside</div><div style={{ fontSize: 30, fontWeight: 800 }}><Money value={money(n.toFixed(2), c.currency)} /></div></div>}
+        bottom={<div className="stack" style={{ gap: 4 }}><div className="label" style={{ color: 'var(--color-text-muted)' }}>Inside your account, for</div><div style={{ fontWeight: 800, fontSize: 18 }}>{c.title}</div>
+          <div style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>Nobody is paid now. The bank keeps it for this deal only. It is released only to {c.payees.length ? c.payees.join(', ') : 'the verified payee'}, on proof, after you approve.</div></div>}
       />
       <HoldThenCode label="Hold to set aside" disabled={!(n > 0) || tooMuch} onApprove={() => a.post('/v1/account/commitments', { commitment_id: c.id, amount: { amount: n.toFixed(2), currency: c.currency }, gesture: 'press_and_hold' }).then(() => { a.show('Asked the bank. It counts once the bank confirms it.'); onDone(); })} />
       {a.toast}
@@ -122,7 +122,7 @@ function CommitmentRow({ c }: { c: Commitment }) {
   return (
     <Link href={`/money/commitments/${c.id}`} className="acct-commit" role="listitem">
       <span style={{ minWidth: 0 }}>
-        <span className="acct-commit-kind">{kindWord(c.kind)}{c.needs_you ? <span className="acct-needs"> · needs you</span> : null}</span>
+        <span className="acct-commit-kind">{kindWord(c.kind)}{c.needs_you ? <span className="acct-needs">Needs you</span> : null}</span>
         <span className="acct-commit-title">{c.title}</span>
         <span className="acct-commit-state">{commitmentState(c)}</span>
       </span>
@@ -134,7 +134,7 @@ function CommitmentRow({ c }: { c: Commitment }) {
   );
 }
 
-/** 03 6.1a: one account card on black with the seal. The balance, the free balance and the commitments inside it.
+/** 03 6.1f: one cobalt account card with where the bank holds it. The balance, the free balance and the commitments inside it.
  * Never a wallet and never a payment card: the bank holds the money; Tenmina never does (RUL-01). */
 export function AccountCard({ holder, max = 4, openIfMissing = false }: { holder: string; max?: number; openIfMissing?: boolean }) {
   const q = useAccount();
@@ -146,11 +146,12 @@ export function AccountCard({ holder, max = 4, openIfMissing = false }: { holder
     return (
       <section className="acct-one stack" aria-label="Your Tenmina account">
         <div className="spread" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-          <div><div className="acct-label">Your Tenmina account</div><div style={{ fontSize: 18, fontWeight: 700, marginTop: 4 }}>One account at the bank for everything at home.</div></div>
+          <span style={{ fontSize: 18, fontWeight: 800 }}>tenmina</span>
           <Seal />
         </div>
-        <p style={{ margin: 0, color: '#a9a69e' }}>A licensed bank holds it, not Tenmina. School fees, care, building stages and land purchases are all paid from it, only on proof and after you approve.</p>
-        <Button variant="primary" busy={a.busy === 'open'} onClick={() => a.run('open', () => a.post('/v1/account', { country: country.code }), 'Your account is open', () => q.mutate())}>Open my account</Button>
+        <div style={{ fontSize: 20, fontWeight: 800, marginTop: 6 }}>One account at the bank for everything at home.</div>
+        <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>A licensed bank holds it, not Tenmina. School fees, care, building stages and land purchases are all paid from it, only on proof and after you approve.</p>
+        <Button variant="action" busy={a.busy === 'open'} onClick={() => a.run('open', () => a.post('/v1/account', { country: country.code }), 'Your account is open', () => q.mutate())}>Open my account</Button>
         <ProblemBox error={a.error} />
         {a.toast}
       </section>
@@ -164,37 +165,38 @@ export function AccountCard({ holder, max = 4, openIfMissing = false }: { holder
   return (
     <section className="acct-one" aria-label="Your Tenmina account">
       <Link href="/money" className="acct-head">
-        <div style={{ minWidth: 0 }}>
-          <div className="acct-label">Your Tenmina account</div>
-          <div className="mono" style={{ fontSize: 13 }}>{acc.pay_in?.reference ?? acc.reference}</div>
-        </div>
-        <Seal />
+        <span style={{ fontSize: 18, fontWeight: 800 }}>tenmina</span>
+        <Seal bank={acc.pay_in?.bank_name ?? acc.bank_name} />
       </Link>
-      <div className="acct-label" style={{ marginTop: 6 }}>Held at the bank for you</div>
-      {acc.balances.map((b) => (
+      <div style={{ marginTop: 14, opacity: 0.8 }}>Balance</div>
+      {acc.balances.length ? acc.balances.map((b) => (
         <div key={b.currency} className="acct-total"><Money value={b.held_at_bank} /></div>
-      ))}
+      )) : <div className="acct-total">0</div>}
       {main ? (
-        <div className="acct-split">
-          <div><div className="acct-label">Free balance</div><div className="acct-fig">{acc.balances.map((b) => <div key={b.currency}><Money value={b.free_balance} /></div>)}</div></div>
+        <div className="acct-split" style={{ marginTop: 'auto', paddingTop: 14 }}>
+          <div><div className="acct-label">Free to use</div><div className="acct-fig">{acc.balances.map((b) => <div key={b.currency}><Money value={b.free_balance} /></div>)}</div></div>
           <div><div className="acct-label">Set aside</div><div className="acct-fig">{acc.balances.map((b) => <div key={b.currency}><Money value={b.set_aside} /></div>)}</div></div>
         </div>
       ) : null}
       {shown.length ? (
         <div className="stack" style={{ gap: 0 }}>
-          <div className="acct-label" style={{ marginTop: 12 }}>Commitments inside it · {open.length}</div>
+          <div className="acct-label" style={{ marginTop: 16 }}>Commitments inside it · {open.length}</div>
           <div role="list">{shown.map((c) => <CommitmentRow key={c.id} c={c} />)}</div>
           {open.length > shown.length ? <Link href="/money" className="acct-more">See all {open.length} commitments</Link> : null}
         </div>
       ) : null}
-      <div className="acct-foot">
-        <span>{holder.toUpperCase()}</span>
-        <span style={{ color: '#a9a69e' }}>{(acc.pay_in?.bank_name ?? acc.bank_name ?? '').replace(/\s*\[TO VERIFY\]/, '')}</span>
-      </div>
-      <div className="acct-actions">
-        <Link className="btn btn-sm acct-btn" href="/money/pay-in">How to pay in</Link>
-        <Link className="btn btn-sm acct-btn" href="/money">Open the account</Link>
-      </div>
+      {max > 0 ? (
+        <>
+          <div className="acct-foot">
+            <span>{holder}</span>
+            <span className="num">{acc.pay_in?.reference ?? acc.reference}</span>
+          </div>
+          <div className="acct-actions">
+            <Link className="btn btn-sm acct-btn lime" href="/money/pay-in">Pay in</Link>
+            <Link className="btn btn-sm acct-btn" href="/money">Open the account</Link>
+          </div>
+        </>
+      ) : null}
     </section>
   );
 }

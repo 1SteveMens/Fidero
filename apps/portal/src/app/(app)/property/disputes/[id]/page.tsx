@@ -37,7 +37,7 @@ export default function Dispute() {
       <Section title="Statements">
         {(d.statements ?? []).map((s: Any) => (
           <div key={s.id} className={`msg ${s.party_name === me?.full_name ? 'mine' : ''}`}>
-            <div className="label" style={{ color: 'inherit', opacity: 0.7 }}>{s.party_name} · {words(s.kind)} · <When value={s.created_at} /></div>
+            <div className="label" style={{ color: 'inherit', opacity: 0.92 }}>{s.party_name} · {words(s.kind)} · <When value={s.created_at} /></div>
             {s.text}{s.evidence_ids?.length ? <div style={{ fontSize: 13, opacity: 0.8 }}>{s.evidence_ids.length} file(s) attached</div> : null}
           </div>
         ))}

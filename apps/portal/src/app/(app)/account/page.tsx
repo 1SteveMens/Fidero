@@ -19,7 +19,7 @@ const LINKS = [
   { href: '/account/delete', label: 'Delete my account', sub: 'What is deleted and what is kept' },
 ];
 
-/** SCR-PTL-20, SCR-PTL-34: Account, on black (6.1a). */
+/** SCR-PTL-20, SCR-PTL-34: Account (6.1f). */
 export default function Account() {
   const { me: session, signOut } = useSession();
   const me = session as (typeof session & Any) | null;

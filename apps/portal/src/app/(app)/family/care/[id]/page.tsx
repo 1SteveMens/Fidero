@@ -30,14 +30,14 @@ export default function CarePlan() {
       <PageHead back={{ href: '/family', label: 'Family' }} label={`${p.reference} · ${words(p.status)}`} title={`Care visits for ${p.family_member?.full_name}`} sub={p.address} />
       {p.needs_client === 'activate' ? (
         <section className="needs-you" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-          <div><div className="label" style={{ color: '#0b0b0b' }}>Needs you</div><strong>{p.carer?.name} is ready to visit. Accept the terms to start.</strong></div>
+          <div><div className="label" style={{ color: '#13141f' }}>Needs you</div><strong>{p.carer?.name} is ready to visit. Accept the terms to start.</strong></div>
           {terms.data ? <div style={{ fontSize: 14 }}>{terms.data.terms.text}</div> : null}
           <StepUpButton label="Accept and start the visits" variant="dark" onRun={() => a.post(`/v1/care-plans/${id}/activate`, { terms_version: terms.data?.terms_version ?? '', scope_version: terms.data?.scope_version ?? '' }).then(refresh)} />
         </section>
       ) : null}
       {p.needs_client === 'approve_carer' ? (
         <section className="needs-you" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-          <div><div className="label" style={{ color: '#0b0b0b' }}>Needs you</div><strong>Agree {p.carer?.name} as the payee for visits</strong><div style={{ fontSize: 14 }}>The bank pays the carer only after you agree, and only for confirmed visits.</div></div>
+          <div><div className="label" style={{ color: '#13141f' }}>Needs you</div><strong>Agree {p.carer?.name} as the payee for visits</strong><div style={{ fontSize: 14 }}>The bank pays the carer only after you agree, and only for confirmed visits.</div></div>
           <StepUpButton label="Agree the carer as payee" variant="dark" onRun={() => a.post(`/v1/care-plans/${id}/carer-approvals`).then(refresh)} />
         </section>
       ) : null}

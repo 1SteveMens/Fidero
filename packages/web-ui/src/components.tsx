@@ -1,5 +1,5 @@
 'use client';
-/* Bloc components for the portal and the back office (document 03, 6.1a to 6.1d). */
+/* Web components for the portal and the back office, cobalt and lime (document 03, 6.1f). */
 import React, { useEffect, useRef, useState } from 'react';
 import { ApiError, formatMoney, type Money as MoneyT, type Problem } from '@tenmina/api-client';
 
@@ -79,7 +79,9 @@ export function NeedsYou({ title, detail, href, onClick }: { title: string; deta
         <div style={{ fontWeight: 800, fontSize: 17 }}>{title}</div>
         {detail ? <div style={{ fontSize: 14 }}>{detail}</div> : null}
       </div>
-      <span className="arrow" aria-hidden>→</span>
+      <span className="arrow" aria-hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+      </span>
     </>
   );
   return href ? (
@@ -94,7 +96,7 @@ export function NeedsYou({ title, detail, href, onClick }: { title: string; deta
 export function Blocked({ children, title = 'Release blocked' }: { children?: React.ReactNode; title?: string }) {
   return (
     <div className="banner-blocked" role="status">
-      <span aria-hidden>🔒</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--red)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ flex: 'none' }}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
       <div>
         <strong>{title}</strong>
         {children ? <div style={{ fontSize: 14, opacity: 0.9 }}>{children}</div> : null}
@@ -186,9 +188,9 @@ export function Steps({ items }: { items: { label: string; state: 'done' | 'now'
     <div className="steps">
       {items.map((s, i) => (
         <div key={i} className={`step ${s.state}`}>
-          <span className="dot" aria-hidden>{s.state === 'done' ? '✓' : ''}</span>
+          <span className="dot" aria-hidden>{s.state === 'done' ? <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg> : null}</span>
           <div>
-            <div style={{ fontWeight: s.state === 'now' ? 800 : 600 }}>{s.label}{s.state === 'now' ? <span className="label" style={{ marginLeft: 8 }}>Now</span> : null}</div>
+            <div style={{ fontWeight: s.state === 'next' ? 600 : 700 }}>{s.label}{s.state === 'now' ? <span className="chip chip-cobalt" style={{ marginLeft: 8, minHeight: 20, fontSize: 11, padding: '0 7px' }}>Now</span> : null}</div>
             {s.detail ? <div className="muted" style={{ fontSize: 14 }}>{s.detail}</div> : null}
           </div>
         </div>
@@ -278,10 +280,12 @@ export function Dialog({ open, onClose, title, children, ink }: { open: boolean;
   if (!open) return null;
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <div className={`dialog ${ink ? 'ground-ink' : ''}`} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
-        <div className="spread" style={{ marginBottom: 12 }}>
-          <h2 style={{ margin: 0 }}>{title}</h2>
-          <button className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Close">✕</button>
+      <div className="dialog" data-ink={ink ? 'was' : undefined} role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        <div className="spread" style={{ marginBottom: 12, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
+          <h2 style={{ margin: '10px 0 0' }}>{title}</h2>
+          <button type="button" className="circle-btn" onClick={onClose} aria-label="Close">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
         </div>
         {children}
       </div>

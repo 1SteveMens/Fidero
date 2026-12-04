@@ -1,7 +1,7 @@
 'use client';
 /* W-41 payment run approval (SCR-BO-39 to SCR-BO-41). Only black, white and lime: no
  * yellow, red or orange next to a person or amount, and no verdict anywhere (5.6b, RUL-26).
- * "Not client money" in lime on the black total (6.1d). */
+ * "Not client money" on the total (6.1f). */
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { formatMoney } from '@tenmina/api-client';
@@ -50,29 +50,29 @@ function Approval({ run, onDone }: { run: Row; onDone: () => void }) {
   if (run.approved_by) {
     return (
       <div className="ops-slot done">
-        <div className="label" style={{ color: '#a9a69e' }}>Approval</div>
+        <div className="label" style={{ color: 'var(--color-text-muted)' }}>Approval</div>
         <div style={{ fontWeight: 800 }}>✓ {run.approved_by_name}</div>
         <div className="mono" style={{ fontSize: 13 }}><When value={run.approved_at} withTime /> · code verified</div>
       </div>
     );
   }
   if (run.status !== 'pending_approval') {
-    return <div className="ops-slot"><div className="label" style={{ color: '#a9a69e' }}>Approval</div><div>Not sent for approval yet.</div></div>;
+    return <div className="ops-slot"><div className="label" style={{ color: 'var(--color-text-muted)' }}>Approval</div><div>Not sent for approval yet.</div></div>;
   }
   if (preparer) {
-    return <div className="ops-slot"><div className="label" style={{ color: '#a9a69e' }}>Approval</div><div>You prepared this run. A different person with payment rights must approve it (FR-PRO-005).</div></div>;
+    return <div className="ops-slot"><div className="label" style={{ color: 'var(--color-text-muted)' }}>Approval</div><div>You prepared this run. A different person with payment rights must approve it (FR-PRO-005).</div></div>;
   }
   if (!hasRole('PY')) {
-    return <div className="ops-slot"><div className="label" style={{ color: '#a9a69e' }}>Approval</div><div>You cannot approve payment runs. Waiting for a person with payment rights.</div></div>;
+    return <div className="ops-slot"><div className="label" style={{ color: 'var(--color-text-muted)' }}>Approval</div><div>You cannot approve payment runs. Waiting for a person with payment rights.</div></div>;
   }
   return (
     <div className="ops-slot mine stack">
       <div>
-        <div className="label" style={{ color: '#a9a69e' }}>Approval · your slot</div>
+        <div className="label" style={{ color: 'var(--color-text-muted)' }}>Approval · your slot</div>
         <div style={{ fontWeight: 800 }}>{me?.full_name}, payment rights</div>
       </div>
       <label className="row ops-check">
-        <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} style={{ accentColor: '#a3ee5b' }} />
+        <input type="checkbox" checked={checked} onChange={(e) => setChecked(e.target.checked)} style={{ accentColor: '#c6ea4b' }} />
         <span>I checked the totals and payees</span>
       </label>
       <Field label="Code from your authenticator"><CodeBoxes value={code} onChange={setCode} /></Field>
@@ -131,11 +131,11 @@ function RunView({ id }: { id: string }) {
         <div className="ops-sentence">
           Pay {formatMoney(run.total_net as Money)} to {lines.length} professional{lines.length === 1 ? '' : 's'} from {acct?.name ?? 'Tenmina\'s operating account'}
           {acct?.bank_name ? ` at ${acct.bank_name}` : ''}{acct?.account_last4 ? `, ending ${acct.account_last4}` : ''}.{' '}
-          <span className="ops-lime">Not client money.</span>
+          <span className="chip chip-solid">Not client money</span>
         </div>
-        <div className="mono" style={{ fontSize: 13, color: '#a9a69e' }}>Gross {formatMoney(run.total_gross as Money)} · Amounts and tax rates are working assumptions [TO VERIFY].</div>
+        <div className="mono" style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>Gross {formatMoney(run.total_gross as Money)} · Amounts and tax rates are working assumptions [TO VERIFY].</div>
         <div>
-          <div className="label" style={{ color: '#a9a69e', marginBottom: 8 }}>Checks (all must pass)</div>
+          <div className="label" style={{ color: 'var(--color-text-muted)', marginBottom: 8 }}>Checks (all must pass)</div>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
             <Gate ok={lines.every((l) => l.account_name && l.account_last4)}>Every line pays a verified account in the name on the agreement{unverified.length ? `; ${unverified.length} not verified left out` : ''}</Gate>
             <Gate ok>Every payable is for accepted work; {held.length ? `${held.length} held left out` : 'nothing held'}</Gate>
@@ -203,7 +203,7 @@ function RunView({ id }: { id: string }) {
       <section className="card-ink">
         <div className="grid2">
           <div className="ops-slot done">
-            <div className="label" style={{ color: '#a9a69e' }}>Prepared by</div>
+            <div className="label" style={{ color: 'var(--color-text-muted)' }}>Prepared by</div>
             <div style={{ fontWeight: 800 }}>✓ {run.prepared_by_name ?? 'Preparer'}</div>
             <div className="mono" style={{ fontSize: 13 }}><When value={run.created_at} withTime /></div>
           </div>
@@ -227,7 +227,7 @@ function RunView({ id }: { id: string }) {
         {run.file_sha256 ? (
           <>
             <p style={{ margin: 0 }}>Built in the bank&apos;s format ({run.file_format}). Check this SHA-256 when you upload it to the bank&apos;s portal.</p>
-            <div className="mono" style={{ overflowWrap: 'anywhere', background: '#0b0b0b', color: '#a3ee5b', padding: 12, borderRadius: 10 }}>{run.file_sha256}</div>
+            <div className="mono" style={{ overflowWrap: 'anywhere', background: 'var(--color-surface)', color: 'var(--ink)', padding: 12, borderRadius: 10 }}>{run.file_sha256}</div>
             <div className="row">
               {run.file_downloadable ? <Button variant="dark" onClick={async () => { setDlErr(null); try { await download(`/v1/pro/payment-runs/${run.id}/file`, `${run.reference}.csv`); toast('Downloaded. The download is logged.'); } catch (e) { setDlErr(e); } }}>Download file</Button> : null}
               <ActionButton a={{ label: 'Mark uploaded to the bank', path: '/v1/pro/payment-runs/{id}/uploads', when: (r) => !r.uploaded_at && r.status === 'file_issued', confirm: 'You uploaded the file with this hash to the operating bank\'s portal.' }} row={run} onDone={done} size="md" />

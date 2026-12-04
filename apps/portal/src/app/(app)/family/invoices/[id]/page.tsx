@@ -59,7 +59,7 @@ export default function InvoicePage() {
             <div className="mono" style={{ fontSize: 14 }}>Account ending {p.institution.account_last4}</div>
             {p.institution.name_match === 'matched' ? <span className="proof" style={{ alignSelf: 'flex-start' }}>✓ The bank confirmed the account name</span> : <span className="unmatched" style={{ alignSelf: 'flex-start' }}>The bank did not match the account name</span>}
           </>}
-          above={<div style={{ color: '#6a675f', fontSize: 14 }}>{inv.route === 'held_funds' ? `From the money held at the bank${held?.escrow_reference ? `, ${held.escrow_reference}` : ''}` : 'You pay it yourself, after approving'}</div>}
+          above={<div style={{ color: 'var(--color-text-muted)', fontSize: 14 }}>{inv.route === 'held_funds' ? `From the money held at the bank${held?.escrow_reference ? `, ${held.escrow_reference}` : ''}` : 'You pay it yourself, after approving'}</div>}
           disabled={!!short || p.institution.name_match !== 'matched'}
           onApprove={(code) => a.post(`/v1/invoices/${id}/client-approval`, { confirm_amount: inv.amount, confirm_payee_account_name: p.institution.account_name, code }).then(() => { refresh(); a.show('Approved.'); })}
           onDecline={(reason) => a.post(`/v1/invoices/${id}/client-decline`, { reason }).then(() => { refresh(); a.show('Declined. Nothing is paid.'); })}

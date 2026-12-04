@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
-import { Button, CodeBoxes, Field, Input, Mark, ProblemBox, call, useClient, useSession } from '@tenmina/web-ui';
+import { Button, CodeBoxes, Field, Input, ProblemBox, call, useClient, useSession } from '@tenmina/web-ui';
 import { ApiError } from '@tenmina/api-client';
 import { ROLE_HOME } from '@/lib/nav';
 import { callFull } from '@/components/secondfactor';
@@ -58,7 +58,7 @@ function LoginForm() {
   const sms = ask?.method === 'sms';
   return (
     <form onSubmit={(e) => { e.preventDefault(); void attempt(!!ask); }} className="stack" style={{ width: 'min(420px, 100%)' }}>
-      <div className="row"><Mark size={36} /><strong style={{ fontSize: 20 }}>Tenmina</strong></div>
+      <div className="row"><span className="pt-wordmark">tenmina</span></div>
       <h1>{ask ? 'Enter your code' : 'Sign in'}</h1>
       {!ask ? (
         <>

@@ -16,7 +16,7 @@ export default function Enquiry() {
     <div className="stack" style={{ gap: 16 }}>
       <PageHead back={{ href: '/property', label: 'Property' }} label={`${e.reference} · ${words(e.status)}`} title="Your question" />
       <div className="msg mine" style={{ alignSelf: 'stretch', maxWidth: '100%' }}>
-        <div className="label" style={{ color: 'inherit', opacity: 0.7 }}>You · <When value={e.created_at} withTime /></div>
+        <div className="label" style={{ color: 'inherit', opacity: 0.92 }}>You · <When value={e.created_at} withTime /></div>
         {e.message}
         {e.wanted_locality || e.budget ? <div style={{ fontSize: 14, opacity: 0.8 }}>{[e.wanted_locality, e.wanted_region].filter(Boolean).join(', ')}{e.budget ? <> · budget <Money value={e.budget} /></> : null}</div> : null}
       </div>

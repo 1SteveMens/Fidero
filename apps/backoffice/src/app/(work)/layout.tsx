@@ -2,7 +2,8 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Mark, Skeleton, useSession } from '@tenmina/web-ui';
+import { Skeleton, useGet, useSession } from '@tenmina/web-ui';
+import type { Approval, Page } from '@/components/core/types';
 import { NAV, STAFF_ROLES } from '@/lib/nav';
 
 const listOf = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs.join(''));
@@ -13,6 +14,8 @@ export default function WorkLayout({ children }: { children: React.ReactNode }) 
   const router = useRouter();
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const openApprovals = useGet<Page<Approval>>(me ? '/v1/approvals' : null, { status: 'open' }, { refreshInterval: 60000 });
+  const counts: Record<string, number> = { approvals: openApprovals.data?.items?.length ?? 0 };
 
   useEffect(() => {
     if (!loading && !me) router.replace('/login');
@@ -36,23 +39,26 @@ export default function WorkLayout({ children }: { children: React.ReactNode }) 
     <div className="bo">
       <div className="bo-top">
         <button className="btn btn-sm btn-ghost" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="bo-side">Menu</button>
-        <span className="row"><Mark size={22} /> Back office</span>
+        <span className="row" style={{ gap: 8 }}><span className="bo-wordmark" style={{ fontSize: 20 }}>tenmina</span><span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>Back office</span></span>
       </div>
       <nav id="bo-side" className={`bo-side ${open ? 'open' : ''}`} aria-label="Sections">
-        <div className="bo-brand"><Mark /> Back office</div>
+        <div className="bo-brand"><Link href="/" className="bo-wordmark">tenmina</Link><div className="muted" style={{ fontSize: 12.5, fontWeight: 700 }}>Back office</div></div>
         <div className="bo-nav">
           {NAV.map((g, i) => (
             <div key={i}>
               {g.label ? <div className="bo-group">{g.label}</div> : null}
               {g.items.filter((it) => !it.roles || hasRole(...it.roles)).map((it) => (
-                <Link key={it.href} href={it.href} aria-current={active(it.href) ? 'page' : undefined}>{it.label}</Link>
+                <Link key={it.href} href={it.href} aria-current={active(it.href) ? 'page' : undefined}>
+                  {it.label}
+                  {it.countKey && counts[it.countKey] ? <span className={`chip ${active(it.href) ? 'chip-cobalt' : ''}`}>{counts[it.countKey]}</span> : null}
+                </Link>
               ))}
             </div>
           ))}
         </div>
         <div className="bo-me">
           <div style={{ fontWeight: 700 }}>{me.full_name}</div>
-          <div className="mono" style={{ fontSize: 12, color: '#a9a69e' }}>{me.roles.join(' · ')}</div>
+          <div className="muted" style={{ fontSize: 12.5 }}>{me.roles.join(' · ')}</div>
           <button className="btn btn-sm btn-ghost" style={{ marginTop: 8 }} onClick={async () => { await signOut(); router.replace('/login'); }}>Sign out</button>
         </div>
       </nav>

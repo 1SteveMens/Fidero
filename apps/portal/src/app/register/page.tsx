@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Button, CodeBoxes, Field, Input, Mark, ProblemBox, Select, call, useGet, useSession } from '@tenmina/web-ui';
+import { Button, CodeBoxes, Field, Input, ProblemBox, Select, call, useGet, useSession } from '@tenmina/web-ui';
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -61,7 +61,7 @@ export default function Register() {
     <main className="ground-ink" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 16 }}>
       {step === 'form' ? (
         <form onSubmit={signup} className="stack" style={{ width: 'min(460px, 100%)' }}>
-          <div className="row"><Mark size={36} /><strong style={{ fontSize: 20 }}>Tenmina</strong></div>
+          <div className="row"><span className="pt-wordmark">tenmina</span></div>
           <h1>Create your account</h1>
           <Field label="Full name"><Input value={f.full_name} onChange={set('full_name')} required autoComplete="name" /></Field>
           <Field label="Email" hint="We send a code to confirm it."><Input type="email" value={f.email} onChange={set('email')} required autoComplete="email" /></Field>
@@ -70,7 +70,7 @@ export default function Register() {
           <Field label="Where you live"><Select value={f.residence_country} onChange={set('residence_country')}>{RESIDENCE.map(([c, n]) => <option key={c} value={c}>{n}</option>)}</Select></Field>
           <Field label="The country where things are" hint="This sets the currency and the partner bank."><Select value={home} onChange={set('home_country')} required>{homes.map((c: Any) => <option key={c.code} value={c.code}>{c.name}</option>)}</Select></Field>
           {notice.data ? (
-            <details className="card" style={{ background: '#1a1a1a' }}>
+            <details className="card" style={{ background: 'var(--color-surface)' }}>
               <summary style={{ cursor: 'pointer', fontWeight: 700, minHeight: 32 }}>{notice.data.title} (version {notice.data.version})</summary>
               <p style={{ whiteSpace: 'pre-wrap', margin: '8px 0 0' }}>{notice.data.text}</p>
             </details>
@@ -85,11 +85,11 @@ export default function Register() {
         </form>
       ) : (
         <div className="stack" style={{ width: 'min(460px, 100%)' }}>
-          <div className="row"><Mark size={36} /><strong style={{ fontSize: 20 }}>Tenmina</strong></div>
+          <div className="row"><span className="pt-wordmark">tenmina</span></div>
           <h1>Confirm your email and phone</h1>
           <p className="muted" style={{ margin: 0 }}>We sent a six-digit code to each. Your account opens once both are confirmed.</p>
           {(['email', 'phone'] as const).map((ch) => (
-            <section key={ch} className="card stack" style={{ background: '#1a1a1a' }}>
+            <section key={ch} className="card stack" style={{ background: 'var(--color-surface)' }}>
               <div className="spread"><strong>{ch === 'email' ? f.email : f.phone}</strong>{done[ch] ? <span className="proof">✓ Confirmed</span> : null}</div>
               {!done[ch] ? <>
                 <CodeBoxes value={codes[ch]} onChange={(v) => setCodes({ ...codes, [ch]: v })} autoFocus={ch === 'email'} />

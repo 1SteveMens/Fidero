@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { Blocked, Money, NeedsYou, When, useGet } from '@tenmina/web-ui';
+import { Blocked, Money, NeedsYou, Steps, When, useGet } from '@tenmina/web-ui';
 import { list, money, words, type Any } from './kit';
 
 export const ESCROW_SENTENCE: Record<string, string> = {
@@ -30,21 +30,27 @@ export const RELEASE_SENTENCE: Record<string, string> = {
   bank_rejected: 'The bank could not pay it. Tenmina is fixing it.',
 };
 
-/** The client's step first, then two Tenmina approvers (5.4, RUL-11). Approver names shown when given. */
+/** The client's step first, then two Tenmina approvers (5.4, RUL-11; prototype approvals list). Approver names shown
+ * when given. A tick on lime when done, a cobalt dot for whoever acts now, grey for later. */
 export function ApprovalChain({ ins }: { ins: Any }) {
   const approvals: Any[] = ins.approvals ?? [];
-  const row = (done: boolean, label: React.ReactNode, mine?: boolean) => (
-    <div className="check-row"><span className={`tick ${done ? 'done' : ''}`} style={!done && mine ? { background: 'var(--orange)' } : undefined} aria-hidden>{done ? '✓' : ''}</span><div>{label}</div><span /></div>
-  );
-  return (
-    <div>
-      {row(!!ins.client_approved_at, ins.client_approved_at ? <>You approved <When value={ins.client_approved_at} withTime />{ins.client_approval_method === 'totp_code' ? ' (code checked)' : ''}</> : <strong>Your approval</strong>, !ins.client_approved_at && ins.status === 'awaiting_client')}
-      {[0, 1].map((i) => {
-        const ap = approvals[i];
-        return <div key={i}>{row(!!ap && ap.decision !== 'reject', ap ? <>{ap.approver || `Tenmina approver ${i + 1}`} {ap.decision === 'reject' ? 'rejected' : 'approved'} <When value={ap.at} withTime /></> : <span className="muted">Tenmina approver {i + 1}{ins.client_approved_at ? '' : ', after you'}</span>)}</div>;
-      })}
-    </div>
-  );
+  const mine = !ins.client_approved_at && ins.status === 'awaiting_client';
+  const items: { label: string; state: 'done' | 'now' | 'next'; detail?: string }[] = [
+    { label: ins.client_approved_at ? 'You approved' : 'You', state: ins.client_approved_at ? 'done' : mine ? 'now' : 'next',
+      detail: ins.client_approved_at ? `${when(ins.client_approved_at)}${ins.client_approval_method === 'totp_code' ? ' · code checked' : ''}` : 'Your approval comes first' },
+  ];
+  [0, 1].forEach((i) => {
+    const ap = approvals[i];
+    const turn = !!ins.client_approved_at && !ap && (i === 0 || !!approvals[0]) && ins.status === 'pending_approval';
+    items.push(ap
+      ? { label: `${ap.approver || `Tenmina approver ${i + 1}`} ${ap.decision === 'reject' ? 'rejected' : 'approved'}`, state: ap.decision === 'reject' ? 'next' : 'done', detail: when(ap.at) }
+      : { label: `Tenmina approver ${i + 1}`, state: turn ? 'now' : 'next', detail: ins.client_approved_at ? (i === 0 ? 'Checks the proof and the payee' : 'A different person releases it') : 'After you' });
+  });
+  return <Steps items={items} />;
+}
+
+function when(v?: string | null) {
+  return v ? new Date(v).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
 }
 
 export function FreezeBanner({ e }: { e: Any }) {
@@ -69,9 +75,9 @@ export function PayeeChanges({ escrowId }: { escrowId: string }) {
         <NeedsYou key={c.id} title={`Payee change: ${c.account_name}, new account ending ${c.account_last4}`} detail="Waiting for your decision." href={`/property/payee-changes/${c.id}`} />
       ) : (
         <Link key={c.id} href={`/property/payee-changes/${c.id}`} className="card-ink card-link">
-          <div className="label" style={{ color: '#a9a69e' }}>Payee change · {words(c.status)}</div>
+          <div className="label" style={{ color: 'var(--color-text-muted)' }}>Payee change · {words(c.status)}</div>
           <div>{c.account_name}, account ending {c.account_last4}</div>
-          {c.cooling_off_until && new Date(c.cooling_off_until) > new Date() ? <div className="mono" style={{ fontSize: 13, color: '#a9a69e' }}>No money can go to the new account until <When value={c.cooling_off_until} withTime /></div> : null}
+          {c.cooling_off_until && new Date(c.cooling_off_until) > new Date() ? <div className="mono" style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>No money can go to the new account until <When value={c.cooling_off_until} withTime /></div> : null}
         </Link>
       ))}
     </div>

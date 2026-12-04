@@ -29,10 +29,10 @@ export default function CaseTracker() {
     <div className="stack" style={{ gap: 20 }}>
       <PageHead back={{ href: '/property', label: 'Property' }} label={`${words(k.product_line)} check · ${k.reference}`} title={k.title} />
       <div className="card-ink stack" style={{ gap: 6 }}>
-        <span className="label" style={{ color: '#a9a69e' }}>{k.status === 'on_hold' ? 'Paused' : finished ? words(k.status) : 'Now'}</span>
+        <span className="label" style={{ color: 'var(--color-text-muted)' }}>{k.status === 'on_hold' ? 'Paused' : finished ? words(k.status) : 'Now'}</span>
         <div style={{ fontSize: 18, fontWeight: 700 }}>{latest?.text || words(k.status)}</div>
-        {k.status === 'on_hold' && k.hold_reason ? <div style={{ color: '#a9a69e' }}>{k.hold_reason}</div> : null}
-        {latest?.next_expected_date ? <div className="mono" style={{ color: '#a9a69e', fontSize: 13 }}>Next update by <When value={latest.next_expected_date} /></div> : null}
+        {k.status === 'on_hold' && k.hold_reason ? <div style={{ color: 'var(--color-text-muted)' }}>{k.hold_reason}</div> : null}
+        {latest?.next_expected_date ? <div className="mono" style={{ color: 'var(--color-text-muted)', fontSize: 13 }}>Next update by <When value={latest.next_expected_date} /></div> : null}
       </div>
       {myReports.map((r: Any) => (
         <Link key={r.id} href={`/property/reports/${r.id}`} className="card card-link spread">
@@ -45,7 +45,7 @@ export default function CaseTracker() {
           {open.map((r: Any) => (
             <div key={r.id} className="needs-you" style={{ flexDirection: 'column', alignItems: 'stretch' }} id="requests">
               <div>
-                <div className="label" style={{ color: '#0b0b0b' }}>Needs you{r.due_on ? <> · by <When value={r.due_on} /></> : null}</div>
+                <div className="label" style={{ color: '#13141f' }}>Needs you{r.due_on ? <> · by <When value={r.due_on} /></> : null}</div>
                 <div style={{ fontWeight: 800 }}>{r.title}</div>
                 {r.description ? <div style={{ fontSize: 14 }}>{r.description}</div> : null}
               </div>
@@ -72,7 +72,7 @@ export default function CaseTracker() {
         <div className="stack" style={{ gap: 8 }}>
           {msgsSorted.length ? msgsSorted.map((m: Any) => (
             <div key={m.id} className={`msg ${m.sender?.id === me?.id ? 'mine' : ''}`}>
-              <div className="label" style={{ color: 'inherit', opacity: 0.7 }}>{m.sender?.id === me?.id ? 'You' : m.sender?.name || 'Tenmina'} · <When value={m.created_at} withTime /></div>
+              <div className="label" style={{ color: 'inherit', opacity: 0.92 }}>{m.sender?.id === me?.id ? 'You' : m.sender?.name || 'Tenmina'} · <When value={m.created_at} withTime /></div>
               <div style={{ whiteSpace: 'pre-wrap' }}>{m.body}</div>
             </div>
           )) : <p className="muted">No messages yet. Ask your case manager anything.</p>}
