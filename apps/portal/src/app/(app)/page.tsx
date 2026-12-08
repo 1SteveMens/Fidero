@@ -1,12 +1,11 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { Dialog, Empty, Icon, Money, ProblemBox, Ring, Skeleton, useGet, useSession } from '@tenmina/web-ui';
-import { money, words, type Any } from '@/components/kit';
+import { Dialog, Empty, Icon, Money, ProblemBox, Ring, Skeleton, useGet, useSession, type IconName } from '@tenmina/web-ui';
+import { money, type Any } from '@/components/kit';
 import { AccountCard, commitmentState, kindWord, useAccount, type Commitment } from '@/components/account-card';
 import { ReleaseApproval } from '@/components/release-approval';
-import { toPortal } from '@/lib/links';
-import { NeedsLine, verbOf, type HomeItem } from '@/components/needs';
+import { type HomeItem } from '@/components/needs';
 
 type Activity = { id: string; direction: 'in' | 'out' | 'move'; title: string; detail: string; amount: Any; occurred_at: string; bank_reference: string; commitment: string | null };
 
@@ -26,6 +25,7 @@ const ADD = [
 const RANK: Record<string, number> = { release_approval: 0, fee_invoice: 1, event: 2, project: 3 };
 const rank = (i: HomeItem) => RANK[i.kind] ?? (i.amount ? 4 : 5);
 const size = (i: HomeItem) => Number(i.amount?.amount ?? 0);
+const PROPERTY_LINES = ['property', 'escrow', 'listings', 'pmg'];
 
 function progress(c: Commitment) {
   const agreed = Number(c.agreed.amount);
@@ -40,62 +40,54 @@ function StatusChip({ c }: { c: Commitment }) {
   return <span className="muted" style={{ fontSize: 13 }}>{commitmentState(c)}</span>;
 }
 
-/** The release behind a "needs you" payment: who is paid and from where, for the summary beside it. */
-function NeedsPayment({ item, onOpen }: { item: HomeItem; onOpen: () => void }) {
-  const ins = useGet<Any>(`/v1/release-instructions/${item.id}`);
-  const d = ins.data;
-  const blocked = (d?.blocking_reasons ?? []).length > 0;
-  return (
-    <section className="box mh-needs" aria-label="Needs you">
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <span className="chip chip-gold">Needs you</span>
-        <h2 className="muted" style={{ margin: '12px 0 0', fontSize: 15, fontWeight: 600 }}>{d?.subject_label || item.title}</h2>
-        <div className="num" style={{ fontSize: 36, fontWeight: 800, letterSpacing: '-1.2px', lineHeight: 1.15, overflowWrap: 'anywhere' }}><Money value={item.amount} /></div>
-        {d ? <div className="muted" style={{ fontSize: 14 }}>To {d.payee_name}, account ending {d.payee_account_last4}</div> : null}
-        <div className="row" style={{ gap: 10, marginTop: 18 }}>
-          <button type="button" className="btn btn-primary" style={{ borderRadius: 16, minHeight: 46 }} onClick={onOpen}>Review and approve</button>
-          <Link className="pill soft" style={{ borderRadius: 16 }} href={d ? `/property/escrows/${d.escrow}` : '/money'}>Open the deal</Link>
-        </div>
-      </div>
-      <ul className="plain-list mh-proof">
-        <li style={{ border: 0, display: 'flex', gap: 8 }}>
-          {blocked ? <span className="muted"><Icon name="circle" size={15} stroke={2.4} /></span> : <span className="okt"><Icon name="tick" size={15} stroke={3} /></span>}
-          <span><strong>{blocked ? 'Not ready yet' : 'Conditions met'}</strong><br /><span className="muted" style={{ fontSize: 13 }}>{blocked ? d.blocking_reasons[0]?.message : 'Checked by Tenmina before it reached you'}</span></span>
-        </li>
-        <li style={{ border: 0, display: 'flex', gap: 8 }}>
-          <span className="okt"><Icon name="tick" size={15} stroke={3} /></span>
-          <span><strong>Verified payee</strong><br /><span className="muted" style={{ fontSize: 13 }}>{d?.payee_name ?? ' '}</span></span>
-        </li>
-        <li style={{ border: 0, display: 'flex', gap: 8 }}>
-          <span className="muted"><Icon name="circle" size={15} stroke={2.4} /></span>
-          <span><strong>You, then 2 Tenmina staff</strong><br /><span className="muted" style={{ fontSize: 13 }}>Nothing moves until all three approve</span></span>
-        </li>
-      </ul>
-    </section>
-  );
+/** Adds up amounts in one currency (the account's). Other currencies are left out rather than mixed. */
+function total(amounts: (Any | null | undefined)[], currency: string | null): Any | null {
+  const same = amounts.filter((m) => !!m && (!currency || m.currency === currency) && Number(m.amount) > 0);
+  if (!same.length) return null;
+  const cur = currency ?? same[0].currency;
+  const sum = same.filter((m) => m.currency === cur).reduce((t, m) => t + Math.round(Number(m.amount) * 100), 0);
+  return money((sum / 100).toFixed(2), cur);
 }
 
-/** Anything else that needs the client: a bill, a document, terms to accept. */
-function NeedsOther({ item }: { item: HomeItem }) {
-  return (
-    <section className="box mh-needs" aria-label="Needs you">
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <span className="chip chip-gold">{item.due_label ? `Needs you · ${item.due_label}` : 'Needs you'}</span>
-        <h2 className="muted" style={{ margin: '12px 0 0', fontSize: 15, fontWeight: 600 }}>{words(item.kind)}</h2>
-        <div style={{ fontSize: 24, fontWeight: 800, letterSpacing: '-0.5px', lineHeight: 1.2, overflowWrap: 'anywhere' }}>{item.title}</div>
-        {item.amount && Number(item.amount.amount) > 0 ? <div className="num" style={{ fontSize: 20, fontWeight: 800, marginTop: 4 }}><Money value={item.amount} /></div> : null}
-        <div className="muted" style={{ fontSize: 14, marginTop: 4 }}>{item.status_text}</div>
-        <div className="row" style={{ gap: 10, marginTop: 18 }}>
-          <Link className="btn btn-primary" style={{ borderRadius: 16, minHeight: 46 }} href={toPortal(item.link) ?? '/inbox'}>{verbOf(item) === 'Needs you' ? 'Open it' : verbOf(item)}</Link>
-        </div>
-      </div>
-    </section>
+function greeting(now = new Date()) {
+  const h = now.getHours();
+  return h < 12 ? 'Good morning,' : h < 17 ? 'Good afternoon,' : 'Good evening,';
+}
+
+type Tile = { key: string; label: string; icon: IconName; href: string; items: HomeItem[]; rest: Any | null; count: string | null };
+
+/**
+ * One part of the client's life, as a white tile on the grey page (decision 2026-12-08): an icon, a quiet count, a
+ * name and an amount. One tile at most is gold: the one holding the most urgent thing that needs the client, with its
+ * verb ("2 to approve") and the amount that waits. A single payment to approve opens straight away.
+ */
+function HomeTile({ t, top, currency, onApprove }: { t: Tile; top: HomeItem | null; currency: string | null; onApprove: (id: string) => void }) {
+  const gold = top && t.items.includes(top) ? t.items.filter((i) => i.needs_action && i.action === top.action) : [];
+  const amount = (gold.length ? total(gold.map((i) => i.amount), currency) : null) ?? t.rest;
+  const pill = gold.length ? (top!.action && top!.action !== 'Open' ? `${gold.length} to ${top!.action.toLowerCase()}` : `${gold.length} need${gold.length === 1 ? 's' : ''} you`) : t.count;
+  const body = (
+    <>
+      <span className="mh-tile-top">
+        <span className="mh-tile-icon"><Icon name={t.icon} size={18} /></span>
+        {pill ? <span className={`mh-tile-pill${gold.length ? ' gold' : ''}`}>{pill}</span> : null}
+      </span>
+      <span>
+        <span className="mh-tile-label">{t.label}</span>
+        <span className={`mh-tile-amount${amount ? '' : ' none'}`}>{amount ? <Money value={amount} /> : 'Nothing due'}</span>
+      </span>
+    </>
   );
+  if (gold.length === 1 && gold[0].kind === 'release_approval') {
+    return <button type="button" className="mh-tile" onClick={() => onApprove(gold[0].id)}>{body}</button>;
+  }
+  return <Link className="mh-tile" href={t.href}>{body}</Link>;
 }
 
 /**
- * Money, the portal's home (W-25 · SCR-PTL-36; prototype p-home): the greeting and the money actions, the account
- * card and what needs the client, then the commitments inside the account and the bank-confirmed activity.
+ * Money, the portal's home (W-25 · SCR-PTL-36; decision 2026-12-08): the greeting with the client's name, the account
+ * card with Pay in, Statement and Set aside under it, one tile for each part of their life (one gold at most, for the
+ * most urgent thing), the build or deal furthest along, then the commitments and the bank-confirmed activity.
+ * Everything that needs the client is also on its tab and in the inbox.
  */
 export default function Home() {
   const { me } = useSession();
@@ -104,40 +96,68 @@ export default function Home() {
   const activity = useGet<Activity[]>(acc.data ? '/v1/account/activity' : null, { limit: 5 });
   const [adding, setAdding] = useState(false);
   const [approving, setApproving] = useState<string | null>(null);
-  const [allNeeds, setAllNeeds] = useState(false);
   const items = home.data?.items ?? [];
   // Urgent first (a change found on the land, a new payee, anything due within three days), then money first.
   const needs = items.filter((i) => i.needs_action).sort((a, b) => Number(a.urgency !== 0) - Number(b.urgency !== 0) || rank(a) - rank(b) || size(b) - size(a));
-  const first = needs[0];
-  const others = needs.slice(1);
   const commitments = (acc.data?.commitments ?? []).filter((c) => !['released', 'cancelled'].includes(c.status) || Number(c.set_aside.amount) > 0);
   const fundable = acc.data?.commitments.find((c) => c.can_fund);
-  const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const currency = acc.data?.balances[0]?.currency ?? null;
+  const name = me?.full_name ?? '';
+
+  const property = commitments.filter((c) => ['purchase', 'offplan', 'repair'].includes(c.kind));
+  const family = items.filter((i) => ['fee', 'care', 'ins', 'family'].includes(i.line) || (!!i.family_member_id && i.line !== 'errands' && i.line !== 'evt'));
+  const tiles: Tile[] = [
+    { key: 'family', label: 'Family bills', icon: 'school', href: '/family', items: family, rest: null, count: null },
+    { key: 'property', label: 'Property', icon: 'home', href: '/property', items: items.filter((i) => PROPERTY_LINES.includes(i.line)), rest: total(property.map((c) => c.set_aside), currency), count: property.length ? `${property.length} deal${property.length === 1 ? '' : 's'}` : null },
+    // Everything on the Errands tab except events: errands, builds, project funds and disputes.
+    { key: 'errands', label: 'Errands', icon: 'pen', href: '/projects', items: items.filter((i) => i.kind === 'errand' || ['construction', 'funds', 'disputes'].includes(i.line)), rest: null, count: null },
+    { key: 'events', label: 'Events', icon: 'calendar', href: '/projects', items: items.filter((i) => i.line === 'evt'), rest: null, count: null },
+  ];
+  for (const t of tiles) {
+    if (t.count === null && t.items.length) t.count = `${t.items.length} ${t.key === 'events' ? 'planned' : 'open'}`;
+    if (t.rest === null && t.key !== 'property') t.rest = total(t.items.map((i) => i.amount), currency);
+  }
+  // The most urgent thing that needs the client and sits in a tile: that tile alone turns gold.
+  const top = needs.find((i) => tiles.some((t) => t.items.includes(i))) ?? null;
+  // The build or deal furthest along that is not finished.
+  const going = [...commitments].filter((c) => progress(c) > 0 && progress(c) < 1).sort((x, y) => progress(y) - progress(x))[0];
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('');
   return (
-    <div>
+    <div className="mh-home">
       <div className="mh-head">
-        <div>
-          <div className="muted">{today}</div>
-          <h1>Welcome back, {me?.full_name.split(' ')[0]}</h1>
+        <div className="row" style={{ gap: 12, flexWrap: 'nowrap', minWidth: 0 }}>
+          <span className="mh-avatar" aria-hidden>{initials}</span>
+          <div style={{ minWidth: 0 }}>
+            <div className="muted" style={{ fontSize: 14 }}>{greeting()}</div>
+            <h1>{name}</h1>
+          </div>
         </div>
-        <div className="row mh-pills" style={{ gap: 8 }}>
-          <Link className="pill lime" href="/money/pay-in"><Icon name="plus" size={16} stroke={2.4} />Pay in</Link>
-          <Link className="pill" href={fundable ? `/money/commitments/${fundable.id}` : '/money'}>Set aside</Link>
-          <Link className="pill" href="/money">Statement</Link>
-          <button type="button" className="pill" onClick={() => setAdding(true)}>Add</button>
-        </div>
+        <button type="button" className="pill mh-add" onClick={() => setAdding(true)}><Icon name="plus" size={16} stroke={2.4} />Add</button>
       </div>
 
       <div className="mh-top">
-        {me ? <AccountCard holder={me.full_name} max={0} openIfMissing /> : null}
-        {home.isLoading ? <div className="box"><Skeleton lines={4} /></div>
-          : first ? (first.kind === 'release_approval' ? <NeedsPayment item={first} onOpen={() => setApproving(first.id)} /> : <NeedsOther item={first} />)
-            : home.data ? (
-              <section className="box" style={{ display: 'flex', alignItems: 'center', gap: 18, padding: '22px 24px' }}>
-                <span style={{ width: 56, height: 56, borderRadius: 28, background: 'var(--lime)', display: 'grid', placeItems: 'center', flex: 'none' }}><Icon name="tick" size={26} stroke={3} /></span>
-                <div><div className="h2">Nothing needs you right now</div><div className="muted" style={{ marginTop: 4 }}>We tell you when a payment, a bill or a document needs you. Silence is never approval: nothing moves without you.</div></div>
-              </section>
-            ) : <ProblemBox error={home.error} />}
+        <div className="stack" style={{ gap: 12, minWidth: 0 }}>
+          {me ? <AccountCard holder={name.toUpperCase()} max={0} openIfMissing /> : null}
+          {acc.data ? (
+            <div className="mh-actions">
+              <Link className="mh-act lime" href="/money/pay-in"><Icon name="plus" size={16} stroke={2.6} />Pay in</Link>
+              <Link className="mh-act" href="/money"><Icon name="doc" size={16} />Statement</Link>
+              <Link className="mh-act" href={fundable ? `/money/commitments/${fundable.id}` : '/money'}><Icon name="lock" size={16} />Set aside</Link>
+            </div>
+          ) : null}
+        </div>
+        {home.isLoading ? <div className="box"><Skeleton lines={4} /></div> : home.data ? (
+          <div className="stack" style={{ gap: 12, minWidth: 0 }}>
+            <div className="mh-tiles">{tiles.map((t) => <HomeTile key={t.key} t={t} top={top} currency={currency} onApprove={setApproving} />)}</div>
+            {going ? (
+              <Link className="mh-going" href={`/money/commitments/${going.id}`}>
+                <span className="spread" style={{ flexWrap: 'nowrap' }}><strong className="mh-going-title">{going.title}</strong><Icon name="arrow" size={18} /></span>
+                <span className="mh-bar"><span style={{ width: `${Math.round(progress(going) * 100)}%` }} /></span>
+                <span className="muted" style={{ fontSize: 13 }}>{kindWord(going.kind)} · {commitmentState(going)}</span>
+              </Link>
+            ) : null}
+          </div>
+        ) : <ProblemBox error={home.error} />}
       </div>
 
       <div className="mh-bottom">
@@ -185,23 +205,6 @@ export default function Home() {
           ) : <p className="muted" style={{ margin: '8px 0 0' }}>Nothing yet. Money in and out shows here once the bank confirms it.</p>}
         </section>
       </div>
-
-      {others.length ? (
-        <section className="box" style={{ marginTop: 20 }} aria-label="Also needs you">
-          <div className="spread"><h2 className="h2">Also needs you · {others.length}</h2>{others.length > 4 ? <button type="button" className="btn btn-quiet btn-sm" onClick={() => setAllNeeds(!allNeeds)}>{allNeeds ? 'Show fewer' : `Show all ${others.length}`}</button> : null}</div>
-          <ul className="plain-list" style={{ marginTop: 4 }}>
-            {(allNeeds ? others : others.slice(0, 4)).map((n) => (
-              <li key={`${n.kind}-${n.id}`}>
-                {n.kind === 'release_approval' ? (
-                  <button type="button" className="mh-row" onClick={() => setApproving(n.id)}><NeedsLine n={n} /></button>
-                ) : (
-                  <Link className="mh-row" href={toPortal(n.link) ?? '/inbox'}><NeedsLine n={n} /></Link>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
 
       {home.data && !items.length ? <div style={{ marginTop: 20 }}><Empty>Nothing running yet. Start with a check on a plot, or add a family member to pay a school or hospital directly.</Empty></div> : null}
 

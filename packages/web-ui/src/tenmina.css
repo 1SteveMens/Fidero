@@ -5,7 +5,7 @@
    red = a blocked release, a danger action or an unmatched payee name.
    The variables --orange and --amber keep their old names so pages built for Bloc still work:
    --orange is now gold and --amber is the Amber verdict tint. */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,800&display=swap');
 
 :root {
   --ink: #13141f; --paper: #ffffff;

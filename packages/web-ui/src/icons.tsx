@@ -40,6 +40,10 @@ const P = {
   send: '<path d="M4 12 20 4l-6 16-3-7-7-1Z"/>',
   car: '<path d="M5 16h14M6 16l1.5-5h9L18 16M7 16v3M17 16v3"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/>',
   circle: '<circle cx="12" cy="12" r="8"/>',
+  school: '<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c3 2 7 2 10 0v-5"/>',
+  pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+  calendar: '<path d="M4 6h16v14H4zM8 3v5M16 3v5M4 10h16"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
 } as const;
 
 export type IconName = keyof typeof P;

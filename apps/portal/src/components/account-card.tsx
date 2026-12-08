@@ -1,7 +1,8 @@
 'use client';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { Button, Dialog, HoldButton, Money, ProblemBox, Skeleton, Ticket, useGet } from '@tenmina/web-ui';
+import { Button, Dialog, HoldButton, Icon, Money, ProblemBox, Skeleton, Ticket, useGet } from '@tenmina/web-ui';
 import { ApiError } from '@tenmina/api-client';
 import { Seal, money, useAction, useCountry, type Any } from './kit';
 import { FactorField, useWebFactor } from './secondfactor';
@@ -134,9 +135,50 @@ function CommitmentRow({ c }: { c: Commitment }) {
   );
 }
 
-/** 03 6.1f: one cobalt account card with where the bank holds it. The balance, the free balance and the commitments inside it.
- * Never a wallet and never a payment card: the bank holds the money; Tenmina never does (RUL-01). */
+/** Soft concentric rings from the lower right corner, drawn across the whole card so they run on from lime to ink. */
+function Rings({ color, opacity }: { color: string; opacity: number }) {
+  return (
+    <svg className="tcard-rings" viewBox="0 0 350 221" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      {Array.from({ length: 34 }, (_, i) => <circle key={i} cx={372} cy={250} r={(i + 1) * 13} fill="none" stroke={color} strokeOpacity={opacity} strokeWidth={1} />)}
+    </svg>
+  );
+}
+
+/**
+ * The account card (decision 2026-12-08, 03 6.1f): a bank card's proportions, lime over ink, soft rings, flat with no
+ * shadow. On the lime, the wordmark and the bank that holds the money; on the ink, the balance in DM Mono, the holder,
+ * the pay-in reference and a cobalt seal. Never a payment card: no number, expiry, chip or contactless mark, because
+ * the bank holds the money and Tenmina never does (RUL-01). Nothing to press on it but the card itself.
+ */
+export function TenminaCard({ acc, holder }: { acc: Account; holder: string }) {
+  const bank = (acc.pay_in?.bank_name ?? acc.bank_name ?? '').replace(/\s*\[TO VERIFY\]/, '').trim() || 'the bank';
+  const ref = acc.pay_in?.reference ?? acc.reference;
+  return (
+    <Link href="/money" className="tcard" aria-label={`Your Tenmina account, ${holder}, reference ${ref}, held at ${bank}`}>
+      <div className="tcard-top">
+        <Rings color="#13141F" opacity={0.1} />
+        <div className="tcard-in"><div className="tcard-word">tenmina</div><div className="tcard-held">Held at {bank}</div></div>
+        <span className="tcard-in"><Icon name="shieldTick" size={24} stroke={2} /></span>
+      </div>
+      <div className="tcard-bot">
+        <Rings color="#FFFFFF" opacity={0.07} />
+        <div className="tcard-in">
+          {acc.balances.length ? acc.balances.map((b) => <div key={b.currency} className="tcard-bal"><Money value={b.held_at_bank} /></div>) : <div className="tcard-bal">0</div>}
+        </div>
+        <div className="tcard-in tcard-foot">
+          <span className="tcard-holder">{holder}</span>
+          <span className="tcard-ref">{ref}</span>
+          <span className="tcard-seal"><Icon name="tick" size={15} stroke={3} color="#FFFFFF" /></span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+/** The account card, then (where asked) what is free to use, what is set aside and the commitments inside it. Pay in
+ * and the account are buttons under the card, never on it. */
 export function AccountCard({ holder, max = 4, openIfMissing = false }: { holder: string; max?: number; openIfMissing?: boolean }) {
+  const path = usePathname();
   const q = useAccount();
   const country = useCountry();
   const a = useAction();
@@ -146,7 +188,7 @@ export function AccountCard({ holder, max = 4, openIfMissing = false }: { holder
     return (
       <section className="acct-one stack" aria-label="Your Tenmina account">
         <div className="spread" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-          <span style={{ fontSize: 18, fontWeight: 800 }}>tenmina</span>
+          <span className="tcard-word" style={{ fontSize: 20 }}>tenmina</span>
           <Seal />
         </div>
         <div style={{ fontSize: 20, fontWeight: 800, marginTop: 6 }}>One account at the bank for everything at home.</div>
@@ -162,40 +204,28 @@ export function AccountCard({ holder, max = 4, openIfMissing = false }: { holder
   const open = acc.commitments.filter((c) => !['released', 'cancelled'].includes(c.status) || Number(c.set_aside.amount) > 0);
   const shown = open.slice(0, max);
   const main = acc.balances[0];
+  if (max <= 0) return <TenminaCard acc={acc} holder={holder} />;
   return (
-    <section className="acct-one" aria-label="Your Tenmina account">
-      <Link href="/money" className="acct-head">
-        <span style={{ fontSize: 18, fontWeight: 800 }}>tenmina</span>
-        <Seal bank={acc.pay_in?.bank_name ?? acc.bank_name} />
-      </Link>
-      <div style={{ marginTop: 14, opacity: 0.8 }}>Balance</div>
-      {acc.balances.length ? acc.balances.map((b) => (
-        <div key={b.currency} className="acct-total"><Money value={b.held_at_bank} /></div>
-      )) : <div className="acct-total">0</div>}
+    <section className="stack" style={{ gap: 12, minWidth: 0 }} aria-label="Your Tenmina account">
+      <TenminaCard acc={acc} holder={holder} />
+      <div className="acct-actions">
+        <Link className="pill lime" href="/money/pay-in"><Icon name="plus" size={16} stroke={2.4} />Pay in</Link>
+        {path !== '/money' ? <Link className="pill" href="/money">Open the account</Link> : null}
+      </div>
       {main ? (
-        <div className="acct-split" style={{ marginTop: 'auto', paddingTop: 14 }}>
-          <div><div className="acct-label">Free to use</div><div className="acct-fig">{acc.balances.map((b) => <div key={b.currency}><Money value={b.free_balance} /></div>)}</div></div>
-          <div><div className="acct-label">Set aside</div><div className="acct-fig">{acc.balances.map((b) => <div key={b.currency}><Money value={b.set_aside} /></div>)}</div></div>
-        </div>
-      ) : null}
-      {shown.length ? (
-        <div className="stack" style={{ gap: 0 }}>
-          <div className="acct-label" style={{ marginTop: 16 }}>Commitments inside it · {open.length}</div>
-          <div role="list">{shown.map((c) => <CommitmentRow key={c.id} c={c} />)}</div>
-          {open.length > shown.length ? <Link href="/money" className="acct-more">See all {open.length} commitments</Link> : null}
-        </div>
-      ) : null}
-      {max > 0 ? (
-        <>
-          <div className="acct-foot">
-            <span>{holder}</span>
-            <span className="num">{acc.pay_in?.reference ?? acc.reference}</span>
+        <div className="acct-one">
+          <div className="acct-split">
+            <div><div className="acct-label">Free to use</div><div className="acct-fig">{acc.balances.map((b) => <div key={b.currency}><Money value={b.free_balance} /></div>)}</div></div>
+            <div><div className="acct-label">Set aside</div><div className="acct-fig">{acc.balances.map((b) => <div key={b.currency}><Money value={b.set_aside} /></div>)}</div></div>
           </div>
-          <div className="acct-actions">
-            <Link className="btn btn-sm acct-btn lime" href="/money/pay-in">Pay in</Link>
-            <Link className="btn btn-sm acct-btn" href="/money">Open the account</Link>
-          </div>
-        </>
+          {shown.length ? (
+            <div className="stack" style={{ gap: 0 }}>
+              <div className="acct-label" style={{ marginTop: 16 }}>Commitments inside it · {open.length}</div>
+              <div role="list">{shown.map((c) => <CommitmentRow key={c.id} c={c} />)}</div>
+              {open.length > shown.length ? <Link href="/money" className="acct-more">See all {open.length} commitments</Link> : null}
+            </div>
+          ) : null}
+        </div>
       ) : null}
     </section>
   );
