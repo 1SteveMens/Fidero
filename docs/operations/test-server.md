@@ -20,9 +20,9 @@ Cost on Render's paid plans, as listed when this was written: two Starter web se
 
 ## Set it up once
 
-1. Go to render.com and sign up with your GitHub account. Add a payment card.
-2. In the Render dashboard choose **New**, then **Blueprint**.
-3. Connect GitHub and pick the repository `1SteveMens/Fidero`, branch `claude/quirky-wozniak-an94wx`.
+1. Sign in to Render with the existing login. Open the workspace menu (top left) and choose **New workspace**, named Tenmina, so Tenmina's billing, settings and people stay apart from any other venture's. Add a payment card to it if Render asks.
+2. In the Tenmina workspace choose **New**, then **Blueprint**.
+3. Pick the repository `1SteveMens/Fidero`, branch `claude/quirky-wozniak-an94wx`. If it is not listed, choose **Configure GitHub** and give Render's GitHub app access to `Fidero`.
 4. Render lists the three items above. It asks for one value, `TENMINA_SEED_PASSWORD`. Type a password of your own for all the sample accounts, at least 12 characters, and keep it private. Render fills in everything else.
 5. Choose **Apply**. The first build takes about 15 minutes `[TO VERIFY]`: the app is built, then the database is filled with sample data (about 5 minutes). `tenmina-test` shows **Live** when it is ready.
 6. Open each service in Render and copy its address from the top of the page (it ends in `.onrender.com`).
