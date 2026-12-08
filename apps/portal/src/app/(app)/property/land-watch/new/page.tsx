@@ -24,7 +24,7 @@ function NewLandWatch() {
   const chosen = pick ?? (rows.length === 1 ? rows[0].asset_id : null);
   return (
     <div className="stack" style={{ gap: 20 }}>
-      <PageHead back={{ href: '/property', label: 'Property' }} label="Land watch" title="Watch a plot you own" sub="Plots are sold twice, granted again by a family or stool, or built on while nobody visits. Land watch searches your plot at the registry and visits it on a schedule, and tells you the same day if anything changes." />
+      <PageHead back={{ href: '/property?tab=owned', label: 'Property' }} label="Land watch" title="Watch a plot you own" sub="Plots are sold twice, granted again by a family or stool, or built on while nobody visits. Land watch searches your plot at the registry and visits it on a schedule, and tells you the same day if anything changes." />
       <Section title="What is included">
         <ul style={{ margin: 0, paddingLeft: 18 }} className="stack">
           <li>Regular official searches at the registry, from Tenmina&apos;s own account</li>

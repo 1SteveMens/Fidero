@@ -22,7 +22,7 @@ export default function LandWatchPage() {
   return (
     <div className="stack" style={{ gap: 20 }}>
       {a.toast}
-      <PageHead back={{ href: '/property', label: 'Property' }} label={`Land watch · ${w.reference}`} title={`Watching ${w.place}`} />
+      <PageHead back={{ href: '/property?tab=owned', label: 'Property' }} label={`Land watch · ${w.reference}`} title={`Watching ${w.place}`} />
       <span><Chip tone={w.status === 'active' ? 'lime' : w.status === 'lapsed' ? 'gold' : undefined}>{label}</Chip></span>
       {open.map((x: Any) => (
         <NeedsYou key={x.id} title={x.summary} detail={x.client_choice ? `You chose: ${x.client_choice_text}.` : 'Choose what to do. Nothing is done on the land without your instruction and a lawyer\'s advice.'} href={`/property/watch-alerts/${x.id}`} />

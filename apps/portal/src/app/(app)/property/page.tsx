@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Empty, Money, NeedsYou, Skeleton, Tabs, Verdict, useGet } from '@tenmina/web-ui';
 import { Item, PageHead, Section, list, words, type Any } from '@/components/kit';
 import { ESCROW_SENTENCE } from '@/components/escrow-bits';
@@ -8,9 +8,16 @@ import { familyOf, toPortal } from '@/lib/links';
 
 const PROPERTY_CASES = ['land', 'building', 'fresh_search', 'offplan_check', 'house'];
 
+const TABS = [{ key: 'checks', label: 'Checks' }, { key: 'escrows', label: 'Escrows' }, { key: 'owned', label: 'Registered and watched' }, { key: 'listings', label: 'Listings' }, { key: 'disputes', label: 'Disputes' }, { key: 'more', label: 'More' }];
+
 /** The Property tab: checks, escrows, listings and disputes (03, 2.1 PROPERTY). */
 export default function Property() {
   const [tab, setTab] = useState('checks');
+  // ?tab=owned (from a registration or land watch page) opens that tab.
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('tab');
+    if (t && TABS.some((x) => x.key === t)) setTab(t);
+  }, []);
   const home = useGet<Any>('/v1/home');
   const needs = (home.data?.items ?? []).filter((i: Any) => i.needs_action && familyOf(i.line, i.kind) === 'property');
   return (
@@ -21,7 +28,7 @@ export default function Property() {
         <Link href="/property/order" className="btn btn-primary">Check land or a building</Link>
         <Link href="/property/listings" className="btn btn-ghost">Find a checked plot</Link>
       </div>
-      <Tabs current={tab} onChange={setTab} items={[{ key: 'checks', label: 'Checks' }, { key: 'escrows', label: 'Escrows' }, { key: 'owned', label: 'Registered and watched' }, { key: 'listings', label: 'Listings' }, { key: 'disputes', label: 'Disputes' }, { key: 'more', label: 'More' }]} />
+      <Tabs current={tab} onChange={setTab} items={TABS} />
       {tab === 'checks' ? <Checks /> : tab === 'escrows' ? <Escrows /> : tab === 'owned' ? <Owned /> : tab === 'listings' ? <Listings /> : tab === 'disputes' ? <Disputes /> : <More />}
     </div>
   );

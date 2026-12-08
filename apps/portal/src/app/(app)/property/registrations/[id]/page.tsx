@@ -24,7 +24,7 @@ export default function RegistrationPage() {
   const refused = r.status === 'refused';
   return (
     <div className="stack" style={{ gap: 20 }}>
-      <PageHead back={{ href: '/property', label: 'Property' }} label={`Registration · ${r.reference}`} title={`Registering ${r.place}`} />
+      <PageHead back={{ href: '/property?tab=owned', label: 'Property' }} label={`Registration · ${r.reference}`} title={`Registering ${r.place}`} />
       <div className="stack" style={{ gap: 6 }}>
         <span><Chip tone={refused ? 'orange' : r.status === 'handed_over' ? 'lime' : 'cobalt'}>{refused ? 'Refused' : r.status === 'handed_over' ? 'Complete' : 'In progress'}</Chip></span>
         <div style={{ fontSize: 18, fontWeight: 700 }}>{r.status_text}</div>
