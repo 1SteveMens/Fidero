@@ -61,6 +61,7 @@ TENMINA_MODULES = [
     "events",          # EVT
     "records",         # REC
     "profpay",         # PRO
+    "ownership",       # registration after purchase (CASE, RUL-39) and land watch (WCH)
 ]
 
 INSTALLED_APPS = [

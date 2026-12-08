@@ -110,6 +110,22 @@ DEFS = [
       120, to_verify=True, source="FR-INS-003"),
     S("insurance.premium_lead_days", "int", 14, "Days before a premium is due that the client is reminded", "days",
       1, 60, to_verify=True, source="FR-INS-002"),
+    S("registration_lodge_working_days", "int", 5, "Working days after the release for the lawyer to lodge the "
+      "buyer's documents, and for the registry to acknowledge them", "working days", 1, 30, to_verify=True,
+      source="RUL-39, FR-CASE-018"),
+    S("registration.caveat_allowed", "bool", False, "A buyer's caveat must be on record before a purchase is "
+      "released (switch on only once the lawyer's answer to Q-38 is recorded)", "", affects_release=True,
+      second_admin=True, to_verify=True, source="Q-38, FR-ESC-030"),
+    S("watch.search_every_days", "int", 182, "Days between official searches on a watched plot", "days", 30, 730,
+      to_verify=True, source="Q-40, FR-WCH-002"),
+    S("watch.visit_every_days", "int", 91, "Days between site visits to a watched plot", "days", 14, 365,
+      to_verify=True, source="Q-40, FR-WCH-003"),
+    S("watch.incident_working_days", "int", 1, "Working days for the case manager to open an incident after a "
+      "change is found on a watched plot", "working days", 1, 10, to_verify=True, source="RUL-40"),
+    S("watch.report_max_age_days", "int", 365, "Oldest Tenmina report that lets a client put a plot on watch "
+      "without a new verification", "days", 30, 1825, to_verify=True, source="FR-WCH-001"),
+    S("watch.period_months", "int", 12, "Months one land watch fee covers", "months", 1, 24, to_verify=True,
+      source="Q-40"),
     S("insurance.intermediary_licence_required", "bool", True, "Tenmina must hold an intermediary licence before "
       "insurance is offered in the country", "", second_admin=True, to_verify=True, source="C-11"),
 ]
@@ -128,6 +144,8 @@ FLAG_REQUIRES = {
     "lines.care": ["checkin_radius_m", "visit_confirm_hours"],
     "lines.pmg": ["rent_grace_days"],
     "lines.tsk": ["search_result_overdue_days"],
+    "lines.watch": ["watch.search_every_days", "watch.visit_every_days", "watch.incident_working_days",
+                    "watch.report_max_age_days", "watch.period_months"],
 }
 
 

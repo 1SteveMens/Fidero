@@ -15,7 +15,10 @@ def test_create_escrow_copies_report_conditions(b):
     """FR-ESC-001, US-ESC-001 AC1: section 11 conditions are copied as open conditions."""
     e = b.purchase(conditions=2)
     assert e.status == "proposed"
-    assert e.conditions.filter(status="open").count() == 2
+    # The report's two, then the purchase's own two before the seller is paid (FR-ESC-030).
+    assert e.conditions.filter(status="open").count() == 4
+    assert set(e.conditions.filter(key__in=["indenture_signed", "originals_with_lawyer"]).values_list("key", flat=True)) == {
+        "indenture_signed", "originals_with_lawyer"}
     assert e.parties.filter(role="seller").exists()
 
 
@@ -78,7 +81,8 @@ def test_open_condition_blocks_and_is_named(b, codes):
         services.request_release(Escrow.objects.get(pk=e.pk), requested_by=b.cm)
     assert ei.value.code == "release-blocked"
     msgs = [r["message"] for r in ei.value.blocking_reasons if r["code"] == "condition-open"]
-    assert len(msgs) == 2 and "Condition 1" in msgs[0]
+    assert len(msgs) == 4 and "Condition 1" in msgs[0]  # with the purchase's two (FR-ESC-030)
+    assert any("original documents" in m for m in msgs)
 
 
 def test_condition_needs_evidence_and_staff(b):

@@ -16,6 +16,7 @@ export const NAV: NavGroup[] = [
       { href: '/reports', label: 'Reports' },
       { href: '/geo', label: 'Maps and layers' },
       { href: '/escrow', label: 'Escrow' },
+      { href: '/ownership', label: 'Registration and watch' },
       { href: '/payees', label: 'Payees' },
       { href: '/construction', label: 'Construction' },
       { href: '/projects', label: 'Project funds' },

@@ -53,7 +53,18 @@ LINES = {
     # BLD (FR-BLD-011, US-BLD-011a): a developer's title, permits and company before an off-plan escrow.
     "offplan_check": {"name": "Off-plan developer check", "needs_order": False, "needs_asset": False,
                       "report": False, "flag": "building.construction"},
+    # Ownership (RUL-39, FR-CASE-017): the buyer's registration after a purchase is paid out.
+    "registration": {"name": "Registration of your purchase", "needs_order": False, "needs_asset": False,
+                     "report": False, "flag": None},
+    # Land watch (RUL-40, FR-WCH-002, FR-WCH-003): one scheduled search or one site visit on a watched plot.
+    "watch_search": {"name": "Land watch search", "needs_order": False, "needs_asset": True, "report": False,
+                     "flag": "lines.watch"},
+    "watch_visit": {"name": "Land watch visit", "needs_order": False, "needs_asset": True, "report": False,
+                    "flag": "lines.watch"},
 }
+
+# Lines whose case is closed by their own module, not by a reviewer's verification decision.
+MODULE_DRIVEN = {"registration", "watch_search", "watch_visit"}
 
 SEARCH_NOTICE = "Search results come from Tenmina's office, not from you."
 
@@ -128,6 +139,44 @@ FRESH_SEARCH_TASKS = [
 ]
 
 
+# RUL-39: the lawyer lodges the signed originals and Tenmina follows the registration to the certificate. The
+# steps are driven from the registration's own actions (ownership.services), which attach the evidence and close
+# each step. Target days count from the day the case opens, after the bank confirms the release [TO VERIFY].
+REGISTRATION_TASKS = [
+    _t("originals_held", "Confirm the signed originals are complete and with the lawyer", "LW", 1,
+       evidence=["originals_receipt"],
+       msg="Your signed documents are complete and with Tenmina's lawyer ({date})."),
+    _t("lodged", "Lodge the documents for stamping and registration", "LW", 7, evidence=["lodgement_receipt"],
+       after=["originals_held"],
+       msg="Your documents were lodged at the {registry} for stamping and registration on {date}. "
+           "We expect the registry's acknowledgement by {next_date}."),
+    _t("acknowledged", "Receive the registry's acknowledgement through its official channel", "CM", 14,
+       evidence=["registry_acknowledgement"], after=["lodged"],
+       msg="The {registry} acknowledged your lodgement on {date}. Registration takes time; we follow it for you."),
+    _t("certificate", "Receive the registered certificate", "LW", 180, evidence=["land_certificate"],
+       after=["acknowledged"], msg="Your registration is complete. The certificate was issued on {date}."),
+    _t("handover", "Hand the certificate to the client or their representative", "CM", 190,
+       evidence=["handover_record"], after=["certificate"],
+       msg="Your certificate was handed over on {date}."),
+]
+
+# RUL-40, FR-WCH-002: a scheduled official search on a watched plot, received from the registry's own channel.
+WATCH_SEARCH_TASKS = [
+    _t("watch_search", "Search the watched plot at the registry from Tenmina's account", "CM", 10, search="result",
+       msg="We searched your plot at the {registry} on {date}."),
+    _t("compare", "Compare with the last search and record what changed", "RV", 12, after=["watch_search"],
+       review=True, msg="We compared the new search with the last one on {date}."),
+]
+
+# RUL-40, FR-WCH-003: a scheduled site visit, captured in Tenmina Field at each pillar and from fixed points.
+WATCH_VISIT_TASKS = [
+    _t("site_visit", "Visit the watched plot: photograph each pillar and the land", "RN", 7,
+       evidence=["pillar_photo", "site_photo"], site_visit=True, msg="Our team visited your plot on {date}."),
+    _t("compare", "Compare with the last visit and record what changed", "RV", 9, after=["site_visit"],
+       review=True, msg="We compared the photos with the last visit on {date}."),
+]
+
+
 def _verification(first, visit_role="RN", visit_title="Visit the address", extra=()):
     return [
         *first,
@@ -144,6 +193,9 @@ DEFAULT_TEMPLATES = {
     "land": {"tasks": LAND_TASKS},
     "building": {"tasks": _building_tasks()},
     "fresh_search": {"tasks": FRESH_SEARCH_TASKS},
+    "registration": {"tasks": REGISTRATION_TASKS},
+    "watch_search": {"tasks": WATCH_SEARCH_TASKS},
+    "watch_visit": {"tasks": WATCH_VISIT_TASKS},
     "institution_verification": {"tasks": _verification([
         _t("registration_check", "Check the registration with the regulator", "CM", 2,
            evidence=["registration_certificate"], msg="We checked the registration on {date}."),

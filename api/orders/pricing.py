@@ -42,6 +42,7 @@ DEFAULT_FLAT = {
     "errand": "40.00",
     "care_plan": "30.00",
     "event_service": "50.00",
+    "land_watch": "120.00",             # a year of searches and visits (Q-40)
     # Invoice-only products (PAY-007)
     "listing_fee": "100.00",
     "success_fee": "250.00",            # only if Q-31 allows; flat and disclosed

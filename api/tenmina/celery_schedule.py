@@ -78,6 +78,10 @@ JOBS = {
     "fees.schedule_due": (daily(6, 30), "Draft invoices from recurring schedules (FR-FEE-005)"),
     "fees.receipt_overdue": (daily(6, 40), "Chase receipts past the target days (FR-FEE-004)"),
     "fees.institution_reverify": (crontab(hour=4, minute=30, day_of_month="1"), "Re-verify institutions (RUL-22)"),
+    "ownership.registration_delays": (weekdays(7, 10), "Lodgements not acknowledged in time (FR-CASE-018)"),
+    "ownership.watch_schedule": (daily(5, 40), "Open due land watch searches and visits; lapse unpaid watches "
+                                               "(FR-WCH-002, -003, -008)"),
+    "ownership.watch_incidents_overdue": (hourly(25), "Watch alerts with no incident by their due time (RUL-40)"),
     "care.visit_reminders": (daily(6, 0), "Create visits, remind carers, tell families (FR-CARE-002, -003)"),
     "care.missed_and_unconfirmed": (EVERY_15_MIN, "Missed and unconfirmed visits (FR-CARE-004, -005)"),
     "care.weekly_payment_batch": (crontab(hour=8, minute=0, day_of_week="mon"), "Instructions for confirmed visits"),

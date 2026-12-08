@@ -16,7 +16,7 @@ DEV_ON = [
     "listings.enabled", "payments.mobile_money", "identity.provider_check", "geo.satellite_monitoring",
     "geo.ghana_post_gps", "partner_api.enabled", "mobile.capture", "projects.funds", "building.construction",
     "lines.fee", "lines.care", "lines.pmg", "lines.tsk", "lines.ins", "lines.evt", "listings.family_and_stool",
-    "records.enabled",
+    "records.enabled", "lines.watch",
 ]
 DEV_OFF = ["escrow.bank_api", "maintenance.read_only", "escrow.instructions_paused", "pro.payment_runs_paused",
            "country.ng"]

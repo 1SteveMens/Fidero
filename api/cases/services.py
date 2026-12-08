@@ -772,6 +772,8 @@ def _after_task(case):
         return
     if case.product_line == "fresh_search":
         _finish_fresh_search(case)
+    elif case.product_line in templates.MODULE_DRIVEN:
+        return  # the owning module (ownership) records the outcome and tells the right people
     elif not case.has_report:
         _alert(case.country, ("RV",), subject=f"Case {case.reference} is ready for a decision",
                body=f"Every check on case {case.reference} is done. Record whether it is verified.", obj=case,
@@ -1214,6 +1216,35 @@ def decide_verification(case: Case, actor, *, outcome, note="") -> Case:
         post_status(case, None, "decision", "The check was finished on {date}: " +
                     ("verified." if outcome == "verified" else "not verified. Your case manager will explain."),
                     actor=actor, next_date=None)
+    return case
+
+
+@transaction.atomic
+def finish_module_case(case: Case, actor, *, outcome, note="") -> Case:
+    """Registration and land watch cases end from their own module's action (RUL-39, RUL-40): the
+    registration when the certificate is handed over or refused, a watch check when the finding is recorded.
+    Steps still open (a refused registration) are cancelled with the reason."""
+    case = Case.objects.select_for_update().get(pk=case.pk)
+    if case.product_line not in templates.MODULE_DRIVEN:
+        raise StateConflict("This case ends with its own review.")
+    if case.status != "in_progress":
+        return case
+    if outcome not in ("verified", "not_verified"):
+        raise Invalid("Outcome must be verified or not_verified.")
+    for t in case.tasks.filter(status__in=["open", "in_progress"], review_step=True):
+        t.completed_at, t.completed_by = _now(), actor
+        state.transition(t, "task", "done", actor=actor, event="task.completed",
+                         payload={"task_id": t.pk, "case_id": case.pk, "step_key": t.step_key},
+                         extra_fields=["completed_at", "completed_by"])
+    for t in case.tasks.filter(status__in=["open", "in_progress"]):
+        state.transition(t, "task", "cancelled", actor=actor, reason=note or "Closed")
+    case.outcome, case.outcome_note, case.decided_by, case.closed_at = outcome, note or "", actor, _now()
+    state.transition(case, "case", "completed", actor=actor,
+                     payload=case_payload(case, notified=True) | {"status": "completed"},
+                     extra_fields=["outcome", "outcome_note", "decided_by", "closed_at"])
+    from geo.services import revoke_case_access
+
+    revoke_case_access(case.pk, actor=actor)
     return case
 
 

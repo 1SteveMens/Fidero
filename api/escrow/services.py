@@ -180,6 +180,31 @@ def _programme_account(country, currency):
                                            status="active").first()
 
 
+# FR-ESC-030, RUL-39: every purchase is released only when the indenture is signed by every party and consenting
+# party and Tenmina's lawyer holds the originals; with a caveat on record once Q-38 allows it. A country may word
+# them its own way under `escrow.purchase_conditions` (same keys).
+PURCHASE_CONDITIONS = [
+    {"key": "indenture_signed", "text": "The indenture is signed by every party and consenting party, and "
+                                        "witnessed"},
+    {"key": "originals_with_lawyer", "text": "Tenmina's lawyer holds the signed original documents, not the "
+                                             "seller or an agent"},
+]
+CAVEAT_CONDITION = {"key": "buyer_caveat", "text": "The buyer's caveat on the plot is on record at the registry"}
+HELD_BACK_ON_ACKNOWLEDGEMENT = ("The registry has acknowledged the lodgement of the buyer's documents for "
+                                "stamping and registration")
+
+
+def purchase_conditions(country) -> list[dict]:
+    from administration.selectors import setting
+
+    words = {c.get("key"): c.get("text") for c in (cfg(country, "escrow.purchase_conditions", []) or [])
+             if isinstance(c, dict)}
+    out = list(PURCHASE_CONDITIONS)
+    if setting("registration.caveat_allowed", country, False):
+        out.append(CAVEAT_CONDITION)
+    return [{"key": c["key"], "text": words.get(c["key"]) or c["text"]} for c in out]
+
+
 @transaction.atomic
 def create_escrow(by, *, kind, client, country, agreed_amount, currency=None, title="", report_id=None,
                   asset_id=None, project_id=None, case_id=None, bank_partner=None, parties=(), conditions=(),
@@ -209,6 +234,8 @@ def create_escrow(by, *, kind, client, country, agreed_amount, currency=None, ti
             raise RuleBlocked("A held-back share needs the lawyer's answer on record for this country.",
                               code="held-back-not-allowed",
                               blocking_reasons=[{"rule": "RUL-33", "message": "No answer to Q-30 is recorded."}])
+        if kind == "purchase" and not held_back_condition:
+            held_back_condition = HELD_BACK_ON_ACKNOWLEDGEMENT  # FR-ESC-030, RUL-39
         if kind == "held_funds" or held_back_amount >= agreed_amount or not held_back_condition:
             raise Invalid("A held-back share is part of the price and needs its own condition.",
                           code="validation-error")
@@ -247,6 +274,11 @@ def create_escrow(by, *, kind, client, country, agreed_amount, currency=None, ti
                                  created_by=by)
     for c in conditions:
         Condition.objects.create(escrow=e, key=c.get("key", ""), text=c["text"], created_by=by)
+    if kind == "purchase":
+        have = {c.get("key") for c in report_conditions} | {c.get("key") for c in conditions}
+        for c in purchase_conditions(country):
+            if c["key"] not in have:
+                Condition.objects.create(escrow=e, key=c["key"], text=c["text"], created_by=by)
     if held_back_amount > 0:
         Condition.objects.create(escrow=e, key="held_back", text=held_back_condition, release_part="held_back",
                                  created_by=by)

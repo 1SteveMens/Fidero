@@ -201,7 +201,11 @@ def _register():
     @home.register
     def case_items(person):
         out = []
-        for c in Case.objects.filter(client=person).exclude(status="cancelled").order_by("-created_at")[:20]:
+        from .templates import MODULE_DRIVEN
+
+        # Registration and land watch cases show as the ownership module's own items, not twice.
+        for c in Case.objects.filter(client=person).exclude(status="cancelled").exclude(
+                product_line__in=MODULE_DRIVEN).order_by("-created_at")[:20]:
             last = c.status_messages.order_by("-created_at").first()
             out.append(home.item(kind="case", id=c.pk, title=c.title or c.reference, status=c.status,
                                  status_text=last.text if last else "", needs_action=False,

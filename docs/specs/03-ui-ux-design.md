@@ -5,11 +5,11 @@ Information architecture, user flows, wireframes, interaction and content rules,
 | Item | Value |
 |---|---|
 | Document | 03 of 6 in `docs/specs/` |
-| Version | 0.19 |
-| Date | 3 December 2026 |
+| Version | 0.20 |
+| Date | 8 December 2026 |
 | Status | Draft. For review. Not yet baselined |
 | Owner | Product designer, for the founder as product owner |
-| Source of truth | `01-requirements-and-product-specification.md` v0.24 (personas, features, journeys, rules, FR and NFR IDs, state models) |
+| Source of truth | `01-requirements-and-product-specification.md` v0.29 (personas, features, journeys, rules, FR and NFR IDs, state models) |
 | Other sources | `README.md`, `docs/decisions/2026-11-01-diaspora-platform.md`, `docs/operations/verification-report-template.md`, `docs/operations/milestone-schedule.md`, `docs/product/architecture.md` |
 | Companion | `03-prototype-cobalt/index.html`, the clickable prototype in the cobalt and lime design (from v0.17); `03-prototype/index.html`, the earlier prototype |
 
@@ -24,6 +24,7 @@ Every figure in this document is a working assumption, not verified data. Unknow
 | 0.3 | 1 November 2026 | Aligned to 01 v0.4: runner cash route removed (DA-10, SCR-BO-30, J-09 flow, W-26, W-28, CMP-25, CMP-30 and content rules now show "not eligible for direct payment"; runners only collect invoices and deliver receipts); standing approvals for care visits and errand steps (W-29, W-34, J-10, J-12); 72-hour reviewer decision, second-person check of call confirmations and code lockout (J-10, W-31, SCR-BO-28); owner's written mandate for rent statement lines (J-11, SCR-PTL-46); premium route stated; "amount held at the bank" wording; issues I-02, I-15, I-18, I-20, I-21 and I-23 closed, I-11 partly closed. Prototype updated to match. |
 | 0.4 | 7 November 2026 | Aligned to 01 v0.6: both app stores, React Native, client app. The field app becomes Tenmina Field (iOS and Android); the client app Tenmina is added (F-36, FR-APP-001 to FR-APP-006). Adds the client app map with the portal's tabs (2.3a), platform conventions for iOS and Android (2.4a), screens SCR-APP-01 to SCR-APP-06 (push permission explained first, biometric set-up and unlock, account deletion that says what is kept and why, update required, paying Tenmina's fee in the app), wireframes W-37 to W-39, a React Native column in the component library, iOS targets and Dynamic Type in the accessibility rules, DA-11 and DA-12, DQ-18 to DQ-20, and issues I-25 to I-27. Prototype flow F relabelled "Tenmina Field (iOS and Android)". |
 | 0.19 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-travel-allowance.md`, aligned to 01 v0.25: SCR-MOB-21 becomes Claim travel and expenses, with the job's travel allowance to confirm (band, measured from, amount) and claims at cost for ride-hailing and a hired taxi; SCR-BO-38 adds flagged travel; new SCR-BO-47 Fare table. |
+| 0.20 | 8 December 2026 | Aligned to 01 v0.29: registration after purchase and land watch (F-39, F-40, RUL-39, RUL-40, J-13). New SCR-PTL-60 Registration after purchase, SCR-PTL-61 Watch a plot you own, SCR-PTL-62 Land watch for a plot and SCR-PTL-63 A change found, shown natively in the client app under the same IDs (DA-11); new back office SCR-BO-48 Registrations and SCR-BO-49 Land watch. The Property tab gains a group "Registered and watched"; a change found on a watched plot leads the tab in gold. |
 | 0.18 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-task-chat.md`, aligned to 01 v0.24: task chat (F-38, RUL-37, FR-CHT-001 to FR-CHT-006). New SCR-PTL-60 Chat during an errand or visit and SCR-MOB-24 Task chat in Tenmina Field; section 6.1f describes the chat. |
 | 0.17 | 3 December 2026 | Founder decisions `docs/decisions/2026-12-03-cobalt-and-lime.md` and `docs/decisions/2026-12-03-own-set-aside-pots.md`, aligned to 01 v0.23. New section 6.1f, cobalt and lime, which wins over 6.1a to 6.1e (Dusk is replaced the same day it was chosen). Client app and portal tabs renamed Money, Property, Family, Errands, You (2.3a, 2.4); screens and IDs unchanged. New SCR-PTL-58 New commitment (FR-ESC-029) and SCR-PTL-59 Statements (monthly PDFs, FR-ESC-014). Companion prototype `03-prototype-cobalt/`. |
 | 0.16 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-dusk-redesign.md`: all four front ends are redesigned in the style of Dusk, the founder's smart-home app, translated to money. New section 6.1e, which wins over 6.1a to 6.1d (Bloc, kept as a record): mostly black with a light mode; sand only for money held at the bank; a small pistachio touch for proof and the current tab; white for selection, the main action and the one "Needs you" card; verdict colours only on verdict chips. Rounded type (Nunito in the apps, the system rounded font on the web), big light numbers, 28-point cards, pill tabs, a floating tab bar, bottom sheets. Appearance setting: Automatic, Dark or Light. Flows, screens, wording and rules are unchanged. |
@@ -142,6 +143,10 @@ portal
     │   ├── Escrow tracker .................. SCR-PTL-17
     │   │   └── Approve a payee change ...... SCR-PTL-55
     │   ├── Bank payment instructions ....... SCR-PTL-18
+    │   ├── Registration after purchase ..... SCR-PTL-60
+    │   ├── Watch a plot you own (R2) ....... SCR-PTL-61
+    │   ├── Land watch for a plot (R2) ...... SCR-PTL-62
+    │   │   └── A change found (R2) ......... SCR-PTL-63
     │   ├── Start a build (R2) .............. SCR-PTL-25
     │   ├── Build dashboard (R2) ............ SCR-PTL-22
     │   │   ├── Milestone detail and approval SCR-PTL-23
@@ -199,6 +204,8 @@ backoffice
 ├── Escrow
 │   ├── Escrow list and release clock ....... SCR-BO-10
 │   ├── Escrow detail and conditions ........ SCR-BO-11
+│   ├── Registrations after purchase ........ SCR-BO-48
+│   ├── Land watch: checks, alerts, watches . SCR-BO-49
 │   ├── Release approval .................... SCR-BO-12
 │   ├── Payee change approvals .............. SCR-BO-42
 │   └── Bank, fee and conversion reconciliation  SCR-BO-13
@@ -299,6 +306,7 @@ Tenmina (iOS and Android)
 │   ├── Case tracker, messages, documents ... SCR-PTL-12, 13, 19 (upload from Files or photos)
 │   ├── Report viewer, check a report ....... SCR-PTL-14, SCR-PTL-15
 │   ├── Escrow terms, tracker, bank details . SCR-PTL-16, 17, 18
+│   ├── Registration, land watch, a change .. SCR-PTL-60, 61, 62, 63
 │   ├── Choose how to pay in ................ SCR-PTL-56
 │   ├── Approve a payee change .............. SCR-MOB-23 (as SCR-PTL-55, DA-14)
 │   ├── Build dashboard, milestone, variation SCR-PTL-22, 23, 24
@@ -434,6 +442,10 @@ Release follows 01. "Roles" uses 01 C2 role names.
 | SCR-PTL-57 | Your Tenmina account | The account card with every commitment, the commitments that still need money set aside (orange, "needs you"), how the account works, the free balance's recent bank-confirmed movements, finished commitments, and how to pay in | Client | R1 | FR-ESC-014, FR-ESC-025 to FR-ESC-028, RUL-34 |
 | SCR-PTL-58 | New commitment | Name it, choose what it is for, an optional target and date; who can be paid is explained (payees are added later and checked first). Create, then set money aside with press and hold and the second factor. Inside it: set aside, move back to the free balance, and the payees added to it, each verified and locked | Client | R2 | FR-ESC-029, FR-ESC-027, RUL-22, RUL-28 |
 | SCR-PTL-59 | Statements | One PDF per month, newest first, each with a download button; the current month shown as in progress; a statement for dates the client chooses. A month opens its PDF: Tenmina's header, opening, money in, money out and closing, and every bank-confirmed line. Moves into a commitment are shown and do not change the balance | Client | R1 | FR-ESC-014, FR-ESC-025, FR-APP-001 |
+| SCR-PTL-60 | Registration after purchase | Opens from the Property tab once the seller is paid. A step trail in plain words: documents held by Tenmina's lawyer, lodged at the registry (with its reference), acknowledged by the registry, registered, certificate handed to you. A registry query is shown in gold with what was asked; a refusal with its reason and what happens next. The escrow it came from, and whether a held-back share is still waiting for the acknowledgement. When registered, "Put this plot on watch" (SCR-PTL-61) | Client | R1 | F-39, FR-CASE-017, FR-CASE-018, FR-ESC-030, RUL-39, J-02 |
+| SCR-PTL-61 | Watch a plot you own | Why plots need watching, in one paragraph; what is included (regular official searches, regular visits with photos of each pillar, a monthly satellite comparison where images allow, a call and options if anything changes); the yearly price from the catalogue; the plots that can be watched, each with why (bought through Tenmina, or checked by Tenmina recently); accept the terms, then pay the fee (SCR-APP-06 in the app). With no eligible plot, "Order a land check" | Client | R2 | F-40, FR-WCH-001, FR-WCH-008, J-13 |
+| SCR-PTL-62 | Land watch for a plot | Status (on watch, waiting for payment, not watched, ended); any change found first, in gold, with "Choose what to do"; the next search and visit dates and how often; watched until; the timeline of every search, visit and satellite comparison with "No change found" (lime) or "Change found" (gold), the finding and photo count; renew when lapsed; "Protect your plot" for pillars, a signboard or a wall, through an errand paid against photos | Client | R2 | F-40, FR-WCH-002 to FR-WCH-008, J-13 |
+| SCR-PTL-63 | A change found | What was found, by what (search, visit, satellite) and when; the case manager's note once they have called, or by when they will call; the client's choices: watch closely, visit with my representative, a lawyer's letter, a caveat, a police report, court action. The last four say "Only with a lawyer's advice first". A free text note; "Send my choice". The fixed line: "Nothing is done on the land without your instruction and a lawyer's advice. Any visit after a change follows Tenmina's safety rules." | Client | R2 | FR-WCH-005, FR-WCH-006, RUL-40, J-13 |
 | SCR-PTL-60 | Chat during an errand or visit | Opens from the errand or visit in progress while the worker is checked in: who is in it, "Open while Yaw is at the registry", "Your case manager can read this chat", the messages, a box to write. A blocked message stays in the box with the reason. Report on each message from the worker; mute. When the step ends the box is replaced by "This chat closed when the step was done" and the thread stays readable | Client, family member | R2 | FR-CHT-001 to FR-CHT-006, RUL-37 |
 
 #### Back office
@@ -487,6 +499,8 @@ Release follows 01. "Roles" uses 01 C2 role names.
 | SCR-BO-45 | Re-check queue | This month's random sample of released reports and closed release conditions (share from RUL-32 `[5%, TO VERIFY]`); assign each to a licensed professional with no link to the case (the system lists only eligible people); due date; result (Confirmed, Failed); a failed re-check opens an incident, starts the client notice of any correction, and freezes releases on affected open escrows | Reviewer, administrator | R1 | FR-RPT-012, FR-RPT-010, RUL-32 |
 | SCR-BO-46 | Client account | One client's Tenmina account: the pay-in details the client sees, the balance per currency against the bank's latest figures (per account and per commitment, mismatch flagged), every commitment with what is set aside, paid out and still to set aside, its sub-ledger, payees and bank figure, the free balance lines and finished commitments. Read only | Case manager, reviewer, administrator | R1 | FR-ESC-019, FR-ESC-025, FR-ESC-026, RUL-34 |
 | SCR-BO-47 | Fare table | The country's travel fare table: distance bands with an amount each, start date and version history; a change prepared by one administrator and approved by a second; when it was last reviewed against fares on the routes | Administrator | R2 | FR-PRO-011, FR-CTY-001, RUL-38 |
+| SCR-BO-48 | Registrations | Every registration after purchase with its status, lodge-by date (late in gold), registry reference and escrow. Actions by status: the lawyer records the originals, the lodgement, a query and its answer, and the certificate, each with evidence; Tenmina staff (not the lawyer) record the registry's acknowledgement, which closes the held-back condition, the handover and a refusal. The case's steps underneath | CM, RV, LW | R1 | FR-CASE-017, FR-CASE-018, FR-ESC-030, RUL-30, RUL-39 |
+| SCR-BO-49 | Land watch | Three lists. Checks: open searches, visits and satellite comparisons; the reviewer decides "No change" or "Change found" with the finding once the case's other steps are done. Alerts: each change found with its incident due time (overdue in gold); the case manager records the call, acts on the client's choice (a lawyer's advice file is required for a letter, caveat, police report or court action) and closes it. Watches: status, paid until, next search and visit; book an extra search or visit; end; timeline and alerts underneath | CM, RV, LW | R2 | FR-WCH-002 to FR-WCH-006, RUL-40 |
 
 #### Field app, Tenmina Field (iOS and Android)
 
@@ -3398,6 +3412,10 @@ Screen to requirement to journey. Rules (`RUL-`) follow the FR IDs where a scree
 | SCR-PTL-57 | FR-ESC-014, FR-ESC-025, FR-ESC-026, FR-ESC-027, FR-ESC-028; RUL-11, RUL-29, RUL-34 | J-02, J-09 | W-45 |
 | SCR-PTL-58 | FR-ESC-029, FR-ESC-027; RUL-11, RUL-22, RUL-28 | J-09 | - |
 | SCR-PTL-59 | FR-ESC-014, FR-ESC-025, FR-APP-001; RUL-34 | J-02, J-09 | - |
+| SCR-PTL-60 | FR-CASE-017, FR-CASE-018, FR-ESC-030; RUL-39 | J-02 | - |
+| SCR-PTL-61 | FR-WCH-001, FR-WCH-008 | J-13 | - |
+| SCR-PTL-62 | FR-WCH-002, FR-WCH-003, FR-WCH-004, FR-WCH-005, FR-WCH-007, FR-WCH-008 | J-13 | - |
+| SCR-PTL-63 | FR-WCH-005, FR-WCH-006; RUL-40 | J-13 | - |
 | SCR-PTL-60 | FR-CHT-001, FR-CHT-002, FR-CHT-003, FR-CHT-004, FR-CHT-006; RUL-37 | J-10, J-12 | - |
 | SCR-BO-01 | FR-ACC-003, FR-ACC-009, NFR-SEC-02 | All | - |
 | SCR-BO-02 | FR-CASE-005, FR-NTF-003, FR-ESC-018, FR-ESC-022, FR-ESC-023 | J-01, J-02, J-08 | W-11 |
@@ -3446,6 +3464,8 @@ Screen to requirement to journey. Rules (`RUL-`) follow the FR IDs where a scree
 | SCR-BO-45 | FR-RPT-012, FR-RPT-010; RUL-32 | J-01, J-02 | - |
 | SCR-BO-46 | FR-ESC-019, FR-ESC-025, FR-ESC-026; RUL-34 | J-02, J-09 | - |
 | SCR-BO-47 | FR-PRO-011, FR-CTY-001; RUL-38 | None (F-37) | - |
+| SCR-BO-48 | FR-CASE-017, FR-CASE-018, FR-ESC-030; RUL-30, RUL-39 | J-02 | - |
+| SCR-BO-49 | FR-WCH-002 to FR-WCH-006; RUL-40 | J-13 | - |
 | SCR-MOB-01 | FR-MOB-001, FR-MOB-004 | J-03, J-10, J-12 | - |
 | SCR-MOB-02 | FR-MOB-001 | J-03 | - |
 | SCR-MOB-03 | FR-BLD-005 | J-03 | - |

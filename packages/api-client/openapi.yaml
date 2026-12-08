@@ -71,6 +71,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/Account'
           description: ''
+  /v1/account/activity:
+    get:
+      operationId: v1_account_activity_retrieve
+      description: |-
+        GET /v1/account/activity: the client's running statement, built only from bank-confirmed events
+        (FR-ESC-014). Newest first; `limit` up to 200 (default 50).
+      parameters:
+      - in: query
+        name: country
+        schema:
+          type: string
+      - in: query
+        name: limit
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /v1/account/commitments:
     get:
       operationId: v1_account_commitments_list
@@ -7560,8 +7588,11 @@ paths:
           - land
           - offplan_check
           - property_onboarding
+          - registration
           - supplier_check
           - vendor_verification
+          - watch_search
+          - watch_visit
         description: |-
           * `land` - land
           * `building` - building
@@ -7573,6 +7604,9 @@ paths:
           * `contractor_check` - contractor_check
           * `developer_check` - developer_check
           * `offplan_check` - offplan_check
+          * `registration` - registration
+          * `watch_search` - watch_search
+          * `watch_visit` - watch_visit
       - in: query
         name: search
         schema:
@@ -7858,8 +7892,11 @@ paths:
           - land
           - offplan_check
           - property_onboarding
+          - registration
           - supplier_check
           - vendor_verification
+          - watch_search
+          - watch_visit
         description: |-
           * `land` - land
           * `building` - building
@@ -7871,6 +7908,9 @@ paths:
           * `contractor_check` - contractor_check
           * `developer_check` - developer_check
           * `offplan_check` - offplan_check
+          * `registration` - registration
+          * `watch_search` - watch_search
+          * `watch_visit` - watch_visit
       - in: query
         name: status
         schema:
@@ -8016,8 +8056,11 @@ paths:
           - land
           - offplan_check
           - property_onboarding
+          - registration
           - supplier_check
           - vendor_verification
+          - watch_search
+          - watch_visit
         description: |-
           * `land` - land
           * `building` - building
@@ -8029,6 +8072,9 @@ paths:
           * `contractor_check` - contractor_check
           * `developer_check` - developer_check
           * `offplan_check` - offplan_check
+          * `registration` - registration
+          * `watch_search` - watch_search
+          * `watch_visit` - watch_visit
       - in: query
         name: status
         schema:
@@ -8138,8 +8184,11 @@ paths:
           - land
           - offplan_check
           - property_onboarding
+          - registration
           - supplier_check
           - vendor_verification
+          - watch_search
+          - watch_visit
         description: |-
           * `land` - land
           * `building` - building
@@ -8151,6 +8200,9 @@ paths:
           * `contractor_check` - contractor_check
           * `developer_check` - developer_check
           * `offplan_check` - offplan_check
+          * `registration` - registration
+          * `watch_search` - watch_search
+          * `watch_visit` - watch_visit
       - in: query
         name: status
         schema:
@@ -8284,8 +8336,11 @@ paths:
           - land
           - offplan_check
           - property_onboarding
+          - registration
           - supplier_check
           - vendor_verification
+          - watch_search
+          - watch_visit
         description: |-
           * `land` - land
           * `building` - building
@@ -8297,6 +8352,9 @@ paths:
           * `contractor_check` - contractor_check
           * `developer_check` - developer_check
           * `offplan_check` - offplan_check
+          * `registration` - registration
+          * `watch_search` - watch_search
+          * `watch_visit` - watch_visit
       - in: query
         name: status
         schema:
@@ -8441,8 +8499,11 @@ paths:
           - land
           - offplan_check
           - property_onboarding
+          - registration
           - supplier_check
           - vendor_verification
+          - watch_search
+          - watch_visit
         description: |-
           * `land` - land
           * `building` - building
@@ -8454,6 +8515,9 @@ paths:
           * `contractor_check` - contractor_check
           * `developer_check` - developer_check
           * `offplan_check` - offplan_check
+          * `registration` - registration
+          * `watch_search` - watch_search
+          * `watch_visit` - watch_visit
       - in: query
         name: status
         schema:
@@ -16528,6 +16592,198 @@ paths:
               schema:
                 $ref: '#/components/schemas/FeeInvoice'
           description: ''
+  /v1/land-watches:
+    get:
+      operationId: v1_land_watches_list
+      description: 'F-40 Land watch: the client''s watched plots, their timeline and
+        alerts.'
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLandWatchList'
+          description: ''
+    post:
+      operationId: v1_land_watches_create
+      description: 'F-40 Land watch: the client''s watched plots, their timeline and
+        alerts.'
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WatchInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WatchInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WatchInRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LandWatch'
+          description: ''
+  /v1/land-watches/{id}:
+    get:
+      operationId: v1_land_watches_retrieve
+      description: 'F-40 Land watch: the client''s watched plots, their timeline and
+        alerts.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LandWatch'
+          description: ''
+  /v1/land-watches/{id}/checks:
+    post:
+      operationId: v1_land_watches_checks_create
+      description: A case manager books an extra search or visit now.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CheckInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CheckInRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchCheck'
+          description: ''
+  /v1/land-watches/{id}/end:
+    post:
+      operationId: v1_land_watches_end_create
+      description: 'F-40 Land watch: the client''s watched plots, their timeline and
+        alerts.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LandWatch'
+          description: ''
+  /v1/land-watches/{id}/renew:
+    post:
+      operationId: v1_land_watches_renew_create
+      description: 'F-40 Land watch: the client''s watched plots, their timeline and
+        alerts.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TermsInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TermsInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TermsInRequest'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LandWatch'
+          description: ''
+  /v1/land-watches/eligible-assets:
+    get:
+      operationId: v1_land_watches_eligible_assets_retrieve
+      description: Plots the client can put on watch now (FR-WCH-001).
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LandWatch'
+          description: ''
   /v1/legal-texts/{kind}/current:
     get:
       operationId: v1_legal_texts_current_retrieve
@@ -20701,6 +20957,7 @@ paths:
         schema:
           type: string
           enum:
+          - land_watch
           - listing
           - manual
           - project
@@ -20708,6 +20965,7 @@ paths:
           * `listing` - listing
           * `project` - project
           * `manual` - manual
+          * `land_watch` - land_watch
       - in: query
         name: status
         schema:
@@ -21112,6 +21370,7 @@ paths:
           - family_plan
           - fresh_search
           - institution_verification
+          - land_watch
           - listing_verification
           - property_onboarding
           - verification
@@ -21126,6 +21385,7 @@ paths:
           * `property_onboarding` - property_onboarding
           * `errand` - errand
           * `care_plan` - care_plan
+          * `land_watch` - land_watch
           * `event_service` - event_service
       - name: limit
         required: false
@@ -21340,6 +21600,7 @@ paths:
           - family_plan
           - fresh_search
           - institution_verification
+          - land_watch
           - listing_verification
           - property_onboarding
           - verification
@@ -21354,6 +21615,7 @@ paths:
           * `property_onboarding` - property_onboarding
           * `errand` - errand
           * `care_plan` - care_plan
+          * `land_watch` - land_watch
           * `event_service` - event_service
       - name: limit
         required: false
@@ -21455,6 +21717,7 @@ paths:
           - family_plan
           - fresh_search
           - institution_verification
+          - land_watch
           - listing_verification
           - property_onboarding
           - verification
@@ -21469,6 +21732,7 @@ paths:
           * `property_onboarding` - property_onboarding
           * `errand` - errand
           * `care_plan` - care_plan
+          * `land_watch` - land_watch
           * `event_service` - event_service
       - name: limit
         required: false
@@ -28095,6 +28359,334 @@ paths:
               schema:
                 $ref: '#/components/schemas/Refund'
           description: ''
+  /v1/registrations:
+    get:
+      operationId: v1_registrations_list
+      description: 'RUL-39, FR-CASE-017: the buyer''s registration after a purchase.'
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRegistrationList'
+          description: ''
+  /v1/registrations/{id}:
+    get:
+      operationId: v1_registrations_retrieve
+      description: 'RUL-39, FR-CASE-017: the buyer''s registration after a purchase.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registration'
+          description: ''
+  /v1/registrations/{id}/acknowledgement:
+    post:
+      operationId: v1_registrations_acknowledgement_create
+      description: 'RUL-39, FR-CASE-017: the buyer''s registration after a purchase.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvidenceInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EvidenceInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EvidenceInRequest'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registration'
+          description: ''
+  /v1/registrations/{id}/certificate:
+    post:
+      operationId: v1_registrations_certificate_create
+      description: 'RUL-39, FR-CASE-017: the buyer''s registration after a purchase.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CertificateInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CertificateInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CertificateInRequest'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registration'
+          description: ''
+  /v1/registrations/{id}/handover:
+    post:
+      operationId: v1_registrations_handover_create
+      description: 'RUL-39, FR-CASE-017: the buyer''s registration after a purchase.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandoverInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HandoverInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HandoverInRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registration'
+          description: ''
+  /v1/registrations/{id}/lodgement:
+    post:
+      operationId: v1_registrations_lodgement_create
+      description: 'RUL-39, FR-CASE-017: the buyer''s registration after a purchase.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LodgementInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LodgementInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LodgementInRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registration'
+          description: ''
+  /v1/registrations/{id}/originals:
+    post:
+      operationId: v1_registrations_originals_create
+      description: 'RUL-39, FR-CASE-017: the buyer''s registration after a purchase.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvidenceInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EvidenceInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EvidenceInRequest'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registration'
+          description: ''
+  /v1/registrations/{id}/query:
+    post:
+      operationId: v1_registrations_query_create
+      description: 'RUL-39, FR-CASE-017: the buyer''s registration after a purchase.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QueryInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/QueryInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QueryInRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registration'
+          description: ''
+  /v1/registrations/{id}/query-answer:
+    post:
+      operationId: v1_registrations_query_answer_create
+      description: 'RUL-39, FR-CASE-017: the buyer''s registration after a purchase.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvidenceInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EvidenceInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EvidenceInRequest'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registration'
+          description: ''
+  /v1/registrations/{id}/refusal:
+    post:
+      operationId: v1_registrations_refusal_create
+      description: 'RUL-39, FR-CASE-017: the buyer''s registration after a purchase.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefusalInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RefusalInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefusalInRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Registration'
+          description: ''
   /v1/release-instructions:
     get:
       operationId: v1_release_instructions_list
@@ -31577,6 +32169,287 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Vetting'
+          description: ''
+  /v1/watch-alerts:
+    get:
+      operationId: v1_watch_alerts_list
+      description: 'RUL-40, FR-WCH-005: alerts and incidents on watched plots.'
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedWatchAlertList'
+          description: ''
+  /v1/watch-alerts/{id}:
+    get:
+      operationId: v1_watch_alerts_retrieve
+      description: 'RUL-40, FR-WCH-005: alerts and incidents on watched plots.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchAlert'
+          description: ''
+  /v1/watch-alerts/{id}/close:
+    post:
+      operationId: v1_watch_alerts_close_create
+      description: 'RUL-40, FR-WCH-005: alerts and incidents on watched plots.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NoteInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NoteInRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchAlert'
+          description: ''
+  /v1/watch-alerts/{id}/incident:
+    post:
+      operationId: v1_watch_alerts_incident_create
+      description: 'RUL-40, FR-WCH-005: alerts and incidents on watched plots.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NoteInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NoteInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NoteInRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchAlert'
+          description: ''
+  /v1/watch-alerts/{id}/instruction:
+    post:
+      operationId: v1_watch_alerts_instruction_create
+      description: 'RUL-40, FR-WCH-005: alerts and incidents on watched plots.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InstructionInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InstructionInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InstructionInRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchAlert'
+          description: ''
+  /v1/watch-alerts/{id}/proceed:
+    post:
+      operationId: v1_watch_alerts_proceed_create
+      description: 'RUL-40, FR-WCH-005: alerts and incidents on watched plots.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProceedInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProceedInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProceedInRequest'
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchAlert'
+          description: ''
+  /v1/watch-checks:
+    get:
+      operationId: v1_watch_checks_list
+      description: 'Staff: searches and visits on watched plots, and the reviewer''s
+        finding.'
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: limit
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedWatchCheckList'
+          description: ''
+  /v1/watch-checks/{id}:
+    get:
+      operationId: v1_watch_checks_retrieve
+      description: 'Staff: searches and visits on watched plots, and the reviewer''s
+        finding.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchCheck'
+          description: ''
+  /v1/watch-checks/{id}/finding:
+    post:
+      operationId: v1_watch_checks_finding_create
+      description: 'Staff: searches and visits on watched plots, and the reviewer''s
+        finding.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^[0-9a-fA-F-]{36}$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FindingInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FindingInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FindingInRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchCheck'
           description: ''
   /v1/work-queue:
     get:
@@ -35700,6 +36573,20 @@ components:
       required:
       - aws_region
       - name
+    CertificateInRequest:
+      type: object
+      properties:
+        evidence_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        note:
+          type: string
+          default: ''
+        certificate_number:
+          type: string
+          default: ''
     ChainCheck:
       type: object
       properties:
@@ -36073,6 +36960,21 @@ components:
       - subject_id
       - subject_type
       - within_radius
+    CheckInKindEnum:
+      enum:
+      - search
+      - visit
+      type: string
+      description: |-
+        * `search` - search
+        * `visit` - visit
+    CheckInRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/CheckInKindEnum'
+      required:
+      - kind
     CheckInSubjectTypeEnum:
       enum:
       - care_visit
@@ -36147,6 +37049,22 @@ components:
           minLength: 1
       required:
       - key
+    ChoiceEnum:
+      enum:
+      - watch_closely
+      - visit_with_representative
+      - lawyer_letter
+      - caveat
+      - police_report
+      - court_action
+      type: string
+      description: |-
+        * `watch_closely` - watch_closely
+        * `visit_with_representative` - visit_with_representative
+        * `lawyer_letter` - lawyer_letter
+        * `caveat` - caveat
+        * `police_report` - police_report
+        * `court_action` - court_action
     ClientApprovalInputRequest:
       type: object
       properties:
@@ -40305,6 +41223,17 @@ components:
             format: uuid
         note:
           type: string
+    EvidenceInRequest:
+      type: object
+      properties:
+        evidence_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        note:
+          type: string
+          default: ''
     EvidenceInputRequest:
       type: object
       properties:
@@ -43300,6 +44229,24 @@ components:
       - date_to
       - line
       - tier
+    FindingInOutcomeEnum:
+      enum:
+      - no_change
+      - change_found
+      type: string
+      description: |-
+        * `no_change` - no_change
+        * `change_found` - change_found
+    FindingInRequest:
+      type: object
+      properties:
+        outcome:
+          $ref: '#/components/schemas/FindingInOutcomeEnum'
+        finding:
+          type: string
+          default: ''
+      required:
+      - outcome
     FingerprintRequestRequest:
       type: object
       properties:
@@ -44205,6 +45152,22 @@ components:
       - client_credentials
       type: string
       description: '* `client_credentials` - client_credentials'
+    HandoverInRequest:
+      type: object
+      properties:
+        evidence_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        note:
+          type: string
+          default: ''
+        handed_to:
+          type: string
+          minLength: 1
+      required:
+      - handed_to
     Health:
       type: object
       properties:
@@ -45925,6 +46888,16 @@ components:
       - to_escrow
       - to_escrow_reference
       - to_escrow_title
+    InstructionInRequest:
+      type: object
+      properties:
+        choice:
+          $ref: '#/components/schemas/ChoiceEnum'
+        instruction:
+          type: string
+          default: ''
+      required:
+      - choice
     InstructionKindEnum:
       enum:
       - release
@@ -46719,32 +47692,6 @@ components:
         * `escrow_terms` - escrow_terms
         * `insurance_statement` - insurance_statement
         * `no_advice_statement` - no_advice_statement
-    KindD49Enum:
-      enum:
-      - verification
-      - fresh_search
-      - extra_inspection
-      - listing_verification
-      - institution_verification
-      - family_payment_fee
-      - family_plan
-      - property_onboarding
-      - errand
-      - care_plan
-      - event_service
-      type: string
-      description: |-
-        * `verification` - verification
-        * `fresh_search` - fresh_search
-        * `extra_inspection` - extra_inspection
-        * `listing_verification` - listing_verification
-        * `institution_verification` - institution_verification
-        * `family_payment_fee` - family_payment_fee
-        * `family_plan` - family_plan
-        * `property_onboarding` - property_onboarding
-        * `errand` - errand
-        * `care_plan` - care_plan
-        * `event_service` - event_service
     KindD93Enum:
       enum:
       - official_search_fee
@@ -46791,6 +47738,34 @@ components:
         * `developer` - developer
         * `client_own_account` - client_own_account
         * `contracted_professional` - contracted_professional
+    KindEeeEnum:
+      enum:
+      - verification
+      - fresh_search
+      - extra_inspection
+      - listing_verification
+      - institution_verification
+      - family_payment_fee
+      - family_plan
+      - property_onboarding
+      - errand
+      - care_plan
+      - land_watch
+      - event_service
+      type: string
+      description: |-
+        * `verification` - verification
+        * `fresh_search` - fresh_search
+        * `extra_inspection` - extra_inspection
+        * `listing_verification` - listing_verification
+        * `institution_verification` - institution_verification
+        * `family_payment_fee` - family_payment_fee
+        * `family_plan` - family_plan
+        * `property_onboarding` - property_onboarding
+        * `errand` - errand
+        * `care_plan` - care_plan
+        * `land_watch` - land_watch
+        * `event_service` - event_service
     KindF1eEnum:
       enum:
       - health
@@ -46851,6 +47826,115 @@ components:
         * `transport` - transport
         * `venue` - venue
         * `other` - other
+    LandWatch:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        reference:
+          type: string
+        country:
+          type: string
+          format: uuid
+        client:
+          type: string
+          format: uuid
+        client_name:
+          type: string
+          readOnly: true
+        asset:
+          type: string
+          format: uuid
+        place:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/LandWatchStatusEnum'
+          default: awaiting_payment
+        eligibility:
+          type: string
+        order_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        order_status:
+          type: string
+          readOnly: true
+        started_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        paid_until:
+          type:
+          - string
+          - 'null'
+          format: date
+        baseline: {}
+        search_every_days:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        visit_every_days:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        next_search_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        next_visit_on:
+          type:
+          - string
+          - 'null'
+          format: date
+        ended_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        timeline:
+          type: string
+          readOnly: true
+        alerts:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - alerts
+      - asset
+      - client
+      - client_name
+      - country
+      - created_at
+      - eligibility
+      - id
+      - order_status
+      - place
+      - reference
+      - search_every_days
+      - timeline
+      - visit_every_days
+    LandWatchStatusEnum:
+      enum:
+      - awaiting_payment
+      - active
+      - lapsed
+      - ended
+      type: string
+      description: |-
+        * `awaiting_payment` - awaiting_payment
+        * `active` - active
+        * `lapsed` - lapsed
+        * `ended` - ended
     LayerStatusRequest:
       type: object
       properties:
@@ -47753,6 +48837,22 @@ components:
         * `published` - published
         * `superseded` - superseded
         * `retired` - retired
+    LodgementInRequest:
+      type: object
+      properties:
+        evidence_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        note:
+          type: string
+          default: ''
+        registry_reference:
+          type: string
+          minLength: 1
+      required:
+      - registry_reference
     LoginRequest:
       type: object
       properties:
@@ -48792,11 +49892,13 @@ components:
       - listing
       - project
       - manual
+      - land_watch
       type: string
       description: |-
         * `listing` - listing
         * `project` - project
         * `manual` - manual
+        * `land_watch` - land_watch
     MonitoringRunInputRequest:
       type: object
       properties:
@@ -49538,7 +50640,7 @@ components:
           readOnly: true
         kind:
           allOf:
-          - $ref: '#/components/schemas/KindD49Enum'
+          - $ref: '#/components/schemas/KindEeeEnum'
           readOnly: true
         product_name:
           type: string
@@ -49871,7 +50973,7 @@ components:
           minLength: 1
           maxLength: 2
         kind:
-          $ref: '#/components/schemas/KindD49Enum'
+          $ref: '#/components/schemas/KindEeeEnum'
         draft:
           type: boolean
           default: false
@@ -51566,6 +52668,16 @@ components:
         next_cursor:
           type: string
           nullable: true
+    PaginatedLandWatchList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LandWatch'
+        next_cursor:
+          type: string
+          nullable: true
     PaginatedLegalHoldList:
       type: object
       properties:
@@ -52118,6 +53230,16 @@ components:
         next_cursor:
           type: string
           nullable: true
+    PaginatedRegistrationList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Registration'
+        next_cursor:
+          type: string
+          nullable: true
     PaginatedRegistryPartnerList:
       type: object
       properties:
@@ -52355,6 +53477,26 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Visit'
+        next_cursor:
+          type: string
+          nullable: true
+    PaginatedWatchAlertList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WatchAlert'
+        next_cursor:
+          type: string
+          nullable: true
+    PaginatedWatchCheckList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WatchCheck'
         next_cursor:
           type: string
           nullable: true
@@ -57660,6 +58802,17 @@ components:
       required:
       - country
       - tax_year
+    ProceedInRequest:
+      type: object
+      properties:
+        lawyer_advice_evidence_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        note:
+          type: string
+          default: ''
     ProductLineEnum:
       enum:
       - land
@@ -57672,6 +58825,9 @@ components:
       - contractor_check
       - developer_check
       - offplan_check
+      - registration
+      - watch_search
+      - watch_visit
       type: string
       description: |-
         * `land` - land
@@ -57684,6 +58840,9 @@ components:
         * `contractor_check` - contractor_check
         * `developer_check` - developer_check
         * `offplan_check` - offplan_check
+        * `registration` - registration
+        * `watch_search` - watch_search
+        * `watch_visit` - watch_visit
     ProgrammeAccount:
       type: object
       properties:
@@ -59402,6 +60561,22 @@ components:
       - app
       - platform
       - token
+    QueryInRequest:
+      type: object
+      properties:
+        evidence_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        note:
+          type: string
+          default: ''
+        text:
+          type: string
+          minLength: 1
+      required:
+      - text
     QuoteInRequest:
       type: object
       properties:
@@ -60982,6 +62157,22 @@ components:
         * `failed` - failed
         * `rejected` - rejected
         * `withdrawn` - withdrawn
+    RefusalInRequest:
+      type: object
+      properties:
+        evidence_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        note:
+          type: string
+          default: ''
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - reason
     RegisterRequest:
       type: object
       properties:
@@ -61017,6 +62208,148 @@ components:
       - email
       - full_name
       - password
+    Registration:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        reference:
+          type: string
+        country:
+          type: string
+          format: uuid
+        client:
+          type: string
+          format: uuid
+        client_name:
+          type: string
+          readOnly: true
+        asset:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        place:
+          type: string
+          readOnly: true
+        escrow_id:
+          type: string
+          format: uuid
+        escrow_reference:
+          type: string
+          readOnly: true
+        escrow_kind:
+          type: string
+        released_at:
+          type: string
+          format: date-time
+        case:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        case_reference:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/RegistrationStatusEnum'
+        status_text:
+          type: string
+          readOnly: true
+        lodge_by:
+          type: string
+          format: date
+        registry_reference:
+          type: string
+        lodged_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        acknowledged_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        query_text:
+          type: string
+        query_raised_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        registered_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        certificate_number:
+          type: string
+        handed_over_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        handed_to:
+          type: string
+        refused_reason:
+          type: string
+        refused_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        late_alerted_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        steps:
+          type: string
+          readOnly: true
+        held_back_open:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - case_reference
+      - client
+      - client_name
+      - country
+      - created_at
+      - escrow_id
+      - escrow_reference
+      - held_back_open
+      - id
+      - lodge_by
+      - place
+      - reference
+      - released_at
+      - status_text
+      - steps
+    RegistrationStatusEnum:
+      enum:
+      - documents_held
+      - lodged
+      - acknowledged
+      - query
+      - registered
+      - handed_over
+      - refused
+      type: string
+      description: |-
+        * `documents_held` - documents_held
+        * `lodged` - lodged
+        * `acknowledged` - acknowledged
+        * `query` - query
+        * `registered` - registered
+        * `handed_over` - handed_over
+        * `refused` - refused
     RegistryPartner:
       type: object
       properties:
@@ -65946,6 +67279,15 @@ components:
       required:
       - scope_version
       - terms_version
+    TermsInRequest:
+      type: object
+      properties:
+        terms_version:
+          type: string
+          default: ''
+        scope_version:
+          type: string
+          default: ''
     TermsVersionInRequest:
       type: object
       properties:
@@ -66920,6 +68262,203 @@ components:
         * `done` - done
         * `not_done` - not_done
         * `not_applicable` - not_applicable
+    WatchAlert:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        watch:
+          type: string
+          format: uuid
+        watch_reference:
+          type: string
+          readOnly: true
+        place:
+          type: string
+          readOnly: true
+        source:
+          $ref: '#/components/schemas/WatchAlertSourceEnum'
+        summary:
+          type: string
+        status:
+          $ref: '#/components/schemas/WatchAlertStatusEnum'
+        incident_due_at:
+          type: string
+          format: date-time
+        incident_note:
+          type: string
+        incident_opened_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        client_choice:
+          type: string
+        client_choice_text:
+          type: string
+          readOnly: true
+        client_instruction:
+          type: string
+        client_instructed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        lawyer_advice_evidence:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        closed_note:
+          type: string
+        closed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        options:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - client_choice_text
+      - created_at
+      - id
+      - incident_due_at
+      - options
+      - place
+      - source
+      - summary
+      - watch
+      - watch_reference
+    WatchAlertSourceEnum:
+      enum:
+      - search
+      - visit
+      - satellite
+      - client
+      - staff
+      type: string
+      description: |-
+        * `search` - search
+        * `visit` - visit
+        * `satellite` - satellite
+        * `client` - client
+        * `staff` - staff
+    WatchAlertStatusEnum:
+      enum:
+      - open
+      - incident_opened
+      - instructed
+      - closed
+      type: string
+      description: |-
+        * `open` - open
+        * `incident_opened` - incident_opened
+        * `instructed` - instructed
+        * `closed` - closed
+    WatchCheck:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        watch:
+          type: string
+          format: uuid
+        watch_reference:
+          type: string
+          readOnly: true
+        place:
+          type: string
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/WatchCheckKindEnum'
+        case:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        case_reference:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/WatchCheckStatusEnum'
+          default: open
+        due_on:
+          type: string
+          format: date
+        finding:
+          type: string
+        decided_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        blockers:
+          type: string
+          readOnly: true
+        baseline:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - baseline
+      - blockers
+      - case_reference
+      - created_at
+      - due_on
+      - id
+      - kind
+      - place
+      - watch
+      - watch_reference
+    WatchCheckKindEnum:
+      enum:
+      - search
+      - visit
+      - satellite
+      type: string
+      description: |-
+        * `search` - search
+        * `visit` - visit
+        * `satellite` - satellite
+    WatchCheckStatusEnum:
+      enum:
+      - open
+      - no_change
+      - change_found
+      - cancelled
+      type: string
+      description: |-
+        * `open` - open
+        * `no_change` - no_change
+        * `change_found` - change_found
+        * `cancelled` - cancelled
+    WatchInRequest:
+      type: object
+      properties:
+        terms_version:
+          type: string
+          default: ''
+        scope_version:
+          type: string
+          default: ''
+        asset_id:
+          type: string
+          format: uuid
+      required:
+      - asset_id
     WebhookAck:
       type: object
       properties:

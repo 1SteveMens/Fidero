@@ -21,8 +21,8 @@ export default function Property() {
         <Link href="/property/order" className="btn btn-primary">Check land or a building</Link>
         <Link href="/property/listings" className="btn btn-ghost">Find a checked plot</Link>
       </div>
-      <Tabs current={tab} onChange={setTab} items={[{ key: 'checks', label: 'Checks' }, { key: 'escrows', label: 'Escrows' }, { key: 'listings', label: 'Listings' }, { key: 'disputes', label: 'Disputes' }, { key: 'more', label: 'More' }]} />
-      {tab === 'checks' ? <Checks /> : tab === 'escrows' ? <Escrows /> : tab === 'listings' ? <Listings /> : tab === 'disputes' ? <Disputes /> : <More />}
+      <Tabs current={tab} onChange={setTab} items={[{ key: 'checks', label: 'Checks' }, { key: 'escrows', label: 'Escrows' }, { key: 'owned', label: 'Registered and watched' }, { key: 'listings', label: 'Listings' }, { key: 'disputes', label: 'Disputes' }, { key: 'more', label: 'More' }]} />
+      {tab === 'checks' ? <Checks /> : tab === 'escrows' ? <Escrows /> : tab === 'owned' ? <Owned /> : tab === 'listings' ? <Listings /> : tab === 'disputes' ? <Disputes /> : <More />}
     </div>
   );
 }
@@ -62,6 +62,31 @@ function Escrows() {
       <p className="muted" style={{ margin: 0 }}>A licensed bank holds the money as escrow agent. Tenmina never holds it.</p>
       {rows.length ? rows.map((e: Any) => <Item key={e.id} href={`/property/escrows/${e.id}`} meta={`${words(e.kind)} · ${e.reference}`} title={e.title} sentence={ESCROW_SENTENCE[e.status] ?? words(e.status)} amount={e.agreed_price} />) : <Empty>No escrows yet. You can buy through escrow from a green or amber report.</Empty>}
     </Section>
+  );
+}
+
+const REG_DONE = ['handed_over', 'refused'];
+
+/** RUL-39 and J-13: registrations after a purchase and plots on land watch. */
+function Owned() {
+  const regs = useGet<Any>('/v1/registrations');
+  const watches = useGet<Any>('/v1/land-watches');
+  if (regs.isLoading || watches.isLoading) return <Skeleton lines={4} />;
+  const rs = list(regs.data);
+  const ws = list(watches.data).filter((w: Any) => w.status !== 'ended');
+  return (
+    <div className="stack">
+      <Section title="Registration after purchase" count={rs.length}>
+        <p className="muted" style={{ margin: 0 }}>A purchase is complete only when the registry has your documents. Tenmina&apos;s lawyer lodges them and we follow it to your certificate.</p>
+        {rs.length ? rs.map((r: Any) => <Item key={r.id} href={`/property/registrations/${r.id}`} meta={`${r.reference}${REG_DONE.includes(r.status) ? '' : ' · in progress'}`} title={`Registering ${r.place}`} sentence={r.status_text} needs={r.status === 'refused'} />) : <Empty>Nothing to register yet. It starts when the bank pays for a plot you buy through Tenmina.</Empty>}
+      </Section>
+      <Section title="Land watch" count={ws.length} action={<Link href="/property/land-watch/new" className="btn btn-ghost btn-sm">Watch a plot</Link>}>
+        {ws.length ? ws.map((w: Any) => {
+          const open = (w.alerts ?? []).filter((a: Any) => a.status !== 'closed').length;
+          return <Item key={w.id} href={`/property/land-watch/${w.id}`} meta={w.reference} title={`Watching ${w.place}`} sentence={open ? `${open} change found. Choose what to do.` : w.status === 'active' ? 'On watch. No change found.' : w.status === 'lapsed' ? 'No longer watched. Renew to keep it watched.' : 'Pay the fee to start.'} needs={!!open || w.status !== 'active'} />;
+        }) : <Empty>No plot on watch. Land watch searches and visits a plot you own and tells you the same day if anything changes.</Empty>}
+      </Section>
+    </div>
   );
 }
 

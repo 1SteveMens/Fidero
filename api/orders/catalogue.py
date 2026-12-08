@@ -71,6 +71,10 @@ PRODUCTS: dict[str, Product] = {p.kind: p for p in [
     Product("care_plan", "Care visits plan", "care_service_fee", "family", product_line="care",
             flag="lines.care", subject_type="care_plan",
             description="Visits to your relative by a vetted carer, each one confirmed by the family."),
+    Product("land_watch", "Land watch", "report_fee", "property", product_line="land_watch", flag="lines.watch",
+            subject_type="land_watch",
+            description="We search your plot at the registry and visit it on a schedule, and tell you the same "
+                        "day if anything changes."),
     Product("event_service", "Event payments service", "event_service_fee", "projects", product_line="event",
             flag="lines.evt", subject_type="event",
             description="We check your event vendors and pay them against signed quotes."),

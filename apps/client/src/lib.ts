@@ -44,6 +44,10 @@ export const TAB_LINES = {
 
 const ROUTES: [RegExp, (id: string) => string][] = [
   [/^\/cases\/([^/?]+)(?:\/document-requests\/[^/?]+)?$/, (id) => `/case/${id}`],
+  [/^\/registrations\/([^/?]+)$/, (id) => `/registration/${id}`],
+  [/^\/land-watch\/[^/?]+\/alerts\/([^/?]+)$/, (id) => `/watch-alert/${id}`],
+  [/^\/land-watch\/new$/, () => '/land-watch/new'],
+  [/^\/land-watch\/([^/?]+)$/, (id) => `/land-watch/${id}`],
   [/^\/reports\/([^/?]+)$/, (id) => `/report/${id}`],
   [/^\/escrows\/([^/?]+)$/, (id) => `/escrow/${id}`],
   [/^\/commitments\/([^/?]+)$/, (id) => `/escrow/${id}`],
@@ -78,6 +82,8 @@ const ROUTES: [RegExp, (id: string) => string][] = [
  */
 export function routeFor(link: string, title?: string, detail?: string): Href {
   const path = link.split('?')[0];
+  const asset = path === '/land-watch/new' ? link.match(/[?&]asset=([^&#]+)/)?.[1] : undefined;
+  if (asset) return { pathname: '/land-watch/new', params: { asset: decodeURIComponent(asset) } };
   for (const [re, to] of ROUTES) {
     const m = path.match(re);
     if (m) return to(m[1]) as Href;
@@ -109,6 +115,8 @@ export function iconFor(kind: string): IconName {
   if (/ins_/.test(kind)) return 'umbrella-outline';
   if (/project/.test(kind)) return 'construct-outline';
   if (/managed_property|repair/.test(kind)) return 'home-outline';
+  if (/registration/.test(kind)) return 'ribbon-outline';
+  if (/land_watch|watch_alert/.test(kind)) return 'eye-outline';
   if (/dispute/.test(kind)) return 'chatbubbles-outline';
   if (/listing|reservation|enquiry/.test(kind)) return 'map-outline';
   if (/rating/.test(kind)) return 'star-outline';

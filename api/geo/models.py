@@ -288,12 +288,13 @@ class SatelliteImage(CountryScopedModel):
 
 
 class MonitoringEnrolment(CountryScopedModel):
-    """Why a plot is watched: a live listing, an active project, or a staff decision (FR-GEO-007)."""
+    """Why a plot is watched: a live listing, an active project, a client's land watch (FR-WCH-004) or a staff
+    decision (FR-GEO-007)."""
 
-    REASONS = ["listing", "project", "manual"]
+    REASONS = ["listing", "project", "manual", "land_watch"]
     asset = models.ForeignKey(Asset, on_delete=models.PROTECT, related_name="enrolments")
     reason = models.TextField(choices=[(r, r) for r in REASONS])
-    source_id = models.UUIDField(null=True, blank=True)  # listing or project id
+    source_id = models.UUIDField(null=True, blank=True)  # listing, project or land watch id
     status = models.TextField(default="active")
     baseline_image = models.ForeignKey(SatelliteImage, null=True, blank=True, on_delete=models.PROTECT,
                                        related_name="+")

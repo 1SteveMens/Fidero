@@ -45,6 +45,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/account/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description GET /v1/account/activity: the client's running statement, built only from bank-confirmed events
+         *     (FR-ESC-014). Newest first; `limit` up to 200 (default 50).
+         */
+        get: operations["v1_account_activity_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/account/commitments": {
         parameters: {
             query?: never;
@@ -7530,6 +7550,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/land-watches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description F-40 Land watch: the client's watched plots, their timeline and alerts. */
+        get: operations["v1_land_watches_list"];
+        put?: never;
+        /** @description F-40 Land watch: the client's watched plots, their timeline and alerts. */
+        post: operations["v1_land_watches_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/land-watches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description F-40 Land watch: the client's watched plots, their timeline and alerts. */
+        get: operations["v1_land_watches_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/land-watches/{id}/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A case manager books an extra search or visit now. */
+        post: operations["v1_land_watches_checks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/land-watches/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description F-40 Land watch: the client's watched plots, their timeline and alerts. */
+        post: operations["v1_land_watches_end_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/land-watches/{id}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description F-40 Land watch: the client's watched plots, their timeline and alerts. */
+        post: operations["v1_land_watches_renew_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/land-watches/eligible-assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Plots the client can put on watch now (FR-WCH-001). */
+        get: operations["v1_land_watches_eligible_assets_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/legal-texts/{kind}/current": {
         parameters: {
             query?: never;
@@ -12941,6 +13064,176 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/registrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description RUL-39, FR-CASE-017: the buyer's registration after a purchase. */
+        get: operations["v1_registrations_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/registrations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description RUL-39, FR-CASE-017: the buyer's registration after a purchase. */
+        get: operations["v1_registrations_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/registrations/{id}/acknowledgement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description RUL-39, FR-CASE-017: the buyer's registration after a purchase. */
+        post: operations["v1_registrations_acknowledgement_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/registrations/{id}/certificate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description RUL-39, FR-CASE-017: the buyer's registration after a purchase. */
+        post: operations["v1_registrations_certificate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/registrations/{id}/handover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description RUL-39, FR-CASE-017: the buyer's registration after a purchase. */
+        post: operations["v1_registrations_handover_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/registrations/{id}/lodgement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description RUL-39, FR-CASE-017: the buyer's registration after a purchase. */
+        post: operations["v1_registrations_lodgement_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/registrations/{id}/originals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description RUL-39, FR-CASE-017: the buyer's registration after a purchase. */
+        post: operations["v1_registrations_originals_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/registrations/{id}/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description RUL-39, FR-CASE-017: the buyer's registration after a purchase. */
+        post: operations["v1_registrations_query_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/registrations/{id}/query-answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description RUL-39, FR-CASE-017: the buyer's registration after a purchase. */
+        post: operations["v1_registrations_query_answer_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/registrations/{id}/refusal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description RUL-39, FR-CASE-017: the buyer's registration after a purchase. */
+        post: operations["v1_registrations_refusal_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/release-instructions": {
         parameters: {
             query?: never;
@@ -14689,6 +14982,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/watch-alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description RUL-40, FR-WCH-005: alerts and incidents on watched plots. */
+        get: operations["v1_watch_alerts_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/watch-alerts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description RUL-40, FR-WCH-005: alerts and incidents on watched plots. */
+        get: operations["v1_watch_alerts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/watch-alerts/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description RUL-40, FR-WCH-005: alerts and incidents on watched plots. */
+        post: operations["v1_watch_alerts_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/watch-alerts/{id}/incident": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description RUL-40, FR-WCH-005: alerts and incidents on watched plots. */
+        post: operations["v1_watch_alerts_incident_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/watch-alerts/{id}/instruction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description RUL-40, FR-WCH-005: alerts and incidents on watched plots. */
+        post: operations["v1_watch_alerts_instruction_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/watch-alerts/{id}/proceed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description RUL-40, FR-WCH-005: alerts and incidents on watched plots. */
+        post: operations["v1_watch_alerts_proceed_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/watch-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Staff: searches and visits on watched plots, and the reviewer's finding. */
+        get: operations["v1_watch_checks_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/watch-checks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Staff: searches and visits on watched plots, and the reviewer's finding. */
+        get: operations["v1_watch_checks_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/watch-checks/{id}/finding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Staff: searches and visits on watched plots, and the reviewer's finding. */
+        post: operations["v1_watch_checks_finding_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/work-queue": {
         parameters: {
             query?: never;
@@ -16358,6 +16804,13 @@ export interface components {
             data_location_notes?: string;
             status?: components["schemas"]["StatusE9fEnum"];
         };
+        CertificateInRequest: {
+            evidence_ids?: string[];
+            /** @default  */
+            note: string;
+            /** @default  */
+            certificate_number: string;
+        };
         ChainCheck: {
             /** Format: uuid */
             readonly id: string;
@@ -16503,6 +16956,15 @@ export interface components {
             readonly flags: components["schemas"]["FlagBrief"][];
         };
         /**
+         * @description * `search` - search
+         *     * `visit` - visit
+         * @enum {string}
+         */
+        CheckInKindEnum: "search" | "visit";
+        CheckInRequest: {
+            kind: components["schemas"]["CheckInKindEnum"];
+        };
+        /**
          * @description * `care_visit` - care_visit
          *     * `property_inspection` - property_inspection
          *     * `milestone_inspection` - milestone_inspection
@@ -16543,6 +17005,16 @@ export interface components {
             key: string;
             label?: string;
         };
+        /**
+         * @description * `watch_closely` - watch_closely
+         *     * `visit_with_representative` - visit_with_representative
+         *     * `lawyer_letter` - lawyer_letter
+         *     * `caveat` - caveat
+         *     * `police_report` - police_report
+         *     * `court_action` - court_action
+         * @enum {string}
+         */
+        ChoiceEnum: "watch_closely" | "visit_with_representative" | "lawyer_letter" | "caveat" | "police_report" | "court_action";
         ClientApprovalInputRequest: {
             /** @description Required when the re-priced amount changed (RUL-18). */
             confirm_amount?: components["schemas"]["MoneyInRequest"] | null;
@@ -18260,6 +18732,11 @@ export interface components {
             evidence_ids?: string[];
             note?: string;
         };
+        EvidenceInRequest: {
+            evidence_ids?: string[];
+            /** @default  */
+            note: string;
+        };
         EvidenceInputRequest: {
             kind: string;
             /** Format: uuid */
@@ -19544,6 +20021,17 @@ export interface components {
             line: string;
             tier: string;
         };
+        /**
+         * @description * `no_change` - no_change
+         *     * `change_found` - change_found
+         * @enum {string}
+         */
+        FindingInOutcomeEnum: "no_change" | "change_found";
+        FindingInRequest: {
+            outcome: components["schemas"]["FindingInOutcomeEnum"];
+            /** @default  */
+            finding: string;
+        };
         FingerprintRequestRequest: {
             /** @description SHA-256 of the document you were given, 64 hex characters. */
             sha256: string;
@@ -19893,6 +20381,12 @@ export interface components {
          * @enum {string}
          */
         GrantTypeEnum: "client_credentials";
+        HandoverInRequest: {
+            evidence_ids?: string[];
+            /** @default  */
+            note: string;
+            handed_to: string;
+        };
         Health: {
             status: string;
         };
@@ -20606,6 +21100,11 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        InstructionInRequest: {
+            choice: components["schemas"]["ChoiceEnum"];
+            /** @default  */
+            instruction: string;
+        };
         /**
          * @description * `release` - release
          *     * `partial_release` - partial_release
@@ -21029,21 +21528,6 @@ export interface components {
          */
         KindCa1Enum: "scope_statement" | "terms" | "privacy_notice" | "escrow_terms" | "insurance_statement" | "no_advice_statement";
         /**
-         * @description * `verification` - verification
-         *     * `fresh_search` - fresh_search
-         *     * `extra_inspection` - extra_inspection
-         *     * `listing_verification` - listing_verification
-         *     * `institution_verification` - institution_verification
-         *     * `family_payment_fee` - family_payment_fee
-         *     * `family_plan` - family_plan
-         *     * `property_onboarding` - property_onboarding
-         *     * `errand` - errand
-         *     * `care_plan` - care_plan
-         *     * `event_service` - event_service
-         * @enum {string}
-         */
-        KindD49Enum: "verification" | "fresh_search" | "extra_inspection" | "listing_verification" | "institution_verification" | "family_payment_fee" | "family_plan" | "property_onboarding" | "errand" | "care_plan" | "event_service";
-        /**
          * @description * `official_search_fee` - official_search_fee
          *     * `travel` - travel
          *     * `approved_cost` - approved_cost
@@ -21072,6 +21556,22 @@ export interface components {
          * @enum {string}
          */
         KindEebEnum: "institution" | "supplier" | "vendor" | "professional" | "contractor" | "agency" | "insurer" | "carer" | "seller" | "developer" | "client_own_account" | "contracted_professional";
+        /**
+         * @description * `verification` - verification
+         *     * `fresh_search` - fresh_search
+         *     * `extra_inspection` - extra_inspection
+         *     * `listing_verification` - listing_verification
+         *     * `institution_verification` - institution_verification
+         *     * `family_payment_fee` - family_payment_fee
+         *     * `family_plan` - family_plan
+         *     * `property_onboarding` - property_onboarding
+         *     * `errand` - errand
+         *     * `care_plan` - care_plan
+         *     * `land_watch` - land_watch
+         *     * `event_service` - event_service
+         * @enum {string}
+         */
+        KindEeeEnum: "verification" | "fresh_search" | "extra_inspection" | "listing_verification" | "institution_verification" | "family_payment_fee" | "family_plan" | "property_onboarding" | "errand" | "care_plan" | "land_watch" | "event_service";
         /**
          * @description * `health` - health
          *     * `safety` - safety
@@ -21110,6 +21610,50 @@ export interface components {
          * @enum {string}
          */
         KindFc3Enum: "caterer" | "tent_and_chairs" | "funeral_home" | "printer" | "decorator" | "sound" | "transport" | "venue" | "other";
+        LandWatch: {
+            /** Format: uuid */
+            readonly id: string;
+            reference: string;
+            /** Format: uuid */
+            country: string;
+            /** Format: uuid */
+            client: string;
+            readonly client_name: string;
+            /** Format: uuid */
+            asset: string;
+            readonly place: string;
+            /** @default awaiting_payment */
+            status: components["schemas"]["LandWatchStatusEnum"];
+            eligibility: string;
+            /** Format: uuid */
+            order_id?: string | null;
+            readonly order_status: string;
+            /** Format: date-time */
+            started_at?: string | null;
+            /** Format: date */
+            paid_until?: string | null;
+            baseline?: unknown;
+            search_every_days: number;
+            visit_every_days: number;
+            /** Format: date */
+            next_search_on?: string | null;
+            /** Format: date */
+            next_visit_on?: string | null;
+            /** Format: date-time */
+            ended_at?: string | null;
+            readonly timeline: string;
+            readonly alerts: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `awaiting_payment` - awaiting_payment
+         *     * `active` - active
+         *     * `lapsed` - lapsed
+         *     * `ended` - ended
+         * @enum {string}
+         */
+        LandWatchStatusEnum: "awaiting_payment" | "active" | "lapsed" | "ended";
         LayerStatusRequest: {
             status: components["schemas"]["Status5c5Enum"];
             /** @default  */
@@ -21495,6 +22039,12 @@ export interface components {
          * @enum {string}
          */
         LockedTextStatusEnum: "draft" | "pending_approval" | "published" | "superseded" | "retired";
+        LodgementInRequest: {
+            evidence_ids?: string[];
+            /** @default  */
+            note: string;
+            registry_reference: string;
+        };
         LoginRequest: {
             /** @description Email address or mobile number */
             identifier?: string;
@@ -21918,9 +22468,10 @@ export interface components {
          * @description * `listing` - listing
          *     * `project` - project
          *     * `manual` - manual
+         *     * `land_watch` - land_watch
          * @enum {string}
          */
-        MonitoringEnrolmentReasonEnum: "listing" | "project" | "manual";
+        MonitoringEnrolmentReasonEnum: "listing" | "project" | "manual" | "land_watch";
         MonitoringRunInputRequest: {
             country?: string;
             asset_ids?: string[];
@@ -22228,7 +22779,7 @@ export interface components {
             readonly id: string;
             readonly reference: string;
             readonly country: string;
-            readonly kind: components["schemas"]["KindD49Enum"];
+            readonly kind: components["schemas"]["KindEeeEnum"];
             readonly product_name: string;
             readonly product_line: string;
             readonly status: components["schemas"]["OrderStatusEnum"];
@@ -22337,7 +22888,7 @@ export interface components {
             /** Format: uuid */
             organisation_id?: string | null;
             country: string;
-            kind: components["schemas"]["KindD49Enum"];
+            kind: components["schemas"]["KindEeeEnum"];
             /**
              * @description Save what you have so far without submitting (US-ORD-001 AC3).
              * @default false
@@ -23038,6 +23589,10 @@ export interface components {
             items?: components["schemas"]["Invitation"][];
             next_cursor?: string | null;
         };
+        PaginatedLandWatchList: {
+            items?: components["schemas"]["LandWatch"][];
+            next_cursor?: string | null;
+        };
         PaginatedLegalHoldList: {
             items?: components["schemas"]["LegalHold"][];
             next_cursor?: string | null;
@@ -23259,6 +23814,10 @@ export interface components {
             items?: components["schemas"]["Refund"][];
             next_cursor?: string | null;
         };
+        PaginatedRegistrationList: {
+            items?: components["schemas"]["Registration"][];
+            next_cursor?: string | null;
+        };
         PaginatedRegistryPartnerList: {
             items?: components["schemas"]["RegistryPartner"][];
             next_cursor?: string | null;
@@ -23353,6 +23912,14 @@ export interface components {
         };
         PaginatedVisitList: {
             items?: components["schemas"]["Visit"][];
+            next_cursor?: string | null;
+        };
+        PaginatedWatchAlertList: {
+            items?: components["schemas"]["WatchAlert"][];
+            next_cursor?: string | null;
+        };
+        PaginatedWatchCheckList: {
+            items?: components["schemas"]["WatchCheck"][];
             next_cursor?: string | null;
         };
         PanelMember: {
@@ -25507,6 +26074,12 @@ export interface components {
             country: string;
             tax_year: number;
         };
+        ProceedInRequest: {
+            /** Format: uuid */
+            lawyer_advice_evidence_id?: string | null;
+            /** @default  */
+            note: string;
+        };
         /**
          * @description * `land` - land
          *     * `building` - building
@@ -25518,9 +26091,12 @@ export interface components {
          *     * `contractor_check` - contractor_check
          *     * `developer_check` - developer_check
          *     * `offplan_check` - offplan_check
+         *     * `registration` - registration
+         *     * `watch_search` - watch_search
+         *     * `watch_visit` - watch_visit
          * @enum {string}
          */
-        ProductLineEnum: "land" | "building" | "fresh_search" | "institution_verification" | "property_onboarding" | "vendor_verification" | "supplier_check" | "contractor_check" | "developer_check" | "offplan_check";
+        ProductLineEnum: "land" | "building" | "fresh_search" | "institution_verification" | "property_onboarding" | "vendor_verification" | "supplier_check" | "contractor_check" | "developer_check" | "offplan_check" | "registration" | "watch_search" | "watch_visit";
         ProgrammeAccount: {
             /** Format: uuid */
             readonly id: string;
@@ -26185,6 +26761,12 @@ export interface components {
             app_version?: string;
             os_version?: string;
         };
+        QueryInRequest: {
+            evidence_ids?: string[];
+            /** @default  */
+            note: string;
+            text: string;
+        };
         QuoteInRequest: {
             /** @default deposit */
             purpose: components["schemas"]["Purpose7b8Enum"];
@@ -26803,6 +27385,12 @@ export interface components {
          * @enum {string}
          */
         RefundStatusEnum: "requested" | "approved" | "processing" | "completed" | "failed" | "rejected" | "withdrawn";
+        RefusalInRequest: {
+            evidence_ids?: string[];
+            /** @default  */
+            note: string;
+            reason: string;
+        };
         RegisterRequest: {
             /** Format: email */
             email: string;
@@ -26820,6 +27408,66 @@ export interface components {
             preferred_language: string;
             privacy_notice_version?: string;
         };
+        Registration: {
+            /** Format: uuid */
+            readonly id: string;
+            reference: string;
+            /** Format: uuid */
+            country: string;
+            /** Format: uuid */
+            client: string;
+            readonly client_name: string;
+            /** Format: uuid */
+            asset?: string | null;
+            readonly place: string;
+            /** Format: uuid */
+            escrow_id: string;
+            readonly escrow_reference: string;
+            escrow_kind?: string;
+            /** Format: date-time */
+            released_at: string;
+            /** Format: uuid */
+            case?: string | null;
+            readonly case_reference: string;
+            status?: components["schemas"]["RegistrationStatusEnum"];
+            readonly status_text: string;
+            /** Format: date */
+            lodge_by: string;
+            registry_reference?: string;
+            /** Format: date-time */
+            lodged_at?: string | null;
+            /** Format: date-time */
+            acknowledged_at?: string | null;
+            query_text?: string;
+            /** Format: date-time */
+            query_raised_at?: string | null;
+            /** Format: date-time */
+            registered_at?: string | null;
+            certificate_number?: string;
+            /** Format: date-time */
+            handed_over_at?: string | null;
+            handed_to?: string;
+            refused_reason?: string;
+            /** Format: date-time */
+            refused_at?: string | null;
+            /** Format: date-time */
+            late_alerted_at?: string | null;
+            readonly steps: string;
+            readonly held_back_open: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `documents_held` - documents_held
+         *     * `lodged` - lodged
+         *     * `acknowledged` - acknowledged
+         *     * `query` - query
+         *     * `registered` - registered
+         *     * `handed_over` - handed_over
+         *     * `refused` - refused
+         * @enum {string}
+         */
+        RegistrationStatusEnum: "documents_held" | "lodged" | "acknowledged" | "query" | "registered" | "handed_over" | "refused";
         RegistryPartner: {
             /** Format: uuid */
             readonly id: string;
@@ -29095,6 +29743,12 @@ export interface components {
             terms_version: string;
             scope_version: string;
         };
+        TermsInRequest: {
+            /** @default  */
+            terms_version: string;
+            /** @default  */
+            scope_version: string;
+        };
         TermsVersionInRequest: {
             /** Format: uuid */
             terms_version_id: string;
@@ -29511,6 +30165,98 @@ export interface components {
          * @enum {string}
          */
         VisitItemOutcomeEnum: "pending" | "done" | "not_done" | "not_applicable";
+        WatchAlert: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            watch: string;
+            readonly watch_reference: string;
+            readonly place: string;
+            source: components["schemas"]["WatchAlertSourceEnum"];
+            summary: string;
+            status?: components["schemas"]["WatchAlertStatusEnum"];
+            /** Format: date-time */
+            incident_due_at: string;
+            incident_note?: string;
+            /** Format: date-time */
+            incident_opened_at?: string | null;
+            client_choice?: string;
+            readonly client_choice_text: string;
+            client_instruction?: string;
+            /** Format: date-time */
+            client_instructed_at?: string | null;
+            /** Format: uuid */
+            lawyer_advice_evidence?: string | null;
+            closed_note?: string;
+            /** Format: date-time */
+            closed_at?: string | null;
+            readonly options: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `search` - search
+         *     * `visit` - visit
+         *     * `satellite` - satellite
+         *     * `client` - client
+         *     * `staff` - staff
+         * @enum {string}
+         */
+        WatchAlertSourceEnum: "search" | "visit" | "satellite" | "client" | "staff";
+        /**
+         * @description * `open` - open
+         *     * `incident_opened` - incident_opened
+         *     * `instructed` - instructed
+         *     * `closed` - closed
+         * @enum {string}
+         */
+        WatchAlertStatusEnum: "open" | "incident_opened" | "instructed" | "closed";
+        WatchCheck: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            watch: string;
+            readonly watch_reference: string;
+            readonly place: string;
+            kind: components["schemas"]["WatchCheckKindEnum"];
+            /** Format: uuid */
+            case?: string | null;
+            readonly case_reference: string;
+            /** @default open */
+            status: components["schemas"]["WatchCheckStatusEnum"];
+            /** Format: date */
+            due_on: string;
+            finding?: string;
+            /** Format: date-time */
+            decided_at?: string | null;
+            readonly blockers: string;
+            readonly baseline: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `search` - search
+         *     * `visit` - visit
+         *     * `satellite` - satellite
+         * @enum {string}
+         */
+        WatchCheckKindEnum: "search" | "visit" | "satellite";
+        /**
+         * @description * `open` - open
+         *     * `no_change` - no_change
+         *     * `change_found` - change_found
+         *     * `cancelled` - cancelled
+         * @enum {string}
+         */
+        WatchCheckStatusEnum: "open" | "no_change" | "change_found" | "cancelled";
+        WatchInRequest: {
+            /** @default  */
+            terms_version: string;
+            /** @default  */
+            scope_version: string;
+            /** Format: uuid */
+            asset_id: string;
+        };
         WebhookAck: {
             status: string;
             event_id: string;
@@ -29607,6 +30353,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Account"];
+                };
+            };
+        };
+    };
+    v1_account_activity_retrieve: {
+        parameters: {
+            query?: {
+                country?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -35732,8 +36502,11 @@ export interface operations {
                  *     * `contractor_check` - contractor_check
                  *     * `developer_check` - developer_check
                  *     * `offplan_check` - offplan_check
+                 *     * `registration` - registration
+                 *     * `watch_search` - watch_search
+                 *     * `watch_visit` - watch_visit
                  */
-                product_line?: "building" | "contractor_check" | "developer_check" | "fresh_search" | "institution_verification" | "land" | "offplan_check" | "property_onboarding" | "supplier_check" | "vendor_verification";
+                product_line?: "building" | "contractor_check" | "developer_check" | "fresh_search" | "institution_verification" | "land" | "offplan_check" | "property_onboarding" | "registration" | "supplier_check" | "vendor_verification" | "watch_search" | "watch_visit";
                 /** @description Part of a name or reference (the back office pickers use it). */
                 search?: string;
                 /**
@@ -35951,8 +36724,11 @@ export interface operations {
                  *     * `contractor_check` - contractor_check
                  *     * `developer_check` - developer_check
                  *     * `offplan_check` - offplan_check
+                 *     * `registration` - registration
+                 *     * `watch_search` - watch_search
+                 *     * `watch_visit` - watch_visit
                  */
-                product_line?: "building" | "contractor_check" | "developer_check" | "fresh_search" | "institution_verification" | "land" | "offplan_check" | "property_onboarding" | "supplier_check" | "vendor_verification";
+                product_line?: "building" | "contractor_check" | "developer_check" | "fresh_search" | "institution_verification" | "land" | "offplan_check" | "property_onboarding" | "registration" | "supplier_check" | "vendor_verification" | "watch_search" | "watch_visit";
                 /**
                  * @description * `paid` - paid
                  *     * `in_progress` - in_progress
@@ -36055,8 +36831,11 @@ export interface operations {
                  *     * `contractor_check` - contractor_check
                  *     * `developer_check` - developer_check
                  *     * `offplan_check` - offplan_check
+                 *     * `registration` - registration
+                 *     * `watch_search` - watch_search
+                 *     * `watch_visit` - watch_visit
                  */
-                product_line?: "building" | "contractor_check" | "developer_check" | "fresh_search" | "institution_verification" | "land" | "offplan_check" | "property_onboarding" | "supplier_check" | "vendor_verification";
+                product_line?: "building" | "contractor_check" | "developer_check" | "fresh_search" | "institution_verification" | "land" | "offplan_check" | "property_onboarding" | "registration" | "supplier_check" | "vendor_verification" | "watch_search" | "watch_visit";
                 /**
                  * @description * `paid` - paid
                  *     * `in_progress` - in_progress
@@ -36132,8 +36911,11 @@ export interface operations {
                  *     * `contractor_check` - contractor_check
                  *     * `developer_check` - developer_check
                  *     * `offplan_check` - offplan_check
+                 *     * `registration` - registration
+                 *     * `watch_search` - watch_search
+                 *     * `watch_visit` - watch_visit
                  */
-                product_line?: "building" | "contractor_check" | "developer_check" | "fresh_search" | "institution_verification" | "land" | "offplan_check" | "property_onboarding" | "supplier_check" | "vendor_verification";
+                product_line?: "building" | "contractor_check" | "developer_check" | "fresh_search" | "institution_verification" | "land" | "offplan_check" | "property_onboarding" | "registration" | "supplier_check" | "vendor_verification" | "watch_search" | "watch_visit";
                 /**
                  * @description * `paid` - paid
                  *     * `in_progress` - in_progress
@@ -36230,8 +37012,11 @@ export interface operations {
                  *     * `contractor_check` - contractor_check
                  *     * `developer_check` - developer_check
                  *     * `offplan_check` - offplan_check
+                 *     * `registration` - registration
+                 *     * `watch_search` - watch_search
+                 *     * `watch_visit` - watch_visit
                  */
-                product_line?: "building" | "contractor_check" | "developer_check" | "fresh_search" | "institution_verification" | "land" | "offplan_check" | "property_onboarding" | "supplier_check" | "vendor_verification";
+                product_line?: "building" | "contractor_check" | "developer_check" | "fresh_search" | "institution_verification" | "land" | "offplan_check" | "property_onboarding" | "registration" | "supplier_check" | "vendor_verification" | "watch_search" | "watch_visit";
                 /**
                  * @description * `paid` - paid
                  *     * `in_progress` - in_progress
@@ -36334,8 +37119,11 @@ export interface operations {
                  *     * `contractor_check` - contractor_check
                  *     * `developer_check` - developer_check
                  *     * `offplan_check` - offplan_check
+                 *     * `registration` - registration
+                 *     * `watch_search` - watch_search
+                 *     * `watch_visit` - watch_visit
                  */
-                product_line?: "building" | "contractor_check" | "developer_check" | "fresh_search" | "institution_verification" | "land" | "offplan_check" | "property_onboarding" | "supplier_check" | "vendor_verification";
+                product_line?: "building" | "contractor_check" | "developer_check" | "fresh_search" | "institution_verification" | "land" | "offplan_check" | "property_onboarding" | "registration" | "supplier_check" | "vendor_verification" | "watch_search" | "watch_visit";
                 /**
                  * @description * `paid` - paid
                  *     * `in_progress` - in_progress
@@ -43038,6 +43826,170 @@ export interface operations {
             };
         };
     };
+    v1_land_watches_list: {
+        parameters: {
+            query?: {
+                /** @description The pagination cursor value. */
+                cursor?: string;
+                /** @description Number of results to return per page. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedLandWatchList"];
+                };
+            };
+        };
+    };
+    v1_land_watches_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WatchInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["WatchInRequest"];
+                "multipart/form-data": components["schemas"]["WatchInRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandWatch"];
+                };
+            };
+        };
+    };
+    v1_land_watches_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandWatch"];
+                };
+            };
+        };
+    };
+    v1_land_watches_checks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CheckInRequest"];
+                "multipart/form-data": components["schemas"]["CheckInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchCheck"];
+                };
+            };
+        };
+    };
+    v1_land_watches_end_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandWatch"];
+                };
+            };
+        };
+    };
+    v1_land_watches_renew_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TermsInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TermsInRequest"];
+                "multipart/form-data": components["schemas"]["TermsInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandWatch"];
+                };
+            };
+        };
+    };
+    v1_land_watches_eligible_assets_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandWatch"];
+                };
+            };
+        };
+    };
     v1_legal_texts_current_retrieve: {
         parameters: {
             query: {
@@ -46446,8 +47398,9 @@ export interface operations {
                  * @description * `listing` - listing
                  *     * `project` - project
                  *     * `manual` - manual
+                 *     * `land_watch` - land_watch
                  */
-                reason?: "listing" | "manual" | "project";
+                reason?: "land_watch" | "listing" | "manual" | "project";
                 status?: string;
             };
             header?: never;
@@ -46783,9 +47736,10 @@ export interface operations {
                  *     * `property_onboarding` - property_onboarding
                  *     * `errand` - errand
                  *     * `care_plan` - care_plan
+                 *     * `land_watch` - land_watch
                  *     * `event_service` - event_service
                  */
-                kind?: "care_plan" | "errand" | "event_service" | "extra_inspection" | "family_payment_fee" | "family_plan" | "fresh_search" | "institution_verification" | "listing_verification" | "property_onboarding" | "verification";
+                kind?: "care_plan" | "errand" | "event_service" | "extra_inspection" | "family_payment_fee" | "family_plan" | "fresh_search" | "institution_verification" | "land_watch" | "listing_verification" | "property_onboarding" | "verification";
                 /** @description Number of results to return per page. */
                 limit?: number;
                 /**
@@ -46950,9 +47904,10 @@ export interface operations {
                  *     * `property_onboarding` - property_onboarding
                  *     * `errand` - errand
                  *     * `care_plan` - care_plan
+                 *     * `land_watch` - land_watch
                  *     * `event_service` - event_service
                  */
-                kind?: "care_plan" | "errand" | "event_service" | "extra_inspection" | "family_payment_fee" | "family_plan" | "fresh_search" | "institution_verification" | "listing_verification" | "property_onboarding" | "verification";
+                kind?: "care_plan" | "errand" | "event_service" | "extra_inspection" | "family_payment_fee" | "family_plan" | "fresh_search" | "institution_verification" | "land_watch" | "listing_verification" | "property_onboarding" | "verification";
                 /** @description Number of results to return per page. */
                 limit?: number;
                 /**
@@ -47025,9 +47980,10 @@ export interface operations {
                  *     * `property_onboarding` - property_onboarding
                  *     * `errand` - errand
                  *     * `care_plan` - care_plan
+                 *     * `land_watch` - land_watch
                  *     * `event_service` - event_service
                  */
-                kind?: "care_plan" | "errand" | "event_service" | "extra_inspection" | "family_payment_fee" | "family_plan" | "fresh_search" | "institution_verification" | "listing_verification" | "property_onboarding" | "verification";
+                kind?: "care_plan" | "errand" | "event_service" | "extra_inspection" | "family_payment_fee" | "family_plan" | "fresh_search" | "institution_verification" | "land_watch" | "listing_verification" | "property_onboarding" | "verification";
                 /** @description Number of results to return per page. */
                 limit?: number;
                 /**
@@ -52431,6 +53387,267 @@ export interface operations {
             };
         };
     };
+    v1_registrations_list: {
+        parameters: {
+            query?: {
+                /** @description The pagination cursor value. */
+                cursor?: string;
+                /** @description Number of results to return per page. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRegistrationList"];
+                };
+            };
+        };
+    };
+    v1_registrations_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Registration"];
+                };
+            };
+        };
+    };
+    v1_registrations_acknowledgement_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EvidenceInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EvidenceInRequest"];
+                "multipart/form-data": components["schemas"]["EvidenceInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Registration"];
+                };
+            };
+        };
+    };
+    v1_registrations_certificate_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CertificateInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CertificateInRequest"];
+                "multipart/form-data": components["schemas"]["CertificateInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Registration"];
+                };
+            };
+        };
+    };
+    v1_registrations_handover_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandoverInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["HandoverInRequest"];
+                "multipart/form-data": components["schemas"]["HandoverInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Registration"];
+                };
+            };
+        };
+    };
+    v1_registrations_lodgement_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LodgementInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["LodgementInRequest"];
+                "multipart/form-data": components["schemas"]["LodgementInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Registration"];
+                };
+            };
+        };
+    };
+    v1_registrations_originals_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EvidenceInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EvidenceInRequest"];
+                "multipart/form-data": components["schemas"]["EvidenceInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Registration"];
+                };
+            };
+        };
+    };
+    v1_registrations_query_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QueryInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["QueryInRequest"];
+                "multipart/form-data": components["schemas"]["QueryInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Registration"];
+                };
+            };
+        };
+    };
+    v1_registrations_query_answer_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["EvidenceInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["EvidenceInRequest"];
+                "multipart/form-data": components["schemas"]["EvidenceInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Registration"];
+                };
+            };
+        };
+    };
+    v1_registrations_refusal_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefusalInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RefusalInRequest"];
+                "multipart/form-data": components["schemas"]["RefusalInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Registration"];
+                };
+            };
+        };
+    };
     v1_release_instructions_list: {
         parameters: {
             query?: {
@@ -55206,6 +56423,231 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Vetting"];
+                };
+            };
+        };
+    };
+    v1_watch_alerts_list: {
+        parameters: {
+            query?: {
+                /** @description The pagination cursor value. */
+                cursor?: string;
+                /** @description Number of results to return per page. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedWatchAlertList"];
+                };
+            };
+        };
+    };
+    v1_watch_alerts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchAlert"];
+                };
+            };
+        };
+    };
+    v1_watch_alerts_close_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NoteInRequest"];
+                "multipart/form-data": components["schemas"]["NoteInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchAlert"];
+                };
+            };
+        };
+    };
+    v1_watch_alerts_incident_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NoteInRequest"];
+                "multipart/form-data": components["schemas"]["NoteInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchAlert"];
+                };
+            };
+        };
+    };
+    v1_watch_alerts_instruction_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstructionInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["InstructionInRequest"];
+                "multipart/form-data": components["schemas"]["InstructionInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchAlert"];
+                };
+            };
+        };
+    };
+    v1_watch_alerts_proceed_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ProceedInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProceedInRequest"];
+                "multipart/form-data": components["schemas"]["ProceedInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchAlert"];
+                };
+            };
+        };
+    };
+    v1_watch_checks_list: {
+        parameters: {
+            query?: {
+                /** @description The pagination cursor value. */
+                cursor?: string;
+                /** @description Number of results to return per page. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedWatchCheckList"];
+                };
+            };
+        };
+    };
+    v1_watch_checks_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchCheck"];
+                };
+            };
+        };
+    };
+    v1_watch_checks_finding_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FindingInRequest"];
+                "multipart/form-data": components["schemas"]["FindingInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchCheck"];
                 };
             };
         };
