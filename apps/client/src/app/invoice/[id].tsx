@@ -86,11 +86,11 @@ export default function InvoiceSheet() {
   return (
     <ApprovalSheet
       title={`Pay ${inst.name}`}
+      name={`${inv.description || 'Bill'}: ${inst.name}`}
       source={`${inv.institution_reference} · due ${day(inv.due_on)}`}
       from={direct ? 'Your own bank account' : 'Your account · free balance'}
       bank={direct ? 'you' : 'the bank'}
       amount={preview.amount}
-      description={inv.description}
       payee={{ name: inst.account_name, last4: inst.account_last4, matched: inst.name_match === 'matched' ? true : inst.name_match ? false : null, place: inv.name_on_invoice || undefined }}
       checks={[
         { label: 'Institution verified by Tenmina', ok: inst.payee_status === 'verified' },

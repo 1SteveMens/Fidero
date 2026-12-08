@@ -4,6 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { brand, radius, space } from '@tenmina/tokens';
 import { Button, CodeField, Label, T, usePalette } from '@tenmina/ui';
 import { toProblem, type Problem } from './api';
+import { refreshAll } from './hooks';
 import { biometricStepUp, biometricSupport, localApprovalKey, type BiometricLabel } from './biometric';
 import { useSession, type Person, type SmsPause } from './session';
 
@@ -281,6 +282,124 @@ export function SmsPaused({ pause }: { pause?: SmsPause | null }) {
     <View accessibilityRole="alert" style={{ borderRadius: radius.lg, borderWidth: 2, borderColor: brand.orange, padding: space[4], gap: space[2] }}>
       <Label color={brand.goldText}>Approvals by text message are paused</Label>
       <T v="callout">{pause?.detail ?? 'Approvals by text message are paused for 72 hours after your number changes.'}</T>
+    </View>
+  );
+}
+
+/**
+ * One hold, then the second factor (UX proposal 2, 8 December 2026). The person holds to approve first. With Face ID
+ * or a fingerprint on this phone the prompt follows at once. Without it, the hold sends the code by text message
+ * straight away and the phone fills it in from the message (iOS and Android offer it above the keyboard); the
+ * approval goes as soon as six digits are in. With an authenticator, the six boxes show after the hold. Silence is
+ * never approval: nothing moves until the person has held and confirmed.
+ *
+ * `run` does the action once the factor is confirmed and returns a problem when it fails.
+ */
+export function useHoldThenFactor(
+  factor: SecondFactor,
+  run: (r: { code: string; method: ApprovalMethod }) => Promise<Problem | undefined>,
+  opts: { stepUp?: boolean } = {},
+) {
+  const [held, setHeld] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<Problem>();
+
+  const finish = useCallback(async () => {
+    setBusy(true);
+    setProblem(undefined);
+    const f = await factor.confirm(opts);
+    if (!f.ok) {
+      setBusy(false);
+      if (f.problem) setProblem(f.problem);
+      return;
+    }
+    const p = await run({ code: f.code, method: f.method });
+    setBusy(false);
+    if (p) {
+      setProblem(p);
+      factor.reset();
+      return;
+    }
+    setHeld(false);
+    // Every open list shows the change at once (UX proposal 13).
+    refreshAll();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [factor.confirm, factor.reset, run, opts.stepUp]);
+
+  // The code goes as soon as it is complete: typed, pasted or filled in from the text message.
+  useEffect(() => {
+    if (held && !busy && (factor.mode === 'sms' || factor.mode === 'code') && factor.code.length === 6) void finish();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [held, factor.code, factor.mode]);
+
+  const onHold = useCallback(() => {
+    setProblem(undefined);
+    if (factor.mode === 'biometric') {
+      void finish();
+      return;
+    }
+    setHeld(true);
+    if (factor.mode === 'sms' && !factor.sentTo && !factor.sending) void factor.send();
+  }, [factor, finish]);
+
+  return {
+    /** The hold is done and the code is awaited. */
+    held,
+    busy,
+    problem,
+    /** The hold bar may be used: a second factor is set up and not paused. */
+    canHold: factor.mode === 'biometric' || factor.mode === 'sms' || factor.mode === 'code',
+    onHold,
+    /** Back to before the hold, without approving. */
+    cancel: () => {
+      setHeld(false);
+      factor.reset();
+    },
+    /** The short line under the hold bar: what follows the hold. */
+    then:
+      factor.mode === 'biometric'
+        ? `Then ${factor.label}.${factor.fallback === 'sms' ? ' No ' + factor.label + '? We text a code and your phone fills it in.' : ''}`
+        : factor.mode === 'sms'
+          ? 'Then we text you a code. Your phone fills it in.'
+          : factor.mode === 'code'
+            ? 'Then the code from your authenticator app.'
+            : '',
+  };
+}
+
+/**
+ * After the hold, without Face ID: the code boxes, where the code went, and a way to send a new one. With Face ID:
+ * a small link to use a code instead. Paused SMS approvals say why. Nothing else.
+ */
+export function FactorStep({ factor, held, onCancel }: { factor: SecondFactor; held: boolean; onCancel: () => void }) {
+  const p = usePalette();
+  if (factor.mode === 'paused') return <SmsPaused pause={factor.pause} />;
+  if (factor.mode === 'biometric') {
+    const other = factor.fallback === 'sms' ? 'Use a code by text message instead' : factor.fallback === 'code' ? 'Use the code instead' : null;
+    return other ? (
+      <Pressable onPress={factor.switchToCode} accessibilityRole="button" accessibilityLabel={other} hitSlop={8} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'center' }}>
+        <T v="footnote" style={{ textDecorationLine: 'underline', color: p.textMuted }}>{other}</T>
+      </Pressable>
+    ) : null;
+  }
+  if (!held || (factor.mode !== 'sms' && factor.mode !== 'code')) return factor.note ? <T v="footnote" muted>{factor.note}</T> : null;
+  return (
+    <View style={{ gap: space[3] }}>
+      {factor.mode === 'sms' ? (
+        <T v="callout">{factor.sentTo ? `We sent a code to ${factor.sentTo}. Your phone fills it in.` : factor.sending ? 'Sending a code by text message…' : 'We text you a code.'}</T>
+      ) : (
+        <T v="callout">Enter the code from your authenticator app.</T>
+      )}
+      <CodeField label={factor.mode === 'sms' ? 'Code from the text message' : 'Code from your authenticator app'} value={factor.code} onChange={factor.setCode} autoFocus />
+      <View style={{ flexDirection: 'row', gap: space[2] }}>
+        {factor.mode === 'sms' ? <Button title="Send a new code" variant="quiet" icon="refresh" loading={factor.sending} onPress={() => void factor.send()} /> : null}
+        <Button title="Not now" variant="quiet" onPress={onCancel} />
+      </View>
+      {factor.sendProblem ? (
+        <View accessibilityRole="alert" style={{ borderRadius: radius.lg, borderWidth: 2, borderColor: p.text, padding: space[3] }}>
+          <T v="callout">{factor.sendProblem.detail}</T>
+        </View>
+      ) : null}
     </View>
   );
 }

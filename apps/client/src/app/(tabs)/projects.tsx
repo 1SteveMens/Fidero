@@ -1,35 +1,60 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { space } from '@tenmina/tokens';
-import { Label, Rise, Screen, T } from '@tenmina/ui';
-import { LoadState } from '@tenmina/mobile';
+import { Label, Rise, Screen, Segmented, T } from '@tenmina/ui';
+import { LoadState, usePullToRefresh } from '@tenmina/mobile';
 import { Group, Lead, ServiceTile, TabTitle, WidePill, useHome } from '../../components/rows';
 
 /**
- * Errands, the projects-and-errands tab (03 2.3a; prototype c-errands): the errand in progress, "Start an errand",
- * what is coming up (events, project funds, disputes), then everything Tenmina can do at home. Every line pays only
- * checked institutions, suppliers and professionals. Never cash to a person (RUL-22).
+ * Errands and events, the projects-and-errands tab (03 2.3a; prototype c-errands; UX proposal 10): named for both and
+ * split in two, with All, Errands and Events to choose. The errand in progress, "Start an errand", events (a funeral,
+ * a naming ceremony), errands, then project funds and disputes, then everything Tenmina can do at home. Every line
+ * pays only checked institutions, suppliers and professionals. Never cash to a person (RUL-22).
  */
 export default function Errands() {
+  const pull = usePullToRefresh();
   const home = useHome();
+  const [show, setShow] = useState<'all' | 'errands' | 'events'>('all');
   const items = home.data?.items ?? [];
   const errands = items.filter((i) => i.kind === 'errand');
+  const events = items.filter((i) => i.line === 'evt');
   const lead = errands.find((i) => i.needs_action) ?? errands[0];
+  const showErrands = show !== 'events';
+  const showEvents = show !== 'errands';
 
   return (
-    <Screen ground="paper" tabs>
-      <TabTitle title="Errands" sub="Paperwork and tasks done at home, with proof at every step." />
+    <Screen ground="paper" tabs refresh={pull}>
+      <TabTitle title="Errands and events" sub="Paperwork, tasks and family events at home, with proof at every step." />
       <LoadState loading={home.loading} problem={home.problem} onRetry={home.reload} hasData={!!home.data} />
       {home.data ? (
         <>
-          <Rise style={{ gap: space[3] }}>
-            {lead ? <Lead item={lead} /> : null}
-            <WidePill title="Start an errand" onPress={() => router.push('/errand/new')} />
-          </Rise>
-          <Group label="Errands" items={errands.filter((i) => i !== lead)} />
-          <Group label="Coming up" items={items.filter((i) => i.line === 'evt')} />
-          <Group label="Project funds" items={items.filter((i) => i.line === 'funds')} />
-          <Group label="Disputes" items={items.filter((i) => i.line === 'disputes')} />
+          <Segmented
+            label="Show"
+            value={show}
+            onChange={setShow}
+            options={[
+              { key: 'all', label: `All · ${errands.length + events.length}` },
+              { key: 'errands', label: `Errands · ${errands.length}` },
+              { key: 'events', label: `Events · ${events.length}` },
+            ]}
+          />
+          {showErrands ? (
+            <Rise style={{ gap: space[3] }}>
+              {lead ? <Lead item={lead} /> : null}
+              <WidePill title="Start an errand" onPress={() => router.push('/errand/new')} />
+            </Rise>
+          ) : (
+            <WidePill title="Plan an event" onPress={() => router.push('/event/new')} />
+          )}
+          {showEvents ? <Group label="Events" items={events} empty={show === 'events' ? 'No events yet. A funeral, a wedding or a naming ceremony, paid to each supplier on proof.' : undefined} /> : null}
+          {showErrands ? <Group label="Errands" items={errands.filter((i) => i !== lead)} /> : null}
+          {show === 'all' ? (
+            <>
+              <Group label="Project funds" items={items.filter((i) => i.line === 'funds')} />
+              <Group label="Disputes" items={items.filter((i) => i.line === 'disputes')} />
+            </>
+          ) : null}
           <View style={{ gap: space[2] }}>
             <Label>Everything we can do at home</Label>
             <View style={{ flexDirection: 'row', gap: space[2] }}>

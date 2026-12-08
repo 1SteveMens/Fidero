@@ -249,3 +249,10 @@ export function commitmentProgress(c: AccountCommitment): number {
   if (!agreed) return Number(c.set_aside.amount) > 0 ? 1 : 0;
   return Math.max(0, Math.min(1, (Number(c.set_aside.amount) + Number(c.paid_out.amount)) / agreed));
 }
+
+/** What the family calls them, short (UX proposal 5): "Mum", "Dad", "Grandma", else the first name. */
+export function shortName(m: Pick<FamilyMember, 'full_name' | 'relationship'>): string {
+  const r = (m.relationship || '').toLowerCase();
+  const word: Record<string, string> = { mother: 'Mum', father: 'Dad', grandmother: 'Grandma', grandfather: 'Grandpa' };
+  return word[r] ?? m.full_name.split(/\s+/)[0] ?? m.full_name;
+}

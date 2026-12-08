@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Platform, View } from 'react-native';
+import { Animated, Platform, Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { brand, font, holdToApproveMs, space, paper } from '@tenmina/tokens';
 import { Button, Chip, HoldButton, MoneyBox, Panel, Rise, Screen, StepTrail, T, haptic, useReducedMotion, useScreenReader } from '@tenmina/ui';
-import { Field, ProblemBox, SecondFactorInput, methodWords, money, useSecondFactor, type ApiMoney, type ApprovalMethod, type Problem } from '@tenmina/mobile';
+import { FactorStep, Field, ProblemBox, biometricSupport, localApprovalKey, methodWords, money, useHoldThenFactor, useSecondFactor, useSession, type ApiMoney, type ApprovalMethod, type Problem } from '@tenmina/mobile';
+import { splitTitle } from '@tenmina/shared';
+import { EnrolBiometric } from './EnrolBiometric';
 
 /** Who approves, in order. Two different Tenmina staff, then the bank pays (RUL-05, RUL-11). */
 const CHAIN = ['You', 'Staff 1', 'Staff 2', 'Bank pays'] as const;
@@ -19,19 +21,20 @@ export interface PayeeLine {
 }
 
 /**
- * One approval pattern for every payment (RUL-05, RUL-11, RUL-22; prototype c-approve): the amount, Where the
- * money goes (from the client's account, sent by the bank and not Tenmina, to the payee with the bank's name
- * check), the proof and who approves, then press and hold. When the hold completes the phone asks for Face
- * ID or a fingerprint and steps up with this phone's approval key
- * (FR-ACC-014); without one, the code shows instead: the authenticator's if the
- * client set one up, else a code sent by SMS (FR-ACC-015). Silence is never
- * approval: nothing moves until the client acts, and declining says why.
+ * One approval pattern for every payment (RUL-05, RUL-11, RUL-22; prototype c-approve; UX proposals 1, 2 and 6):
+ * a plain name and the amount, with references under "Details"; Where the money goes (from the client's account,
+ * sent by the bank and not Tenmina, to the payee with the bank's name check); the proof and who approves; then one
+ * hold. After the hold the phone asks for Face ID or a fingerprint and steps up with this phone's approval key
+ * (FR-ACC-014); without one the hold texts a code at once and the phone fills it in, or the authenticator's six
+ * boxes show (FR-ACC-015). Silence is never approval: nothing moves until the client acts, and declining says why.
+ * After an approval by code, a phone that can use Face ID offers to turn it on.
  *
  * `onApprove(code)` gets the authenticator code, or "" when Face ID or an SMS
  * code already stepped up; the API then uses that fresh step-up.
  */
 export function ApprovalSheet({
   title,
+  name,
   source,
   amount,
   description,
@@ -48,6 +51,10 @@ export function ApprovalSheet({
   bank = 'the bank',
 }: {
   title: string;
+  /** The payment's own name, split into a short title and one line ("Ward bill" over the hospital). Shown instead
+   * of `title` when given. */
+  name?: string;
+  /** References and dates, under "Details". */
   source: string;
   amount: ApiMoney;
   description?: string;
@@ -69,40 +76,30 @@ export function ApprovalSheet({
   const screenReader = useScreenReader();
   const factor = useSecondFactor();
   const [method, setMethod] = useState<ApprovalMethod>('totp');
-  const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem>();
   const [done, setDone] = useState<'approved' | 'declined'>();
   const [declining, setDeclining] = useState(false);
   const [reason, setReason] = useState('');
-
-  async function approve() {
-    setBusy(true);
-    setProblem(undefined);
-    const f = await factor.confirm();
-    if (!f.ok) {
-      setBusy(false);
-      haptic('warning');
-      setProblem(f.problem);
-      return;
-    }
+  const [details, setDetails] = useState(false);
+  const [declineBusy, setDeclineBusy] = useState(false);
+  const hold = useHoldThenFactor(factor, async (f) => {
     const p = await onApprove(f.code);
-    setBusy(false);
     if (p) {
       haptic('warning');
-      setProblem(p);
-      factor.reset();
-      return;
+      return p;
     }
     haptic('success');
     setMethod(f.method);
     setDone('approved');
-  }
+    return undefined;
+  });
+  const busy = hold.busy || declineBusy;
 
   async function decline() {
     if (!onDecline) return;
-    setBusy(true);
+    setDeclineBusy(true);
     const p = await onDecline(reason.trim());
-    setBusy(false);
+    setDeclineBusy(false);
     if (p) {
       setProblem(p);
       return;
@@ -110,7 +107,7 @@ export function ApprovalSheet({
     setDone('declined');
   }
 
-  if (done === 'approved') return <Approved amount={amount} payee={payee} message={approvedMessage} after={after} how={methodWords(method, factor.label)} />;
+  if (done === 'approved') return <Approved amount={amount} payee={payee} message={approvedMessage} after={after} how={methodWords(method, factor.label)} byCode={method !== 'device_biometric'} />;
   if (done === 'declined') {
     return (
       <Screen footer={<Button title="Done" onPress={() => router.back()} />}>
@@ -125,13 +122,16 @@ export function ApprovalSheet({
   const noMfa = factor.mode === 'none';
   const ready = blockers.length === 0;
   const matched = payee.matched !== false;
-  const canApprove = ready && matched && factor.ready;
-  const approvals = chain.length === CHAIN.length && chain.every((c, i) => c === CHAIN[i]) ? 'You, then 2 Tenmina staff, then the bank pays' : chain.join(', then ');
+  const canApprove = ready && matched && hold.canHold && !hold.held;
+  const approvals = chain.length === CHAIN.length && chain.every((c, i) => c === CHAIN[i]) ? 'You, then 2 staff, then the bank' : chain.join(', then ');
+  const split = name ? splitTitle(name) : null;
+  const heading = split?.title ?? title;
+  const line = split ? split.sub : description;
+  const shown = problem ?? hold.problem;
 
   return (
     <Screen
       back
-      trailing={ready ? <Chip tone="gold" label="Needs you" /> : undefined}
       footer={
         declining ? (
           <>
@@ -140,20 +140,28 @@ export function ApprovalSheet({
           </>
         ) : (
           <>
-            <HoldButton label="Approve" holdMs={holdToApproveMs} screenReader={screenReader} disabled={!canApprove} loading={busy} onConfirm={() => void approve()} />
-            <T v="footnote" muted style={{ textAlign: 'center' }}>
-              {!ready || !matched ? 'Nothing moves until this is fixed' : factor.mode === 'biometric' ? `Then ${factor.label}. Nothing moves until you approve` : factor.ready ? 'Nothing moves until you approve' : 'Enter the code above, then hold to approve'}
-            </T>
-            {onDecline && ready ? <Button title="Something is wrong: decline" variant="quiet" onPress={() => setDeclining(true)} /> : null}
+            {hold.held ? null : <HoldButton label="Approve" holdMs={holdToApproveMs} screenReader={screenReader} disabled={!canApprove} loading={busy} onConfirm={hold.onHold} />}
+            {hold.held ? null : (
+              <T v="footnote" muted style={{ textAlign: 'center' }}>
+                {!ready || !matched ? 'Nothing moves until this is fixed' : hold.then || 'Nothing moves until you approve'}
+              </T>
+            )}
+            {onDecline && ready && !hold.held ? <Button title="Something is wrong" variant="quiet" onPress={() => setDeclining(true)} /> : null}
           </>
         )
       }
     >
-      <View style={{ gap: 2 }}>
-        <T v="callout" muted header style={{ fontFamily: font.semibold, fontSize: 15 }}>{title}</T>
+      <View style={{ gap: 2, alignItems: 'flex-start' }}>
+        {ready ? <Chip tone="gold" label="Approve" /> : null}
+        <T v="callout" muted header style={{ fontFamily: font.semibold, fontSize: 15, marginTop: ready ? space[2] : 0 }}>{heading}</T>
         <T v="amount" numberOfLines={1} style={{ fontSize: money(amount).length > 14 ? 36 : 44, lineHeight: 52, letterSpacing: -1.4 }}>{money(amount)}</T>
-        {description ? <T v="footnote" muted style={{ fontSize: 13 }}>{description}</T> : null}
-        <T v="footnote" muted style={{ fontSize: 13 }}>{source}</T>
+        <Pressable onPress={() => setDetails(!details)} accessibilityRole="button" accessibilityState={{ expanded: details }} accessibilityLabel={`${line ? `${line}. ` : ''}${details ? 'Hide details' : 'Details'}`} hitSlop={8} style={{ minHeight: 32, justifyContent: 'center' }}>
+          <T v="footnote" muted style={{ fontSize: 13 }}>
+            {line ? `${line} · ` : ''}
+            <T v="footnote" color={brand.cobaltText} style={{ fontSize: 13, fontFamily: font.bold }}>{details ? 'Hide details' : 'Details'}</T>
+          </T>
+        </Pressable>
+        {details ? <T v="footnote" muted style={{ fontSize: 13 }}>{source}</T> : null}
       </View>
 
       <MoneyBox
@@ -202,16 +210,19 @@ export function ApprovalSheet({
       ) : declining ? (
         <Field label="Why are you declining?" value={reason} onChange={setReason} multiline hint="Tenmina staff read this before anything else happens." />
       ) : (
-        <SecondFactorInput factor={factor} />
+        <FactorStep factor={factor} held={hold.held} onCancel={hold.cancel} />
       )}
-      <ProblemBox problem={problem} />
+      <ProblemBox problem={shown} />
     </Screen>
   );
 }
 
 /** After the client approves: what happens next, and that the money is still at the bank. */
-function Approved({ amount, payee, message, after, how }: { amount: ApiMoney; payee: PayeeLine; message: string; after?: { title: string; detail: string }[]; how: string }) {
+function Approved({ amount, payee, message, after, how, byCode }: { amount: ApiMoney; payee: PayeeLine; message: string; after?: { title: string; detail: string }[]; how: string; byCode: boolean }) {
   const reduced = useReducedMotion();
+  const offer = useFaceIdOffer(byCode);
+  const [enrolling, setEnrolling] = useState(false);
+  const [enrolled, setEnrolled] = useState(false);
   const pop = useRef(new Animated.Value(reduced ? 1 : 0)).current;
   useEffect(() => {
     if (reduced) return;
@@ -240,6 +251,41 @@ function Approved({ amount, payee, message, after, how }: { amount: ApiMoney; pa
           <StepTrail steps={rows.map((r, i) => ({ id: String(i), title: r.title, detail: r.detail, state: r.state === 'done' ? 'done' : r.state === 'now' ? 'current' : 'upcoming' }))} />
         </Panel>
       </Rise>
+      {offer && !enrolled ? (
+        <Panel>
+          <T v="headline">{`Approve faster next time with ${offer}`}</T>
+          {enrolling ? (
+            <EnrolBiometric onDone={() => setEnrolled(true)} onSkip={() => setEnrolling(false)} />
+          ) : (
+            <>
+              <T v="footnote" muted>{`One hold, then ${offer}. No code to wait for.`}</T>
+              <Button title={`Turn on ${offer}`} variant="dark" onPress={() => setEnrolling(true)} />
+            </>
+          )}
+        </Panel>
+      ) : null}
+      {enrolled ? <T v="callout" style={{ textAlign: 'center' }}>{`${offer} is on for approvals on this phone.`}</T> : null}
     </Screen>
   );
+}
+
+/**
+ * UX proposal 6: after an approval by code, a phone that can use Face ID or a fingerprint but has no approval key
+ * yet offers to turn it on (FR-ACC-014). Returns the name to show ("Face ID"), or null when there is nothing to
+ * offer.
+ */
+function useFaceIdOffer(byCode: boolean): string | null {
+  const { me } = useSession();
+  const [label, setLabel] = useState<string | null>(null);
+  useEffect(() => {
+    if (!byCode || !me || Platform.OS === 'web') return;
+    let live = true;
+    void Promise.all([biometricSupport(), localApprovalKey(me.id)]).then(([support, key]) => {
+      if (live && support.available && !key) setLabel(support.label);
+    });
+    return () => {
+      live = false;
+    };
+  }, [byCode, me]);
+  return label;
 }

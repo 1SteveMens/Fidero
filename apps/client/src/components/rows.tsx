@@ -5,7 +5,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { brand, font, radius, space, paper } from '@tenmina/tokens';
 import { ArrowBox, Button, Chip, IconTile, Label, ListRow, NeedsYou, Panel, Pill, T, haptic, usePalette, type IconName } from '@tenmina/ui';
 import { money, useGet, type ApiMoney } from '@tenmina/mobile';
+import { splitTitle } from '@tenmina/shared';
 import { iconFor, routeFor, type Home, type HomeItem } from '../lib';
+import { useQuickApprove } from './QuickApprove';
 
 /** GET /v1/home, shared by the tabs so each shows the same "Needs you" (F-35). */
 export function useHome() {
@@ -18,8 +20,38 @@ export function detailOf(i: HomeItem): string {
   return short || i.status_text;
 }
 
+/** A row's title and line (UX proposal 3): "Ward bill" over "Komfo Anokye Teaching Hospital · GH₵ 1,850", so a
+ * title fits on one line and the payee is not repeated in it. */
+export function rowText(i: HomeItem): { title: string; detail: string } {
+  const s = splitTitle(i.title);
+  const d = detailOf(i);
+  if (!s.sub) return { title: s.title, detail: d };
+  // With the payee in the line, keep it short: the payee and the amount, or when it is due.
+  return { title: s.title, detail: [s.sub, i.amount ? money(i.amount) : i.needs_action ? i.due_label : ''].filter(Boolean).join(' · ') };
+}
+
 /** The verb for something that needs the client ("Approve", "Pay"); "Needs you" when the API names none. */
 export const verbOf = (i: HomeItem) => (i.action && i.action !== 'Open' ? i.action : 'Needs you');
+
+/** The gold verb chip. On a payment or a bill to approve it is a button that opens the approval sheet over the list
+ * (UX proposal 4); elsewhere it is a label and the row opens. */
+export function VerbChip({ item }: { item: HomeItem }) {
+  const quick = useQuickApprove();
+  if (!quick.canOpen(item)) return <Chip tone="gold" label={verbOf(item)} />;
+  return (
+    <Pressable
+      onPress={() => {
+        haptic('tap');
+        quick.open(item);
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={`Approve ${item.title} here`}
+      hitSlop={10}
+    >
+      <Chip tone="gold" label={verbOf(item)} />
+    </Pressable>
+  );
+}
 
 /** A home item that needs the client: a white row with a gold border, and it opens. */
 export function ActionRow({ item }: { item: HomeItem }) {
@@ -35,8 +67,8 @@ export function ActionRow({ item }: { item: HomeItem }) {
     >
       <IconTile name={iconFor(item.kind)} tone="gold" size={38} />
       <View style={{ flex: 1 }}>
-        <T v="headline" color={brand.ink} style={{ fontSize: 15 }}>{item.title}</T>
-        <T v="footnote" muted numberOfLines={1}>{detailOf(item)}</T>
+        <T v="headline" color={brand.ink} numberOfLines={1} style={{ fontSize: 15 }}>{rowText(item).title}</T>
+        <T v="footnote" muted numberOfLines={1}>{rowText(item).detail}</T>
       </View>
       <ArrowBox />
     </Pressable>
@@ -65,8 +97,8 @@ export function NeedsYouList({ items, limit = 5 }: { items: HomeItem[]; limit?: 
   return (
     <View style={{ gap: space[2] }}>
       <NeedsYou
-        title={first.title}
-        detail={detailOf(first)}
+        title={rowText(first).title}
+        detail={rowText(first).detail}
         count={items.length}
         chip={first.action && first.action !== 'Open' ? first.action : undefined}
         onPress={() => router.push(routeFor(first.link, first.title, first.status_text))}
@@ -78,10 +110,10 @@ export function NeedsYouList({ items, limit = 5 }: { items: HomeItem[]; limit?: 
               key={`${i.kind}-${i.id}`}
               icon={iconFor(i.kind)}
               iconTone="gold"
-              title={i.title}
-              detail={detailOf(i)}
+              title={rowText(i).title}
+              detail={rowText(i).detail}
               lines={1}
-              trailing={<Chip tone="gold" label={verbOf(i)} />}
+              trailing={<VerbChip item={i} />}
               onPress={() => router.push(routeFor(i.link, i.title, i.status_text))}
               last={n === shown.length - 1}
             />
@@ -114,10 +146,10 @@ export function ItemList({ items, empty }: { items: HomeItem[]; empty?: string }
           key={`${r.kind}-${r.id}`}
           icon={iconFor(r.kind)}
           iconTone={r.needs_action ? 'gold' : 'cobalt'}
-          title={r.title}
-          detail={detailOf(r)}
+          title={rowText(r).title}
+          detail={rowText(r).detail}
           lines={1}
-          trailing={r.needs_action ? <Chip tone="gold" label={verbOf(r)} /> : undefined}
+          trailing={r.needs_action ? <VerbChip item={r} /> : undefined}
           onPress={() => router.push(routeFor(r.link, r.title, r.status_text))}
           last={i === items.length - 1}
         />
@@ -232,7 +264,7 @@ export function Lead({ item }: { item: HomeItem }) {
         <Chip tone={item.needs_action ? 'gold' : 'cobalt'} label={item.needs_action ? [verbOf(item), item.due_label].filter(Boolean).join(' · ') : 'In progress'} />
         <Ionicons name="chevron-forward" size={16} color={paper.textMuted} />
       </View>
-      <T v="title" style={{ fontSize: 19, lineHeight: 24 }}>{item.title}</T>
+      <T v="title" style={{ fontSize: 19, lineHeight: 24 }}>{splitTitle(item.title).title}</T>
       {item.status_text ? <T v="footnote" muted>{item.amount ? `${money(item.amount)} · ${item.status_text}` : item.status_text}</T> : null}
     </Panel>
   );
@@ -265,10 +297,10 @@ export function Group({ label, items, limit = 4, empty }: { label: string; items
           key={`${r.kind}-${r.id}`}
           icon={iconFor(r.kind)}
           iconTone="surface"
-          title={r.title}
-          detail={detailOf(r)}
+          title={rowText(r).title}
+          detail={rowText(r).detail}
           lines={1}
-          trailing={r.needs_action ? <Chip tone="gold" label={verbOf(r)} /> : undefined}
+          trailing={r.needs_action ? <VerbChip item={r} /> : undefined}
           onPress={() => router.push(routeFor(r.link, r.title, r.status_text))}
           last={i === shown.length - 1 && sorted.length <= limit}
         />

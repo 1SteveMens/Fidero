@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { Screen } from '@tenmina/ui';
 import { LoadState, day, moneyOf, toProblem, useApi, useLoad, words } from '@tenmina/mobile';
+import { splitTitle } from '@tenmina/shared';
 import { ApprovalSheet } from '../../components/ApprovalSheet';
 import type { Escrow, Instruction } from '../../lib';
 
@@ -45,13 +46,13 @@ export default function ReleaseSheet() {
   return (
     <ApprovalSheet
       title="Approve this payment"
+      name={ins.subject_label || ins.reason}
       source={`${ins.escrow_reference} · asked ${day(ins.created_at)}`}
-      from={`Your account · ${escrow?.title ?? ins.escrow_reference}`}
+      from={escrow?.title ? `Your account · ${splitTitle(escrow.title).title}` : 'Your Tenmina account'}
       amount={ins.money}
-      description={ins.subject_label || ins.reason}
       payee={{ name: ins.payee_name, last4: ins.payee_account_last4, matched: mismatch ? false : true }}
       checks={[
-        { label: 'Payee checked by Tenmina and the bank', ok: !mismatch },
+        { label: 'Payee checked', ok: !mismatch },
         ...conditions.map((c) => ({ label: c.text, ok: c.status === 'closed', detail: c.closed_at ? day(c.closed_at) : undefined })),
         ...(Number(ins.holdback_amount) > 0 ? [{ label: `${moneyOf(ins.holdback_amount, ins.currency)} held back for defects`, ok: true }] : []),
       ]}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  splitTitle,
   allowedOverallVerdicts,
   createSampleApi,
   daysBetween,
@@ -149,3 +150,19 @@ describe('dashboard accounts', () => {
     expect(d.accounts.every((a) => a.heldAt === 'Partner Bank')).toBe(true);
   });
 });
+
+describe('splitTitle', () => {
+  it('drops internal references and splits at the colon', () => {
+    expect(splitTitle('Birth certificate copy (TSK-GH-2612-D2452A), step 1: Lodge the application at the registry')).toEqual({ title: 'Birth certificate copy · step 1', sub: 'Lodge the application at the registry' });
+    expect(splitTitle('Ward bill: Komfo Anokye Teaching Hospital (demo)')).toEqual({ title: 'Ward bill', sub: 'Komfo Anokye Teaching Hospital (demo)' });
+  });
+  it('splits a bill and its payee at the comma', () => {
+    expect(splitTitle('Premium for Family cover, Star Assurance')).toEqual({ title: 'Premium for Family cover', sub: 'Star Assurance' });
+    expect(splitTitle('Ward bill KATH-INV-2231, Komfo Anokye Teaching Hospital')).toEqual({ title: 'Ward bill', sub: 'Komfo Anokye Teaching Hospital' });
+  });
+  it('keeps a short name as it is', () => {
+    expect(splitTitle('Rates receipt')).toEqual({ title: 'Rates receipt', sub: '' });
+    expect(splitTitle('Plot at Ada (dispute with mediator)')).toEqual({ title: 'Plot at Ada (dispute with mediator)', sub: '' });
+  });
+});
+

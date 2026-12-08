@@ -2,6 +2,7 @@ import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Animated,
+  RefreshControl,
   Easing,
   Platform,
   Pressable,
@@ -136,9 +137,12 @@ export function Screen({
   tabs,
   footer,
   background,
+  refresh,
   children,
 }: {
   ground?: Ground;
+  /** Pull down to load again (UX proposal 13). */
+  refresh?: { refreshing: boolean; onRefresh: () => void };
   /** A page colour other than the ground's, such as the light grey under the Money home's white tiles. */
   background?: string;
   title?: string;
@@ -166,6 +170,7 @@ export function Screen({
             }}
             contentInsetAdjustmentBehavior="never"
             showsVerticalScrollIndicator={false}
+            refreshControl={refresh ? <RefreshControl refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} tintColor={brand.cobalt} colors={[brand.cobalt]} /> : undefined}
           >
             {back || title || eyebrow || trailing ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: minTouch }}>
@@ -761,7 +766,7 @@ export function HoldButton({
 }
 
 /** Six boxes over one hidden input, so paste and one-time-code autofill still work. */
-export function CodeField({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+export function CodeField({ value, onChange, label, autoFocus }: { value: string; onChange: (v: string) => void; label: string; autoFocus?: boolean }) {
   const p = usePalette();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const digits = value.padEnd(6, ' ').slice(0, 6).split('');
@@ -788,6 +793,7 @@ export function CodeField({ value, onChange, label }: { value: string; onChange:
         keyboardType="number-pad"
         textContentType="oneTimeCode"
         autoComplete="one-time-code"
+        autoFocus={autoFocus}
         maxLength={6}
         accessibilityLabel={label}
         style={{ position: 'absolute', opacity: 0.01, height: 56, width: '100%', top: 26 }}

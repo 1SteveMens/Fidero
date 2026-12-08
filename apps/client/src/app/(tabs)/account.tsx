@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { brand, font, space } from '@tenmina/tokens';
 import { Button, Chip, Label, ListRow, Rise, Screen, T } from '@tenmina/ui';
-import { APP_VERSION, initials, itemsOf, localApprovalKey, useCountry, useGet, useSession } from '@tenmina/mobile';
+import { APP_VERSION, initials, itemsOf, localApprovalKey, useCountry, useGet, useSession, usePullToRefresh } from '@tenmina/mobile';
 
 /**
  * You (prototype c-you; SCR-PTL-20, 21, 34 and SCR-APP-04): who you are, security, how fees
@@ -11,6 +11,7 @@ import { APP_VERSION, initials, itemsOf, localApprovalKey, useCountry, useGet, u
  * codes by text message (FR-ACC-015), bank accounts, representatives and help.
  */
 export default function Account() {
+  const pull = usePullToRefresh();
   const country = useCountry();
   const { me, signOut, config, api } = useSession();
   const reps = useGet<{ items: { id: string; full_name: string; status: string }[] }>('/v1/me/representatives');
@@ -24,7 +25,7 @@ export default function Account() {
   );
 
   return (
-    <Screen tabs>
+    <Screen tabs refresh={pull}>
       <Rise style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: brand.lime, alignItems: 'center', justifyContent: 'center' }}>
           <T v="headline" color={brand.ink} style={{ fontSize: 18, fontFamily: font.heavy }}>{initials(me?.full_name)}</T>

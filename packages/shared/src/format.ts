@@ -67,3 +67,31 @@ export function payeeLine(payee: Payee, paid = false): string {
 export function verdictWord(verdict: 'green' | 'amber' | 'red'): string {
   return verdict === 'green' ? 'Green' : verdict === 'amber' ? 'Amber' : 'Red';
 }
+
+/** An internal reference such as "TSK-GH-2612-D2452A" or "ESC-GH-2612-98A562", with any brackets round it. */
+const INTERNAL_REF = /\s*\(?\b[A-Z]{2,5}(?:-[A-Z0-9]+){1,4}\b\)?/g;
+
+/**
+ * A long payment or task name split for a list or a heading (UX proposals 1 and 3, 8 December 2026): a short title
+ * and one grey line. Internal references go (they live under "Details"); "Ward bill: Komfo Anokye Teaching Hospital"
+ * becomes "Ward bill" over the hospital; "Birth certificate copy, step 1: Lodge the application" becomes
+ * "Birth certificate copy · step 1" over "Lodge the application".
+ */
+export function splitTitle(label: string): { title: string; sub: string } {
+  const plain = label.replace(INTERNAL_REF, '').replace(/\s+,/g, ',').replace(/\s{2,}/g, ' ').trim();
+  let title = plain;
+  let sub = '';
+  const colon = plain.indexOf(': ');
+  if (colon > 0) {
+    title = plain.slice(0, colon);
+    sub = plain.slice(colon + 2);
+  } else {
+    const comma = plain.indexOf(', ');
+    if (comma > 0 && !/^step \d/i.test(plain.slice(comma + 2))) {
+      title = plain.slice(0, comma);
+      sub = plain.slice(comma + 2);
+    }
+  }
+  title = title.replace(/,\s*(step \d+)$/i, ' · $1');
+  return { title: title.trim() || plain, sub: sub.trim() };
+}

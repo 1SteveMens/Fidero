@@ -218,6 +218,11 @@ export function ApproveMoney({ amount, payee, payeeLines, above, holdLabel = 'Ho
     try { await f.stepUp(); await onApprove(''); f.reset(); setHeld(false); } catch (e) { setError(e); } finally { setBusy(false); }
   }
   const canCode = f.method === 'totp' || f.method === 'sms';
+  // UX proposal 2: the approval goes as soon as the six digits are in, typed or filled in from the text message.
+  useEffect(() => {
+    if (held && f.ready && !busy) void go();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [held, f.ready]);
   return (
     <div className="stack" style={{ gap: 14 }}>
       <div>
@@ -227,14 +232,14 @@ export function ApproveMoney({ amount, payee, payeeLines, above, holdLabel = 'Ho
       <WhereMoneyGoes from={from} bank={bank} to={payee} sub={payeeLines} />
       <dl className="kv">
         {proof ? <><dt>Proof</dt><dd>{proof}</dd></> : null}
-        <dt>Approvals</dt><dd>You, then 2 Tenmina staff</dd>
+        <dt>Approvals</dt><dd>You, then 2 staff, then the bank</dd>
       </dl>
       {note}
       {!disabled && !canCode ? <FactorField f={f} /> : null}
       {canCode && !held ? (
         <>
           <HoldButton label={holdLabel} disabled={disabled || busy} onConfirm={() => { setError(null); f.reset(); setHeld(true); if (f.method === 'sms') void f.send(); }} />
-          <p className="muted" style={{ margin: 0, fontSize: 12.5, textAlign: 'center' }}>Then {f.method === 'sms' ? 'a code by text message' : 'the code from your authenticator app'}. We never change who gets paid because of a message, email or call.</p>
+          <p className="muted" style={{ margin: 0, fontSize: 12.5, textAlign: 'center' }}>Then {f.method === 'sms' ? 'we text you a code. Your phone fills it in.' : 'the code from your authenticator app.'}</p>
         </>
       ) : null}
       {canCode && held ? (

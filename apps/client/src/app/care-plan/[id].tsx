@@ -1,9 +1,8 @@
-import { useState } from 'react';
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { brand, holdToApproveMs, space } from '@tenmina/tokens';
 import { Button, Chip, HoldButton, Label, ListRow, Panel, Screen, T, useScreenReader } from '@tenmina/ui';
-import { KV, LoadState, ProblemBox, SecondFactorInput, Section, day, itemsOf, money, useAction, useGet, useLoad, useSecondFactor, when, words, type ApiMoney, type Problem } from '@tenmina/mobile';
+import { KV, LoadState, ProblemBox, FactorStep, useHoldThenFactor, Section, day, itemsOf, money, useAction, useGet, useLoad, useSecondFactor, when, words, type ApiMoney } from '@tenmina/mobile';
 
 interface CarePlan {
   id: string;
@@ -51,20 +50,17 @@ export default function CarePlanScreen() {
   const visits = useGet<{ items: (Visit & { plan: string })[] }>('/v1/care-visits');
   const terms = useLoad((a) => a.get<{ terms: { title: string; text: string }; terms_version: string; scope_version: string }>('/v1/catalogue/terms'), 'terms');
   const act = useAction();
-  const [problem, setProblem] = useState<Problem>();
   const d = plan.data;
   const mine = itemsOf(visits.data).filter((v) => v.plan === id);
-
-  async function activate() {
-    setProblem(undefined);
-    const f = await factor.confirm({ stepUp: true });
-    if (!f.ok) {
-      setProblem(f.problem);
-      return;
-    }
-    const r = await act.run('POST', `/v1/care-plans/${id}/activate`, { terms_version: terms.data?.terms_version, scope_version: terms.data?.scope_version });
-    if (r) plan.reload();
-  }
+  const hold = useHoldThenFactor(
+    factor,
+    async () => {
+      const r = await act.run('POST', `/v1/care-plans/${id}/activate`, { terms_version: terms.data?.terms_version, scope_version: terms.data?.scope_version });
+      if (r) plan.reload();
+      return undefined;
+    },
+    { stepUp: true },
+  );
 
   return (
     <Screen ground="paper" back eyebrow={d?.reference} title={d ? `Care for ${d.family_member.full_name}` : 'Care plan'}>
@@ -86,13 +82,18 @@ export default function CarePlanScreen() {
               {terms.data ? <T v="footnote" muted>{`${terms.data.terms.title}: ${terms.data.terms.text}`}</T> : null}
               {factor.mode !== 'none' ? (
                 <>
-                  <SecondFactorInput factor={factor} />
-                  <HoldButton label="Start the plan" holdMs={holdToApproveMs} screenReader={screenReader} disabled={!factor.ready || !terms.data} loading={act.busy} onConfirm={() => void activate()} />
+                  <FactorStep factor={factor} held={hold.held} onCancel={hold.cancel} />
+                  {hold.held || factor.mode === 'paused' ? null : (
+                    <>
+                      <HoldButton label="Hold to start the plan" holdMs={holdToApproveMs} screenReader={screenReader} disabled={!hold.canHold || !terms.data} loading={act.busy || hold.busy} onConfirm={hold.onHold} />
+                      {hold.then ? <T v="footnote" muted style={{ textAlign: 'center' }}>{hold.then}</T> : null}
+                    </>
+                  )}
                 </>
               ) : (
                 <Button title="Confirm your mobile number first" variant="primary" onPress={() => router.push('/account/phone')} />
               )}
-              <ProblemBox problem={problem ?? act.problem} />
+              <ProblemBox problem={hold.problem ?? act.problem} />
             </Panel>
           ) : null}
           {d.fee_order_id && !d.fee_paid_at && d.status === 'active' ? (

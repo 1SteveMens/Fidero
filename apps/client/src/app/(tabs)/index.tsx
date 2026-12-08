@@ -3,7 +3,8 @@ import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { brand, font, radius, space } from '@tenmina/tokens';
 import { IconButton, Screen, T, TenminaAccountCard, haptic, usePalette, type AccountCommitmentRow, type IconName, type TenminaAccountCardData } from '@tenmina/ui';
-import { LoadState, money, toMinor, useGet, useLoad, type ApiMoney } from '@tenmina/mobile';
+import { LoadState, money, toMinor, useGet, useLoad, type ApiMoney, usePullToRefresh } from '@tenmina/mobile';
+import { useQuickApprove } from '../../components/QuickApprove';
 import { COMMITMENT_KIND, TAB_LINES, commitmentProgress, commitmentState, type HomeItem, type Home as HomeData, type TenminaAccount } from '../../lib';
 
 /** A commitment row, plus what the Property tile adds up: its kind as the API names it and what is set aside. */
@@ -72,6 +73,7 @@ interface Tile {
  */
 function HomeTile({ t, currency, top }: { t: Tile; currency: string | null; top: HomeItem | null }) {
   const p = usePalette();
+  const quick = useQuickApprove();
   const gold = top && t.items.includes(top) ? t.items.filter((i) => i.needs_action && i.action === top.action) : [];
   const amount = (gold.length ? total(gold.map((i) => i.amount), currency) : null) ?? t.rest;
   const pill = gold.length ? (top!.action ? `${gold.length} to ${top!.action.toLowerCase()}` : `${gold.length} need${gold.length === 1 ? 's' : ''} you`) : t.count;
@@ -79,7 +81,9 @@ function HomeTile({ t, currency, top }: { t: Tile; currency: string | null; top:
     <Pressable
       onPress={() => {
         haptic('tap');
-        router.push(t.href as never);
+        // One payment or bill to approve: the approval sheet opens over the home (UX proposal 4).
+        if (gold.length === 1 && quick.canOpen(gold[0])) quick.open(gold[0]);
+        else router.push(t.href as never);
       }}
       accessibilityRole="button"
       accessibilityLabel={`${t.label}. ${pill ?? 'Nothing open'}. ${amount ?? 'Nothing due'}.`}
@@ -128,6 +132,7 @@ function Action({ title, icon, lime, onPress }: { title: string; icon: IconName;
  * them is also on its tab and behind the bell, whose dot shows while anything does.
  */
 export default function Home() {
+  const pull = usePullToRefresh();
   const p = usePalette();
   const home = useGet<HomeData>('/v1/home');
   const acct = useLoad(loadAccount, 'account');
@@ -164,7 +169,7 @@ export default function Home() {
   const going = [...commits].filter((c) => (c.progress ?? 0) > 0 && (c.progress ?? 0) < 1).sort((x, y) => (y.progress ?? 0) - (x.progress ?? 0))[0];
 
   return (
-    <Screen ground="paper" background={p.surface} tabs>
+    <Screen ground="paper" background={p.surface} tabs refresh={pull}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
         <View aria-hidden style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: brand.ink, alignItems: 'center', justifyContent: 'center' }}>
           <T v="headline" color={brand.lime} style={{ fontFamily: font.heavy, fontSize: 14 }}>{initials(name)}</T>

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { space } from '@tenmina/tokens';
 import { Button, Rise, Screen } from '@tenmina/ui';
-import { LoadState } from '@tenmina/mobile';
+import { LoadState, usePullToRefresh } from '@tenmina/mobile';
 import { Group, Lead, TabTitle, WidePill, useHome } from '../../components/rows';
 import type { HomeItem } from '../../lib';
 
@@ -14,6 +14,7 @@ const OWNED = ['registration', 'land_watch', 'watch_alert'];
  * deal, and listings. A change found on a watched plot leads the tab.
  */
 export default function Property() {
+  const pull = usePullToRefresh();
   const home = useHome();
   const all = (home.data?.items ?? []).filter((i) => !i.family_member_id);
   const of = (lines: string[], kinds?: string[]) => all.filter((i) => lines.includes(i.line) && (!kinds || kinds.includes(i.kind)));
@@ -24,7 +25,7 @@ export default function Property() {
   const rest = (xs: HomeItem[]) => xs.filter((i) => i !== lead);
 
   return (
-    <Screen ground="paper" tabs>
+    <Screen ground="paper" tabs refresh={pull}>
       <TabTitle title="Property" sub="Land checks before you buy, and your building projects." />
       <LoadState loading={home.loading} problem={home.problem} onRetry={home.reload} hasData={!!home.data} />
       {home.data ? (
