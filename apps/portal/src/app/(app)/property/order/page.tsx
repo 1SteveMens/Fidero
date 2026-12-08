@@ -33,7 +33,7 @@ function Step1() {
           <legend className="label" style={{ marginBottom: 8 }}>How deep a check</legend>
           {tiers.isLoading ? <Skeleton /> : list.map((t: Any) => (
             <RadioCard key={t.tier} name="tier" checked={tier === t.tier} onChange={() => setTier(t.tier)}>
-              <div className="spread"><strong>{t.tier_name}</strong><Money value={t.price} /></div>
+              <div className="spread"><strong>{t.tier_name}</strong><span><Money value={t.price} />{t.local_price && t.local_price.currency !== t.price.currency ? <span className="muted" style={{ fontSize: 13 }}> · <Money value={t.local_price} /></span> : null}</span></div>
               <div className="muted" style={{ fontSize: 14 }}>
                 <Money value={t.local_price} /> {t.guide_for_you ? <>· about <Money value={t.guide_for_you} /> (a guide, not a charge)</> : null}
                 {t.turnaround_days ? <> · about {t.turnaround_days} working days</> : null}

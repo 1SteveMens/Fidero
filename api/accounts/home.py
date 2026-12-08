@@ -16,6 +16,10 @@ client. A provider that fails is logged and skipped, so one module never
 breaks the dashboard.
 """
 import logging
+import re
+from datetime import date
+
+from django.utils import timezone
 
 log = logging.getLogger(__name__)
 _providers: list = []
@@ -81,5 +85,77 @@ def items_for(person) -> list[dict]:
             out.extend(fn(person) or [])
         except Exception:  # noqa: BLE001
             log.exception("home provider %s failed", getattr(fn, "__name__", fn))
-    out.sort(key=lambda i: (not i["needs_action"], i["next_date"] or "9999", i["title"]))
+    today = timezone.localdate()
+    for i in out:
+        i["title"] = _REF.sub("", i["title"]).strip() or i["title"]
+        i["action"] = action_for(i) if i["needs_action"] else ""
+        i["due_label"] = due_label(i["next_date"], today) if i["needs_action"] else ""
+        i["urgency"] = urgency(i, today)
+    # What needs the client first, most urgent first; then everything else by date.
+    out.sort(key=lambda i: (not i["needs_action"], i["urgency"], i["next_date"] or "9999", i["title"]))
     return out
+
+
+# An internal reference in brackets after a title, e.g. "Birth certificate copy (TSK-GH-2612-1A2B3C)". The client
+# sees the reference on the detail screen; in a list it is noise.
+_REF = re.compile(r"\s*\((?:[A-Z]{2,5}-){1,3}[A-Z0-9]*\d[A-Z0-9-]*\)")
+
+# The one verb on the button for each thing that needs the client. Status first, then kind; "Open" when unsure.
+_ACTION_BY_STATUS = {
+    ("errand", "ordered"): "Upload", ("escrow", "proposed"): "Accept", ("fee_payment", "awaiting_client_payment"): "Pay",
+    ("bank_account", "unverified"): "Send", ("bank_account", "rejected"): "Send",
+}
+_ACTION_BY_KIND = {
+    "release_approval": "Approve", "fee_invoice": "Approve", "payee_change": "Approve", "project": "Approve",
+    "event": "Approve", "milestone": "Approve", "fee_schedule": "Approve",
+    "ins_premium": "Pay", "fee_payment": "Pay", "held_funds": "Pay",
+    "document_request": "Send", "dispute": "Send", "bank_account": "Send", "case_task": "Send",
+    "errand": "Upload", "identity_check": "Confirm", "contact_check": "Confirm", "partner_order": "Confirm",
+    "listing_reservation": "Accept", "escrow": "Accept", "care_plan": "Accept",
+    "ins_application": "Accept", "purchase": "Accept",
+    "watch_alert": "Choose", "repair": "Choose", "report": "Read", "privacy_notice": "Read",
+    "rating_opportunity": "Rate",
+}
+# Kinds where waiting costs the client: a change found on their land, a new payee on their money.
+_URGENT_KINDS = {"watch_alert", "payee_change", "dispute"}
+
+
+def action_for(i: dict) -> str:
+    return _ACTION_BY_STATUS.get((i["kind"], i["status"])) or _ACTION_BY_KIND.get(i["kind"], "Open")
+
+
+def _as_date(v):
+    if not v:
+        return None
+    try:
+        return date.fromisoformat(str(v)[:10])
+    except ValueError:
+        return None
+
+
+def due_label(next_date, today) -> str:
+    d = _as_date(next_date)
+    if d is None:
+        return ""
+    days = (d - today).days
+    if days < 0:
+        return "Overdue"
+    if days == 0:
+        return "Due today"
+    if days == 1:
+        return "Due tomorrow"
+    if days <= 6:
+        return f"Due in {days} days"
+    return f"Due {d.day} {d:%b}"
+
+
+def urgency(i: dict, today) -> int:
+    """0 now (urgent kind, overdue or due within 3 days), 1 this fortnight, 2 later, 3 no date. Only for needs_action."""
+    if not i["needs_action"]:
+        return 3
+    d = _as_date(i["next_date"])
+    if i["kind"] in _URGENT_KINDS or (d is not None and (d - today).days <= 3):
+        return 0
+    if d is not None and (d - today).days <= 14:
+        return 1
+    return 2 if d is not None else 3

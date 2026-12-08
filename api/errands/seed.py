@@ -136,7 +136,7 @@ def _agency_payee(gh, people, name, number, id_number):
                                         subject_name=f"Finance officer, {name}", id_number=id_number)
         p = esc.create_payee(cm, country=gh, kind="agency", subject_type="organisation", subject_id=org.pk,
                              legal_name=name, legal_name_evidence=_ev(gh, cm, f"registration-{number}", "payee"),
-                             bank_name="Bank of Ghana revenue account [TO VERIFY]", account_number=number,
+                             bank_name="Bank of Ghana revenue account (sample)", account_number=number,
                              account_name_source="bank_name_check", organisation=org, national_id_check=chk)
     if p.verification_status == "pending" and p.name_match == "matched":
         esc.prepare_verification(p, cm)

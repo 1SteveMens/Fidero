@@ -45268,6 +45268,15 @@ components:
           - object
           - 'null'
           additionalProperties: {}
+        action:
+          type: string
+          description: 'The verb on the button: Approve, Pay, Send…'
+        due_label:
+          type: string
+          description: Overdue, Due today, Due in 3 days, Due 17 Dec
+        urgency:
+          type: integer
+          description: 0 now, 1 this fortnight, 2 later, 3 no date
       required:
       - family_member_id
       - id

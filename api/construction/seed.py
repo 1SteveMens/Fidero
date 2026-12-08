@@ -110,7 +110,7 @@ def _payee(gh, cm, rv, rv2, *, member, legal_name, number, nid_number):
             person=member.person)
         p = esc.create_payee(cm, country=gh, kind="contractor", subject_type="panel_member", subject_id=member.pk,
                              legal_name=legal_name, legal_name_evidence=_ev(gh, cm, f"registration-{legal_name}"),
-                             bank_name="Demo Commercial Bank [TO VERIFY]", account_number=number,
+                             bank_name="Demo Commercial Bank (sample)", account_number=number,
                              account_name_source="bank_name_check", person=member.person,
                              organisation=member.organisation, national_id_check=nid)
     if p.verification_status == "pending" and p.name_match == "matched":

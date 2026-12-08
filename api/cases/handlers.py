@@ -211,9 +211,12 @@ def _register():
                                  status_text=last.text if last else "", needs_action=False,
                                  next_date=last.next_expected_date if last else None, link=f"/cases/{c.pk}",
                                  line="property" if c.asset_id else "family"))
+        def c_title(case):
+            return f"“{case.title}”" if case.title else f"case {case.reference}"
+
         for r in DocumentRequest.objects.filter(case__client=person, status="open").select_related("case"):
-            out.append(home.item(kind="document_request", id=r.pk, title=f"Send: {r.title}", status="open",
-                                 status_text=f"Your case manager needs this for case {r.case.reference}.",
+            out.append(home.item(kind="document_request", id=r.pk, title=r.title, status="open",
+                                 status_text=f"Your case manager needs this for {c_title(r.case)}.",
                                  next_date=r.due_on, needs_action=True,
                                  link=f"/cases/{r.case_id}/document-requests/{r.pk}", line="property"))
         return out

@@ -648,7 +648,8 @@ def open_check(w: LandWatch, kind, *, actor=None, reason="") -> WatchCheck:
         return existing
     line = "watch_search" if kind == "search" else "watch_visit"
     days = max(int(t["due_days"]) for t in DEFAULT_TEMPLATES[line]["tasks"])
-    check = WatchCheck.objects.create(watch=w, country=w.country, kind=kind, due_on=_today() + timedelta(days=days))
+    check = WatchCheck.objects.create(watch=w, country=w.country, kind=kind, due_on=_today() + timedelta(days=days),
+                                      reason=reason)
     what = "Search" if kind == "search" else "Visit"
     case = cs.open_case(line, w.country, "watch_check", check.pk, w.client, asset=w.asset, actor=None,
                         title=f"Land watch {what.lower()}: {_place(w.asset)}", origin="line", origin_ref=w.pk)
@@ -962,12 +963,14 @@ def timeline(w: LandWatch) -> list[dict]:
                 .values_list("evidence_id", flat=True)[:12]]
         when = c.decided_at or c.created_at
         out.append({"id": str(c.pk), "kind": c.kind, "status": c.status, "status_text": STATUS_WORDS[c.status],
+                    "extra": c.reason not in ("", "scheduled"),
                     "date": timezone.localtime(when).date().isoformat(), "due_on": c.due_on.isoformat(),
                     "finding": c.finding if c.status == "change_found" else "", "photo_ids": photos,
                     "case_id": str(c.case_id) if c.case_id else None})
     b = w.baseline or {}
     if w.started_at:
         out.append({"id": f"start-{w.pk}", "kind": "start", "status": "start", "status_text": "Starting point",
+                    "extra": False,
                     "date": timezone.localtime(w.started_at).date().isoformat(), "due_on": None,
                     "finding": "", "photo_ids": [p["evidence_id"] for p in b.get("photos", [])][:12],
                     "case_id": None, "search_date": b.get("search_date")})

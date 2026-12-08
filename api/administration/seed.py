@@ -98,10 +98,10 @@ def _published_text(kind, gh, admin, admin2, text, title, insurer=False):
     from . import services
 
     ltv = services.propose_locked_text(kind=kind, country=gh, text=text, title=title, by=admin)
-    services.record_signoff(ltv, party="lawyer", approved_by_name="Counsel for Tenmina [TO VERIFY]",
+    services.record_signoff(ltv, party="lawyer", approved_by_name="Counsel for Tenmina (sample)",
                             evidence=_evidence(gh, admin, f"lawyer-{kind}"), by=admin)
     if insurer or kind == "scope_statement":
-        services.record_signoff(ltv, party="insurer", approved_by_name="Insurer partner [TO VERIFY]",
+        services.record_signoff(ltv, party="insurer", approved_by_name="Insurer partner (sample)",
                                 evidence=_evidence(gh, admin, f"insurer-{kind}"), by=admin)
     req = services.submit_locked_text(ltv, by=admin)
     _approve(req, admin2)
@@ -162,28 +162,28 @@ def run(ctx):
 
     # Partner registry (FR-ADM-003)
     if not Partner.objects.filter(country=gh).exists():
-        bank, _ = services.create_partner(country=gh, kind="escrow_bank", name="Tenmina Partner Bank [TO VERIFY]",
+        bank, _ = services.create_partner(country=gh, kind="escrow_bank", name="Tenmina Partner Bank (sample)",
                                           by=admin, contact_email="escrow@partnerbank.example",
                                           adapter_port="bank_instructions",
                                           details={"agreement": "three-party escrow [TO VERIFY]"})
-        cr = services.request_bank_change(bank, by=admin, bank_name="Partner Bank [TO VERIFY]",
+        cr = services.request_bank_change(bank, by=admin, bank_name="Partner Bank (sample)",
                                           bank_branch="Head office", account_name="Partner Bank Escrow Programme",
                                           account_number="9040001234567", reason="Programme escrow account")
         _approve(cr.approval_request, admin2)
         op, _ = services.create_partner(country=gh, kind="operating_bank", name="Tenmina operating account",
                                         by=admin, details={"file_format": "bank CSV [TO VERIFY]"})
-        services.request_bank_change(op, by=admin, bank_name="Operating Bank [TO VERIFY]", account_name="Tenmina Ltd",
+        services.request_bank_change(op, by=admin, bank_name="Operating Bank (sample)", account_name="Tenmina Ltd",
                                      account_number="1020009876543", reason="Pays professionals (ADR-23)")
-        services.create_partner(country=gh, kind="payment_provider", name="Card and mobile money provider [TO VERIFY]",
+        services.create_partner(country=gh, kind="payment_provider", name="Card and mobile money provider (sample)",
                                 by=admin, adapter_port="payments")
         services.create_partner(country=gh, kind="identity", name="National Identification Authority", by=admin,
                                 is_national_id_system=True, adapter_port="national_id")
-        services.create_partner(country=gh, kind="messaging", name="SMS and WhatsApp provider [TO VERIFY]",
+        services.create_partner(country=gh, kind="messaging", name="SMS and WhatsApp provider (sample)",
                                 by=admin, adapter_port="messaging")
         services.create_partner(country=gh, kind="registry", name="Lands Commission", by=admin,
                                 details={"tenmina_account_ref": "[TO VERIFY]", "channels": ["online", "office"]})
-        services.create_partner(country=gh, kind="insurer", name="Insurer partner [TO VERIFY]", by=admin)
-        services.create_partner(country=gh, kind="rate_source", name="Reference rate source [TO VERIFY]", by=admin,
+        services.create_partner(country=gh, kind="insurer", name="Insurer partner (sample)", by=admin)
+        services.create_partner(country=gh, kind="rate_source", name="Reference rate source (sample)", by=admin,
                                 details={"publishes": "reference", "corridors": ["USD/GHS", "GBP/GHS"]})
         services.create_partner(country=gh, kind="professional", name="Nana Lawyer", by=admin,
                                 person=people["lawyer"], licence_body="General Legal Council",
@@ -205,7 +205,7 @@ def run(ctx):
         _published_text("escrow_terms", gh, admin, admin2, ESCROW_TEXT, "Escrow terms")
         v2 = services.propose_locked_text(kind="scope_statement", country=gh, by=admin, title="Scope and limitations",
                                           text=SCOPE_TEXT + " It does not cover customary claims not on record.")
-        services.record_signoff(v2, party="lawyer", approved_by_name="Counsel for Tenmina [TO VERIFY]",
+        services.record_signoff(v2, party="lawyer", approved_by_name="Counsel for Tenmina (sample)",
                                 evidence=_evidence(gh, admin, "lawyer-scope-v2"), by=admin)
     if not LockedTextVersion.objects.filter(country=gh, kind="insurance_statement").exists():
         # Texts INS and PRJ show word for word (RUL-25, FR-PRJ-005); the modules' constants are the fallback.

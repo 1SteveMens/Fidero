@@ -60,7 +60,7 @@ def _vendor(e, people, *, kind, name, quote, number, account, signatory, nid_num
                             quote_evidence_id=_doc(gh, e.client, f"signed-quote-{number}.txt").pk)
     if not verify:
         return v
-    p = services.register_vendor_payee(v, cm, legal_name=name, bank_name="Demo Commercial Bank [TO VERIFY]",
+    p = services.register_vendor_payee(v, cm, legal_name=name, bank_name="Demo Commercial Bank (sample)",
                                        account_number=account, account_name_source="bank_name_check",
                                        signatory_name=signatory, signatory_id_number=nid_number)
     if p.approval_request_id:

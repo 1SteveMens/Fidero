@@ -1,10 +1,11 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Empty, Money, NeedsYou, Skeleton, Tabs, Verdict, useGet } from '@tenmina/web-ui';
+import { Empty, Money, Skeleton, Tabs, Verdict, useGet } from '@tenmina/web-ui';
 import { Item, PageHead, Section, list, words, type Any } from '@/components/kit';
 import { ESCROW_SENTENCE } from '@/components/escrow-bits';
-import { familyOf, toPortal } from '@/lib/links';
+import { familyOf } from '@/lib/links';
+import { NeedsSummary } from '@/components/needs';
 
 const PROPERTY_CASES = ['land', 'building', 'fresh_search', 'offplan_check', 'house'];
 
@@ -23,7 +24,7 @@ export default function Property() {
   return (
     <div className="stack" style={{ gap: 18 }}>
       <PageHead label="Property" title="Land and buildings" />
-      {needs.map((n: Any) => <NeedsYou key={`${n.kind}-${n.id}`} title={n.title} detail={n.status_text} href={toPortal(n.link)} />)}
+      <NeedsSummary items={needs} />
       <div className="pt-chooser">
         <Link href="/property/order" className="btn btn-primary">Check land or a building</Link>
         <Link href="/property/listings" className="btn btn-ghost">Find a checked plot</Link>

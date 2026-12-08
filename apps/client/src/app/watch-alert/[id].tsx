@@ -63,12 +63,22 @@ export default function WatchAlertScreen() {
           {canChoose ? (
             <View style={{ gap: space[2] }}>
               <Label>{d.client_choice ? 'Change your choice' : 'What do you want to do?'}</Label>
-              {d.options.map((o) => (
-                <Choice key={o.key} selected={choice === o.key} onPress={() => setChoice(o.key)} title={o.label} detail={o.needs_lawyer ? 'Only with a lawyer\'s advice first. Tenmina puts you in touch.' : undefined} />
+              {d.options.filter((o) => !o.needs_lawyer).map((o) => (
+                <Choice key={o.key} selected={choice === o.key} onPress={() => setChoice(o.key)} title={o.label} />
               ))}
+              {d.options.some((o) => o.needs_lawyer) ? (
+                <>
+                  <Label style={{ marginTop: space[2] }}>With a lawyer&apos;s advice first</Label>
+                  <T v="footnote" muted>Tenmina puts you in touch with a lawyer before any of these.</T>
+                  {d.options.filter((o) => o.needs_lawyer).map((o) => (
+                    <Choice key={o.key} selected={choice === o.key} onPress={() => setChoice(o.key)} title={o.label} />
+                  ))}
+                </>
+              ) : null}
               <Input label="Anything we should know (optional)" value={note} onChange={setNote} multiline />
               <T v="footnote" muted>Nothing is done on the land without your instruction and a lawyer&apos;s advice. Any visit after a change follows Tenmina&apos;s safety rules.</T>
               <Button title="Send my choice" variant="primary" disabled={!choice} loading={act.busy} onPress={() => void send()} />
+              {!choice ? <T v="footnote" muted style={{ textAlign: 'center' }}>Choose an option first.</T> : null}
               <ProblemBox problem={act.problem} />
             </View>
           ) : null}

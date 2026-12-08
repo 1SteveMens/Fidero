@@ -15,6 +15,12 @@ export interface HomeItem {
   family_member_id: string | null;
   line: string;
   amount: ApiMoney | null;
+  /** The verb on the button when it needs the client: Approve, Pay, Send, Upload, Accept, Choose, Confirm, Open. */
+  action?: string;
+  /** "Overdue", "Due today", "Due in 3 days", "Due 17 Dec"; only when it needs the client. */
+  due_label?: string;
+  /** 0 now, 1 within two weeks, 2 later, 3 no date. The API already sorts by it. */
+  urgency?: number;
 }
 
 export interface FamilyMember {

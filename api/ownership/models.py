@@ -127,6 +127,8 @@ class WatchCheck(CountryScopedModel):
     monitoring_alert_id = models.UUIDField(null=True, blank=True)  # geo_monitoring_alert for a satellite change
     status = models.TextField(default="open", choices=[(s, s) for s in CHECK_STATUSES])
     due_on = models.DateField()
+    # Why it was opened: "scheduled", or an extra check after a change ("After alert …", "satellite change").
+    reason = models.TextField(blank=True, default="")
     finding = models.TextField(blank=True, default="")
     decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT,
                                    related_name="+")

@@ -20428,6 +20428,12 @@ export interface components {
             amount?: {
                 [key: string]: unknown;
             } | null;
+            /** @description The verb on the button: Approve, Pay, Send… */
+            action?: string;
+            /** @description Overdue, Due today, Due in 3 days, Due 17 Dec */
+            due_label?: string;
+            /** @description 0 now, 1 this fortnight, 2 later, 3 no date */
+            urgency?: number;
         };
         /**
          * @description * `none` - none

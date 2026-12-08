@@ -73,7 +73,7 @@ def verified_institution(gh, people, *, name, type, reg, account, contact_person
                                             returns_confirmation=returns_confirmation,
                                             registration_evidence=reg_ev, client=client)
     complete_case(inst.verification_case, cm, rv)
-    p = services.create_payee(inst, cm, bank_name="Demo Commercial Bank [TO VERIFY]", account_number=account,
+    p = services.create_payee(inst, cm, bank_name="Demo Commercial Bank (sample)", account_number=account,
                               account_name_source="bank_name_check", signatory_name=f"{name} signatory",
                               signatory_id_number=nid)
     verify_payee(p, cm, rv, rv2)

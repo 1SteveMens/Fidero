@@ -152,7 +152,7 @@ def firm_payee(gh, people, *, org_name, signer, number, nid_number):
                                         id_number=nid_number, person=signer)
         p = esc.create_payee(cm, country=gh, kind="contracted_professional", subject_type="organisation", subject_id=org.pk,
                              legal_name=org_name, legal_name_evidence=_ev(gh, cm, f"registration-{org_name}.txt"),
-                             bank_name="Demo Commercial Bank [TO VERIFY]", account_number=number,
+                             bank_name="Demo Commercial Bank (sample)", account_number=number,
                              account_name_source="bank_name_check", organisation=org, national_id_check=chk)
     if p.verification_status == "pending" and p.name_match == "matched":
         esc.prepare_verification(p, cm)

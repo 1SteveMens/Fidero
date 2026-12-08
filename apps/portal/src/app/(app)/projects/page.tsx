@@ -1,8 +1,9 @@
 'use client';
 import Link from 'next/link';
-import { Empty, NeedsYou, Skeleton, useGet } from '@tenmina/web-ui';
+import { Empty, Skeleton, useGet } from '@tenmina/web-ui';
 import { Item, PageHead, Section, list, words, type Any } from '@/components/kit';
-import { familyOf, toPortal } from '@/lib/links';
+import { familyOf } from '@/lib/links';
+import { NeedsSummary } from '@/components/needs';
 
 const TYPE: Record<string, string> = { construction: 'Build', completion: 'Finish a build', offplan: 'Off-plan', funds: 'Project fund' };
 
@@ -17,7 +18,7 @@ export default function Projects() {
   return (
     <div className="stack" style={{ gap: 18 }}>
       <PageHead label="Projects" title="Building and managing at home" sub="Every stage is inspected before it is paid. Money goes only to verified contractors and suppliers." />
-      {needs.map((n: Any) => <NeedsYou key={`${n.kind}-${n.id}`} title={n.title} detail={n.status_text} href={toPortal(n.link)} />)}
+      <NeedsSummary items={needs} />
       <div className="pt-chooser">
         <Link className="btn btn-primary" href="/projects/new">Start a project</Link>
         <Link className="btn btn-ghost" href="/projects/properties/new">Register a property</Link>

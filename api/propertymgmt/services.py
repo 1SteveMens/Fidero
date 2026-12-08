@@ -33,6 +33,7 @@ from core.errors import DomainError, Forbidden, Invalid, NotFound, PayeeNotVerif
 from core.events import publish
 from core.money import money_text, q
 from core.permissions import has_role
+from core.text import plural
 
 from . import adapters
 from .models import (OUTCOMES, RENT_PERIODS, Inspection, ManagedProperty, RentPeriod, Repair, RepairQuote,
@@ -1139,7 +1140,7 @@ def record_inspection(insp: Inspection, by, *, outcome, condition_rating="", roo
         _close_case_visit(prop, photos)
         _notify(prop.owner, "pmg_condition_recorded",
                 f"The inspector recorded the condition of {prop.title}: {condition_rating}, with "
-                f"{len(photos)} photo(s). It is on your timeline.", obj=insp, link=f"{property_link(prop)}/timeline")
+                f"{plural(len(photos), 'photo')}. It is on your timeline.", obj=insp, link=f"{property_link(prop)}/timeline")
         try_activate(prop)
     elif insp.kind == "periodic":
         prop.next_inspection_due_on = _add_months(_today(), prop.inspection_interval_months)
@@ -1324,7 +1325,7 @@ def _refresh_quote_state(r: Repair, by):
         state.transition(r, "repair", "quotes_ready", actor=by, event="repair.quotes_ready",
                          payload={"repair_id": r.pk, "quotes": n})
         _notify(r.property.owner, "pmg_quotes_ready",
-                f"{n} quote(s) for '{r.title}' at {r.property.title} are ready. Choose one; the money is then held "
+                f"{plural(n, 'quote')} for '{r.title}' at {r.property.title} are ready. Choose one; the money is then held "
                 "at the bank and paid to the contractor only after our inspector passes the work.", obj=r,
                 link=f"/repairs/{r.pk}", needs_action=True)
     elif r.status == "quotes_ready" and n < need:

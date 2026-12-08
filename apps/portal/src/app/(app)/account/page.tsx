@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button, NeedsYou, useGet, useSession } from '@tenmina/web-ui';
 import { Ink, PageHead, Proof, words, type Any } from '@/components/kit';
-import { familyOf, toPortal } from '@/lib/links';
+import { familyOf } from '@/lib/links';
+import { NeedsSummary } from '@/components/needs';
 import { SmsPausedCard } from '@/components/secondfactor';
 
 const LINKS = [
@@ -39,7 +40,7 @@ export default function Account() {
       {me.second_factor === 'none' ? <NeedsYou title="Confirm your mobile number" detail="We text you a code to sign in and to approve payments." href="/account/profile" /> : null}
       {me.sms_pause ? <SmsPausedCard pause={me.sms_pause} /> : null}
       {me.privacy_notice_pending ? <NeedsYou title="Read the new privacy notice" detail="It changed since you last accepted it." href="/account/privacy" /> : null}
-      {needs.map((n: Any) => <NeedsYou key={`${n.kind}-${n.id}`} title={n.title} detail={n.status_text} href={toPortal(n.link)} />)}
+      <NeedsSummary items={needs} />
       <nav className="stack" style={{ gap: 8 }} aria-label="Account">
         {LINKS.map((l) => (
           <Link key={l.href} href={l.href} className="card card-link spread" style={{ flexWrap: 'nowrap' }}>

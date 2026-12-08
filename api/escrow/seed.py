@@ -75,7 +75,7 @@ def _programme(gh, admin, admin2, bank, rate_source):
         if pa is None:
             pa = services.create_programme_account(
                 admin, country=gh, bank_partner=bank, currency=cur, account_number=number,
-                account_name=f"Partner Bank Escrow Programme {cur} [TO VERIFY]",
+                account_name=f"Partner Bank Escrow Programme {cur} (sample)",
                 agreement_evidence=_ev(gh, admin, f"three-party-escrow-agreement-{cur}"))
             _approve(pa.approval_request, admin2)
             pa.refresh_from_db()
@@ -101,7 +101,7 @@ def _payee(gh, cm, rv, rv2, *, key, kind, subject_type, subject_id, legal_name, 
     if p is None:
         p = services.create_payee(
             cm, country=gh, kind=kind, subject_type=subject_type, subject_id=subject_id, legal_name=legal_name,
-            legal_name_evidence=_ev(gh, cm, f"registration-{key}"), bank_name="Demo Commercial Bank [TO VERIFY]",
+            legal_name_evidence=_ev(gh, cm, f"registration-{key}"), bank_name="Demo Commercial Bank (sample)",
             account_number=account_number, account_name=account_name, account_name_source=source,
             account_name_evidence=_ev(gh, cm, f"bank-letter-{key}") if source == "bank_letter" else None,
             person=person, organisation=organisation, national_id_check=nid)
@@ -398,7 +398,7 @@ def _waiting_payee_change(ctx):
         by, source = (payee.person, "payee_signed_in") if payee.person_id else (cm, "staff_in_person")
         found = services.request_change(by, kind="new_account", payee=payee, escrow=escrow,
                                         reason="Our old account is closing; please pay the next stage here [demo]",
-                                        request_source=source, bank_name="Demo Savings Bank [TO VERIFY]",
+                                        request_source=source, bank_name="Demo Savings Bank (sample)",
                                         account_number="2200565656565", account_name_source="bank_name_check")
         nid = payee.national_id_check
         services.change_identity_check(found, cm, id_number=nid.id_number if nid else "",
@@ -429,7 +429,7 @@ def run_late(ctx):
     _agree(off, people, cm, "VA-GH-000108")
     ch = services.request_change(people["developer"], kind="new_account", payee=developer,
                                  escrow=Escrow.objects.get(pk=off.pk), reason="Moved banks [demo]",
-                                 request_source="payee_signed_in", bank_name="Demo Savings Bank [TO VERIFY]",
+                                 request_source="payee_signed_in", bank_name="Demo Savings Bank (sample)",
                                  account_number="2200343434343", account_name_source="bank_name_check")
     services.change_identity_check(ch, cm, id_number="GHA-700000023-5", subject_name="Off-plan Developer")
     ch.refresh_from_db()

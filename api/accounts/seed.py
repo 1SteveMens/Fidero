@@ -149,7 +149,7 @@ def _organisations(gh, people):
     for key, name, kind, member in [
         ("ato", "Ato Estates Ltd", "seller", "seller"),
         ("kobby", "Kobby Builders", "contractor", "contractor"),
-        ("bank", "Tenmina Partner Bank [TO VERIFY]", "bank", None),
+        ("bank", "Tenmina Partner Bank (sample)", "bank", None),
         ("school", "Accra Hills School (demo)", "institution", "institution"),
         ("insurer", "Insurer Partner Ltd (demo)", "insurer", "insurer"),
         ("developer", "Sunrise Homes Developers (demo)", "developer", "developer"),
@@ -243,7 +243,7 @@ def _family_and_accounts(gh, people, orgs):
         acct = BankAccount.objects.filter(holder=client, account_number=number).first()
         if acct is None:
             match = "matched" if normalise_name(name) == normalise_name(client.full_name) else "mismatch"
-            acct = BankAccount.objects.create(country=gh, holder=client, bank_name="Partner Bank [TO VERIFY]",
+            acct = BankAccount.objects.create(country=gh, holder=client, bank_name="Partner Bank (sample)",
                                               account_number=number, account_name=name,
                                               account_name_norm=normalise_name(name), name_match=match,
                                               evidence=letter if status != "unverified" else None,

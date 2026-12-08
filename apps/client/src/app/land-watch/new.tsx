@@ -19,6 +19,7 @@ interface Product {
   description: string;
   available: boolean;
   price: ApiMoney | null;
+  local_price?: ApiMoney | null;
 }
 
 /**
@@ -67,6 +68,7 @@ export default function NewLandWatch() {
             <T v="callout">If anything changes: a call from your case manager and your options, with a lawyer</T>
             <T v="footnote" muted>You see the date of every search and visit in the app.</T>
             {d.product?.price ? <T v="headline" style={{ marginTop: space[1] }}>{`${money(d.product.price)} a year`}</T> : null}
+            {d.product?.local_price && d.product.price && d.product.local_price.currency !== d.product.price.currency ? <T v="footnote" muted>{`or ${money(d.product.local_price)} by mobile money`}</T> : null}
           </Panel>
 
           <View style={{ gap: space[2] }}>

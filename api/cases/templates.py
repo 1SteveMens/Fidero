@@ -65,6 +65,13 @@ LINES = {
 
 # Lines whose case is closed by their own module, not by a reviewer's verification decision.
 MODULE_DRIVEN = {"registration", "watch_search", "watch_visit"}
+# Steps whose news the owning module already sends the client in its own words (ownership.services): the case's
+# status line is still recorded, but no second notification goes out.
+MODULE_NOTIFIES = {
+    "registration": {"case_opened", "case_started", "acknowledged", "certificate"},
+    "watch_search": {"case_opened", "case_started", "compare"},
+    "watch_visit": {"case_opened", "case_started", "compare"},
+}
 
 SEARCH_NOTICE = "Search results come from Tenmina's office, not from you."
 

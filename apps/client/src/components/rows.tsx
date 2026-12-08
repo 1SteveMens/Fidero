@@ -12,6 +12,14 @@ export function useHome() {
   return useGet<Home>('/v1/home');
 }
 
+/** The line under a title: when it is due, the amount, then the plain-language status. */
+export function detailOf(i: HomeItem): string {
+  return [i.needs_action ? i.due_label : '', i.amount ? money(i.amount) : '', i.status_text].filter(Boolean).join(' · ');
+}
+
+/** The verb for something that needs the client ("Approve", "Pay"); "Needs you" when the API names none. */
+export const verbOf = (i: HomeItem) => (i.action && i.action !== 'Open' ? i.action : 'Needs you');
+
 /** A home item that needs the client: a white row with a gold border, and it opens. */
 export function ActionRow({ item }: { item: HomeItem }) {
   return (
@@ -21,13 +29,13 @@ export function ActionRow({ item }: { item: HomeItem }) {
         router.push(routeFor(item.link, item.title, item.status_text));
       }}
       accessibilityRole="button"
-      accessibilityLabel={`Needs you. ${item.title}. ${item.status_text}`}
+      accessibilityLabel={`${verbOf(item)}. ${item.title}. ${detailOf(item)}`}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space[3], backgroundColor: paper.ground, borderWidth: 1.5, borderColor: brand.gold, borderRadius: radius.lg - 4, padding: space[3], opacity: pressed ? 0.85 : 1 })}
     >
       <IconTile name={iconFor(item.kind)} tone="gold" size={38} />
       <View style={{ flex: 1 }}>
         <T v="headline" color={brand.ink} style={{ fontSize: 15 }}>{item.title}</T>
-        <T v="footnote" muted>{item.amount ? `${money(item.amount)} · ${item.status_text}` : item.status_text}</T>
+        <T v="footnote" muted>{detailOf(item)}</T>
       </View>
       <ArrowBox />
     </Pressable>
@@ -35,8 +43,9 @@ export function ActionRow({ item }: { item: HomeItem }) {
 }
 
 /**
- * Everything that needs the client: the first as the gold-bordered card, the rest
- * as rows with a gold mark, so gold stays the signal and not the page.
+ * Everything that needs the client, most urgent first (the API ranks them): the first as the gold-bordered card,
+ * a one-line count of what is urgent and what can wait, then the rest as rows with their verb ("Approve", "Pay"),
+ * so gold stays the signal and not the page.
  */
 export function NeedsYouList({ items, limit = 5 }: { items: HomeItem[]; limit?: number }) {
   const [all, setAll] = useState(false);
@@ -50,12 +59,15 @@ export function NeedsYouList({ items, limit = 5 }: { items: HomeItem[]; limit?: 
   }
   const [first, ...rest] = items;
   const shown = all ? rest : rest.slice(0, limit);
+  const urgent = rest.filter((i) => i.urgency === 0).length;
+  const summary = rest.length ? [urgent ? `${urgent} more urgent` : '', `${rest.length - urgent} can wait`].filter(Boolean).join(' · ') : '';
   return (
     <View style={{ gap: space[2] }}>
       <NeedsYou
         title={first.title}
-        detail={first.amount ? `${money(first.amount)} · ${first.status_text}` : first.status_text}
+        detail={detailOf(first)}
         count={items.length}
+        chip={first.action && first.action !== 'Open' ? first.action : undefined}
         onPress={() => router.push(routeFor(first.link, first.title, first.status_text))}
       />
       {shown.length ? (
@@ -66,14 +78,25 @@ export function NeedsYouList({ items, limit = 5 }: { items: HomeItem[]; limit?: 
               icon={iconFor(i.kind)}
               iconTone="gold"
               title={i.title}
-              detail={i.amount ? `${money(i.amount)} · ${i.status_text}` : i.status_text}
+              detail={detailOf(i)}
+              trailing={<Chip tone="gold" label={verbOf(i)} />}
               onPress={() => router.push(routeFor(i.link, i.title, i.status_text))}
               last={n === shown.length - 1}
             />
           ))}
         </View>
       ) : null}
-      {rest.length > limit ? <Button title={all ? 'Show fewer' : `Show all ${items.length}`} variant="quiet" onPress={() => setAll((a) => !a)} /> : null}
+      {rest.length > limit ? (
+        <Pressable
+          onPress={() => setAll((a) => !a)}
+          accessibilityRole="button"
+          accessibilityLabel={all ? 'Show fewer' : `Show all ${items.length} that need you. ${summary}`}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, paddingHorizontal: space[1], opacity: pressed ? 0.6 : 1 })}
+        >
+          <T v="footnote" muted>{all ? '' : summary}</T>
+          <T v="headline" color={brand.cobaltText} style={{ fontSize: 15 }}>{all ? 'Show fewer' : `Show all ${items.length}`}</T>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -90,7 +113,8 @@ export function ItemList({ items, empty }: { items: HomeItem[]; empty?: string }
           icon={iconFor(r.kind)}
           iconTone={r.needs_action ? 'gold' : 'cobalt'}
           title={r.title}
-          detail={r.amount ? `${money(r.amount)} · ${r.status_text}` : r.status_text}
+          detail={detailOf(r)}
+          trailing={r.needs_action ? <Chip tone="gold" label={verbOf(r)} /> : undefined}
           onPress={() => router.push(routeFor(r.link, r.title, r.status_text))}
           last={i === items.length - 1}
         />
@@ -200,9 +224,9 @@ export function TabTitle({ title, sub, trailing }: { title: string; sub: string;
 /** The one thing in progress on a tab, as a grey panel: a chip, its name, where it is, and a chevron. */
 export function Lead({ item }: { item: HomeItem }) {
   return (
-    <Panel tone="ground" onPress={() => router.push(routeFor(item.link, item.title, item.status_text))} accessibilityLabel={`${item.needs_action ? 'Needs you' : 'In progress'}. ${item.title}. ${item.status_text}`} style={{ gap: space[2] }}>
+    <Panel tone="ground" onPress={() => router.push(routeFor(item.link, item.title, item.status_text))} accessibilityLabel={`${item.needs_action ? verbOf(item) : 'In progress'}. ${item.title}. ${detailOf(item)}`} style={{ gap: space[2] }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Chip tone={item.needs_action ? 'gold' : 'cobalt'} label={item.needs_action ? 'Needs you' : 'In progress'} />
+        <Chip tone={item.needs_action ? 'gold' : 'cobalt'} label={item.needs_action ? [verbOf(item), item.due_label].filter(Boolean).join(' · ') : 'In progress'} />
         <Ionicons name="chevron-forward" size={16} color={paper.textMuted} />
       </View>
       <T v="title" style={{ fontSize: 19, lineHeight: 24 }}>{item.title}</T>
@@ -221,13 +245,13 @@ export function WidePill({ title, onPress }: { title: string; onPress: () => voi
 }
 
 /**
- * A labelled list on white (".label" then ".list"): grey icon boxes, the title, amount and state, a gold "Needs you"
- * chip on what needs the client, else a chevron. Shows `limit` rows, then "Show all".
+ * A labelled list on white (".label" then ".list"): grey icon boxes, the title, amount and state, a gold chip with
+ * the verb ("Approve", "Pay") on what needs the client, else a chevron. Shows `limit` rows, then "Show all".
  */
 export function Group({ label, items, limit = 4, empty }: { label: string; items: HomeItem[]; limit?: number; empty?: string }) {
   const [all, setAll] = useState(false);
   if (!items.length && !empty) return null;
-  const sorted = [...items.filter((i) => i.needs_action), ...items.filter((i) => !i.needs_action)];
+  const sorted = [...items.filter((i) => i.needs_action), ...items.filter((i) => !i.needs_action)]; // API order kept within each
   const shown = all ? sorted : sorted.slice(0, limit);
   return (
     <View>
@@ -239,8 +263,8 @@ export function Group({ label, items, limit = 4, empty }: { label: string; items
           icon={iconFor(r.kind)}
           iconTone="surface"
           title={r.title}
-          detail={r.amount ? `${money(r.amount)} · ${r.status_text}` : r.status_text}
-          trailing={r.needs_action ? <Chip tone="gold" label="Needs you" /> : undefined}
+          detail={detailOf(r)}
+          trailing={r.needs_action ? <Chip tone="gold" label={verbOf(r)} /> : undefined}
           onPress={() => router.push(routeFor(r.link, r.title, r.status_text))}
           last={i === shown.length - 1 && sorted.length <= limit}
         />

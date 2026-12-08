@@ -480,7 +480,8 @@ export function SwitchRow({
 }
 
 /** Something only this person can do: a white panel with a gold border, a gold "Needs you" badge and an arrow (rule 7). */
-export function NeedsYou({ title, detail, count, onPress }: { title: string; detail?: string; count?: number; onPress: () => void }) {
+/** `chip` names the action ("Approve", "Pay"); without it the chip says "Needs you". `count` adds "· N" either way. */
+export function NeedsYou({ title, detail, count, chip, onPress }: { title: string; detail?: string; count?: number; chip?: string; onPress: () => void }) {
   return (
     <Pressable
       onPress={() => {
@@ -488,13 +489,13 @@ export function NeedsYou({ title, detail, count, onPress }: { title: string; det
         onPress();
       }}
       accessibilityRole="button"
-      accessibilityLabel={`Needs you. ${title}. ${detail ?? ''}`}
+      accessibilityLabel={`${chip ?? 'Needs you'}. ${title}. ${detail ?? ''}${count && count > 1 ? `. ${count} things need you` : ''}`}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space[3], padding: space[4], borderRadius: radius.lg, borderWidth: 1.5, borderColor: brand.gold, backgroundColor: brand.paper, opacity: pressed ? 0.85 : 1 })}
     >
       <PaletteContext.Provider value={blocks.ticket}>
         <IconTile name="notifications" tone="gold" />
         <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
-          <Chip tone="gold" label={count && count > 1 ? `Needs you · ${count}` : 'Needs you'} />
+          <Chip tone="gold" label={count && count > 1 ? `${chip ?? 'Needs you'} · 1 of ${count}` : chip ?? 'Needs you'} />
           <T v="headline">{title}</T>
           {detail ? <T v="footnote" muted>{detail}</T> : null}
         </View>

@@ -190,7 +190,7 @@ export default function Order() {
             <Label>{terms.data.terms.title}</Label>
             <T v="callout">{terms.data.terms.text}</T>
           </Panel>
-          <Choice selected={agree} onPress={() => setAgree((a) => !a)} title="I have read the scope and the terms, and I agree" detail={chosen ? `${chosen.tier_name}: ${money(chosen.price)}, paid in the app by card or mobile money` : undefined} />
+          <Choice selected={agree} onPress={() => setAgree((a) => !a)} title="I have read the scope and the terms, and I agree" detail={chosen ? `${chosen.tier_name}: ${money(chosen.price)} by card${chosen.local_price && chosen.local_price.currency !== chosen.price.currency ? ` or ${money(chosen.local_price)} by mobile money` : ' or mobile money'}, paid in the app` : undefined} />
           <View style={{ flexDirection: 'row', gap: space[2] }}>
             <Ionicons name="lock-closed-outline" size={18} color={pal.text} />
             <T v="footnote" muted style={{ flex: 1 }}>You pay Tenmina's fee for the work, whatever the verdict. Never pay the seller until the report is out and the escrow is set up.</T>

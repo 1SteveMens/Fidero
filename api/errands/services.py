@@ -43,6 +43,7 @@ from core.errors import DomainError, Forbidden, Invalid, MfaRequired, NotFound, 
 from core.events import publish
 from core.money import money_text
 from core.permissions import has_role
+from core.text import plural
 
 from . import catalogue
 from .models import Agent, Errand, ErrandDocument, ErrandStep, Handover
@@ -1033,11 +1034,13 @@ def status_text(e: Errand) -> str:
     """Each step in plain language for the client (J-12 step 3)."""
     if e.status == "ordered" and not e.submitted_at:
         missing = missing_documents(e)
-        return (f"Upload {len(missing)} document(s) to start." if missing else
+        return (f"Upload {plural(len(missing), 'document')} to start." if missing else
                 "Accept the terms and submit to pay.")
     if e.status in ("ordered", "documents_pending"):
         reasons = funding_blockers(e)
-        return reasons[0]["message"] if reasons else "Ready for an agent."
+        # What the client can do comes first; "Tenmina is checking" only when nothing else is waiting on them.
+        mine = [r for r in reasons if r["code"] != "document-uploaded"]
+        return (mine or reasons)[0]["message"] if reasons else "Ready for an agent."
     if e.status == "funded":
         return "Tenmina is assigning a vetted agent."
     if e.status in ("assigned", "in_progress"):

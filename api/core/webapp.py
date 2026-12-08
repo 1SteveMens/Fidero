@@ -11,6 +11,9 @@ from pathlib import Path
 from django.conf import settings
 from django.http import FileResponse, Http404
 
+# Python's table does not know the web app manifest; Safari and Chrome want this type.
+mimetypes.add_type("application/manifest+json", ".webmanifest")
+
 
 def client_app(request, path=""):
     root = Path(settings.TENMINA_CLIENT_WEB_ROOT).resolve()

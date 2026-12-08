@@ -13,6 +13,7 @@ from django.db import transaction
 
 from core.errors import DomainError
 from core.events import subscribe
+from core.text import plural
 
 log = logging.getLogger(__name__)
 
@@ -106,7 +107,7 @@ def _register():
         for e in Event.objects.filter(client=person).exclude(status__in=["closed", "cancelled"]):
             waiting = e.payments.filter(status="evidenced").count()
             if waiting:
-                text, needs = f"{waiting} vendor payment(s) wait for your approval.", True
+                text, needs = f"{plural(waiting, 'vendor payment')} wait{'s' if waiting == 1 else ''} for your approval.", True
             elif e.escrow_id is None:
                 text = "Add vendors. Once one is verified, the budget goes to the bank."
                 needs = e.vendors.filter(status="verified").exists()

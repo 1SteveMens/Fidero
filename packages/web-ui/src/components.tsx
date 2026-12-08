@@ -71,11 +71,12 @@ export function When({ value, withTime }: { value?: string | null; withTime?: bo
   return <time className="mono" dateTime={value}>{s}</time>;
 }
 
-export function NeedsYou({ title, detail, href, onClick }: { title: string; detail?: string; href?: string; onClick?: () => void }) {
+/** `chip` names the action ("Approve · 1 of 5"); without it the chip says "Needs you". */
+export function NeedsYou({ title, detail, href, onClick, chip }: { title: string; detail?: string; href?: string; onClick?: () => void; chip?: string }) {
   const inner = (
     <>
       <div>
-        <span className="needs-chip">Needs you</span>
+        <span className="needs-chip">{chip ?? 'Needs you'}</span>
         <div style={{ fontWeight: 800, fontSize: 17 }}>{title}</div>
         {detail ? <div style={{ fontSize: 14 }}>{detail}</div> : null}
       </div>

@@ -77,6 +77,9 @@ def run(ctx):
                                    document_evidence=_doc(gh, insurer_user, "policy-FHC-DEMO-000101"),
                                    starts_on=today - timedelta(days=340), renews_on=today + timedelta(days=25),
                                    note="Accepted with a waiting period of 3 months [demo]")
+    # The policy began 340 days ago, so its first premium would be eleven months overdue. In the sample the earlier
+    # months were paid before Tenmina; this month's premium fell due a week ago and the next falls due before renewal.
+    pol1.premiums.filter(status__in=["due", "overdue"]).update(status="due", due_on=today - timedelta(days=7))
     c = services.start_claim(pol1, client, description="Admitted to hospital for three nights [demo]",
                              event_date=today - timedelta(days=6))
     services.record_claim_update(c, insurer_user, insurer_status="assessing",

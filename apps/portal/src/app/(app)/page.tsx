@@ -6,8 +6,8 @@ import { money, words, type Any } from '@/components/kit';
 import { AccountCard, commitmentState, kindWord, useAccount, type Commitment } from '@/components/account-card';
 import { ReleaseApproval } from '@/components/release-approval';
 import { toPortal } from '@/lib/links';
+import { NeedsLine, verbOf, type HomeItem } from '@/components/needs';
 
-type HomeItem = { kind: string; id: string; title: string; status: string; status_text: string; next_date: string | null; needs_action: boolean; link: string; line: string; amount: Any; family_member_id: string | null };
 type Activity = { id: string; direction: 'in' | 'out' | 'move'; title: string; detail: string; amount: Any; occurred_at: string; bank_reference: string; commitment: string | null };
 
 const ADD = [
@@ -80,13 +80,13 @@ function NeedsOther({ item }: { item: HomeItem }) {
   return (
     <section className="box mh-needs" aria-label="Needs you">
       <div style={{ flex: 1, minWidth: 0 }}>
-        <span className="chip chip-gold">Needs you</span>
+        <span className="chip chip-gold">{item.due_label ? `Needs you · ${item.due_label}` : 'Needs you'}</span>
         <h2 className="muted" style={{ margin: '12px 0 0', fontSize: 15, fontWeight: 600 }}>{words(item.kind)}</h2>
         <div style={{ fontSize: 24, fontWeight: 800, letterSpacing: '-0.5px', lineHeight: 1.2, overflowWrap: 'anywhere' }}>{item.title}</div>
         {item.amount && Number(item.amount.amount) > 0 ? <div className="num" style={{ fontSize: 20, fontWeight: 800, marginTop: 4 }}><Money value={item.amount} /></div> : null}
         <div className="muted" style={{ fontSize: 14, marginTop: 4 }}>{item.status_text}</div>
         <div className="row" style={{ gap: 10, marginTop: 18 }}>
-          <Link className="btn btn-primary" style={{ borderRadius: 16, minHeight: 46 }} href={toPortal(item.link) ?? '/inbox'}>Open it</Link>
+          <Link className="btn btn-primary" style={{ borderRadius: 16, minHeight: 46 }} href={toPortal(item.link) ?? '/inbox'}>{verbOf(item) === 'Needs you' ? 'Open it' : verbOf(item)}</Link>
         </div>
       </div>
     </section>
@@ -106,7 +106,8 @@ export default function Home() {
   const [approving, setApproving] = useState<string | null>(null);
   const [allNeeds, setAllNeeds] = useState(false);
   const items = home.data?.items ?? [];
-  const needs = items.filter((i) => i.needs_action).sort((a, b) => rank(a) - rank(b) || size(b) - size(a));
+  // Urgent first (a change found on the land, a new payee, anything due within three days), then money first.
+  const needs = items.filter((i) => i.needs_action).sort((a, b) => Number(a.urgency !== 0) - Number(b.urgency !== 0) || rank(a) - rank(b) || size(b) - size(a));
   const first = needs[0];
   const others = needs.slice(1);
   const commitments = (acc.data?.commitments ?? []).filter((c) => !['released', 'cancelled'].includes(c.status) || Number(c.set_aside.amount) > 0);
@@ -213,20 +214,5 @@ export default function Home() {
         </div>
       </Dialog>
     </div>
-  );
-}
-
-function NeedsLine({ n }: { n: HomeItem }) {
-  return (
-    <>
-      <span className="ico gold" aria-hidden><Icon name={n.amount ? 'money' : 'doc'} size={19} /></span>
-      <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-        <strong style={{ display: 'block', overflowWrap: 'anywhere' }}>{n.title}</strong>
-        <span className="muted" style={{ fontSize: 13, display: 'block' }}>{n.status_text}</span>
-        {n.amount && Number(n.amount.amount) > 0 ? <strong className="num mh-phone" style={{ fontSize: 14 }}><Money value={n.amount} /></strong> : null}
-      </span>
-      {n.amount && Number(n.amount.amount) > 0 ? <strong className="num mh-desk" style={{ whiteSpace: 'nowrap' }}><Money value={n.amount} /></strong> : null}
-      <Icon name="chev" size={18} color="var(--color-text-muted)" />
-    </>
   );
 }

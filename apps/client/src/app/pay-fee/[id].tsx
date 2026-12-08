@@ -103,7 +103,7 @@ export default function PayFee() {
             <Label>{d.reference}</Label>
             <T v="headline">{d.product_name}</T>
             <T v="amount" style={{ fontSize: 34, lineHeight: 40 }}>{money(d.price)}</T>
-            {d.local_price && d.local_price.currency !== d.price.currency ? <T v="footnote" muted>{`About ${money(d.local_price)}`}</T> : null}
+            {d.local_price && d.local_price.currency !== d.price.currency ? <T v="footnote" muted>{`or ${money(d.local_price)} by mobile money`}</T> : null}
             <View style={{ flexDirection: 'row', gap: space[2] }}>
               {d.paid_at ? <Chip label="Paid" tone="ok" icon="checkmark" /> : <Chip label={words(d.status)} tone="surface" />}
             </View>

@@ -88,7 +88,7 @@ def _borehole(gh, people):
             "stages": [{"name": "Drilling and casing", "amount": "30000.00", "visit_required": False},
                        {"name": "Pump, tank and stand", "amount": "12000.00"}],
             "suppliers": [{"name": "Afram Drilling Ltd (demo)", "contact_name": "Afua Afram",
-                           "contact_phone": "+233244555202", "bank_name": "Demo Commercial Bank [TO VERIFY]",
+                           "contact_phone": "+233244555202", "bank_name": "Demo Commercial Bank (sample)",
                            "account_number": "1100661100221", "what_they_supply": "Drilling"}]})
     if p.status != "setup":
         return p
@@ -140,7 +140,7 @@ def _shop(gh, people):
         "stages": [{"name": "Shelving and counter", "amount": "8000.00"},
                    {"name": "First stock", "amount": "10000.00", "visit_required": True}],
         "suppliers": [{"name": "Kejetia Carpentry Works (demo)", "contact_phone": "+233244555404",
-                       "bank_name": "Demo Savings Bank [TO VERIFY]", "account_number": "2200123123123"},
+                       "bank_name": "Demo Savings Bank (sample)", "account_number": "2200123123123"},
                       {"name": "Adum Wholesale (demo)", "contact_phone": "+233244555505"}]})
     services.start_checks(p, cm)
     return p

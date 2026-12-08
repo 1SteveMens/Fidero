@@ -51,7 +51,7 @@ export default function LandWatchPage() {
         {(w.timeline ?? []).length ? (w.timeline as Any[]).map((t) => (
           <div key={t.id} className="card spread" style={{ alignItems: 'flex-start' }}>
             <div className="stack" style={{ gap: 2 }}>
-              <strong>{KIND[t.kind] ?? t.kind}</strong>
+              <strong>{t.extra && t.kind !== 'start' ? `Extra ${t.kind === 'search' ? 'search' : 'visit'} after the change` : KIND[t.kind] ?? t.kind}</strong>
               <span className="muted" style={{ fontSize: 14 }}>{[t.finding, t.photo_ids?.length ? `${t.photo_ids.length} photos` : '', t.search_date ? `Last search ${new Date(t.search_date).toLocaleDateString('en-GB')}` : ''].filter(Boolean).join(' · ')}</span>
               <span className="mono muted" style={{ fontSize: 13 }}><When value={t.date} /></span>
             </div>

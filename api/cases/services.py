@@ -345,10 +345,11 @@ def accept(case: Case, actor) -> Case:
     if actor is not None and case.case_manager_id is None and has_role(actor, "CM", country=case.country):
         case.case_manager = actor
     state.transition(case, "case", "in_progress", actor=actor,
-                     payload=case_payload(case, notified=case.origin == "order") | {"status": "in_progress"},
+                     payload=case_payload(case, notified=True) | {"status": "in_progress"},
                      extra_fields=["accepted_at", "case_manager"])
-    if case.origin == "order":
-        post_status(case, None, "case_started", "Your case started on {date}. Next update by {next_date}.")
+    # One plain message in the case's own words, never also the generic "Case TMC-…: in progress". For a
+    # registration or a land watch the owning module tells the client instead (templates.MODULE_NOTIFIES).
+    post_status(case, None, "case_started", "Your case started on {date}. Next update by {next_date}.")
     return case
 
 
@@ -378,11 +379,21 @@ def post_status(case, task, key, text=None, *, actor=None, next_date=None, notif
     msg = StatusMessage.objects.create(case=case, country=case.country, task=task, template_key=key,
                                        text=_render(text, case=case, task=task, date=today, next_date=nd),
                                        message_date=today, next_expected_date=nd, created_by=actor)
+    if key in templates.MODULE_NOTIFIES.get(case.product_line, ()):
+        notify_client = False  # the owning module tells the client itself; one message, not two
     if notify_client and case.client_id:
-        _notify(case.client, "case_status_changed", subject=f"Case {case.reference}", body=msg.text, obj=case,
+        _notify(case.client, "case_status_changed", subject=case_subject(case), body=msg.text, obj=case,
                 link=_case_link(case), channels="preferred",
                 context={"case_ref": case.reference, "status_label": _status_label(case)})
     return msg
+
+
+def case_subject(case) -> str:
+    """The notification title for a case: what it is about, in the client's words ("Land check: Plot 12, Aburi"),
+    never only the reference. The reference is on the case screen."""
+    if case.title:
+        return case.title
+    return templates.LINES.get(case.product_line, {}).get("name") or "Your check"
 
 
 def _status_label(case):
@@ -1285,8 +1296,9 @@ def mark_in_review(case: Case, actor) -> Case:
 def return_to_progress(case: Case, actor, reason="") -> Case:
     if case.status != "in_review":
         return case
+    # Back from review to more work is Tenmina's own step: the client's status line already says what is next.
     state.transition(case, "case", "in_progress", actor=actor, reason=reason,
-                     payload=case_payload(case) | {"status": "in_progress"})
+                     payload=case_payload(case, notified=True) | {"status": "in_progress"})
     return case
 
 

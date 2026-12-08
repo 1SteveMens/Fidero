@@ -33,6 +33,7 @@ function NewLandWatch() {
           <li>If anything changes: a call from your case manager and your options, with a lawyer</li>
         </ul>
         {product?.price ? <div style={{ fontWeight: 700 }}><Money value={product.price} /> a year</div> : null}
+        {product?.local_price && product?.price && product.local_price.currency !== product.price.currency ? <div className="muted" style={{ fontSize: 14 }}>or <Money value={product.local_price} /> by mobile money</div> : null}
       </Section>
       <Section title="Your plot">
         {rows.length ? rows.map((e: Any) => (

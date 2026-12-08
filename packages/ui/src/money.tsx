@@ -176,7 +176,7 @@ export function CommitmentList({ commitments, max = 50, moreHref }: { commitment
           <ProgressRing progress={c.progress ?? 0} label={`${c.label}: ${Math.round((c.progress ?? 0) * 100)}% ${c.amountNote}`} />
           {/* minWidth 0 lets a long name shrink and end in "…" instead of running under the amount */}
           <View style={{ flex: 1, minWidth: 0, gap: 3, alignItems: 'flex-start' }}>
-            <T v="headline" style={{ fontSize: 15.5 }} numberOfLines={1}>{c.label}</T>
+            <T v="headline" style={{ fontSize: 15.5 }} numberOfLines={2}>{c.label}</T>
             {c.needsYou ? <Chip tone="gold" label={`${c.kind} · needs you`} /> : <T v="footnote" muted numberOfLines={1}>{`${c.kind} · ${c.state}`}</T>}
           </View>
           <T v="headline" style={{ fontSize: 15, fontVariant: ['tabular-nums'], flexShrink: 0 }}>{formatMoney(c.amount)}</T>

@@ -33,7 +33,7 @@ interface Watch {
   next_visit_on: string | null;
   search_every_days: number;
   visit_every_days: number;
-  timeline: { id: string; kind: string; status: string; status_text: string; date: string; finding: string; photo_ids: string[]; search_date?: string | null }[];
+  timeline: { id: string; kind: string; extra?: boolean; status: string; status_text: string; date: string; finding: string; photo_ids: string[]; search_date?: string | null }[];
   alerts: WatchAlert[];
 }
 
@@ -109,7 +109,7 @@ export default function LandWatchScreen() {
                 {d.timeline.map((t, i) => (
                   <View key={t.id} style={{ gap: 2, paddingVertical: space[3], borderTopWidth: i ? 1 : 0, borderTopColor: paper.line }}>
                     <View style={{ flexDirection: 'row', gap: space[2], alignItems: 'center' }}>
-                      <T v="headline" style={{ flex: 1, fontSize: 15 }}>{KIND[t.kind] ?? t.kind}</T>
+                      <T v="headline" style={{ flex: 1, fontSize: 15 }}>{t.extra && t.kind === 'visit' ? 'Extra visit after the change' : t.extra && t.kind === 'search' ? 'Extra search after the change' : KIND[t.kind] ?? t.kind}</T>
                       <T v="footnote" muted>{day(t.date)}</T>
                     </View>
                     <T v="footnote" color={t.status === 'change_found' ? brand.goldText : t.status === 'no_change' ? brand.limeDeep : undefined} muted={!['change_found', 'no_change'].includes(t.status)}>

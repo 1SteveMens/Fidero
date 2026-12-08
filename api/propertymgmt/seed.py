@@ -114,7 +114,7 @@ def _contractor(gh, people, *, key, email, name, org_name, phone, number, accoun
     if p is None:
         p = esc.create_payee(cm, country=gh, kind="contractor", subject_type="organisation", subject_id=org.pk,
                              legal_name=org_name, legal_name_evidence=_doc(gh, cm, f"registration-{key}.txt"),
-                             bank_name="Demo Commercial Bank [TO VERIFY]", account_number=account,
+                             bank_name="Demo Commercial Bank (sample)", account_number=account,
                              account_name_source="bank_name_check", person=person, organisation=org,
                              national_id_check=nid)
     if p.verification_status == "pending" and p.approval_request_id is None:

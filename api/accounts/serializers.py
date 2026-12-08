@@ -596,6 +596,9 @@ class HomeItemSerializer(serializers.Serializer):
     family_member_id = serializers.CharField(allow_null=True)
     line = serializers.CharField(allow_blank=True)
     amount = serializers.DictField(allow_null=True, required=False)
+    action = serializers.CharField(allow_blank=True, required=False, help_text="The verb on the button: Approve, Pay, Send…")
+    due_label = serializers.CharField(allow_blank=True, required=False, help_text="Overdue, Due today, Due in 3 days, Due 17 Dec")
+    urgency = serializers.IntegerField(required=False, help_text="0 now, 1 this fortnight, 2 later, 3 no date")
 
 
 class HomeSerializer(serializers.Serializer):
