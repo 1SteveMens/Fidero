@@ -5,8 +5,8 @@ Business requirements (BRD), product requirements (PRD) and software requirement
 | Item | Value |
 |---|---|
 | Document | 01 of 6 in `docs/specs/` |
-| Version | 0.28, working draft |
-| Date | 3 December 2026 |
+| Version | 0.29, working draft |
+| Date | 8 December 2026 |
 | Owner | Founder, acting as product owner |
 | Status | For review. Not yet baselined |
 | Sources | `README.md`, `docs/proposal.md`, `docs/validation-plan.md`, `docs/partners.md`, `docs/operations/verification-report-template.md`, `docs/operations/milestone-schedule.md`, `docs/product/architecture.md`, `docs/decisions/2026-11-01-diaspora-platform.md`, the business plan Claude doc |
@@ -18,6 +18,7 @@ Every figure in this document is a working assumption, not verified data. Unknow
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 31 October 2026 | First draft |
+| 0.29 | 8 December 2026 | Founder request, after reviewing how a verified plot could still be sold twice. A plot sold to a client can be sold again before the client's registration is done, granted again by a family or stool, transferred with forged papers, or occupied while nobody visits. Adds BR-24 and BR-25; F-39 Registration after purchase and F-40 Land watch; RUL-39 (a purchase is complete only when the buyer's documents are lodged and the registry acknowledges them) and RUL-40 (what happens when a watched plot changes); step 7 of J-02 and a new journey J-13; FR-CASE-017, FR-CASE-018 and FR-ESC-030; a new module C4.30 Land watch (FR-WCH-001 to FR-WCH-008); Q-38 (a caveat for the buyer), Q-39 (registry alerts) and Q-40 (how often to search and visit, and the price). Q-30 is now needed before R1 escrow go-live, because RUL-39 uses its answer. Adds the Registration and Land watch entities, a Registration state model, IF-09 lodgement and three glossary terms. Draft for the founder's review: documents 02 to 06 and the business plan are not yet updated. |
 | 0.28 | 3 December 2026 | Founder request: Ga and Ewe in the task chat check. FR-CHT-003 now matches the Ewe letters ɖ, ƒ, ɣ, ʋ and ŋ as people type them and ignores tone marks. Q-37 notes the Ga and Ewe lists are empty until native speakers write them. |
 | 0.27 | 3 December 2026 | Founder request: check Twi and Fante words in the task chat. FR-CHT-003 now checks every message against all of the country's language lists, because people mix languages in one message, and matches Akan letters typed without them (ɛ as e or 3, ɔ as o). Adds Q-37 on who writes and checks each Ghanaian language list. |
 | 0.26 | 3 December 2026 | Founder test of the prototype: "fuck you" was sent because the sample list held only mild words. FR-CHT-003 now says how offensive words are matched: common disguises are caught, strong words are blocked inside longer words, mild words only when aimed at someone, and an allow list keeps real words that contain a listed one. |
@@ -152,6 +153,8 @@ The full problem statement is in `docs/proposal.md` section 2.
 | BR-20 | Clients must be able to have paperwork and errands done at home by a vetted agent, with fees paid to the agency and completion proven by the resulting document. | BO-09 | R2 |
 | BR-21 | Clients must be able to buy health and funeral cover for relatives from licensed insurer partners through Tenmina, with Tenmina holding no risk. | BO-09 | R2 |
 | BR-22 | Clients must be able to fund events and ceremonies at home with vendors paid against invoices and delivery evidence. | BO-10 | R3 |
+| BR-24 | A land, building, off-plan or listing purchase through Tenmina must end with the buyer's documents lodged for registration and the registry's acknowledgement in hand, so that the seller cannot sell the same plot again and have it registered first. | BO-01, BO-03, BO-07 | R1 |
+| BR-25 | Owners abroad must be able to have their land watched after purchase, so that a second sale, a new dealing at the registry or someone building on it is found early and they can act. | BO-01, BO-09 | R2 |
 | BR-23 | Tenmina must pay the professionals it contracts (lawyers, surveyors, runners, inspectors, quantity surveyors, errand agents) accurately and on time, from its own funds, with tax handled as each country requires. | BO-01, BO-02, BO-07 | R1 |
 | BR-15 | The platform must meet the Data Protection Act 2012 (Act 843) and keep a full audit trail of every action. | BO-07 | R1 |
 | BR-16 | Management must see the operating metrics from the validation plan without building spreadsheets by hand. | BO-01, BO-02 | R1 |
@@ -360,6 +363,8 @@ Anyone abroad can get anything done at home, from buying land to paying a parent
 | F-35 | Unified home dashboard: everything a client has running at home in one view | All clients | R1 | Should | ACC |
 | F-36 | Client mobile app on the App Store and Google Play: home dashboard, orders, tracking, reports, approvals, statements and notifications | P-01, P-02, P-13, P-15, P-16 | R2 | Must | APP |
 | F-37 | Professional payments: rate cards, payables for accepted work, travel allowances, expenses, payment runs and statements | P-05, P-06, P-07, P-09, P-17, P-14 | R1 | Must | PRO |
+| F-39 | Registration after purchase: the lawyer lodges the buyer's documents, the registry's acknowledgement is received through its official channel, and the registration is tracked to the certificate | P-01, P-02, P-05 | R1 | Must | CASE, ESC |
+| F-40 | Land watch: scheduled official searches, site visits and satellite checks on a plot the client owns, with an alert and an incident when anything changes | P-01, P-02, P-16 | R2 | Should | WCH, GEO, MOB |
 | F-38 | Task chat: the client and the errand agent or carer can message each other while a step or visit is under way, with blocked contact details, payment requests and offensive words | P-01, P-15, P-17 | R2 | Should | CHT |
 
 ## B6. Key user journeys
@@ -383,6 +388,7 @@ Anyone abroad can get anything done at home, from buying land to paying a parent
 4. A fresh search and site check run before release.
 5. Each condition is closed with evidence, such as the signed indenture and recorded family consent.
 6. Ama approves the release. Then two Tenmina staff approve. Tenmina sends the release instruction the same working day, with no waiting period (RUL-33). The bank pays the seller from this escrow's own balance and confirms. Ama sees each step.
+7. Tenmina's lawyer, who has held the signed originals since before the release, lodges them for stamping and registration. Tenmina receives the registry's acknowledgement through its official channel, and follows the registration until Ama's certificate is issued and handed over. Where the escrow terms hold back part of the price, it is paid to the seller when the lodgement is acknowledged (RUL-39). Ama is offered land watch (J-13).
 
 ### J-03 Build with milestone payments (R2)
 
@@ -450,6 +456,14 @@ As J-01, with extra checks: building permit, structural inspection, occupants an
 3. A vetted agent lodges the applications. Official fees are paid to the agency and the receipts uploaded. Each step shows in plain language.
 4. The finished document is handed to Ama's representative or couriered. Completion is confirmed by the uploaded document.
 
+### J-13 Watch my land (R2)
+
+1. Ama owns a plot she bought through Tenmina, or one Tenmina has verified. She cannot visit it, and she knows plots are sold twice and built on while owners are away.
+2. She puts it on watch. Tenmina records the starting point: the last official search, the boundary, and photos of each pillar and of the land.
+3. On a schedule, Tenmina searches the plot again at the Lands Commission, a field professional visits it with Tenmina Field, and satellite images are compared.
+4. Each time, Ama sees the date, the photos and "No change found", and when the next check is due.
+5. If anything changes, such as a new application at the registry, a missing pillar or a foundation dug on her land, Ama and the case manager are told the same day. Tenmina shows her the evidence and her options, and puts her in touch with a lawyer (RUL-40).
+
 ## B7. Business rules
 
 The system must enforce these rules. Each is tested in document 05.
@@ -493,6 +507,8 @@ The system must enforce these rules. Each is tested in document 05.
 | RUL-35 | Tenmina takes no margin on currency exchange. Before a client deposits, and again before a release or refund converts money, the client sees the reference rate and its source, the rate offered, the margin as a percentage, every fee, and the amount in local currency the payee will receive. Prices and payments to payees in each country follow its currency law: in Ghana, cedis (Foreign Exchange Act 2006, Act 723; Q-32). Any payment Tenmina receives from an exchange or transfer partner is disclosed to the client. Tenmina says "best rate" only when the day's comparison (FR-ESC-024) shows it: providers are ranked by the amount the payee receives after all fees, and only on a day when every provider in the comparison was collected. |
 | RUL-36 | The client chooses when foreign currency is converted: on deposit, which is the default and fixes the local-currency amount, or at release. Holding foreign currency until release needs a buffer of `[TO VERIFY]`% above the local-currency amount due. A held amount with no price converts each payment when it is made, with no buffer. A shortfall at release blocks the release until the client tops up; if it is found when the instruction is due, the instruction is not sent, the release clock pauses and shows the shortfall, and the approvals stand for `[5 working days, TO VERIFY]`, after which the release needs approving again; anything unused is refunded to its source (RUL-29). Money converted on deposit and refunded to a foreign account is converted back at a quote the client accepts (RUL-35), or, if the client asks, paid in local currency to an account in their own name through the RUL-29 exception path. |
 | RUL-37 | A client and an errand agent or carer contact each other through Tenmina only: in the task chat while a step or visit is under way (FR-CHT-001), otherwise through the case manager. A message carrying a phone number, bank or mobile money account details, a request to pay anyone directly, or offensive words is not sent. Tenmina never asks a client to pay an agent or carer directly. |
+| RUL-39 | A land, building, off-plan or listing purchase is complete only when the buyer's documents are lodged for stamping and registration at the registry, and Tenmina has received the registry's acknowledgement through its official channel (RUL-30). Before the release, every party and consenting party has signed the indenture, and Tenmina's lawyer holds the original documents, never the seller or an agent. The lawyer lodges them within `[5 working days, TO VERIFY]` of the bank's confirmation of the release. Tenmina follows the registration until the registry issues the certificate or refuses it, and shows the client each step. Where the lawyer confirms it is allowed (Q-30), the escrow terms hold back `[TO VERIFY]`% of the price, released when the lodgement is acknowledged (RUL-33, FR-ESC-020). Stamp duty and registration fees are paid only to the official body that charges them (RUL-22). Where the law allows a caveat for the buyer (Q-38), it is lodged before the release. |
+| RUL-40 | On a watched plot, any change found by a search, a site visit or a satellite comparison is shown to the client and the case manager on the day it is found, and the case manager opens an incident within `[1 working day, TO VERIFY]`. A change is a new application, registration, caveat or dealing at the registry, or, on the land, a missing or moved pillar, new building, clearing, digging, materials or people. Tenmina explains what it found and what the client can do. It does not act against anyone on the land without the client's instruction and a lawyer's advice, and every visit after such an alert follows RUL-17. |
 | RUL-38 | Travel by public transport and shared taxi, which has no receipt, is paid as a fixed allowance from the country's fare table for the distance from the professional's last check-in that day to the job's site, never as an amount the professional states. A job with no check-in at its site earns no travel allowance. A ride-hailing trip or a hired taxi is paid at cost only under FR-PRO-012. |
 
 ## B8. Out of scope for this specification
@@ -535,13 +551,16 @@ The system must enforce these rules. Each is tested in document 05.
 | Q-27 | In Kenya, does Tenmina compete with everyday diaspora spending apps such as Tulix (wallet and merchant vouchers, Nairobi) for family payments, or partner with one for day-to-day spending and keep to verified, high-value payments with proof? | Founder | Kenya manual phase |
 | Q-28 | What is the legal basis for escrow in each country? In Ghana no Bank of Ghana directive licensing escrow agents was found (12 November 2026): must the partner bank act as escrow agent under a three-party agreement with the client and Tenmina, and does Tenmina's role as condition monitor need any payments licence? | Lawyer, partner bank | Before R1 escrow go-live |
 | Q-29 | Can the partner bank give each client one account reference, keep each commitment inside it on its own sub-ledger, confirm moves between the free balance and a commitment, within one escrow account per currency, report each one's balance daily, and hold dollars or pounds until release? Who receives any interest on held money, and how does deposit insurance apply to each client's money in a shared escrow account? | Founder with partner bank | Before R1 escrow go-live |
-| Q-30 | May part of a land price be held back after release until the buyer's registration is lodged at the Lands Commission, and if so what share and for how long? | Lawyer | Before the first escrow that uses it |
+| Q-30 | May part of a land price be held back after release until the buyer's registration is lodged at the Lands Commission, and if so what share and for how long? RUL-39 uses the answer. | Lawyer | Before R1 escrow go-live |
 | Q-31 | Should sellers pay a success fee when a listed or checked plot sells? A success fee gives Tenmina a reason to push sales, against acting only for the buyer. The R0 test uses a fixed fee per plot checked and no success fee. If FR-PAY-007 keeps success fees, they must be flat and disclosed to buyers. | Founder, lawyer | Before F-19 starts |
 | Q-32 | Under the Foreign Exchange Act 2006 (Act 723) and the Bank of Ghana's 2025 notice on foreign currency invoicing, may a seller price a plot in foreign currency for a non-resident buyer and receive it into a foreign currency account? Until answered, prices and payments to sellers are in cedis. | Lawyer | Before R1 escrow go-live |
 | Q-33 | What written programme rate will the partner bank give Tenmina deals (margin over the reference rate, per currency and amount band)? Which licensed money transfer services can deliver into the escrow's cedi account, with what limits per transfer and what source-of-funds checks? | Founder with partner bank and transfer partners | Before R1 escrow go-live |
-| Q-34 | Which candidate lines from diaspora habits come next: household bills paid directly, a family pot (several relatives paying into one held amount, each refund to its own source), home watch, a funeral package, a trip home bundle, repeat prescriptions and NHIS renewal, inheritance and family property, religious giving against proof, or farm watch? The last three also suit diasporas from other countries. The R0 survey (validation plan section 4b) informs the choice; each line then follows the gates. | Founder | Day-90 review |
+| Q-34 | Which candidate lines from diaspora habits come next: household bills paid directly, a family pot (several relatives paying into one held amount, each refund to its own source), home watch, a funeral package, a trip home bundle, repeat prescriptions and NHIS renewal, inheritance and family property, religious giving against proof, or farm watch? The last three also suit diasporas from other countries. The R0 survey (validation plan section 4b) informs the choice; each line then follows the gates. Land watch for plots is drafted as F-40 (v0.29); home watch for houses could extend it. | Founder | Day-90 review |
 | Q-35 | Should the task chat add calls through the app with hidden numbers, and which provider in each country, at what cost per minute `[TO VERIFY]`? Left out of R2 by the founder on 3 December 2026. | Founder | After R2 launch |
 | Q-36 | What trotro and shared taxi fares apply to each distance band in Greater Accra and the first districts outside it, how many bands, and who reviews the table and how often (proposed: each quarter and whenever official fares change)? Every amount is `[TO VERIFY]` until checked on the routes. | Operations lead | Before R2 launch |
+| Q-38 | Under the Land Act 2020 (Act 1036), can a buyer lodge a caveat or caution against a plot once the escrow terms are agreed, so that no other dealing is registered before the buyer's own registration? Can it be lodged through the Lands Commission's online portal, what does it cost, and how is it removed if the purchase is cancelled? RUL-39 and FR-ESC-030 use the answer. | Lawyer | Before R1 escrow go-live |
+| Q-39 | Can an owner be told by the Lands Commission when a search, application or dealing is made on their parcel? How soon after it is made does a dealing show in a search? Until answered, land watch relies on scheduled searches (FR-WCH-002). | Lawyer, operations lead | Before F-40 starts |
+| Q-40 | How often should a watched plot be searched and visited, and at what price? Proposed: an official search every `[6 months, TO VERIFY]`, a site visit every `[3 months, TO VERIFY]`, and a satellite comparison each month where imagery allows. | Founder, operations lead | Before F-40 starts |
 | Q-37 | Who writes and checks the task chat word lists for each Ghanaian language: Twi (Asante and Akuapem), Fante, Ga, Ewe, Hausa and Ghanaian Pidgin? Proposed: two native speakers per language, each list tested against ordinary messages so that everyday words (such as "aboa", animal, or "twe", pull) are not blocked. The prototype has a short Twi seed list `[TO VERIFY]`; its Fante, Ga and Ewe lists are empty until native speakers write them. | Operations lead | Before R2 launch |
 
 ---
@@ -670,6 +689,8 @@ Each requirement uses "shall". Priority and release follow the conventions above
 | FR-CASE-013 | The system shall support a building case template with extra steps: building permit check, structural inspection, occupancy and tenancy check, property rates and utility bills check. | Should | R1 | BR-07 |
 | FR-CASE-014 | The system shall support a fresh-search case type that repeats the Lands Commission search and a site check on a previously verified asset. | Must | R1 | RUL-07 |
 | FR-CASE-015 | The system shall let a client message Tenmina inside a case and keep the thread with the case. | Should | R1 | BR-01 |
+| FR-CASE-017 | The system shall open a registration case when the bank confirms the final release of a land, building, off-plan or listing purchase. Its steps are: originals complete and held by Tenmina's lawyer, lodged for stamping and registration, registry acknowledgement, registry queries answered, certificate issued, and certificate handed over. Each registry result follows FR-CASE-016. | Must | R1 | RUL-39, BR-24 |
+| FR-CASE-018 | The system shall alert the case manager when the lodgement is not acknowledged within `[5 working days, TO VERIFY]` of the release confirmation, or a registration step passes its target duration, and shall tell the client about the delay in plain language. | Must | R1 | RUL-39, BR-24 |
 | FR-CASE-016 | The system shall record for each official search the registry channel, the Tenmina account and staff member that submitted it, the registry's reference, and the result as received from that channel; and shall not accept a result uploaded by a runner, seller, agent or client as the evidence for a search task. A copy handed in by anyone is kept marked unverified and compared with the official result; any difference opens an incident. | Must | R1 | RUL-30, BR-06 |
 
 ### C4.5 Report builder (RPT)
@@ -734,6 +755,7 @@ Each requirement uses "shall". Priority and release follow the conventions above
 | FR-ESC-027 | The system shall let the client set money aside for a commitment from the free balance by an instruction to the bank. The client approves it with their second factor (RUL-11); no staff approve it because nobody is paid. It may not exceed the free balance's confirmed money or what the commitment still needs, where it has a price or a target. The commitment counts it only when the bank confirms the move. | Must | R1 | RUL-34, RUL-11, decision 2026-11-17 |
 | FR-ESC-028 | The system shall refund a cancelled commitment's money to the source account of the client's deposits (RUL-29) with two staff approvals, unless the client chooses, with their second factor, to keep it in their account's free balance. Nobody else can make that choice. | Must | R1 | RUL-29, decision 2026-11-17 |
 | FR-ESC-029 | The system shall let the client create a commitment of their own inside their account, with a name they choose, a purpose from the country's list (for example household bills, school fees, medical, event, building, emergencies) and an optional target amount and date. It starts with no payee. Its money pays only payees the client adds to it, each verified (RUL-22) and locked once added (RUL-28), and every release needs the client's approval and two staff approvals (RUL-11). The client may move its money back to the free balance with their second factor while no release from it is waiting; no staff approve the move because nobody is paid. Closing it follows FR-ESC-028. | Should | R2 | RUL-34, RUL-22, decision 2026-12-03 |
+| FR-ESC-030 | The system shall add these release conditions to every land, building, off-plan or listing purchase escrow: the indenture is signed by every party and consenting party, and Tenmina's lawyer holds the original documents. Once Q-38 confirms a caveat is allowed, a further condition is that the buyer's caveat is on record. Where the escrow terms set a held-back share under RUL-39, its release condition is the registry's acknowledgement of the lodgement. | Must | R1 | RUL-39, RUL-06, BR-24 |
 | FR-ESC-024 | The system shall collect each working day the rates of the bank's programme rate and at least `[3, TO VERIFY]` other providers for the client's corridors, store them, and show the comparison to clients and staff. | Should | R1 | RUL-35, IF-14 |
 
 ### C4.8 Evidence store (EVD)
@@ -1003,6 +1025,19 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 | FR-CHT-005 | The system shall let the case manager and reviewers read every chat on their cases and write in it, and shall alert the case manager when one worker has `[3, TO VERIFY]` messages blocked in a month. | Should | R2 | RUL-37 |
 | FR-CHT-006 | The system shall keep every message and blocked attempt with the case, with sender, time and delivery status, sealed so that a change can be detected, under the case's retention rules (C5.2). | Must | R2 | RUL-08, F-38 |
 
+### C4.30 Land watch (WCH)
+
+| ID | Requirement | Priority | Release | Source |
+|---|---|---|---|---|
+| FR-WCH-001 | The system shall let a client put on watch a plot or building they own that was bought through Tenmina or verified by a Tenmina report not older than `[TO VERIFY]` days; any other plot needs a verification case first. It shall record the starting point: the last official search, the boundary polygon, and photos of each pillar and of the land. | Should | R2 | BR-25 |
+| FR-WCH-002 | The system shall run an official search on each watched plot on its schedule, through the registry's official channel (RUL-30), and compare it with the last one. Any new application, registration, caveat or dealing raises an alert. | Must | R2 | RUL-40, RUL-30 |
+| FR-WCH-003 | The system shall schedule a site visit to each watched plot by a field professional, after the risk screen of FR-CASE-009, captured in Tenmina Field (RUL-08): photos at each pillar and from fixed points, whether each pillar is present and in place, and any new building, clearing, digging, materials or people on the land. Each visit is compared with the starting point and the last visit. | Must | R2 | RUL-40, RUL-08, RUL-17 |
+| FR-WCH-004 | The system shall include watched plots in the satellite comparison of FR-GEO-007 and raise an alert when new structures or clearing appear. | Could | R2 | RUL-40 |
+| FR-WCH-005 | The system shall, on an alert, notify the client and the case manager the same day and open an incident with the evidence. It shall show the client in plain language what was found and what they can do (a lawyer's letter, a police report, a caveat, court action, a visit with their representative), with a way to engage a lawyer. | Must | R2 | RUL-40 |
+| FR-WCH-006 | The system shall show the client a timeline of the plot's searches, visits and photos, each with its date, the next check due, and a plain status: "No change found" or "Change found". | Should | R2 | BR-25 |
+| FR-WCH-007 | The system shall offer protective work on a watched plot as errands or small builds, paid against evidence to a verified payee: pillars replaced by a licensed surveyor, a signboard with the owner's name, a wall or fence. | Could | R2 | BR-25, RUL-22 |
+| FR-WCH-008 | The system shall tell the client when a watch ends or lapses unpaid that the plot is no longer watched, with the date of its last search and visit. | Should | R2 | BR-25 |
+
 ## C5. Data requirements
 
 ### C5.1 Main entities
@@ -1023,6 +1058,8 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 | Escrow | A line of a client account: the free balance, or a commitment with parties, asset, price, currency, bank sub-ledger reference, terms version, status |
 | Condition | Escrow, text, evidence, status, closed by |
 | Release instruction | Escrow, amount, approvers, sent at, bank confirmation |
+| Registration | Escrow, asset, lawyer, original documents, lodgement reference, acknowledgement, queries, certificate, handed over, status (RUL-39) |
+| Land watch | Client, asset, starting point, schedule, searches, visits, satellite comparisons, alerts, status (FR-WCH-001) |
 | Chat thread | Case, errand step or care visit, members, opened at, closed at, muted by (FR-CHT-001) |
 | Chat message | Thread, sender, text, sent or blocked with the reason, reported, seal (FR-CHT-003, FR-CHT-006) |
 | Project | Type (construction, off-plan, funds), asset, budget, stages or milestones, contractor or person running it |
@@ -1081,7 +1118,7 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 | IF-06 | Ghana Post GPS | Address to coordinates | R1 | Availability `[TO VERIFY]` |
 | IF-07 | Email, SMS, WhatsApp | Notifications | R1 | Providers `[TO VERIFY]` |
 | IF-08 | Partner API consumers | Banks and developers | R2 | Defined in document 02 |
-| IF-09 | Lands Commission | Searches, submitted and received by Tenmina through the official online portal or client service unit (RUL-30) | Manual through the portal in all releases; no API known `[TO VERIFY]` | A Tenmina account, never a runner's |
+| IF-09 | Lands Commission | Searches, submitted and received by Tenmina through the official online portal or client service unit (RUL-30); lodgement and registration of the buyer's documents and the registry's acknowledgement (RUL-39); scheduled searches on watched plots (FR-WCH-002) | Manual through the portal in all releases; no API known `[TO VERIFY]` | A Tenmina account, never a runner's |
 | IF-10 | Institutions: schools, hospitals, agencies | Invoice references and receipts | R1 manual upload; R2 portal or file | Per institution `[TO VERIFY]` |
 | IF-11 | Insurer partners | Applications, premiums, policies, claims | R2 | Per insurer `[TO VERIFY]` |
 | IF-13 | Tenmina's operating bank or mobile money provider | Bulk payment files for professional pay and their confirmations | R1 | Tenmina's own account, separate from the escrow bank relationship (Q-26) |
@@ -1157,6 +1194,20 @@ A case starts once its order is paid (FR-ORD-004). Before that, only the order e
 
 A payee change (RUL-28) does not change the escrow's state. It blocks any release to the new account until the change is approved and the cooling-off period has ended.
 
+### Registration
+
+A registration starts when the bank confirms the final release of a land, building, off-plan or listing purchase (FR-CASE-017).
+
+| From | To | Trigger |
+|---|---|---|
+| Documents held | Lodged | Tenmina's lawyer lodges the originals for stamping and registration; the registry's reference is recorded |
+| Lodged | Acknowledged | The registry's acknowledgement is received through its official channel (RUL-30). A held-back share's condition closes (RUL-39) |
+| Acknowledged | Query | The registry raises a query |
+| Query | Acknowledged | The query is answered and the registry accepts the answer |
+| Acknowledged | Registered | The registry issues the certificate |
+| Registered | Handed over | The certificate is handed to the client or their representative, with a signature or photo |
+| Documents held, Lodged, Acknowledged or Query | Refused | The registry refuses. The client is told the same day, and the case manager and lawyer open an incident |
+
 ### Milestone
 
 | From | To | Trigger |
@@ -1220,6 +1271,9 @@ Each functional requirement and business rule has acceptance criteria and test c
 | Ghana Post GPS | Ghana's digital address system |
 | Overlay check | Checking a plot boundary against map layers such as acquisitions and road reserves |
 | Fresh search | A repeat search and site check just before money is released |
+| Lodgement | Handing the buyer's signed documents to the registry for stamping and registration. The registry's acknowledgement is the proof (RUL-39) |
+| Caveat | A notice at the registry that someone claims an interest in a plot, which stops other dealings being registered while it stands (Q-38) |
+| Land watch | Scheduled official searches, site visits and satellite checks on a plot the client owns, to find a second sale or someone building on it early (F-40) |
 | Bill of quantities | The quantity surveyor's list of materials, labour and costs for a build |
 | Retention | Part of the build value held back until the defects period ends |
 | Release instruction | Tenmina's signed instruction to the bank to pay out escrowed money |
