@@ -110,7 +110,7 @@ function balanceSize(text: string) {
 
 /**
  * The client's one Tenmina account (rule 2, decisions 2026-11-17 and 2026-12-08). The only thing shaped like a card:
- * a bank card's proportions, lime over ink, a soft ring pattern across both halves and a soft glow under it. On top,
+ * a bank card's proportions, lime over ink, a soft ring pattern across both halves, flat with no shadow. On top,
  * the wordmark and the bank that holds the money; below, the balance in DM Mono, the holder, the pay-in reference and
  * a check seal. Never a payment card: no card number, expiry, chip or contactless mark, because the bank holds the
  * money and releases it only on proof (RUL-01). Pay in and Statement are buttons under the card, never on it.
@@ -130,7 +130,7 @@ export function TenminaAccountCard({ account, holder, max = 4, rows = true }: { 
         }}
         accessibilityRole="button"
         accessibilityLabel={`Your Tenmina account, ${holder}, reference ${account.reference}. ${account.balances.map((b) => `${formatMoney(b.held)} held by ${account.heldAt}, ${formatMoney(b.free)} free to use, ${formatMoney(b.setAside)} set aside`).join('. ')}.`}
-        style={({ pressed }) => ({ height: h, borderRadius: radius.lg, opacity: pressed ? 0.94 : 1, boxShadow: '0px 14px 26px -14px rgba(150, 190, 40, 0.55)' })}
+        style={({ pressed }) => ({ height: h, borderRadius: radius.lg, opacity: pressed ? 0.94 : 1 })}
       >
         <View style={{ flex: 1, borderRadius: radius.lg, overflow: 'hidden' }}>
           <View style={{ height: topH, backgroundColor: brand.lime, overflow: 'hidden', paddingHorizontal: 22, paddingTop: 18 }}>

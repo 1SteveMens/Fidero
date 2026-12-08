@@ -4,7 +4,7 @@
 //
 // Light and flat: a white page with light grey panels, no gradients and no drop shadows. One exception (decision
 // docs/decisions/2026-12-08-account-card-and-home.md): the account card is two-tone, lime over ink, with a soft ring
-// pattern and a soft glow under it, so it reads as a card. Cobalt for Tenmina and its
+// pattern, still flat with no shadow, so it reads as a card. Cobalt for Tenmina and its
 // actions; lime for proof and the main money action, always as a fill with ink text (lime on cobalt is 3.8:1, so
 // never text). Gold means "needs you" and is only ever a dot, a badge or a border: gold on white is 1.8:1. Red is a
 // real problem. The verdict colours appear only on a land check verdict.

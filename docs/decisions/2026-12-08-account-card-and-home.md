@@ -15,7 +15,7 @@ This decision changes rule 1 and rule 2 of `2026-12-03-cobalt-and-lime.md` for t
 
 1. **Two-tone.** A lime top (about 53 per cent of the height) and an ink bottom, in the shape and proportions of a bank card (width to height 1.586), radius 24.
 2. **Soft rings.** Fine concentric rings from the lower right corner: ink at about 10 per cent on the lime, white at about 7 per cent on the ink.
-3. **A soft glow** under the card, in lime. The card is the only place in the app with a gradient, a pattern of this kind or a shadow.
+3. **No shadow.** The card sits flat on the page like everything else (the founder removed the glow on 8 December 2026). It is the only place in the app with a pattern of this kind.
 4. **On the lime:** the "tenmina" wordmark in heavy italic, "Held at" and the bank's name, and a shield icon.
 5. **On the ink:** the balance in DM Mono, the holder's name and the account reference, and a cobalt seal with a tick.
 6. **Never a payment card.** No card number, expiry date, chip, contactless mark or card scheme logo. Tenmina does not issue cards; the card shows money a licensed bank holds.
