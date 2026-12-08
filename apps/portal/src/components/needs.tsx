@@ -22,7 +22,7 @@ export function NeedsLine({ n }: { n: HomeItem }) {
       <span className="ico gold" aria-hidden><Icon name={n.amount ? 'money' : 'doc'} size={19} /></span>
       <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
         <strong style={{ display: 'block', overflowWrap: 'anywhere' }}>{n.title}</strong>
-        <span className="muted" style={{ fontSize: 13, display: 'block' }}>{[n.due_label, n.status_text].filter(Boolean).join(' · ')}</span>
+        <span className="muted" style={{ fontSize: 13, display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={n.status_text}>{n.due_label || (hasMoney(n) ? '' : n.status_text)}</span>
         {hasMoney(n) ? <strong className="num mh-phone" style={{ fontSize: 14 }}><Money value={n.amount} /></strong> : null}
       </span>
       {hasMoney(n) ? <strong className="num mh-desk" style={{ whiteSpace: 'nowrap' }}><Money value={n.amount} /></strong> : null}
@@ -39,19 +39,18 @@ export function NeedsSummary({ items }: { items: HomeItem[] }) {
   const [all, setAll] = useState(false);
   if (!items.length) return null;
   const [first, ...rest] = items;
-  const urgent = rest.filter((n) => n.urgency === 0).length;
   return (
     <div className="stack" style={{ gap: 10 }}>
       <NeedsYou
         chip={items.length > 1 ? `${verbOf(first)} · 1 of ${items.length}` : verbOf(first)}
         title={first.title}
-        detail={[first.due_label, first.status_text].filter(Boolean).join(' · ')}
+        detail={first.due_label || first.status_text}
         href={toPortal(first.link) ?? '/inbox'}
       />
       {rest.length ? (
         <section className="box" aria-label="Also needs you">
           <div className="spread">
-            <h2 className="h2" style={{ fontSize: 16 }}>Also needs you · {rest.length}{urgent ? <span className="muted" style={{ fontWeight: 600 }}> ({urgent} urgent)</span> : null}</h2>
+            <h2 className="h2" style={{ fontSize: 16 }}>Also needs you · {rest.length}</h2>
             {rest.length > 4 ? <button type="button" className="btn btn-quiet btn-sm" onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${rest.length}`}</button> : null}
           </div>
           <ul className="plain-list" style={{ marginTop: 4 }}>

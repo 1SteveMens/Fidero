@@ -69,14 +69,13 @@ export default function WatchAlertScreen() {
               {d.options.some((o) => o.needs_lawyer) ? (
                 <>
                   <Label style={{ marginTop: space[2] }}>With a lawyer&apos;s advice first</Label>
-                  <T v="footnote" muted>Tenmina puts you in touch with a lawyer before any of these.</T>
                   {d.options.filter((o) => o.needs_lawyer).map((o) => (
                     <Choice key={o.key} selected={choice === o.key} onPress={() => setChoice(o.key)} title={o.label} />
                   ))}
                 </>
               ) : null}
               <Input label="Anything we should know (optional)" value={note} onChange={setNote} multiline />
-              <T v="footnote" muted>Nothing is done on the land without your instruction and a lawyer&apos;s advice. Any visit after a change follows Tenmina&apos;s safety rules.</T>
+              <T v="footnote" muted>Nothing is done on the land without your instruction.</T>
               <Button title="Send my choice" variant="primary" disabled={!choice} loading={act.busy} onPress={() => void send()} />
               {!choice ? <T v="footnote" muted style={{ textAlign: 'center' }}>Choose an option first.</T> : null}
               <ProblemBox problem={act.problem} />

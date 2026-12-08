@@ -57,8 +57,6 @@ function split(n: Note): { title: string; rest: string } {
   return m ? { title: m[1], rest: m[2] } : { title: n.body.slice(0, 90), rest: n.body.length > 90 ? n.body.slice(90) : '' };
 }
 
-const short = (s: string) => (s.length > 90 ? `${s.slice(0, 88).trimEnd()}…` : s);
-
 /** Today, Yesterday, This week, Earlier: the day a message arrived, in the phone's own time zone. */
 function dayGroup(iso: string, now = new Date()): string {
   const d = new Date(iso);
@@ -108,7 +106,8 @@ export default function Inbox() {
                 icon={iconOf(n)}
                 iconTone={open ? 'gold' : n.unread ? 'cobalt' : 'surface'}
                 title={title}
-                detail={[short(rest), time].filter(Boolean).join(' · ')}
+                detail={[time, rest].filter(Boolean).join(' · ')}
+                lines={1}
                 trailing={open ? <Chip tone="gold" label="Needs you" /> : n.unread ? <View accessibilityLabel="Unread" style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: brand.cobalt }} /> : undefined}
                 onPress={() => {
                   if (n.unread) void act.run('POST', `/v1/me/notifications/${n.id}/read`).then(list.reload);

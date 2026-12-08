@@ -391,11 +391,14 @@ export function ListRow({
   trailing,
   onPress,
   last,
+  lines,
 }: {
   icon?: IconName;
   iconTone?: IconTone;
   title: string;
   detail?: string;
+  /** Cap the title and the detail at this many lines each (the full text is still read out). */
+  lines?: number;
   trailing?: ReactNode;
   onPress?: () => void;
   last?: boolean;
@@ -405,8 +408,8 @@ export function ListRow({
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], minHeight: 56, paddingVertical: space[3], borderBottomWidth: last ? 0 : 1, borderBottomColor: p.line }}>
       {icon ? <IconTile name={icon} tone={iconTone ?? 'surface'} /> : null}
       <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-        <T v="headline" style={{ fontSize: 15 }}>{title}</T>
-        {detail ? <T v="footnote" muted>{detail}</T> : null}
+        <T v="headline" style={{ fontSize: 15 }} numberOfLines={lines ? lines + 1 : undefined}>{title}</T>
+        {detail ? <T v="footnote" muted numberOfLines={lines}>{detail}</T> : null}
       </View>
       {trailing}
       {onPress && !trailing ? <Ionicons name="chevron-forward" size={18} color={p.textMuted} /> : null}

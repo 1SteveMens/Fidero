@@ -12,9 +12,10 @@ export function useHome() {
   return useGet<Home>('/v1/home');
 }
 
-/** The line under a title: when it is due, the amount, then the plain-language status. */
+/** The one short line under a title: when it is due and the amount; the status sentence only when there is neither. */
 export function detailOf(i: HomeItem): string {
-  return [i.needs_action ? i.due_label : '', i.amount ? money(i.amount) : '', i.status_text].filter(Boolean).join(' · ');
+  const short = [i.needs_action ? i.due_label : '', i.amount ? money(i.amount) : ''].filter(Boolean).join(' · ');
+  return short || i.status_text;
 }
 
 /** The verb for something that needs the client ("Approve", "Pay"); "Needs you" when the API names none. */
@@ -35,7 +36,7 @@ export function ActionRow({ item }: { item: HomeItem }) {
       <IconTile name={iconFor(item.kind)} tone="gold" size={38} />
       <View style={{ flex: 1 }}>
         <T v="headline" color={brand.ink} style={{ fontSize: 15 }}>{item.title}</T>
-        <T v="footnote" muted>{detailOf(item)}</T>
+        <T v="footnote" muted numberOfLines={1}>{detailOf(item)}</T>
       </View>
       <ArrowBox />
     </Pressable>
@@ -79,6 +80,7 @@ export function NeedsYouList({ items, limit = 5 }: { items: HomeItem[]; limit?: 
               iconTone="gold"
               title={i.title}
               detail={detailOf(i)}
+              lines={1}
               trailing={<Chip tone="gold" label={verbOf(i)} />}
               onPress={() => router.push(routeFor(i.link, i.title, i.status_text))}
               last={n === shown.length - 1}
@@ -114,6 +116,7 @@ export function ItemList({ items, empty }: { items: HomeItem[]; empty?: string }
           iconTone={r.needs_action ? 'gold' : 'cobalt'}
           title={r.title}
           detail={detailOf(r)}
+          lines={1}
           trailing={r.needs_action ? <Chip tone="gold" label={verbOf(r)} /> : undefined}
           onPress={() => router.push(routeFor(r.link, r.title, r.status_text))}
           last={i === items.length - 1}
@@ -264,6 +267,7 @@ export function Group({ label, items, limit = 4, empty }: { label: string; items
           iconTone="surface"
           title={r.title}
           detail={detailOf(r)}
+          lines={1}
           trailing={r.needs_action ? <Chip tone="gold" label={verbOf(r)} /> : undefined}
           onPress={() => router.push(routeFor(r.link, r.title, r.status_text))}
           last={i === shown.length - 1 && sorted.length <= limit}
