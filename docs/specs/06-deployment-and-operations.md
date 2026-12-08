@@ -8,8 +8,8 @@ How Tenmina builds, ships, runs, watches, recovers and secures the platform. Thi
 |---|---|
 | Document | 06 of 6 in `docs/specs/` |
 | Title | Deployment and Operations |
-| Version | 0.10 |
-| Date | 12 November 2026 |
+| Version | 0.11 |
+| Date | 8 December 2026 |
 | Status | Draft. For review. Not yet baselined |
 | Owner | Product and engineering lead |
 | Approver | Founder, acting as product owner |
@@ -23,6 +23,7 @@ Every figure in this document is a working assumption, not verified data. Unknow
 
 | Version | Date | Author | Change |
 |---|---|---|---|
+| 0.11 | 8 December 2026 | Product and engineering lead (draft) | Founder decision: a test server on Render for testing on a phone before the AWS environments exist (2.1a, `render.yaml`, `docs/operations/test-server.md`). Synthetic data only. It does not replace dev or staging on AWS. |
 | 0.10 | 3 December 2026 | Product and engineering lead (draft) | Aligned to 01 v0.25, founder decision `docs/decisions/2026-12-03-travel-allowance.md`: travel allowances from a fare table (FR-PRO-011 to FR-PRO-013, RUL-38). Payment runs (6.7) add a travel row: the operations lead reviews the fare table each quarter and whenever official fares change, and flagged travel is cleared before the cut-off. |
 | 0.9 | 17 November 2026 | Product and engineering lead (draft) | Aligned to 01 v0.21, founder decision `docs/decisions/2026-11-17-one-client-account.md`: one Tenmina account per client per country with commitments inside it. The RUL-34 row, the escrow accounts row in 8.x and the go-live checklist item now describe one account per client, one pay-in reference, and a sub-ledger and daily figure per commitment; release `escrow.0004_client_account` migrates existing escrows into accounts without touching any bank event. Runbooks keep working per line (free balance or commitment). |
 | 0.8 | 12 November 2026 | Product and engineering lead (draft) | Aligned to 01 v0.15: exchange rates and deposit routes (RUL-35, RUL-36, FR-ESC-021 to FR-ESC-024, FR-ADM-005, IF-14, IF-15, Q-32, Q-33). Exchange rows in 6.8: no Tenmina margin and full disclosure before any deposit, conversion or converting refund; prices and payments to payees in the country's currency (cedis in Ghana until Q-32 is answered); deposit routes, including licensed transfer partners whose deposits are refunded through the exception path; conversion on deposit by default or at release with a buffer `[TO VERIFY]`; each accepted quote checked against the bank's conversion; the daily rate comparison and when "best rate" may be said; "Never" list entries. `escrow.enabled` also waits for the bank's written programme rate (Q-33) (2.6); bank calendars cover the new alerts (2.7). The operations lead checks the daily rate comparison (6.1); a contact row for transfer partners (6.6). Alerts AL-61 (a conversion outside the agreed programme margin, or a partner delivery short of its quote) and AL-62 (the daily rate comparison failed or a source is stale). Business monitoring row and invariant check 11 (8.6). Bank notification row for a conversion outside the margin (9.7). Runbook RB-48 (a client queries the rate, or a conversion breached the margin); RB-43 covers unused money, refunds that convert and partner deposits. IF-14 and IF-15 vendor rows (15). R1 readiness items: programme rate agreed in writing, Q-32 and Q-33 answered, transfer partners chosen, rate sources agreed (16.1). Issues 47 to 51 added. |
@@ -160,6 +161,10 @@ This document creates no new functional requirement IDs. Where operations needs 
 | staging | Release candidate testing, E2E, DAST, performance smoke, UAT, restore drills | AWS account `tenmina-staging`, same region as production | Synthetic only; anonymised overlay layers and public map data allowed | Engineering; operations staff and testers for UAT; partner bank sandbox | Automatically for each release candidate |
 | production | Live service | AWS account `tenmina-prod`, af-south-1 as a working assumption pending Q-07 `[TO VERIFY]` | Real personal and financial data | Pipeline role only for changes; engineers read-only through SSO; break-glass for emergencies | Through the pipeline with two-person approval |
 | DR (recovery) | Restore target if the primary region is lost | Second region `[TO VERIFY]`, in AWS account `tenmina-prod` or a separate `tenmina-dr` account `[TO VERIFY]` | Encrypted backup copies and replicated evidence only. No running application in R1 | Break-glass and pipeline only | Only during a DR test or a real recovery |
+
+### 2.1a Interim test server (Render)
+
+Until the AWS accounts above exist, the founder and field testers use one test server on Render (`render.yaml`, `docs/operations/test-server.md`): the API with the client app's web build at the same address, the back office, and PostgreSQL 16 with PostGIS, in Render's Frankfurt region `[TO VERIFY]`. It runs with `TENMINA_ENV=staging` and test codes on (000000 for sign-in and approvals), fake adapters for payments, messages and banks, and synthetic data only. It has no scheduled job runner, no malware scanning and no object storage with Object Lock: evidence sits on one disk. It is not an environment for real data and is retired when AWS staging is live.
 
 Supporting AWS accounts under one AWS Organization:
 

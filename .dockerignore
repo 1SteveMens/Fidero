@@ -1,0 +1,13 @@
+# Docker build context for api/Dockerfile (the test server image). Keep it small.
+**/node_modules
+**/.next
+**/.expo
+**/dist
+**/__pycache__
+**/*.pyc
+api/var
+api/staticfiles
+.git
+.claude
+docs
+scripts

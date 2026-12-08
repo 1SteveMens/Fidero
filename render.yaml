@@ -1,0 +1,93 @@
+# The Tenmina test server on Render (docs/operations/test-server.md).
+# In Render: New, Blueprint, pick this repository. Render reads this file and creates three things in Frankfurt,
+# the region closest to Ghana:
+#   tenmina-test             the API, with the client app's web build at the same address, and a 1 GB disk for evidence
+#   tenmina-test-backoffice  the back office, which reaches the API over Render's private network
+#   tenmina-test-db          PostgreSQL 16 with PostGIS
+# Sample data only. Never real clients, money or documents. Plans and prices are Render's; check them before you
+# approve, they are working assumptions here [TO VERIFY].
+
+databases:
+  - name: tenmina-test-db
+    databaseName: tenmina
+    user: tenmina
+    plan: basic-256mb
+    region: frankfurt
+    postgresMajorVersion: "16"
+    ipAllowList: []  # only Render's own services can connect
+
+services:
+  - type: web
+    name: tenmina-test
+    runtime: docker
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: .
+    region: frankfurt
+    plan: starter
+    healthCheckPath: /health
+    autoDeploy: true
+    disk:
+      name: evidence
+      mountPath: /var/tenmina
+      sizeGB: 1
+    envVars:
+      - key: TENMINA_ENV
+        value: staging
+      # The code 000000 works for sign-in and approvals, for clients and staff (accounts/adapters.py). Refused in prod.
+      - key: TENMINA_TEST_CODES
+        value: "1"
+      - key: TENMINA_DEBUG
+        value: "0"
+      - key: TENMINA_BEHIND_PROXY
+        value: "1"
+      - key: TENMINA_SECRET_KEY
+        generateValue: true
+      # The password for every sample account. Render asks for it when the Blueprint is created; keep it private.
+      - key: TENMINA_SEED_PASSWORD
+        sync: false
+      - key: TENMINA_MEDIA_ROOT
+        value: /var/tenmina
+      # The back office calls the API through its own address on onrender.com.
+      - key: TENMINA_CSRF_ORIGINS
+        value: https://*.onrender.com
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: TENMINA_DB_HOST
+        fromDatabase:
+          name: tenmina-test-db
+          property: host
+      - key: TENMINA_DB_PORT
+        fromDatabase:
+          name: tenmina-test-db
+          property: port
+      - key: TENMINA_DB_NAME
+        fromDatabase:
+          name: tenmina-test-db
+          property: database
+      - key: TENMINA_DB_USER
+        fromDatabase:
+          name: tenmina-test-db
+          property: user
+      - key: TENMINA_DB_PASSWORD
+        fromDatabase:
+          name: tenmina-test-db
+          property: password
+
+  - type: web
+    name: tenmina-test-backoffice
+    runtime: node
+    region: frankfurt
+    plan: starter
+    buildCommand: npx pnpm@10.28.0 install --frozen-lockfile --filter "@tenmina/backoffice..." && npx pnpm@10.28.0 --filter @tenmina/backoffice build
+    startCommand: cd apps/backoffice && npx next start -p $PORT
+    healthCheckPath: /login
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # host:port of the API on the private network; next.config.mjs adds http://.
+      - key: TENMINA_API_URL
+        fromService:
+          type: web
+          name: tenmina-test
+          property: hostport

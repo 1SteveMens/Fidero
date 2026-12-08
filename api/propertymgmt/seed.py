@@ -8,6 +8,8 @@ from datetime import date, timedelta
 
 from django.utils import timezone
 
+from accounts.seed import DEV_PASSWORD
+
 NS = uuid.UUID("9d6f2a8e-3c41-4f0b-8a55-2f7c0b1d4e21")
 
 
@@ -50,7 +52,7 @@ def _person(email, name, role, gh, phone):
 
     p = Person.objects.filter(email=email).first()
     if p is None:
-        p = Person.objects.create_user(email=email, password="tenmina-dev-123", full_name=name, phone=phone,
+        p = Person.objects.create_user(email=email, password=DEV_PASSWORD, full_name=name, phone=phone,
                                        home_country=gh, residence_country="GH")
         p.email_verified_at = p.phone_verified_at = timezone.now()
         p.save(update_fields=["email_verified_at", "phone_verified_at"])

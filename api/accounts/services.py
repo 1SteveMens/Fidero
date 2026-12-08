@@ -5,6 +5,7 @@ import secrets
 from datetime import date, timedelta
 
 import pyotp
+from django.conf import settings
 from django.contrib.auth import authenticate
 from django.db import IntegrityError, transaction
 from django.db.models import Q
@@ -398,6 +399,12 @@ def mfa_setup(person) -> str:
 def mfa_verify(person, code) -> bool:
     if not person.mfa_secret:
         return False
+    # Staff on the test server sign in and approve with 000000 instead of the authenticator (test_codes_allowed).
+    from accounts.adapters import FakeOtpSender, test_codes_allowed
+
+    if settings.ENVIRONMENT == "staging" and test_codes_allowed() \
+            and str(code).strip() == FakeOtpSender.MASTER_CODE:
+        return True
     return pyotp.TOTP(person.mfa_secret).verify(str(code).strip(), valid_window=1)
 
 

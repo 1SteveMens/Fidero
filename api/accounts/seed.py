@@ -7,6 +7,7 @@ Also seeds ACC demo journeys in several states: organisations and
 memberships, licences, identity checks, national identity checks,
 family members, bank accounts, vetting, an invitation, a representative
 and a waiting rights request. Every figure is a working assumption."""
+import os
 import uuid
 from datetime import date, timedelta
 
@@ -19,7 +20,8 @@ from .models import (BankAccount, FamilyMember, IdentityCheck, Invitation, Membe
                      Organisation, Person, ProfessionalLicence, RepresentativeGrant, RightsRequest, RoleGrant, Vetting)
 from .normalise import bidx, normalise_name
 
-DEV_PASSWORD = "tenmina-dev-123"
+# The test server sets its own (TENMINA_SEED_PASSWORD), so the sample accounts there are not open to anyone.
+DEV_PASSWORD = os.environ.get("TENMINA_SEED_PASSWORD") or "tenmina-dev-123"
 DEV_MFA_SECRET = "JBSWY3DPEHPK3PXP"
 NS = uuid.UUID("6f1d0c1e-7e2a-4c55-9a51-1e3f0a7b5c01")  # demo ids are uuid5 under this namespace
 

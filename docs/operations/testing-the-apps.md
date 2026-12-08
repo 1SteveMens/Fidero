@@ -2,6 +2,10 @@
 
 How the founder runs the Tenmina apps on an iPhone from a laptop, while the apps are being built. No developer account is needed for this. Commands work the same on a Mac (Terminal) and on Windows (PowerShell).
 
+## Easiest: the test server
+
+The client app runs on a server on the internet, in Safari, with no laptop and nothing to install. Everything is saved, and the back office runs beside it for the staff steps. How to set it up and use it: `docs/operations/test-server.md`. The rest of this page is for testing a build from a laptop, which is still needed for Face ID and the camera.
+
 ## Quickest: the demo link
 
 Before setting up the laptop, the client app can be tried in any phone browser at https://claude.ai/artifact/2BJx3uaBd6VHVSzm1ymgvD (private: share it from the page's Share menu). It is the real app on recorded sample data for the test client Ama Mensah. Sign in with `ama@example.com` and any password; any 6-digit code works. Approvals run to the end, but nothing is sent or saved, and a reload starts again. Face ID, the camera and new orders need the phone build below. How it is built and refreshed: `scripts/demo-link/README.md`.

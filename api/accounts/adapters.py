@@ -10,11 +10,19 @@ from django.conf import settings
 log = logging.getLogger(__name__)
 
 
+def test_codes_allowed() -> bool:
+    """The code 000000 works in dev and automated tests, and on the test server when TENMINA_TEST_CODES is on
+    (settings refuse it in prod)."""
+    env = getattr(settings, "ENVIRONMENT", "dev")
+    return env in ("dev", "test") or (env == "staging" and getattr(settings, "TENMINA_TEST_CODES", False))
+
+
 class FakeOtpSender:
     """Logs each one-time code by email instead of sending it, and sends codes
     for a phone through the notifications SMS provider port (FR-ACC-015;
     the fake SMS provider writes them to the API log). In dev and test the
-    code 000000 is also accepted, so demos and app builds can sign up."""
+    code 000000 is also accepted, so demos and app builds can sign up
+    (and on the test server, see test_codes_allowed)."""
 
     MASTER_CODE = "000000"
     sent: list = []  # (channel, destination, purpose, code), newest last; for tests and local demos
@@ -33,7 +41,7 @@ class FakeOtpSender:
         return True
 
     def accepts_master_code(self) -> bool:
-        return getattr(settings, "ENVIRONMENT", "dev") in ("dev", "test")
+        return test_codes_allowed()
 
     @classmethod
     def last_code(cls, destination, purpose=None):

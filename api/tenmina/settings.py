@@ -24,6 +24,18 @@ SECRET_KEY = env("TENMINA_SECRET_KEY", "dev-only-not-a-secret-change-me-in-every
 DEBUG = env_bool("TENMINA_DEBUG", True)
 ALLOWED_HOSTS = env("TENMINA_ALLOWED_HOSTS", "*").split(",")
 ENVIRONMENT = env("TENMINA_ENV", "dev")  # dev | test | staging | prod
+# The test server (staging) may accept the code 000000 for sign-in and approvals, as dev and test do, so testers need
+# no real SMS or authenticator. Never in prod: the settings refuse to load (below).
+TENMINA_TEST_CODES = env_bool("TENMINA_TEST_CODES", False)
+# Behind Render's or another proxy that ends HTTPS and sets X-Forwarded-Proto.
+if env_bool("TENMINA_BEHIND_PROXY", False):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
+if ENVIRONMENT == "prod":
+    from django.core.exceptions import ImproperlyConfigured
+
+    if DEBUG or TENMINA_TEST_CODES or SECRET_KEY.startswith("dev-only"):
+        raise ImproperlyConfigured("prod needs TENMINA_DEBUG=0, a real TENMINA_SECRET_KEY and no TENMINA_TEST_CODES.")
 
 GDAL_LIBRARY_PATH = env("GDAL_LIBRARY_PATH") or ctypes.util.find_library("gdal") or "/usr/lib/x86_64-linux-gnu/libgdal.so.34"
 GEOS_LIBRARY_PATH = env("GEOS_LIBRARY_PATH") or ctypes.util.find_library("geos_c") or "/usr/lib/x86_64-linux-gnu/libgeos_c.so.1"
@@ -144,6 +156,8 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_ROOT = Path(env("TENMINA_MEDIA_ROOT", str(BASE_DIR / "var")))
+# The client app's web build, served at "/" on the test server (core/webapp.py). Empty: not served.
+TENMINA_CLIENT_WEB_ROOT = env("TENMINA_CLIENT_WEB_ROOT", "")
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {

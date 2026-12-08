@@ -20,9 +20,14 @@ export function platformName(): PlatformName {
   return Platform.OS === 'android' ? 'android' : 'ios';
 }
 
-/** The API's address, from EXPO_PUBLIC_API_URL at build time (a phone cannot reach "localhost"). */
+/**
+ * The API's address, from EXPO_PUBLIC_API_URL at build time (a phone cannot reach "localhost"). "same-origin" is for
+ * the web build served by the API itself (the test server): calls go to the page's own address.
+ */
 export function apiBaseUrl(): string {
-  return (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000').replace(/\/$/, '');
+  const url = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000';
+  if (url === 'same-origin') return Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.origin : '';
+  return url.replace(/\/$/, '');
 }
 
 /** The portal's address, for the few things the apps open on the web (fees in web mode, listings). */
