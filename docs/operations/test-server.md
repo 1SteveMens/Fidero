@@ -54,7 +54,7 @@ All of them use the same password, `TENMINA_SEED_PASSWORD`.
 
 Each time Claude pushes to the branch, Render rebuilds both services and restarts them, usually within 15 minutes `[TO VERIFY]`. What you did in the app is kept: the database and the evidence disk survive a restart. The sample data is loaded only once, into an empty database.
 
-To start again from fresh sample data, ask Claude. The database has to be emptied first.
+To start again from fresh sample data, ask Claude. Claude changes `TENMINA_SEED_GENERATION` in `render.yaml` and pushes. On the next start the server empties the database and the evidence disk and loads the sample data again, which takes about 5 minutes more than a normal deploy `[TO VERIFY]`. Everything testers did is lost. If Render does not pick up the new value by itself, open the Blueprint in Render and choose **Manual sync**.
 
 ## What does not work here yet
 
@@ -73,7 +73,7 @@ To start again from fresh sample data, ask Claude. The database has to be emptie
 ## How it is built (for Claude)
 
 - `api/Dockerfile` builds the client app's web export with `EXPO_PUBLIC_API_URL=same-origin`, then an Ubuntu 24.04 image with Python, GDAL and GEOS. `core/webapp.py` serves the app at every path that is not the API, so the app and the API share one address and need no CORS.
-- At each start the container runs `migrate`, then `seed_once` (sample data only into an empty database), then gunicorn. This is not in Render's pre-deploy step because that step has no access to the evidence disk.
+- At each start the container runs `migrate`, then `seed_once` (sample data only into an empty database, or again from empty when `TENMINA_SEED_GENERATION` differs from the generation recorded in the table `core_seed_generation`), then gunicorn. Emptying keeps `django_migrations`, PostGIS's `spatial_ref_sys` and `pro_scope`, which only a migration fills, and refuses to run where test codes are not allowed. This is not in Render's pre-deploy step because that step has no access to the evidence disk.
 - `TENMINA_ENV=staging` with `TENMINA_TEST_CODES=1` accepts 000000 for SMS codes and for staff authenticator codes (`accounts/adapters.py`, `test_codes_allowed`). The settings refuse to start with `TENMINA_ENV=prod` and test codes on.
 - The back office reaches the API over Render's private network (`TENMINA_API_URL` is the API's `host:port`). `TENMINA_CSRF_ORIGINS=https://*.onrender.com` lets its proxied requests through Django's CSRF check.
 - To check a change before pushing, build and run the image locally: `docker build -f api/Dockerfile -t tenmina-test .` from the repository root.

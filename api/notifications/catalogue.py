@@ -42,7 +42,7 @@ CATALOGUE = {
     "case_status_changed": {
         "category": "status", "variables": ["first_name", "case_ref", "status_label", "link"],
         "required": ["case_ref", "status_label"],
-        "defaults": {"subject": "Case {{ case_ref }}: {{ status_label }}",
+        "defaults": {"subject": "Your case: {{ status_label }}",
                      "body": "Hello {{ first_name }}. Case {{ case_ref }} is now: {{ status_label }}."},
         "phone": "Tenmina: case {{ case_ref }} is now {{ status_label }}. Open the app for details.",
     },

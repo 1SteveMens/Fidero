@@ -146,8 +146,9 @@ def on_order_refunded(ev):
         c.cancel_reason, c.refund_decision = "The fee was refunded.", "refund"
         services._close_work(c, None, "Fee refunded")
         state.transition(c, "case", "cancelled", reason=c.cancel_reason,
-                         payload=services.case_payload(c) | {"status": "cancelled"},
+                         payload=services.case_payload(c, notified=True) | {"status": "cancelled"},
                          extra_fields=["cancel_reason", "refund_decision"])
+        services.post_status(c, None, "cancelled", "Your case was cancelled on {date}. The fee was refunded.")
 
 
 # --------------------------------------------------------------------------- registries

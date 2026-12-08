@@ -689,7 +689,7 @@ def _end_reservation(listing, reason, status="ended", *, actor=None, cancel_escr
     if cancel_escrow:
         _cancel_unfunded_escrow(res, reason)
     _notify(res.buyer, "reservation_ended", f"Your reservation of {listing.title} has ended: {reason}",
-            subject=f"Reservation {res.reference} ended", obj=res, link=f"/reservations/{res.pk}")
+            subject=f"Reservation ended: {listing.title}", obj=res, link=f"/reservations/{res.pk}")
     return res
 
 
@@ -1022,7 +1022,7 @@ def reserve(listing, buyer) -> Reservation:
     _audit(buyer, "listing.reserved", listing, {"reservation_id": str(res.pk), "escrow_id": str(escrow.pk)})
     _notify(buyer, "reservation_created", f"You reserved {listing.title} until "
             f"{timezone.localtime(res.expires_at):%d %B %Y}. A fresh search runs now. Read and accept the escrow "
-            f"terms for {escrow.reference}.", subject=f"Reservation {res.reference}", obj=res,
+            f"terms for {escrow.reference}.", subject=f"Reserved: {listing.title}", obj=res,
             link=f"/escrows/{escrow.pk}", needs_action=True, category="money")
     _tell_seller(listing, "listing_reserved", f"Listing {listing.reference} is reserved by a buyer. Tenmina runs a "
                  f"fresh search; accept the escrow terms for {escrow.reference} when asked.")

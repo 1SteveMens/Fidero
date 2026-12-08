@@ -47,6 +47,10 @@ services:
         sync: false
       - key: TENMINA_MEDIA_ROOT
         value: /var/tenmina
+      # Change this to any new value and push to start again from fresh sample data: the next start empties the
+      # database and the evidence disk, then reloads the samples (core/management/commands/seed_once.py).
+      - key: TENMINA_SEED_GENERATION
+        value: "2"
       # The back office calls the API through its own address on onrender.com.
       - key: TENMINA_CSRF_ORIGINS
         value: https://*.onrender.com

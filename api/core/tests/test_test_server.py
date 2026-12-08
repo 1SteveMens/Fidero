@@ -69,3 +69,28 @@ def test_client_app_is_served_with_its_router_fallback(tmp_path):
         assert js["Content-Type"].startswith("text/javascript") and "immutable" in js["Cache-Control"]
         with pytest.raises(Http404):
             webapp.client_app(rf.get("/../secret.txt"), "../secret.txt")
+
+
+def test_reseed_refused_outside_a_test_server(settings, monkeypatch):
+    """TENMINA_SEED_GENERATION empties the database, so it works only where test codes are allowed."""
+    from django.core.management import CommandError, call_command
+
+    settings.ENVIRONMENT, settings.TENMINA_TEST_CODES = "prod", False
+    monkeypatch.setenv("TENMINA_SEED_GENERATION", "2")
+    with pytest.raises(CommandError):
+        call_command("seed_once")
+    settings.ENVIRONMENT = "staging"  # staging without test codes: refused too
+    with pytest.raises(CommandError):
+        call_command("seed_once")
+
+
+def test_empty_media_keeps_the_disk_and_lost_and_found(tmp_path, settings):
+    from core.management.commands.seed_once import empty_media
+
+    (tmp_path / "evidence" / "ab").mkdir(parents=True)
+    (tmp_path / "evidence" / "ab" / "x.jpg").write_bytes(b"x")
+    (tmp_path / "lost+found").mkdir()
+    (tmp_path / "loose.txt").write_text("x")
+    settings.MEDIA_ROOT = str(tmp_path)
+    empty_media()
+    assert tmp_path.is_dir() and [p.name for p in tmp_path.iterdir()] == ["lost+found"]

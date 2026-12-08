@@ -105,7 +105,7 @@ def _client_payload(ins: ReleaseInstruction, **extra):
             "currency": ins.currency, "payee_id": ins.payee_id, "release_part": ins.release_part,
             "payee_name": ins.payee.account_name if ins.payee_id else "the account the money came from",
             "amount_label": fmt(ins.amount, ins.currency),
-            "label": ins.subject_label or f"Payment from {e.reference}", **extra}
+            "label": ins.subject_label or f"Payment from {e.title or e.reference}", **extra}
 
 
 def _new_reference(country) -> str:

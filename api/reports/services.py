@@ -699,7 +699,7 @@ def release(report, actor=None) -> Report:
         from cases.services import _notify
 
         subject = (f"Corrected report {report.reference}" if report.supersedes_id
-                   else f"Your report for case {case.reference} is ready")
+                   else f"Your report is ready: {case.title}" if case.title else "Your report is ready")
         body = (f"We corrected your report. The new version {report.reference} replaces the old one. Reason: "
                 f"{report.correction_reason}" if report.supersedes_id else
                 f"Your report {report.reference} was released. Open it in Tenmina.")

@@ -57,6 +57,7 @@ def run(ctx):
 
     if not Message.objects.filter(person=client, channel="in_app").exists():
         services.notify(client, "case_status_changed", channels=("in_app", "email"),
+                        subject="Plot 12, East Legon: site visit done",
                         context={"case_ref": "TMR-GH-2026-00042", "status_label": "site visit done"},
                         link="/cases/demo-42")
         services.notify(client, "approval_needed", channels=("in_app", "push"), needs_action=True,

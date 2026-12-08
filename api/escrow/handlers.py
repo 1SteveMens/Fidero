@@ -144,7 +144,7 @@ def escrow_home_items(person):
     for ins in ReleaseInstruction.objects.filter(escrow__client=person, status="awaiting_client") \
             .select_related("escrow", "payee"):
         out.append(home.item(kind="release_approval", id=ins.pk, title=ins.subject_label or
-                             f"Payment from {ins.escrow.reference}", status="awaiting_client",
+                             f"Payment from {ins.escrow.title or ins.escrow.reference}", status="awaiting_client",
                              status_text="Waiting for your approval. Nothing is paid until you approve.",
                              needs_action=True, link=f"/release-instructions/{ins.pk}", line="escrow",
                              family_member_id=ins.family_member_id,

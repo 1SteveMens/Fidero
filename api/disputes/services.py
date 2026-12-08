@@ -40,6 +40,18 @@ def _now():
     return timezone.now()
 
 
+def about(d) -> str:
+    """What the dispute is about in the client's words: the escrow's own title ("Purchase: Corner plot B-03"), not
+    "Escrow ESC-GH-2612-360ABC". The reference stays on the detail screen."""
+    import re
+
+    title = getattr(d.escrow, "title", "") if d.escrow_id else ""
+    if title:
+        return title.split(": ", 1)[-1]  # "Purchase: Corner plot B-03" -> "Corner plot B-03"
+    plain = re.sub(r"^\w+ [A-Z]{2,5}-[A-Z0-9-]+:?\s*", "", d.subject_label or "")
+    return plain or "a held payment"
+
+
 def _today(country):
     from escrow.common import local_today
 
@@ -89,7 +101,7 @@ def _tell_parties(d, template, body, *, needs_action_sides=(), exclude=None):
                 continue
             seen.add(person.pk)
             _notify(person, template, body, obj=d, needs_action=p.side in needs_action_sides,
-                    subject=f"Dispute {d.reference}")
+                    subject=f"Dispute about {about(d)}")
         if p.notified_at is None:
             Party.objects.filter(pk=p.pk).update(notified_at=_now())
 

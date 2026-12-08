@@ -1014,7 +1014,7 @@ def request_document(case: Case, actor, *, title, description="", due_on=None) -
            data={"request_id": str(req.pk), "title": req.title})
     publish("case.document_requested", req.pk, {"request_id": req.pk, "case_id": case.pk,
                                                 "client_id": case.client_id})
-    _notify(case.client, "request_received", subject=f"We need a document for case {case.reference}",
+    _notify(case.client, "request_received", subject=f"We need a document: {case_subject(case)}",
             body=f"Please upload: {req.title}." + (f" {req.description}" if req.description else ""),
             obj=req, link=f"{_case_link(case)}/document-requests/{req.pk}", needs_action=True, channels="preferred",
             context={"case_ref": case.reference, "request_label": req.title})

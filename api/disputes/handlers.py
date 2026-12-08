@@ -16,18 +16,6 @@ def on_approval(ev):
     services.on_approval(p.get("subject_id"), approved=ev.topic == "approval.approved")
 
 
-def _about(d) -> str:
-    """What the dispute is about in the client's words: the escrow's own title ("Purchase: Corner plot B-03"), not
-    "Escrow ESC-GH-2612-360ABC". The reference stays on the detail screen."""
-    import re
-
-    title = getattr(d.escrow, "title", "") if d.escrow_id else ""
-    if title:
-        return title.split(": ", 1)[-1]  # "Purchase: Corner plot B-03" -> "Corner plot B-03"
-    plain = re.sub(r"^\w+ [A-Z]{2,5}-[A-Z0-9-]+:?\s*", "", d.subject_label or "")
-    return plain or "a held payment"
-
-
 def _home(person):
     from accounts.home import item
 
@@ -46,7 +34,7 @@ def _home(person):
                 "evidence": f"Evidence is due by {d.evidence_due:%d %B %Y}." if d.evidence_due else "",
                 "decision": "Tenmina is deciding.", "referred": f"With the mediator {d.mediator}.",
                 "open": "Opened."}.get(d.status, "")
-        out.append(item(kind="dispute", id=d.pk, title=f"Dispute about {_about(d)}", status=d.status,
+        out.append(item(kind="dispute", id=d.pk, title=f"Dispute about {services.about(d)}", status=d.status,
                         status_text=text, needs_action=needs, link=f"/disputes/{d.pk}", line="disputes",
                         next_date=d.response_due if d.status == "awaiting_response" else d.evidence_due
                         if d.status == "evidence" else d.decision_due))
