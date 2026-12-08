@@ -31,25 +31,28 @@ export function Seal({ id, ring, text, check, size = 132, words = 'HELD AT THE B
   );
 }
 
-/** The fine circle-line pattern of the account card: circles from beyond its bottom right corner, white at 7%. */
-function CardLines({ dense }: { dense?: boolean }) {
-  const step = dense ? 6 : 15;
-  const rings = Array.from({ length: dense ? 12 : 28 }, (_, i) => (i + 1) * step);
+/**
+ * The soft ring pattern of the account card: fine circles spreading from beyond its bottom right corner. Drawn in the
+ * card's own space (350 by 221) and shifted up by `top` so the pattern runs on across both halves of the card.
+ */
+function CardRings({ color, opacity, top, height }: { color: string; opacity: number; top: number; height: number }) {
   return (
-    <Svg style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 }} width="100%" height="100%" viewBox={dense ? '0 0 44 30' : '0 0 340 210'} preserveAspectRatio="xMaxYMax slice" pointerEvents="none">
-      {rings.map((r) => (
-        <Circle key={r} cx={dense ? 50 : 390} cy={dense ? 36 : 252} r={r} fill="none" stroke="#FFFFFF" strokeOpacity={dense ? 0.12 : 0.07} strokeWidth={1} />
+    <Svg style={{ position: 'absolute', left: 0, right: 0, top }} width="100%" height={height} viewBox="0 0 350 221" preserveAspectRatio="xMaxYMax slice" pointerEvents="none">
+      {Array.from({ length: 34 }, (_, i) => (
+        <Circle key={i} cx={372} cy={250} r={(i + 1) * 13} fill="none" stroke={color} strokeOpacity={opacity} strokeWidth={1} />
       ))}
     </Svg>
   );
 }
 
-/** A small account card, 44 by 30, for "From" in Where the money goes. Decoration. */
+/** A small account card, 44 by 30, lime over ink like the big one, for "From" in Where the money goes. Decoration. */
 export function MiniCard() {
   return (
-    <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 44, height: 30, borderRadius: 6, backgroundColor: brand.cobalt, overflow: 'hidden' }}>
-      <CardLines dense />
-      <T v="footnote" color={brand.paper} style={{ position: 'absolute', left: 5, top: 3, fontSize: 7, lineHeight: 9, fontFamily: font.heavy }}>tenmina</T>
+    <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 44, height: 30, borderRadius: 6, overflow: 'hidden' }}>
+      <View style={{ flex: 16, backgroundColor: brand.lime, paddingLeft: 5, paddingTop: 2 }}>
+        <T v="footnote" color={brand.ink} style={{ fontSize: 7, lineHeight: 9, fontFamily: font.heavyItalic }}>tenmina</T>
+      </View>
+      <View style={{ flex: 14, backgroundColor: brand.ink }} />
     </View>
   );
 }
@@ -96,55 +99,70 @@ export interface TenminaAccountCardData {
   href: string;
 }
 
-/** Balance size: 38 as in the prototype, smaller for a long figure so it stays on one line at 375 wide. */
+/** The card's shape: a bank card's proportions (85.6 by 54 mm), lime on top, ink below. */
+const CARD_RATIO = 1.586;
+const TOP_SHARE = 118 / 221;
+
+/** Balance size on the card: 23 in DM Mono, smaller for a long figure so it stays on one line at 375 wide. */
 function balanceSize(text: string) {
-  return text.length > 16 ? 28 : text.length > 13 ? 32 : 38;
+  return text.length > 16 ? 18 : text.length > 13 ? 21 : 23;
 }
 
 /**
- * The client's one Tenmina account (rule 2, decision 2026-11-17). The only thing shaped like a bank card: flat cobalt,
- * radius 24, a fine circle-line pattern, "Held at" the bank in a lime chip, the balance, free to use and set aside.
- * Never a wallet or a payment card: the bank holds the money and releases it only on proof (RUL-01). Every text on it
- * is white (5.2:1): lighter tints of white fall below 4.5:1 on cobalt. Its commitments are a separate list
- * (`CommitmentList`); pass `rows` to show them under the card.
+ * The client's one Tenmina account (rule 2, decisions 2026-11-17 and 2026-12-08). The only thing shaped like a card:
+ * a bank card's proportions, lime over ink, a soft ring pattern across both halves and a soft glow under it. On top,
+ * the wordmark and the bank that holds the money; below, the balance in DM Mono, the holder, the pay-in reference and
+ * a check seal. Never a payment card: no card number, expiry, chip or contactless mark, because the bank holds the
+ * money and releases it only on proof (RUL-01). Pay in and Statement are buttons under the card, never on it.
+ * Contrast: ink on lime 13.3:1, white on ink 17:1. Pass `rows` to show the commitments under the card.
  */
 export function TenminaAccountCard({ account, holder, max = 4, rows = true }: { account: TenminaAccountCardData; holder: string; max?: number; rows?: boolean }) {
-  const main = account.balances[0];
-  const w = brand.paper;
+  const [w, setW] = useState(350);
+  const h = w / CARD_RATIO;
+  const topH = Math.round(h * TOP_SHARE);
   return (
     <View style={{ gap: space[2] }}>
       <Pressable
+        onLayout={(e) => setW(e.nativeEvent.layout.width || 350)}
         onPress={() => {
           haptic('tap');
           router.push(account.href as never);
         }}
         accessibilityRole="button"
         accessibilityLabel={`Your Tenmina account, ${holder}, reference ${account.reference}. ${account.balances.map((b) => `${formatMoney(b.held)} held by ${account.heldAt}, ${formatMoney(b.free)} free to use, ${formatMoney(b.setAside)} set aside`).join('. ')}.`}
-        style={({ pressed }) => ({ borderRadius: radius.xl, backgroundColor: brand.cobalt, overflow: 'hidden', paddingHorizontal: 22, paddingVertical: space[5], minHeight: 210, opacity: pressed ? 0.92 : 1 })}
+        style={({ pressed }) => ({ height: h, borderRadius: radius.lg, opacity: pressed ? 0.94 : 1, boxShadow: '0px 14px 26px -14px rgba(150, 190, 40, 0.55)' })}
       >
-        <CardLines />
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space[2] }}>
-          <T v="headline" color={w} style={{ fontFamily: font.heavy, fontSize: 17, letterSpacing: -0.3 }}>tenmina</T>
-          <Chip tone="lime" icon="shield-checkmark" label={`Held at ${account.heldAt}`} />
-        </View>
-        <T v="footnote" color={w} style={{ marginTop: space[4] }}>Balance</T>
-        {account.balances.map((b) => {
-          const t = formatMoney(b.held);
-          const z = balanceSize(t);
-          return <T key={b.held.currency} v="amount" color={w} numberOfLines={1} style={{ fontSize: z, lineHeight: z + 4, letterSpacing: -1.2 }}>{t}</T>;
-        })}
-        {main ? (
-          <View style={{ flexDirection: 'row', gap: space[3], marginTop: 'auto', paddingTop: space[4] }}>
-            <View style={{ flex: 1 }}>
-              <T v="footnote" color={w} style={{ fontSize: 12 }}>Free to use</T>
-              {account.balances.map((b) => <T key={b.free.currency} v="headline" color={w} numberOfLines={1} style={{ fontSize: 16, fontVariant: ['tabular-nums'] }}>{formatMoney(b.free)}</T>)}
-            </View>
-            <View style={{ flex: 1 }}>
-              <T v="footnote" color={w} style={{ fontSize: 12 }}>Set aside</T>
-              {account.balances.map((b) => <T key={b.setAside.currency} v="headline" color={w} numberOfLines={1} style={{ fontSize: 16, fontVariant: ['tabular-nums'] }}>{formatMoney(b.setAside)}</T>)}
+        <View style={{ flex: 1, borderRadius: radius.lg, overflow: 'hidden' }}>
+          <View style={{ height: topH, backgroundColor: brand.lime, overflow: 'hidden', paddingHorizontal: 22, paddingTop: 18 }}>
+            <CardRings color={brand.ink} opacity={0.1} top={0} height={h} />
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space[2] }}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <T v="title" color={brand.ink} style={{ fontFamily: font.heavyItalic, fontSize: 24, lineHeight: 29, letterSpacing: -0.6 }}>tenmina</T>
+                <T v="footnote" color={brand.ink} numberOfLines={1} style={{ fontFamily: font.bold, fontSize: 12, opacity: 0.72 }}>{`Held at ${account.heldAt}`}</T>
+              </View>
+              <Ionicons name="shield-checkmark-outline" size={24} color={brand.ink} />
             </View>
           </View>
-        ) : null}
+          <View style={{ flex: 1, backgroundColor: brand.ink, overflow: 'hidden', paddingHorizontal: 22, paddingTop: 10, justifyContent: 'space-between', paddingBottom: 14 }}>
+            <CardRings color={brand.paper} opacity={0.07} top={-topH} height={h} />
+            <View>
+              {account.balances.map((b) => {
+                const t = formatMoney(b.held);
+                const z = account.balances.length > 1 ? 17 : balanceSize(t);
+                return <T key={b.held.currency} v="headline" color={brand.paper} numberOfLines={1} style={{ fontFamily: font.cardDigits, fontSize: z, lineHeight: z + 5, letterSpacing: 0.6 }}>{t}</T>;
+              })}
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+              <T v="footnote" color={brand.paper} numberOfLines={1} style={{ flex: 1, fontFamily: font.bold, fontSize: 12.5, letterSpacing: 0.8 }}>
+                {holder}
+                <T v="footnote" color={brand.paper} style={{ fontFamily: font.bold, fontSize: 12.5, letterSpacing: 0.8, opacity: 0.75 }}>{`   ${account.reference}`}</T>
+              </T>
+              <View aria-hidden style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: brand.cobalt, alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name="checkmark" size={17} color={brand.paper} />
+              </View>
+            </View>
+          </View>
+        </View>
       </Pressable>
       {rows ? <CommitmentList commitments={account.commitments} max={max} moreHref={account.href} /> : null}
     </View>

@@ -2,7 +2,9 @@
 // document 03 section 6.1f). Used by the client app and Tenmina Field; the portal and back office use the same
 // values as CSS custom properties (packages/web-ui/src/tenmina.css).
 //
-// Light and flat: a white page with light grey panels, no gradients and no drop shadows. Cobalt for Tenmina and its
+// Light and flat: a white page with light grey panels, no gradients and no drop shadows. One exception (decision
+// docs/decisions/2026-12-08-account-card-and-home.md): the account card is two-tone, lime over ink, with a soft ring
+// pattern and a soft glow under it, so it reads as a card. Cobalt for Tenmina and its
 // actions; lime for proof and the main money action, always as a fill with ink text (lime on cobalt is 3.8:1, so
 // never text). Gold means "needs you" and is only ever a dot, a badge or a border: gold on white is 1.8:1. Red is a
 // real problem. The verdict colours appear only on a land check verdict.
@@ -147,7 +149,11 @@ export const font = {
   semibold: 'DMSans_600SemiBold',
   bold: 'DMSans_700Bold',
   heavy: 'DMSans_800ExtraBold',
-  /** Codes and references: DM Sans with tabular figures. Version 4 has no monospace face. */
+  /** The wordmark on the account card. */
+  heavyItalic: 'DMSans_800ExtraBold_Italic',
+  /** The balance on the account card only: DM Mono, a digital look (decision 2026-12-08). */
+  cardDigits: 'DMMono_500Medium',
+  /** Codes and references: DM Sans with tabular figures. */
   mono: 'DMSans_500Medium',
   monoBold: 'DMSans_700Bold',
 } as const;

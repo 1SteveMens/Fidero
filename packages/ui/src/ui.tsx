@@ -6,6 +6,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  StyleSheet,
   Text,
   TextInput,
   View,
@@ -44,6 +45,31 @@ export function haptic(kind: 'success' | 'warning' | 'tap' | 'heavy') {
 
 type Variant = keyof typeof type;
 
+/** The font the cedi sign is drawn in: the phone's own, which has it. */
+const signFont = Platform.select({ ios: 'System', android: 'sans-serif', default: 'system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif' });
+
+/** The weight of one of our font files, read from its name ("DMSans_800ExtraBold" is 800). */
+function weightOf(family: unknown): TextStyle['fontWeight'] {
+  const m = typeof family === 'string' ? /_(\d00)/.exec(family) : null;
+  return (m?.[1] ?? '400') as TextStyle['fontWeight'];
+}
+
+/**
+ * DM Sans and DM Mono have no cedi sign (₵). Left alone, the phone borrows it from another font at regular weight,
+ * so "GH₵ 1,935" shows a thin, odd sign beside a heavy amount. This draws the sign in the phone's own font at the
+ * weight of the text around it, as the design shows it.
+ */
+export function withCedi(children: ReactNode, family: unknown): ReactNode {
+  const w = weightOf(family);
+  const split = (s: string, k: number): ReactNode =>
+    s.includes('₵')
+      ? s.split('₵').flatMap((part, i) => (i ? [<Text key={`c${k}-${i}`} style={{ fontFamily: signFont, fontWeight: w }}>₵</Text>, part] : [part]))
+      : s;
+  if (typeof children === 'string') return split(children, 0);
+  if (Array.isArray(children)) return children.map((c, k) => (typeof c === 'string' ? split(c, k) : c));
+  return children;
+}
+
 export function T({
   v = 'body',
   color,
@@ -68,7 +94,7 @@ export function T({
       numberOfLines={numberOfLines}
       style={[type[v], { color: color ?? (muted ? p.textMuted : p.text), fontVariant: v === 'amount' || v === 'mono' ? ['tabular-nums'] : undefined }, style]}
     >
-      {children}
+      {withCedi(children, StyleSheet.flatten([type[v], style])?.fontFamily)}
     </Text>
   );
 }
@@ -76,7 +102,7 @@ export function T({
 /** A section label: sentence case, muted, heavy (".label" in the prototype). */
 export function Label({ children, color, style }: { children: ReactNode; color?: string; style?: StyleProp<TextStyle> }) {
   const p = usePalette();
-  return <Text style={[type.label, { color: color ?? p.textMuted }, style]}>{children}</Text>;
+  return <Text style={[type.label, { color: color ?? p.textMuted }, style]}>{withCedi(children, StyleSheet.flatten([type.label, style])?.fontFamily)}</Text>;
 }
 
 export function Muted({ children }: { children: ReactNode }) {
@@ -109,9 +135,12 @@ export function Screen({
   back,
   tabs,
   footer,
+  background,
   children,
 }: {
   ground?: Ground;
+  /** A page colour other than the ground's, such as the light grey under the Money home's white tiles. */
+  background?: string;
   title?: string;
   eyebrow?: string;
   trailing?: ReactNode;
@@ -126,7 +155,7 @@ export function Screen({
   return (
     <GroundContext.Provider value={g}>
       <PaletteContext.Provider value={null}>
-        <View style={{ flex: 1, backgroundColor: p.ground }}>
+        <View style={{ flex: 1, backgroundColor: background ?? p.ground }}>
           <ScrollView
             style={{ flex: 1 }}
             contentContainerStyle={{
@@ -165,9 +194,9 @@ export function Screen({
 }
 
 /** A round 44 point button: grey with an ink icon, or lime for the main money action. */
-export function IconButton({ icon, label, onPress, tone = 'surface', dot }: { icon: IconName; label: string; onPress: () => void; tone?: 'surface' | 'lime' | 'cobalt'; dot?: boolean }) {
+export function IconButton({ icon, label, onPress, tone = 'surface', dot }: { icon: IconName; label: string; onPress: () => void; tone?: 'surface' | 'paper' | 'lime' | 'cobalt'; dot?: boolean }) {
   const p = usePalette();
-  const c = { surface: { bg: p.surface, fg: p.text }, lime: { bg: brand.lime, fg: brand.ink }, cobalt: { bg: brand.cobalt, fg: brand.paper } }[tone];
+  const c = { surface: { bg: p.surface, fg: p.text }, paper: { bg: brand.paper, fg: brand.ink }, lime: { bg: brand.lime, fg: brand.ink }, cobalt: { bg: brand.cobalt, fg: brand.paper } }[tone];
   return (
     <Pressable
       onPress={() => {
