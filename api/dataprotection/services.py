@@ -22,7 +22,7 @@ DPR_ROLES = ("AD", "DPO")
 HOLD_ROLES = ("LW", "AD", "DPO", "RV")
 VIDEO_ROLES = ("LW", "SV", "RN", "CM", "RV")
 CLIENT_PURPOSES = {"partner_status", "partner_full_report", "case_study", "marketing"}
-EXPORT_FIELDS = {"full_name", "email", "phone", "residence_country", "preferred_language", "created_at", "status"}
+EXPORT_FIELDS = {"full_name", "email", "phone", "residence_country", "display_currency", "preferred_language", "created_at", "status"}
 EXPORT_LINK_HOURS = 24  # 10.9, assumption
 
 
@@ -217,6 +217,7 @@ def _export_accounts(person):
         "profile": {"id": str(person.pk), "full_name": person.full_name, "email": person.email,
                     "phone": person.phone, "preferred_language": person.preferred_language,
                     "residence_country": person.residence_country,
+                    "display_currency": person.display_currency,
                     "home_country": getattr(person.home_country, "code", None), "status": person.status,
                     "preferred_channel": person.preferred_channel, "channels_off": person.channels_off,
                     "created_at": person.created_at.isoformat()},

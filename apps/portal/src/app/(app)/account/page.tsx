@@ -8,7 +8,7 @@ import { NeedsSummary } from '@/components/needs';
 import { SmsPausedCard } from '@/components/secondfactor';
 
 const LINKS = [
-  { href: '/account/profile', label: 'Profile', sub: 'Name, phone, email, language' },
+  { href: '/account/profile', label: 'Profile', sub: 'Name, phone, email, language, your currency' },
   { href: '/account/security', label: 'Sign-in and approvals', sub: 'Codes by text message, password, an authenticator app if you want one' },
   { href: '/account/identity', label: 'Identity check', sub: 'Needed before your first report or escrow' },
   { href: '/account/bank-accounts', label: 'Bank accounts', sub: 'Your own accounts, for rent and refunds' },

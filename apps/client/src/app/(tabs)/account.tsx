@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { brand, font, space } from '@tenmina/tokens';
 import { Button, Chip, Label, ListRow, Rise, Screen, T } from '@tenmina/ui';
+import { CURRENCY_SIGN } from '@tenmina/shared';
 import { APP_VERSION, initials, itemsOf, localApprovalKey, useCountry, useGet, useSession, usePullToRefresh } from '@tenmina/mobile';
 
 /**
@@ -85,6 +86,12 @@ export default function Account() {
             title="Your bank accounts"
             detail={banks.data ? `${itemsOf(banks.data).length} saved · refunds go only here` : 'Loading'}
             onPress={() => router.push('/account/bank-accounts')}
+          />
+          <ListRow
+            icon="cash-outline"
+            title="Your currency"
+            detail={me?.guide_currency ? `${CURRENCY_SIGN[me.guide_currency] ?? me.guide_currency} as a guide beside ${CURRENCY_SIGN[country.currency] ?? country.currency}${me.display_currency ? '' : ' · where you live'}` : `Only ${CURRENCY_SIGN[country.currency] ?? country.currency}`}
+            onPress={() => router.push('/account/currency')}
           />
           <ListRow icon="notifications-outline" title="Notifications" detail="App, email, text and WhatsApp" onPress={() => router.push('/account/notifications')} />
           <ListRow

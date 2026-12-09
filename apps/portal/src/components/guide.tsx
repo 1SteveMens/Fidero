@@ -7,12 +7,10 @@ import { useCountry, type Any } from './kit';
 /**
  * Your currency, one tap away (UX proposal 7, 8 December 2026), as in the app: a GH₵ | £ switch by the card, and
  * "≈ £1,250" from the published guide rate (`GET /v1/fx-guides`, US-ADM-002). A guide, never a quote or a
- * conversion; Tenmina moves no money across borders. Approvals keep the home currency large.
+ * conversion; Tenmina moves no money across borders. Approvals keep the home currency large. Which currency is the
+ * client's comes from the API (`me.guide_currency`): their choice under Account, else what configuration gives where
+ * they live (setting `display.residence_currencies`). Nothing about a country is in the portal.
  */
-const RESIDENCE_CURRENCY: Record<string, string> = {
-  GB: 'GBP', US: 'USD', CA: 'CAD', AU: 'AUD', CH: 'CHF', ZA: 'ZAR', AE: 'AED', NG: 'NGN',
-  IE: 'EUR', DE: 'EUR', FR: 'EUR', NL: 'EUR', BE: 'EUR', IT: 'EUR', ES: 'EUR', PT: 'EUR', AT: 'EUR', FI: 'EUR', LU: 'EUR',
-};
 const KEY = 'tenmina.show-currency';
 
 export interface WebGuide {
@@ -42,7 +40,7 @@ export function useGuide(): WebGuide {
     try { window.localStorage.setItem(KEY, s); } catch { /* private window */ }
     window.dispatchEvent(new CustomEvent(KEY, { detail: s }));
   };
-  const want = (me as Any)?.residence_country ? RESIDENCE_CURRENCY[String((me as Any).residence_country).toUpperCase()] : undefined;
+  const want = me?.guide_currency ?? undefined;
   const g = (guides.data ?? []).find((x) => x.quote_currency === home && x.base_currency === want);
   const rate = g ? Number(g.rate) : 0;
   const ok = !!g && rate > 0 && Number.isFinite(rate);

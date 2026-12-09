@@ -211,6 +211,62 @@ paths:
               schema:
                 $ref: '#/components/schemas/Instruction'
           description: ''
+  /v1/account/statements:
+    get:
+      operationId: v1_account_statements_retrieve
+      description: |-
+        GET /v1/account/statements: one statement per month, newest first, from the month the account opened
+        (FR-ESC-014, SCR-PTL-59). Each has the opening and closing balance, money in and out per currency, the number
+        of bank-confirmed lines and, for a finished month, its stored PDF once made. Built only from what the bank
+        confirmed.
+      parameters:
+      - in: query
+        name: country
+        schema:
+          type: string
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /v1/account/statements/{month}/pdf:
+    post:
+      operationId: v1_account_statements_pdf_create
+      description: |-
+        POST /v1/account/statements/{yyyy-mm}/pdf: the month's statement as a PDF in Tenmina's design, stored
+        write-once with its SHA-256 and registered as an issued document. A finished month's is made once and the same
+        file comes back after; this month's is made fresh, marked "so far". Open it with `/v1/evidence/{id}/link`.
+      parameters:
+      - in: query
+        name: country
+        schema:
+          type: string
+      - in: path
+        name: month
+        schema:
+          type: string
+        required: true
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /v1/accounts:
     get:
       operationId: v1_accounts_list
@@ -44181,6 +44237,7 @@ components:
     FieldsEnum:
       enum:
       - created_at
+      - display_currency
       - email
       - full_name
       - phone
@@ -44190,6 +44247,7 @@ components:
       type: string
       description: |-
         * `created_at` - created_at
+        * `display_currency` - display_currency
         * `email` - email
         * `full_name` - full_name
         * `phone` - phone
@@ -54395,6 +54453,9 @@ components:
         residence_country:
           type: string
           maxLength: 2
+        display_currency:
+          type: string
+          maxLength: 3
         preferred_channel:
           $ref: '#/components/schemas/ChannelsOffEnum'
         channels_off:
@@ -55505,6 +55566,32 @@ components:
         home_country:
           type: string
           readOnly: true
+        display_currency:
+          type: string
+          maxLength: 3
+        residence_currency:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+          description: The currency configuration gives where the person lives (display.residence_currencies),
+            or null.
+        guide_currency:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+          description: 'UX proposal 7: the currency the apps show ''≈'' guides in:
+            display_currency when chosen, else residence_currency; null when the person
+            chose the home currency or no guide for it is published.'
+        guide_currencies:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: 'Currencies with a published guide rate against the home currency:
+            what display_currency may be, besides blank (follow where I live) and
+            the home currency (no guide).'
         mfa_enabled:
           type: boolean
           readOnly: true
@@ -55577,6 +55664,8 @@ components:
       - email
       - email_verified
       - full_name
+      - guide_currencies
+      - guide_currency
       - home_country
       - id
       - id_check_status
@@ -55584,6 +55673,7 @@ components:
       - phone_masked
       - phone_verified
       - privacy_notice_pending
+      - residence_currency
       - roles
       - second_factor
       - sms_pause

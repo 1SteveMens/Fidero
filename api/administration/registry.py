@@ -126,6 +126,15 @@ DEFS = [
       "without a new verification", "days", 30, 1825, to_verify=True, source="FR-WCH-001"),
     S("watch.period_months", "int", 12, "Months one land watch fee covers", "months", 1, 24, to_verify=True,
       source="Q-40"),
+    S("display.residence_currencies", "json", {
+        "GB": "GBP", "US": "USD", "CA": "CAD", "AU": "AUD", "NZ": "NZD", "CH": "CHF", "ZA": "ZAR", "AE": "AED",
+        "NG": "NGN", "NO": "NOK", "SE": "SEK", "DK": "DKK",
+        "AT": "EUR", "BE": "EUR", "CY": "EUR", "DE": "EUR", "EE": "EUR", "ES": "EUR", "FI": "EUR", "FR": "EUR",
+        "GR": "EUR", "HR": "EUR", "IE": "EUR", "IT": "EUR", "LT": "EUR", "LU": "EUR", "LV": "EUR", "MT": "EUR",
+        "NL": "EUR", "PT": "EUR", "SI": "EUR", "SK": "EUR"},
+      "The currency a client living in each country thinks in (country code to currency code). Picks which guide "
+      "rate the apps offer next to the home currency; a currency with no published guide is never offered, and a "
+      "client may choose another one in their profile", "", source="US-ADM-002, UX proposal 7"),
     S("insurance.intermediary_licence_required", "bool", True, "Tenmina must hold an intermediary licence before "
       "insurance is offered in the country", "", second_admin=True, to_verify=True, source="C-11"),
 ]
@@ -167,6 +176,15 @@ def validate(key: str, value):
     Unsafe values are refused with the allowed range (TC-ADM-005-02)."""
     d = definition(key)
     err = {"allowed": {"min": d.min, "max": d.max, "choices": list(d.choices), "type": d.type}}
+    if d.type in ("json", "list") and isinstance(value, str):
+        # The back office form sends an object or a list as JSON text.
+        import json
+
+        try:
+            value = json.loads(value)
+        except ValueError:
+            raise Invalid(f"{key} must be written as JSON, for example {json.dumps(d.default)[:80]}.",
+                          code="setting-out-of-range", extra=err) from None
     if d.type == "int":
         try:
             v = int(value)
@@ -209,6 +227,16 @@ def validate(key: str, value):
     if d.type == "json":
         if not isinstance(value, dict):
             raise Invalid(f"{key} must be an object.", code="setting-out-of-range", extra=err)
+        if key == "display.residence_currencies":
+            out = {}
+            for k, v in value.items():
+                k2, v2 = str(k).strip().upper(), str(v).strip().upper()
+                if len(k2) != 2 or not k2.isalpha() or len(v2) != 3 or not v2.isalpha():
+                    raise Invalid(f'{key} maps a two-letter country code to a three-letter currency code, for '
+                                  f'example {{"GB": "GBP"}}; "{k}": "{v}" is not one.', code="setting-out-of-range",
+                                  extra=err)
+                out[k2] = v2
+            return out
         for k, v in value.items():
             if isinstance(v, (int, float)) and v <= 0:
                 raise Invalid(f"{key}.{k} must be above zero.", code="setting-out-of-range", extra=err)

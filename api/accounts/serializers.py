@@ -60,13 +60,45 @@ class PersonSerializer(serializers.ModelSerializer):
                   "here or from the object itself; nothing is hard-coded (CLAUDE.md, DA-09). The home country "
                   "comes first.")
 
+    residence_currency = serializers.SerializerMethodField(
+        help_text="The currency configuration gives where the person lives (display.residence_currencies), or null.")
+    guide_currency = serializers.SerializerMethodField(
+        help_text="UX proposal 7: the currency the apps show '≈' guides in: display_currency when chosen, else "
+                  "residence_currency; null when the person chose the home currency or no guide for it is published.")
+    guide_currencies = serializers.SerializerMethodField(
+        help_text="Currencies with a published guide rate against the home currency: what display_currency may be, "
+                  "besides blank (follow where I live) and the home currency (no guide).")
+
     class Meta:
         model = Person
         fields = ["id", "email", "phone", "full_name", "preferred_language", "residence_country", "home_country",
+                  "display_currency", "residence_currency", "guide_currency", "guide_currencies",
                   "mfa_enabled", "second_factor", "phone_masked", "sms_pause", "work_countries", "roles", "status",
                   "id_check_status", "email_verified", "phone_verified", "preferred_channel", "channels_off",
                   "privacy_notice_pending", "created_at"]
         read_only_fields = ["id", "email", "mfa_enabled", "roles", "status", "id_check_status", "created_at"]
+
+    def _offered(self, obj) -> list[str]:
+        from .display_currency import guide_currencies
+
+        cache = self.context.setdefault("_guide_currencies", {})
+        key = getattr(obj, "home_country_id", None)
+        if key not in cache:
+            cache[key] = guide_currencies(obj.home_country) if key else []
+        return cache[key]
+
+    def get_residence_currency(self, obj) -> str | None:
+        from .display_currency import residence_currency
+
+        return residence_currency(obj)
+
+    def get_guide_currency(self, obj) -> str | None:
+        from .display_currency import guide_currency
+
+        return guide_currency(obj, self._offered(obj))
+
+    def get_guide_currencies(self, obj) -> list[str]:
+        return self._offered(obj)
 
     def get_second_factor(self, obj) -> str:
         from .services import second_factor

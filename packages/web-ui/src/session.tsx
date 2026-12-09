@@ -7,6 +7,9 @@ import { ApiProvider, call } from './data';
 export type Me = {
   id: string; email: string; full_name: string; phone: string; roles: string[];
   mfa_enabled: boolean; preferred_language: string; residence_country: string; home_country: string | null;
+  /** UX proposal 7: chosen guide currency (blank follows where they live), what configuration gives where they
+   * live, the currency the guide is shown in (null for none), and the currencies with a published guide. */
+  display_currency?: string; residence_currency?: string | null; guide_currency?: string | null; guide_currencies?: string[];
 };
 
 type SessionCtx = {

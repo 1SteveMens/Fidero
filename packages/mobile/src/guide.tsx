@@ -15,14 +15,11 @@ import { moneyOf, type ApiMoney } from './format';
 
 interface Guide { base_currency: string; quote_currency: string; rate: string; rate_date: string }
 
-/**
- * Where the client lives to the currency they think in. Only used to pick which guide to offer first; a currency
- * with no published guide is never offered, so the list can be short and nothing about a work country is here.
+/*
+ * Which currency is the client's comes from the API (`me.guide_currency`): the one they chose under You, else the
+ * one configuration gives where they live (setting `display.residence_currencies`, founder 9 December 2026). Nothing
+ * about a country is in the app.
  */
-const RESIDENCE_CURRENCY: Record<string, string> = {
-  GB: 'GBP', US: 'USD', CA: 'CAD', AU: 'AUD', CH: 'CHF', ZA: 'ZAR', AE: 'AED', NG: 'NGN',
-  IE: 'EUR', DE: 'EUR', FR: 'EUR', NL: 'EUR', BE: 'EUR', IT: 'EUR', ES: 'EUR', PT: 'EUR', AT: 'EUR', FI: 'EUR', LU: 'EUR',
-};
 
 export interface GuideState {
   /** The currency the account holds (the home country's). */
@@ -58,7 +55,7 @@ export function GuideProvider({ children }: { children: ReactNode }) {
   }, []);
   const value = useMemo<GuideState>(() => {
     const list = (guides.data ?? []).filter((g) => !home || g.quote_currency === home);
-    const want = me?.residence_country ? RESIDENCE_CURRENCY[me.residence_country.toUpperCase()] : undefined;
+    const want = me?.guide_currency ?? undefined;
     const g = list.find((x) => x.base_currency === want) ?? null;
     const rate = g ? Number(g.rate) : 0;
     const ok = !!g && rate > 0 && Number.isFinite(rate);
@@ -76,7 +73,7 @@ export function GuideProvider({ children }: { children: ReactNode }) {
       },
       arrives: (amount) => (ok && amount > 0 ? { amount: String(Math.round((amount * rate) / 10) * 10), currency: g!.quote_currency } : null),
     };
-  }, [guides.data, home, me?.residence_country, show, setShow]);
+  }, [guides.data, home, me?.guide_currency, show, setShow]);
   return <GuideContext.Provider value={value}>{children}</GuideContext.Provider>;
 }
 

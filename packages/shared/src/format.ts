@@ -34,6 +34,29 @@ export const CURRENCY_SIGN: Readonly<Record<string, string>> = {
   EUR: '€',
 };
 
+/** "Pounds sterling" for "GBP" from the device's own language data; the code itself where the device has none. */
+export function currencyName(code: string): string {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const D = (Intl as any).DisplayNames;
+    const n = D ? new D(['en-GB'], { type: 'currency' }).of(code) : undefined;
+    return n && n !== code ? n.charAt(0).toUpperCase() + n.slice(1) : code;
+  } catch {
+    return code;
+  }
+}
+
+/** "United Kingdom" for "GB" from the device's own language data; the code itself where the device has none. */
+export function regionName(code: string): string {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const D = (Intl as any).DisplayNames;
+    return (D ? new D(['en-GB'], { type: 'region' }).of(code.toUpperCase()) : undefined) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 /** "GH₵ 85,000", "£118.50", "US$ 180": the sign, then the amount. A sign of more than one character is followed by a space. */
 export function moneyText(currency: string, whole: string, cents: string, negative = false): string {
   const sign = CURRENCY_SIGN[currency] ?? currency;

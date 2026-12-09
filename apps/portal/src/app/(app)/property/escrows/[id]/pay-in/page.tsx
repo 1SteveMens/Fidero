@@ -26,7 +26,9 @@ export default function PayIn() {
   const [amount, setAmount] = useState('');
   useEffect(() => {
     if (!e.data || cur) return;
-    const res = me?.residence_country === 'US' ? 'USD' : me?.residence_country === 'GB' ? 'GBP' : me?.residence_country === 'CA' ? 'CAD' : 'EUR';
+    // The client's own currency from the API (their choice, else configuration for where they live), else the
+    // first published guide, else the account's own currency. Nothing about a country is here.
+    const res = me?.guide_currency || me?.residence_currency || (guides.data ?? [])[0]?.base_currency || local;
     setCur(res);
     const g = (guides.data ?? []).find((x: Any) => x.base_currency === res);
     const left = Number(e.data.agreed_price?.amount || 0) - Number(e.data.funds?.[0]?.held_at_bank || 0);

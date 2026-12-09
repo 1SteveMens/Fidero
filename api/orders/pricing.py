@@ -50,8 +50,6 @@ DEFAULT_FLAT = {
 # Units of each currency per 1 USD. Guides only, never a charge rate [TO VERIFY].
 DEFAULT_FX_GUIDES = {"GHS": "15.50", "NGN": "1600.00", "GBP": "0.79", "EUR": "0.92", "CAD": "1.37"}
 GUIDE_CURRENCIES = ["GBP", "EUR", "CAD"]
-EURO_COUNTRIES = {"AT", "BE", "CY", "DE", "EE", "ES", "FI", "FR", "GR", "HR", "IE", "IT", "LT", "LU", "LV", "MT",
-                  "NL", "PT", "SI", "SK"}
 
 
 @dataclass
@@ -152,15 +150,11 @@ def fx_guides(country: Country) -> dict:
     return {**DEFAULT_FX_GUIDES, **(_config(country, "fx_guides", {}) or {})}
 
 
-def guide_currency_for(residence: str) -> str | None:
-    r = (residence or "").upper()
-    if r == "GB":
-        return "GBP"
-    if r == "CA":
-        return "CAD"
-    if r in EURO_COUNTRIES:
-        return "EUR"
-    return None
+def guide_currency_for(residence: str, country: Country | None = None) -> str | None:
+    """Where the client lives to the currency they think in, from configuration (display.residence_currencies)."""
+    from accounts.display_currency import currency_for_residence
+
+    return currency_for_residence(residence, country)
 
 
 def _round_local(amount: Decimal) -> Decimal:
@@ -204,7 +198,7 @@ def quote(country, kind: str, tier: str | None = None, *, asset_type: str = "", 
         local_price = price
     guides = {cur: f"{(amount * Decimal(str(guides_rates[cur]))).quantize(Decimal('0.01'))}"
               for cur in GUIDE_CURRENCIES if cur in guides_rates and cur != price.currency}
-    yours = guide_currency_for(residence)
+    yours = guide_currency_for(residence, c)
     tier_name = entry.get("name") or DEFAULT_TIER_NAMES.get(tier or "", "") or (tier or "").replace("_", " ").capitalize()
     return Quote(kind=kind, code=code, tier=tier or "", tier_name=tier_name or p.name, price=price,
                  local_price=local_price, guides=guides,

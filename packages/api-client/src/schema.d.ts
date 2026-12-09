@@ -120,6 +120,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/account/statements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description GET /v1/account/statements: one statement per month, newest first, from the month the account opened
+         *     (FR-ESC-014, SCR-PTL-59). Each has the opening and closing balance, money in and out per currency, the number
+         *     of bank-confirmed lines and, for a finished month, its stored PDF once made. Built only from what the bank
+         *     confirmed.
+         */
+        get: operations["v1_account_statements_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/account/statements/{month}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description POST /v1/account/statements/{yyyy-mm}/pdf: the month's statement as a PDF in Tenmina's design, stored
+         *     write-once with its SHA-256 and registered as an issued document. A finished month's is made once and the same
+         *     file comes back after; this month's is made fresh, marked "so far". Open it with `/v1/evidence/{id}/link`.
+         */
+        post: operations["v1_account_statements_pdf_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/accounts": {
         parameters: {
             query?: never;
@@ -19999,6 +20042,7 @@ export interface components {
         };
         /**
          * @description * `created_at` - created_at
+         *     * `display_currency` - display_currency
          *     * `email` - email
          *     * `full_name` - full_name
          *     * `phone` - phone
@@ -20007,7 +20051,7 @@ export interface components {
          *     * `status` - status
          * @enum {string}
          */
-        FieldsEnum: "created_at" | "email" | "full_name" | "phone" | "preferred_language" | "residence_country" | "status";
+        FieldsEnum: "created_at" | "display_currency" | "email" | "full_name" | "phone" | "preferred_language" | "residence_country" | "status";
         FileUploadRequest: {
             /** Format: binary */
             file: string;
@@ -24330,6 +24374,7 @@ export interface components {
             full_name?: string;
             preferred_language?: string;
             residence_country?: string;
+            display_currency?: string;
             preferred_channel?: components["schemas"]["ChannelsOffEnum"];
             channels_off?: components["schemas"]["ChannelsOffEnum"][];
         };
@@ -24780,6 +24825,13 @@ export interface components {
             preferred_language?: string;
             residence_country?: string;
             readonly home_country: string;
+            display_currency?: string;
+            /** @description The currency configuration gives where the person lives (display.residence_currencies), or null. */
+            readonly residence_currency: string | null;
+            /** @description UX proposal 7: the currency the apps show '≈' guides in: display_currency when chosen, else residence_currency; null when the person chose the home currency or no guide for it is published. */
+            readonly guide_currency: string | null;
+            /** @description Currencies with a published guide rate against the home currency: what display_currency may be, besides blank (follow where I live) and the home currency (no guide). */
+            readonly guide_currencies: string[];
             readonly mfa_enabled: boolean;
             /** @description FR-ACC-003, FR-ACC-015: how this person signs in and approves on the web: the authenticator app, a code by SMS (clients only), or none yet. */
             readonly second_factor: string;
@@ -30477,6 +30529,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Instruction"];
+                };
+            };
+        };
+    };
+    v1_account_statements_retrieve: {
+        parameters: {
+            query?: {
+                country?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    v1_account_statements_pdf_create: {
+        parameters: {
+            query?: {
+                country?: string;
+            };
+            header?: never;
+            path: {
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };

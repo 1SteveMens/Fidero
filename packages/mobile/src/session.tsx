@@ -11,6 +11,14 @@ export interface Person {
   preferred_language: string;
   residence_country: string;
   home_country: string;
+  /** UX proposal 7: the currency chosen for "≈" guides; blank follows where they live; the home currency means none. */
+  display_currency?: string;
+  /** The currency configuration gives where they live, or null. */
+  residence_currency?: string | null;
+  /** The currency the "≈" guide is shown in, worked out by the API; null for none. */
+  guide_currency?: string | null;
+  /** Currencies with a published guide rate against the home currency. */
+  guide_currencies?: string[];
   mfa_enabled: boolean;
   /** FR-ACC-003, FR-ACC-015: the authenticator app, a code by SMS (clients only), or none yet. */
   second_factor?: SecondFactorKind;

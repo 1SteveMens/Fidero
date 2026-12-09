@@ -904,7 +904,7 @@ def verify_approval_signature(person, *, key_id, challenge, signature) -> Approv
 # ---------------------------------------------------------------- profile
 
 PROFILE_FIELDS = {"full_name", "preferred_language", "residence_country", "preferred_channel", "channels_off",
-                  "phone"}
+                  "phone", "display_currency"}
 
 
 @transaction.atomic
@@ -928,6 +928,19 @@ def update_profile(person, data: dict) -> Person:
                 raise Invalid("This number cannot be used.", code="validation-error")
         if k == "residence_country":
             v = (v or "").upper()
+        if k == "display_currency":
+            # Blank follows where the person lives; the home currency turns the guide off; else a currency with a
+            # published guide rate against the home currency (UX proposal 7).
+            from .display_currency import guide_currencies
+
+            v = (v or "").strip().upper()
+            home = person.home_country
+            allowed = {""} | ({home.currency, *guide_currencies(home)} if home else set())
+            if v not in allowed:
+                raise Invalid(f"There is no guide rate for {v} yet. Choose one of: "
+                              f"{', '.join(sorted(a for a in allowed if a)) or 'none'}, or leave it blank.",
+                              code="validation-error",
+                              extra={"errors": [{"pointer": "/display_currency", "message": "No guide rate for this currency."}]})
         if getattr(person, k) != v:
             changed[k] = {"old": getattr(person, k), "new": v}
     preferred = changed.get("preferred_channel", {}).get("new", person.preferred_channel)
@@ -2104,11 +2117,12 @@ def anonymise_person(person, by=None):
     person.phone = ""
     person.full_name = "Deleted account"
     person.residence_country = ""
+    person.display_currency = ""
     person.mfa_secret = ""
     person.mfa_enabled = False
     person.anonymised_at = _now()
     state.transition(person, "person", "anonymised", actor=by, event="account.anonymised",
-                     extra_fields=["email", "phone", "full_name", "residence_country", "mfa_secret", "mfa_enabled",
+                     extra_fields=["email", "phone", "full_name", "residence_country", "display_currency", "mfa_secret", "mfa_enabled",
                                    "anonymised_at"], payload={"person_id": person.pk})
     for fm in FamilyMember.objects.filter(client=person).exclude(status="anonymised"):
         anonymise_family_member(fm)

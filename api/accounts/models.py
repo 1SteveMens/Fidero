@@ -51,6 +51,9 @@ class Person(AbstractBaseUser, PermissionsMixin, BaseModel):
     full_name = models.TextField()
     preferred_language = models.CharField(max_length=8, default="en")
     residence_country = models.CharField(max_length=2, blank=True, default="")  # where the client lives
+    # The currency the client chose for "≈" guides (UX proposal 7). Blank: follow where they live
+    # (display.residence_currencies). The home currency: no guide, cedis only.
+    display_currency = models.CharField(max_length=3, blank=True, default="")
     home_country = models.ForeignKey("countries.Country", null=True, blank=True, on_delete=models.PROTECT,
                                      related_name="+")
     is_active = models.BooleanField(default=True)
