@@ -262,30 +262,32 @@ def activity(acc: ClientAccount, *, limit=50) -> list[dict]:
     evs = (BankEvent.objects.filter(escrow__account=acc, status="confirmed", misdirected=False)
            .exclude(kind__in=("commitment_debit", "conversion_debit"))
            .select_related("escrow", "instruction", "instruction__payee").order_by("-occurred_at", "-id")[:limit])
-    out = []
-    for ev in evs:
-        e, ins = ev.escrow, ev.instruction
-        where = "Free balance" if e.kind == "held_funds" else e.title
-        if ev.kind == "deposit":
-            row = ("in", f"Pay in from {ev.source_bank_name}" if ev.source_bank_name else "Pay in",
-                   f"Reference {ev.virtual_account_ref}" if ev.virtual_account_ref else where)
-        elif ev.kind == "release_confirmed":
-            payee = ins.payee.legal_name if ins and ins.payee_id else "Verified payee"
-            row = ("out", payee, " · ".join(x for x in (ins.subject_label if ins else "", where) if x))
-        elif ev.kind == "refund_confirmed":
-            row = ("out", "Returned to where it came from", where)
-        elif ev.kind == "commitment_credit":
-            row = ("move", "Moved to your free balance" if e.kind == "held_funds" else f"Set aside for {e.title}",
-                   "Inside your Tenmina account")
-        elif ev.kind == "conversion_credit":
-            row = ("move", f"Converted into {ev.currency}", where)
-        else:  # correction_debit
-            row = ("out", "Bank correction", ev.note or where)
-        out.append({"id": str(ev.pk), "direction": row[0], "title": row[1], "detail": row[2],
-                    "amount": _money(ev.amount, ev.currency), "occurred_at": ev.occurred_at.isoformat(),
-                    "bank_reference": ev.bank_reference, "commitment": None if e.kind == "held_funds" else str(e.pk),
-                    "proof": proof_for(ins) if ev.kind == "release_confirmed" else None})
-    return out
+    return [activity_row(ev) for ev in evs]
+
+
+def activity_row(ev) -> dict:
+    """One line of the running statement or a monthly statement, from one bank-confirmed event."""
+    e, ins = ev.escrow, ev.instruction
+    where = "Free balance" if e.kind == "held_funds" else e.title
+    if ev.kind == "deposit":
+        row = ("in", f"Pay in from {ev.source_bank_name}" if ev.source_bank_name else "Pay in",
+               f"Reference {ev.virtual_account_ref}" if ev.virtual_account_ref else where)
+    elif ev.kind == "release_confirmed":
+        payee = ins.payee.legal_name if ins and ins.payee_id else "Verified payee"
+        row = ("out", payee, " · ".join(x for x in (ins.subject_label if ins else "", where) if x))
+    elif ev.kind == "refund_confirmed":
+        row = ("out", "Returned to where it came from", where)
+    elif ev.kind == "commitment_credit":
+        row = ("move", "Moved to your free balance" if e.kind == "held_funds" else f"Set aside for {e.title}",
+               "Inside your Tenmina account")
+    elif ev.kind == "conversion_credit":
+        row = ("move", f"Converted into {ev.currency}", where)
+    else:  # correction_debit
+        row = ("out", "Bank correction", ev.note or where)
+    return {"id": str(ev.pk), "direction": row[0], "title": row[1], "detail": row[2],
+            "amount": _money(ev.amount, ev.currency), "occurred_at": ev.occurred_at.isoformat(),
+            "bank_reference": ev.bank_reference, "commitment": None if e.kind == "held_funds" else str(e.pk),
+            "proof": proof_for(ins) if ev.kind == "release_confirmed" else None}
 
 
 def proof_for(ins) -> dict | None:

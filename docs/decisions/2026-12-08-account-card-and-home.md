@@ -19,7 +19,7 @@ This decision changes rule 1 and rule 2 of `2026-12-03-cobalt-and-lime.md` for t
 4. **On the lime:** the "tenmina" wordmark in heavy italic, "Held at" and the bank's name, and a shield icon.
 5. **On the ink:** the balance in DM Mono, the holder's name and the account reference, and a cobalt seal with a tick.
 6. **Never a payment card.** No card number, expiry date, chip, contactless mark or card scheme logo. Tenmina does not issue cards; the card shows money a licensed bank holds.
-7. **Nothing to press on it.** Pay in, Statement and Set aside are buttons under the card, never on it. Pay in is the lime button.
+7. **Nothing to press on it.** Pay in, Statement and Set aside are buttons under the card, never on it. Pay in is the lime button. One exception, from 9 December 2026: the GH₵ | £ currency switch sits on the card, in the lime band where the shield was (`2026-12-09-monthly-statements-and-currency-on-card.md`).
 
 ### The Money home, from the top
 

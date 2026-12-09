@@ -446,3 +446,43 @@ def test_paid_line_shows_its_proof_only_once_it_exists(b, acct, api):
     fees.add_receipt(pay, b.cm, receipt_evidence=receipt)
     out = [r for r in c.get("/v1/account/activity").json() if r["direction"] == "out"]
     assert out[0]["proof"] == {"kind": "receipt", "label": "Receipt", "evidence_id": str(receipt.pk)}
+
+
+def test_monthly_statements_balance_and_keep_their_pdf(b, acct, api):
+    """FR-ESC-014, SCR-PTL-59: one statement per month from bank-confirmed lines. Opening plus money in less money
+    out is the closing balance; a move into a commitment changes neither. A finished month's PDF is made once and
+    the same file comes back; this month's says "so far". Only the account's own client can open it."""
+    from datetime import timedelta
+
+    from evidence.access import can_view
+    from evidence.models import Evidence
+
+    client, free = acct
+    e = _agree_line(b, _purchase(b, client, "100000.00"))
+    b.fund(e, "30000.00", deposit=False)
+    c = api(client)
+    out = c.get("/v1/account/statements").json()
+    now = out["months"][0]
+    assert now["complete"] is False and now["pdf"] is None
+    ghs = next(x for x in now["currencies"] if x["currency"] == "GHS")
+    assert ghs["money_in"] == {"amount": "200000.00", "currency": "GHS"}
+    assert ghs["money_out"]["amount"] == "0.00" and ghs["closing"]["amount"] == "200000.00"  # the move stays inside
+    r = c.post(f"/v1/account/statements/{now['month']}/pdf")
+    assert r.status_code == 201
+    ev = Evidence.objects.get(pk=r.json()["evidence_id"])
+    assert ev.sha256 == r.json()["sha256"] and ev.content_type == "application/pdf"
+    assert can_view(client, ev) and not can_view(b.new_client(), ev)
+    # Last month, once the account is old enough: made once, then the same file.
+    BankEvent.objects.filter(escrow__account=free.account).update(occurred_at=timezone.now() - timedelta(days=40))
+    from escrow.models import ClientAccount
+
+    ClientAccount.objects.filter(pk=free.account_id).update(opened_at=timezone.now() - timedelta(days=45))
+    months = c.get("/v1/account/statements").json()["months"]
+    last = next(m for m in months if m["complete"] and m["lines"])
+    first = c.post(f"/v1/account/statements/{last['month']}/pdf").json()
+    again = c.post(f"/v1/account/statements/{last['month']}/pdf").json()
+    assert first["evidence_id"] == again["evidence_id"]
+    listed = next(m for m in c.get("/v1/account/statements").json()["months"] if m["month"] == last["month"])
+    assert listed["pdf"]["evidence_id"] == first["evidence_id"]
+    assert c.post("/v1/account/statements/2026-13/pdf").status_code == 422
+    assert api(b.new_client()).get("/v1/account/statements").status_code == 404

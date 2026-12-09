@@ -151,7 +151,7 @@ function Rings({ color, opacity }: { color: string; opacity: number }) {
  * the pay-in reference and a cobalt seal. Never a payment card: no number, expiry, chip or contactless mark, because
  * the bank holds the money and Tenmina never does (RUL-01). Nothing to press on it but the card itself.
  */
-export function TenminaCard({ acc, holder }: { acc: Account; holder: string }) {
+export function TenminaCard({ acc, holder, switcher }: { acc: Account; holder: string; switcher?: React.ReactNode }) {
   const guide = useGuide();
   // In your currency when you chose it (UX proposal 7): "≈ £1,250" large, what the bank holds beneath.
   const homeBal = acc.balances.find((b) => b.currency === guide.home);
@@ -159,11 +159,14 @@ export function TenminaCard({ acc, holder }: { acc: Account; holder: string }) {
   const bank = (acc.pay_in?.bank_name ?? acc.bank_name ?? '').replace(/\s*\[TO VERIFY\]/, '').trim() || 'the bank';
   const ref = acc.pay_in?.reference ?? acc.reference;
   return (
+    // The GH₵ | £ switch sits in the lime band where the shield is (founder, 9 December 2026). It is laid over the
+    // card beside the link, not inside it: a button inside a link is not allowed and a screen reader would miss it.
+    <div className="tcard-wrap">
     <Link href="/money" className="tcard" aria-label={`Your Tenmina account, ${holder}, reference ${ref}, held at ${bank}`}>
       <div className="tcard-top">
         <Rings color="#13141F" opacity={0.1} />
         <div className="tcard-in"><div className="tcard-word">tenmina</div><div className="tcard-held">Held at {bank}</div></div>
-        <span className="tcard-in"><Icon name="shieldTick" size={24} stroke={2} /></span>
+        {switcher ? null : <span className="tcard-in"><Icon name="shieldTick" size={24} stroke={2} /></span>}
       </div>
       <div className="tcard-bot">
         <Rings color="#FFFFFF" opacity={0.07} />
@@ -179,11 +182,13 @@ export function TenminaCard({ acc, holder }: { acc: Account; holder: string }) {
         </div>
       </div>
     </Link>
+    {switcher ? <div className="tcard-switch">{switcher}</div> : null}
+    </div>
   );
 }
 
 /** The account card, then (where asked) what is free to use, what is set aside and the commitments inside it. Pay in
- * and the account are buttons under the card, never on it. */
+ * and the account are buttons under the card, never on it; only the currency switch sits on the card. */
 export function AccountCard({ holder, max = 4, openIfMissing = false }: { holder: string; max?: number; openIfMissing?: boolean }) {
   const path = usePathname();
   const q = useAccount();
@@ -214,8 +219,7 @@ export function AccountCard({ holder, max = 4, openIfMissing = false }: { holder
   const main = acc.balances[0];
   const card = (
     <>
-      {guide.away ? <div className="cur-row"><CurrencySwitch guide={guide} /></div> : null}
-      <TenminaCard acc={acc} holder={holder} />
+      <TenminaCard acc={acc} holder={holder} switcher={guide.away ? <CurrencySwitch guide={guide} /> : null} />
       {guide.show === 'away' ? <p className="muted" style={{ margin: 0, fontSize: 13 }}>≈ is a guide at the rate of {guide.rateDate}. Not a quote: your bank sets the final rate.</p> : null}
     </>
   );

@@ -116,18 +116,24 @@ function balanceSize(text: string) {
  * money and releases it only on proof (RUL-01). Pay in and Statement are buttons under the card, never on it.
  * Contrast: ink on lime 13.3:1, white on ink 17:1. Pass `rows` to show the commitments under the card.
  */
-export function TenminaAccountCard({ account, holder, max = 4, rows = true, display }: {
+export function TenminaAccountCard({ account, holder, max = 4, rows = true, display, switcher }: {
   account: TenminaAccountCardData; holder: string; max?: number; rows?: boolean;
   /** The balance in the client's own currency (UX proposal 7): "≈ £1,250" large, "GH₵ 20,000 held at the bank" small. */
   display?: { headline: string; note: string } | null;
+  /**
+   * The GH₵ | £ switch, in the lime band where the shield sits (founder, 9 December 2026: the one thing on the card
+   * that is pressed besides the card itself). It is laid over the card as a sibling, not inside the card's button,
+   * so a screen reader reaches both.
+   */
+  switcher?: ReactNode;
 }) {
   const [w, setW] = useState(350);
   const h = w / CARD_RATIO;
   const topH = Math.round(h * TOP_SHARE);
   return (
     <View style={{ gap: space[2] }}>
+      <View onLayout={(e) => setW(e.nativeEvent.layout.width || 350)} style={{ height: h }}>
       <Pressable
-        onLayout={(e) => setW(e.nativeEvent.layout.width || 350)}
         onPress={() => {
           haptic('tap');
           router.push(account.href as never);
@@ -144,7 +150,7 @@ export function TenminaAccountCard({ account, holder, max = 4, rows = true, disp
                 <T v="title" color={brand.ink} style={{ fontFamily: font.heavyItalic, fontSize: 24, lineHeight: 29, letterSpacing: -0.6 }}>tenmina</T>
                 <T v="footnote" color={brand.ink} numberOfLines={1} style={{ fontFamily: font.bold, fontSize: 12, opacity: 0.72 }}>{`Held at ${account.heldAt}`}</T>
               </View>
-              <Ionicons name="shield-checkmark-outline" size={24} color={brand.ink} />
+              {switcher ? <View style={{ height: 30 }} /> : <Ionicons name="shield-checkmark-outline" size={24} color={brand.ink} />}
             </View>
           </View>
           <View style={{ flex: 1, backgroundColor: brand.ink, overflow: 'hidden', paddingHorizontal: 22, paddingTop: 10, justifyContent: 'space-between', paddingBottom: 14 }}>
@@ -173,6 +179,8 @@ export function TenminaAccountCard({ account, holder, max = 4, rows = true, disp
           </View>
         </View>
       </Pressable>
+      {switcher ? <View style={{ position: 'absolute', top: 14, right: 16 }}>{switcher}</View> : null}
+      </View>
       {rows ? <CommitmentList commitments={account.commitments} max={max} moreHref={account.href} /> : null}
     </View>
   );

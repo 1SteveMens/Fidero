@@ -144,7 +144,7 @@ export default function Home() {
           {acc.data ? (
             <div className="mh-actions">
               <Link className="mh-act lime" href="/money/pay-in"><Icon name="plus" size={16} stroke={2.6} />Pay in</Link>
-              <Link className="mh-act" href="/money"><Icon name="doc" size={16} />Statement</Link>
+              <Link className="mh-act" href="/money/statements"><Icon name="doc" size={16} />Statement</Link>
               <Link className="mh-act" href={fundable ? `/money/commitments/${fundable.id}` : '/money'}><Icon name="lock" size={16} />Set aside</Link>
             </div>
           ) : null}
@@ -191,7 +191,7 @@ export default function Home() {
           ) : <p className="muted" style={{ margin: '8px 0 0' }}>Nothing set aside yet. Money for a plot, a build or an event is kept apart here.</p>}
         </section>
         <section className="box">
-          <div className="spread"><h2 className="h2">Activity</h2><Link className="btn btn-quiet btn-sm" href="/money">Statement</Link></div>
+          <div className="spread"><h2 className="h2">Activity</h2><Link className="btn btn-quiet btn-sm" href="/money/statements">Statement</Link></div>
           {activity.isLoading ? <Skeleton lines={4} /> : (activity.data ?? []).length ? (
             <ul className="plain-list" style={{ marginTop: 4 }}>
               {(activity.data ?? []).map((a) => (

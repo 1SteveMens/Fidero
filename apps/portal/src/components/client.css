@@ -59,8 +59,21 @@
 
 /* Your currency, one tap away (UX proposal 7): the GH₵ | £ switch above the card, and the bank's amount under a guide. */
 .tcard-note { font-size: 12px; font-weight: 700; opacity: 0.75; margin-top: 2px; }
-.cur-row { display: flex; justify-content: flex-end; }
-.cur-switch { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--color-surface, #F2F2F7); }
+.tcard-wrap { position: relative; width: 100%; max-width: 440px; }
+.tcard-switch { position: absolute; top: 14px; right: 16px; }
+.cur-switch { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(19, 20, 31, 0.1); }
 .cur-switch button { min-width: 44px; min-height: 30px; border: 0; border-radius: 999px; padding: 4px 10px; font: 800 13px/1 var(--font-sans); color: var(--ink); background: transparent; cursor: pointer; }
 .cur-switch button[aria-pressed="true"] { background: var(--ink); color: var(--lime); }
 .cur-switch button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+
+/* Statement: one PDF a month (founder, 9 December 2026). Each month is a row that opens its PDF. */
+.stmt-list { padding-top: 4px; padding-bottom: 4px; }
+.stmt-row { display: grid; grid-template-columns: 42px 1fr auto; gap: 12px; align-items: center; width: 100%; min-height: 64px; padding: 10px 0; background: none; border: 0; border-bottom: 1px solid var(--color-line); text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.stmt-row:last-child { border-bottom: 0; }
+.stmt-row:hover .stmt-main strong { color: var(--color-primary); }
+.stmt-row:disabled { cursor: progress; opacity: .7; }
+.stmt-ic { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: var(--color-surface); font-size: 11px; font-weight: 700; color: var(--color-text-muted); }
+.stmt-ic.now { background: var(--cobalt-tint); color: var(--cobalt-text); }
+.stmt-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; }
+.stmt-main strong { font-size: 15px; }
+.stmt-end { font-weight: 700; white-space: nowrap; }

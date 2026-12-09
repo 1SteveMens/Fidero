@@ -567,6 +567,32 @@ def account_activity(request):
     return Response(activity(acc, limit=limit))
 
 
+@extend_schema(responses=OpenApiTypes.OBJECT, parameters=[OpenApiParameter("country", str)])
+@api_view(["GET"])
+def account_statements(request):
+    """GET /v1/account/statements: one statement per month, newest first, from the month the account opened
+    (FR-ESC-014, SCR-PTL-59). Each has the opening and closing balance, money in and out per currency, the number
+    of bank-confirmed lines and, for a finished month, its stored PDF once made. Built only from what the bank
+    confirmed."""
+    from .statements import statements
+
+    acc, _ = _my_account(request)
+    return Response(statements(acc))
+
+
+@extend_schema(request=None, responses=OpenApiTypes.OBJECT, parameters=[OpenApiParameter("country", str)])
+@api_view(["POST"])
+def account_statement_pdf(request, month):
+    """POST /v1/account/statements/{yyyy-mm}/pdf: the month's statement as a PDF in Tenmina's design, stored
+    write-once with its SHA-256 and registered as an issued document. A finished month's is made once and the same
+    file comes back after; this month's is made fresh, marked "so far". Open it with `/v1/evidence/{id}/link`."""
+    from .statements import parse_month, statement_pdf
+
+    acc, _ = _my_account(request)
+    y, m = parse_month(month)
+    return Response(statement_pdf(acc, y, m, by=request.user), status=201)
+
+
 class AccountCommitmentViewSet(viewsets.ViewSet):
     """The commitments inside the client's account, and setting money aside for one from the free balance."""
 

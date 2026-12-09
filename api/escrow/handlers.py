@@ -187,6 +187,23 @@ for _st in ("escrow", "escrow_condition", "escrow_instruction", "escrow_bank_eve
                     owner=lambda sid, st=_st: ("escrow", getattr(_escrow_of(st, sid), "pk", None)))
 
 
+# The monthly account statements (FR-ESC-014): the account's own client only; staff in the country through the store.
+def _statement_view(user, sid):
+    from .statements import can_view
+
+    return can_view(user, sid)
+
+
+def _statement_country(sid):
+    from .statements import country_of
+
+    return country_of(sid)
+
+
+access.register("account_statement", can_view=_statement_view, can_attach=lambda user, sid: False,
+                country=_statement_country, owner=lambda sid: ("account_statement", sid))
+
+
 # ----------------------------------------------------------------- data protection (FR-APP-004, FR-DPR-003)
 
 @dpr.open_matters

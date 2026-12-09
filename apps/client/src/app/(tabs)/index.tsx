@@ -204,8 +204,7 @@ export default function Home() {
 
       {a ? (
         <View style={{ gap: space[3] }}>
-          {guide.away ? <View style={{ alignItems: 'flex-end', marginBottom: -4 }}><CurrencySwitch /></View> : null}
-          <TenminaAccountCard account={a} rows={false} holder={name.toUpperCase()} display={cardInYours} />
+          <TenminaAccountCard account={a} rows={false} holder={name.toUpperCase()} display={cardInYours} switcher={guide.away ? <CurrencySwitch /> : null} />
           <View style={{ flexDirection: 'row', gap: space[2] }}>
             <Action title="Pay in" icon="add" lime onPress={() => router.push('/money')} />
             <Action title="Statement" icon="document-text-outline" onPress={() => router.push('/statement')} />

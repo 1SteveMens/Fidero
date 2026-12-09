@@ -60,6 +60,7 @@ export default function MoneyAccount() {
       <ProblemBox error={acc.missing ? null : acc.error} />
       <div className="row">
         <Link className="btn btn-primary" href="/money/pay-in">How to pay in</Link>
+        <Link className="btn btn-ghost" href="/money/statements">Monthly statements</Link>
       </div>
     </div>
   );

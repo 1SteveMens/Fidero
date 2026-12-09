@@ -26,6 +26,8 @@ urlpatterns = [
          name="payee-changes-create"),
     path("account", views.AccountView.as_view({"get": "retrieve", "post": "create"}), name="account"),
     path("account/activity", views.account_activity, name="account-activity"),
+    path("account/statements", views.account_statements, name="account-statements"),
+    path("account/statements/<str:month>/pdf", views.account_statement_pdf, name="account-statement-pdf"),
     path("fx/comparison", views.fx_comparison, name="fx-comparison"),
     path("admin/fx-collections", views.fx_collect, name="fx-collect"),
     *router.urls,
