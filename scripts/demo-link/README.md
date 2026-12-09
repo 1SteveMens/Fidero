@@ -6,7 +6,7 @@ How it works:
 
 - The app is the normal web export (`npx expo export --platform web`), built with `EXPO_PUBLIC_API_URL=https://demo-api.tenmina.invalid`. Nothing in the app changes for the demo.
 - `record.js` signs in as `ama@example.com` against the development API with its seeded data, visits every client screen and saves each API reply.
-- `page.html` answers the app's API calls from that recording. Sign-in takes any password. Approvals, second-factor steps and marking notifications read answer "done", so an approval runs to the end. Anything that would create a record (an order, an errand, a family member) answers "Demo only". Nothing is sent or saved; a reload starts again.
+- `page.html` answers the app's API calls from that recording. Sign-in takes any password. Files the recording opened (each month's statement PDF, receipts, photos) open from memory. "Your currency" under You changes in memory, worked out as the API does. Approvals, second-factor steps and marking notifications read answer "done", so an approval runs to the end. Anything that would create a record (an order, an errand, a family member) answers "Demo only". Nothing is sent or saved; a reload starts again.
 - `build.py` gives every file a flat relative path (the page is not served from the site root), points the route chunks at the page's own folder, and writes `index.html`, `data.json`, `js/` and `a/`.
 
 The recorded data is the development seed (`seed_dev`): sample people, amounts and banks. All figures in it are working assumptions, not verified data.
@@ -20,7 +20,7 @@ EXPO_PUBLIC_API_URL=http://localhost:8121 npx expo export --platform web --outpu
 ```
 
 ```bash
-node scripts/demo-link/record.js /tmp/demo/record-web /tmp/demo/rec.json /tmp/demo/audit.json /tmp/demo/api.log /inbox /help /account/security /account/phone /account/notifications /account/bank-accounts /account/representatives /account/data /account/delete
+node scripts/demo-link/record.js /tmp/demo/record-web /tmp/demo/rec.json /tmp/demo/audit.json /tmp/demo/api.log /inbox /help /account/security /account/phone /account/notifications /account/bank-accounts /account/representatives /account/data /account/delete /account/currency /statement
 ```
 
 ```bash

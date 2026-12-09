@@ -40,6 +40,7 @@ body{overflow:hidden;background:#ffffff;font:16px/1.5 -apple-system,BlinkMacSyst
       <li>Any 6-digit code works.</li>
       <li>Approvals run to the end, but nothing is sent or saved. Reload to start again.</li>
       <li>New orders, errands and family members show a demo notice instead.</li>
+      <li>Statements open as monthly PDFs, and you can change your currency under You.</li>
       <li>Face ID needs the phone app; here the code stands in for it.</li>
     </ul>
     <button type="button" id="demo-go">Open the app</button>
@@ -89,10 +90,56 @@ body{overflow:hidden;background:#ffffff;font:16px/1.5 -apple-system,BlinkMacSyst
     /\/evidence-complete$/, /^\/v1\/me\/push-devices$/,
   ];
 
-  function answer(method, path) {
+  // A recorded file (a statement PDF, a receipt, a photo) opens from memory: the link the app asks for points at it.
+  const blobs = {};
+  function fileUrl(link) {
+    try {
+      const u = new URL(link, API);
+      const rec = data[`GET ${u.pathname}${u.search}`] || data[`GET ${u.pathname}`];
+      if (!rec) return null;
+      if (!blobs[u.pathname]) {
+        const bytes = rec.b64 ? Uint8Array.from(atob(rec.body), (c) => c.charCodeAt(0)) : rec.body;
+        blobs[u.pathname] = URL.createObjectURL(new Blob([bytes], { type: rec.type || 'application/octet-stream' }));
+      }
+      return blobs[u.pathname];
+    } catch (e) { return null; }
+  }
+  function withFile(rec) {
+    try {
+      const b = JSON.parse(rec.body);
+      const at = b && typeof b.url === 'string' ? fileUrl(b.url) : null;
+      if (!at) return fromRecord(rec);
+      return json(rec.status, { ...b, url: at });
+    } catch (e) { return fromRecord(rec); }
+  }
+
+  // Your currency (FR-ACC-016) changes in memory, worked out as the API does: the choice, else where Ama lives;
+  // the home currency means no guide; only a currency with a published guide is offered.
+  function patchMe(body) {
+    const rec = data['GET /v1/me'];
+    if (!rec) return problem(422, 'Demo only', 'This is a demo with sample data, so nothing is sent or saved.', 'demo');
+    const me = JSON.parse(rec.body);
+    let ask = {};
+    try { ask = JSON.parse(body || '{}'); } catch (e) { /* nothing asked */ }
+    if (!('display_currency' in ask)) return problem(422, 'Demo only', 'This is a demo with sample data, so nothing is sent or saved. In the real app this step goes to Tenmina.', 'demo');
+    const want = String(ask.display_currency || '').toUpperCase();
+    const offered = me.guide_currencies || [];
+    const home = (data['GET /v1/account'] && JSON.parse(data['GET /v1/account'].body).balances?.[0]?.currency) || '';
+    if (want && want !== home && !offered.includes(want)) {
+      return json(422, { type: 'about:blank', title: 'No guide rate', status: 422, detail: `There is no guide rate for ${want} yet.`, code: 'validation-error', errors: [{ pointer: '/display_currency', message: 'No guide rate for this currency.' }] });
+    }
+    me.display_currency = want;
+    const pick = want || me.residence_currency;
+    me.guide_currency = want === home || !pick || !offered.includes(pick) ? null : pick;
+    rec.body = JSON.stringify(me);
+    return json(200, me);
+  }
+
+  function answer(method, path, body) {
     const key = `${method} ${path}`;
     const bare = path.replace(/\?.*$/, '');
     if (method === 'GET') {
+      if (/\/link$/.test(bare) && data[key]) return withFile(data[key]);
       if (data[key]) return fromRecord(data[key]);
       const near = Object.keys(data).find((k) => k.startsWith('GET ') && k.slice(4).replace(/\?.*$/, '') === bare);
       if (near) return fromRecord(data[near]);
@@ -101,6 +148,9 @@ body{overflow:hidden;background:#ffffff;font:16px/1.5 -apple-system,BlinkMacSyst
     if (bare === '/v1/auth/token' || bare === '/v1/auth/refresh') {
       return data['POST /v1/auth/token'] ? fromRecord(data['POST /v1/auth/token']) : problem(503, 'Demo not loaded', 'Reload the page.', 'error');
     }
+    if (method === 'PATCH' && bare === '/v1/me') return patchMe(body);
+    // A write the recording made (the month's statement PDF) plays back as it was.
+    if (data[key] && data[key].status < 400) return fromRecord(data[key]);
     if (bare === '/v1/auth/mfa/sms') return json(200, { sent_to: '+44 \u2022\u2022\u2022\u2022 101' });
     if (bare === '/v1/auth/mfa/challenge') return problem(409, 'Not in the demo', 'Face ID needs the phone app. Use the code instead.', 'demo');
     if (PLAY.some((re) => re.test(bare))) return json(200, { status: 'ok', demo: true });
@@ -114,7 +164,9 @@ body{overflow:hidden;background:#ffffff;font:16px/1.5 -apple-system,BlinkMacSyst
     const method = String((init && init.method) || (req && req.method) || 'GET').toUpperCase();
     await ready;
     await new Promise((r) => setTimeout(r, 150));
-    return answer(method, url.slice(API.length));
+    let body = init && init.body;
+    if (body === undefined && req && method !== 'GET') { try { body = await req.clone().text(); } catch (e) { body = undefined; } }
+    return answer(method, url.slice(API.length), typeof body === 'string' ? body : undefined);
   };
 
   const note = document.getElementById('demo-note');

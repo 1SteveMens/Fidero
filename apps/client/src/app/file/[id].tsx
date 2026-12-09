@@ -16,7 +16,8 @@ interface Link {
 }
 
 function absolute(url: string) {
-  return url.startsWith('http') ? url : `${apiBaseUrl()}${url}`;
+  // Any URL with a scheme (https:, blob:, data:) is used as it is; a path is on the API.
+  return /^[a-z][a-z0-9+.-]*:/i.test(url) ? url : `${apiBaseUrl()}${url}`;
 }
 
 function safeName(name: string, type: string) {

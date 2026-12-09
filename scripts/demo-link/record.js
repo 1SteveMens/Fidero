@@ -54,6 +54,13 @@ const routes = [...new Set(audit.results.filter((x) => x.app === 'client').map((
     await p.waitForTimeout(r.startsWith('/file/') ? 4000 : 2500);
     if (++n % 10 === 0) console.log(n, '/', all.length, Object.keys(rec).length, 'replies');
   }
+  // Each month's statement PDF (the tap makes it), so the demo can open them.
+  await p.goto(base + '/statement').catch(() => {}); await p.waitForTimeout(3000);
+  const months = p.getByRole('button', { name: /^[A-Z][a-z]+ \d{4}\./ });
+  for (let i = 0; i < Math.min(await months.count(), 6); i++) {
+    await p.goto(base + '/statement').catch(() => {}); await p.waitForTimeout(2500);
+    await p.getByRole('button', { name: /^[A-Z][a-z]+ \d{4}\./ }).nth(i).click().catch(() => {}); await p.waitForTimeout(4000);
+  }
   fs.writeFileSync(out, JSON.stringify(rec));
   console.log('done', all.length, 'screens', Object.keys(rec).length, 'replies');
   await b.close(); srv.close();
