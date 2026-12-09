@@ -22,7 +22,7 @@ function Rate() {
         <div className="row" role="radiogroup" aria-label="Score from 1 to 5">
           {[1, 2, 3, 4, 5].map((n) => <button type="button" key={n} role="radio" aria-checked={score === n} className={`btn ${score >= n ? 'btn-dark' : 'btn-ghost'}`} style={{ width: 52 }} onClick={() => setScore(n)}>{n}</button>)}
         </div>
-        <Field label="Comment (optional)" hint="Tenmina checks comments before anyone else sees them."><Textarea value={comment} onChange={(e) => setComment(e.target.value)} /></Field>
+        <Field label="Comment (optional)" hint="Haily checks comments before anyone else sees them."><Textarea value={comment} onChange={(e) => setComment(e.target.value)} /></Field>
         <ProblemBox error={a.error} />
         <Button variant="primary" type="submit" disabled={!score} busy={!!a.busy}>Send rating</Button>
       </>}

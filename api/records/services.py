@@ -448,6 +448,6 @@ def mark_share_paid(s: RevenueShare, by, *, reference) -> RevenueShare:
     s.paid_reference = reference.strip()
     s = state.transition(s, "rec_revenue_share", "paid", actor=by, extra_fields=["paid_reference"])
     for r in s.authority.representatives.filter(active=True):
-        _notify(r.person, "rec_share_paid", f"Tenmina paid {money_text(s.amount, s.currency)} for "
+        _notify(r.person, "rec_share_paid", f"Haily paid {money_text(s.amount, s.currency)} for "
                 f"{s.case_count} cases that used your records.", obj=s, link="/records/revenue-shares")
     return s

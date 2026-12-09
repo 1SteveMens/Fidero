@@ -65,7 +65,7 @@ export default function ListingScreen() {
             </ScrollView>
           ) : null}
           <View style={{ flexDirection: 'row', gap: space[2], flexWrap: 'wrap' }}>
-            {d.badge ? <Chip label="Tenmina Verified" tone="ok" icon="checkmark" /> : <Chip label={words(d.status)} tone="surface" />}
+            {d.badge ? <Chip label="Haily Verified" tone="ok" icon="checkmark" /> : <Chip label={words(d.status)} tone="surface" />}
             {d.reserved ? <Chip label="Reserved" tone="surface" /> : null}
           </View>
           <T v="amount" style={{ fontSize: 30, lineHeight: 36 }}>{money(d.price)}</T>
@@ -82,7 +82,7 @@ export default function ListingScreen() {
           {d.disclosure ? <T v="footnote" muted>{d.disclosure}</T> : null}
 
           {report.data ? (
-            <Section title={`Tenmina's report · ${report.data.reference}`}>
+            <Section title={`Haily's report · ${report.data.reference}`}>
               <Panel style={{ gap: space[2] }}>
                 {report.data.verdict ? <VerdictChip verdict={report.data.verdict} suffix="verdict" /> : null}
                 {report.data.sections.slice(0, 4).map((s) => (
@@ -102,14 +102,14 @@ export default function ListingScreen() {
                 <Ionicons name="lock-closed" size={18} color={brand.limeDeep} />
                 <T v="headline" style={{ flex: 1 }}>Reserve it</T>
               </View>
-              <T v="footnote" muted>Tenmina runs a fresh official search and proposes a bank escrow. You pay nothing now. The seller is paid by the bank only after the conditions are met.</T>
+              <T v="footnote" muted>Haily runs a fresh official search and proposes a bank escrow. You pay nothing now. The seller is paid by the bank only after the conditions are met.</T>
               <Button title="Reserve this listing" loading={act.busy} onPress={() => void reserve()} />
             </Panel>
           ) : null}
 
           <Section title="Ask about it">
             {asked ? <T v="callout">Sent. The answer comes to your inbox.</T> : null}
-            <Field label="Your question" value={question} onChange={setQuestion} multiline hint="Tenmina passes it to the seller. Never pay anyone directly." />
+            <Field label="Your question" value={question} onChange={setQuestion} multiline hint="Haily passes it to the seller. Never pay anyone directly." />
             <Button title="Send the question" variant="dark" disabled={question.trim().length < 5} loading={act.busy} onPress={() => void ask()} />
           </Section>
           <ProblemBox problem={act.problem} />

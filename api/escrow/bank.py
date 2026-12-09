@@ -36,7 +36,7 @@ def _on(country):
 def create_programme_account(by, *, country, bank_partner, currency, account_number, account_name,
                              agreement_evidence, kind="programme") -> ProgrammeAccount:
     """An administrator records the bank's escrow account; a second
-    administrator approves (FR-ADM-003). Never a Tenmina account (RUL-01, RUL-27)."""
+    administrator approves (FR-ADM-003). Never a Haily account (RUL-01, RUL-27)."""
     from administration.models import Partner
     from administration.services import account_bidx
 
@@ -53,7 +53,7 @@ def create_programme_account(by, *, country, bank_partner, currency, account_num
     bidx = account_bidx(number)
     if Partner.objects.filter(kind__in=("operating_bank", "operating_mobile_money"), account_number_bidx=bidx) \
             .exists():
-        raise RuleBlocked("A Tenmina operating account can never be an escrow account.", code="tenmina-account-refused",
+        raise RuleBlocked("A Haily operating account can never be an escrow account.", code="tenmina-account-refused",
                           blocking_reasons=[{"rule": "RUL-27", "message": "Operating and escrow accounts differ."}])
     import uuid
 

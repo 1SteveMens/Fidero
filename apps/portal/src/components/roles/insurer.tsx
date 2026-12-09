@@ -1,5 +1,5 @@
 'use client';
-/* Shared pieces for the insurer's pages (/insurer): the policy is the insurer's, Tenmina does not hold the
+/* Shared pieces for the insurer's pages (/insurer): the policy is the insurer's, Haily does not hold the
    risk, premiums go only to the insurer's account, and only the insurer decides claims (RUL-25). */
 import type { Money } from '@tenmina/api-client';
 
@@ -10,5 +10,5 @@ export type Claim = { id: string; policy: string; description: string; event_dat
 export type Product = { id: string; insurer_name: string; kind: string; name: string; summary: string; premium: Money; premium_period: string; premium_routes: string[]; statement: string; status: string; published_at: string | null };
 
 export function InsurerLine() {
-  return <div className="banner-info">The policy is yours. Tenmina passes on applications and documents. You decide every application and claim; premiums go only to your account.</div>;
+  return <div className="banner-info">The policy is yours. Haily passes on applications and documents. You decide every application and claim; premiums go only to your account.</div>;
 }

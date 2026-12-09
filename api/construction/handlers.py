@@ -98,7 +98,7 @@ def on_rate(ev):
     milestones.on_guide_rate(ev.payload or {})
 
 
-# ----------------------------------------------------------------- Tenmina Field inbox (FR-MOB-001)
+# ----------------------------------------------------------------- Haily Field inbox (FR-MOB-001)
 
 def _site(p):
     a = p.asset
@@ -176,7 +176,7 @@ BOQ_VISIT_EVIDENCE = [
 
 def _boq_visits(person):
     """FR-BLD-002: a build being set up, with this quantity surveyor assigned and no bill of quantities yet. They
-    measures the site in Tenmina Field; the bill itself is uploaded in the portal. After her photos are sent the
+    measures the site in Haily Field; the bill itself is uploaded in the portal. After her photos are sent the
     job stays listed, closed for more photos, until the bill is in."""
     from mobile.models import Submission
 
@@ -191,8 +191,8 @@ def _boq_visits(person):
             subject_type="bld_project", subject_id=p.pk, title=f"Measure the site: {p.title}",
             kind="boq_visit", country=p.country, address=address, point=point, boundary=boundary, buffer_m=50,
             required_evidence=BOQ_VISIT_EVIDENCE, project_key=str(p.pk), accepts_submissions=not sent,
-            state_reason="Photos sent. Upload the bill of quantities in the Tenmina portal." if sent else "",
-            details={"note": "Measure the site for the bill of quantities. Upload the bill itself in the Tenmina "
+            state_reason="Photos sent. Upload the bill of quantities in the Haily portal." if sent else "",
+            details={"note": "Measure the site for the bill of quantities. Upload the bill itself in the Haily "
                              "portal.", "instructions": p.description or ""},
             updated_at=p.updated_at)
 
@@ -213,7 +213,7 @@ def project_home_items(person):
         if waiting:
             text = f"Approve {waiting.label}. Nothing is paid until you approve."
         elif paying:
-            text = f"Tenmina checked {paying.label}. Pay the builder's verified account."
+            text = f"Haily checked {paying.label}. Pay the builder's verified account."
         elif var:
             text = "A change to the work needs your agreement."
         elif budget:

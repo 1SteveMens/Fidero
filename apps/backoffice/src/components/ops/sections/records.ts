@@ -1,16 +1,16 @@
 import type { SectionSpec } from '../spec';
 
-/** Records programme (SCR-BO-26): authorities that keep allocation records with Tenmina, their
- * allocations and overlaps, matches to cases, and revenue shares paid from Tenmina's own account. */
+/** Records programme (SCR-BO-26): authorities that keep allocation records with Haily, their
+ * allocations and overlaps, matches to cases, and revenue shares paid from Haily's own account. */
 export const records: SectionSpec = {
   href: '/records',
   title: 'Records programme',
   screens: 'SCR-BO-26',
-  intro: 'Stools, skins and families keep their allocation records with Tenmina under an agreement. Allocations are confirmed, matched to cases, and each authority is paid its share. A share is approved by an administrator who did not compute it.',
+  intro: 'Stools, skins and families keep their allocation records with Haily under an agreement. Allocations are confirmed, matched to cases, and each authority is paid its share. A share is approved by an administrator who did not compute it.',
   resources: [
     {
       key: 'authorities', label: 'Authorities', list: '/v1/records/authorities',
-      intro: 'Stools, skins and families who keep allocation records with Tenmina under an agreement, and their revenue share.',
+      intro: 'Stools, skins and families who keep allocation records with Haily under an agreement, and their revenue share.',
       columns: [
         { key: 'name', label: 'Authority', kind: 'name' },
         { key: 'kind', label: 'Kind', kind: 'text' },
@@ -58,7 +58,7 @@ export const records: SectionSpec = {
     },
     {
       key: 'shares', label: 'Revenue shares', list: '/v1/records/revenue-shares', roles: ['AD'],
-      intro: 'Paid by Tenmina from its own account, never from client money. Amounts are working assumptions [TO VERIFY].',
+      intro: 'Paid by Haily from its own account, never from client money. Amounts are working assumptions [TO VERIFY].',
       columns: [
         { key: 'authority_name', label: 'Authority', kind: 'name' },
         { key: 'period_start', label: 'From', kind: 'date' },
@@ -69,7 +69,7 @@ export const records: SectionSpec = {
       ],
       create: { label: 'Compute shares', path: '/v1/records/revenue-shares/compute', showResult: true },
       actions: [
-        { label: 'Approve', path: '/v1/records/revenue-shares/{id}/approve', tone: 'primary', mfa: true, when: (r) => r.status === 'computed', confirm: 'Paid by Tenmina from its own account. You did not compute this share.' },
+        { label: 'Approve', path: '/v1/records/revenue-shares/{id}/approve', tone: 'primary', mfa: true, when: (r) => r.status === 'computed', confirm: 'Paid by Haily from its own account. You did not compute this share.' },
         { label: 'Mark paid', path: '/v1/records/revenue-shares/{id}/paid', when: (r) => r.status === 'approved' },
       ],
     },

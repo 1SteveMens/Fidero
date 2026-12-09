@@ -219,7 +219,7 @@ export default function ErrandScreen() {
             }}
           >
             <T v="callout" style={{ flex: 1 }}>
-              Photograph it in the app. Tenmina checks it before the handover.
+              Photograph it in the app. Haily checks it before the handover.
             </T>
             <CaptureButton
               subjectType="errand"

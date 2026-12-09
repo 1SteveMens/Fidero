@@ -8,8 +8,8 @@ import { Photo } from '@/components/photo';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
-  title: 'Checked plots and houses for sale | Tenmina',
-  description: 'Plots and houses checked by Tenmina’s lawyers and surveyors. Buy through escrow at a licensed bank.',
+  title: 'Checked plots and houses for sale | Haily',
+  description: 'Plots and houses checked by Haily’s lawyers and surveyors. Buy through escrow at a licensed bank.',
 };
 
 type SP = Promise<Record<string, string | undefined>>;
@@ -23,9 +23,9 @@ export default async function ListingSearch({ searchParams }: { searchParams: SP
   return (
     <div className="stack">
       <div>
-        <p className="label" style={{ margin: 0 }}>Tenmina Verified</p>
+        <p className="label" style={{ margin: 0 }}>Haily Verified</p>
         <h1>Checked plots and houses</h1>
-        <p className="muted">Each listing has a released Tenmina report behind its badge. When you reserve one, Tenmina runs a fresh search for you and you pay through escrow at a licensed bank.</p>
+        <p className="muted">Each listing has a released Haily report behind its badge. When you reserve one, Haily runs a fresh search for you and you pay through escrow at a licensed bank.</p>
       </div>
       <form className="card stack" method="get" action="/listings">
         <label className="field"><span>Search</span><input className="input" name="q" defaultValue={sp.q ?? ''} placeholder="Estate, town or plot" /></label>

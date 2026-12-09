@@ -1,4 +1,4 @@
-/* Start paying a Tenmina fee through the payment provider. The development provider's hosted page is
+/* Start paying a Haily fee through the payment provider. The development provider's hosted page is
    the portal's own checkout page (/checkout/[id]); a real provider's page is opened as given. */
 export type PaymentStarted = { payment: { id: string }; checkout_url: string };
 

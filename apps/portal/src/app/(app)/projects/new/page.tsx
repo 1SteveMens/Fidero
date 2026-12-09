@@ -35,7 +35,7 @@ export default function NewProject() {
         <Section title="Who runs it at home">
           <Field label="Name"><Input value={f.runner_name} onChange={set('runner_name')} required /></Field>
           <Field label="Phone"><Input type="tel" value={f.runner_phone} onChange={set('runner_phone')} /></Field>
-          <p className="muted" style={{ margin: 0, fontSize: 14 }}>The person running it is never paid as a supplier. Tenmina runs a background check on them.</p>
+          <p className="muted" style={{ margin: 0, fontSize: 14 }}>The person running it is never paid as a supplier. Haily runs a background check on them.</p>
         </Section>
         <Section title={`Stages (${total.toLocaleString('en-GB')} of ${Number(f.budget || 0).toLocaleString('en-GB')})`}>
           {stages.map((s, i) => (

@@ -92,7 +92,7 @@ class BldReasonInput(serializers.Serializer):
 
 class PanelRemovalInput(serializers.Serializer):
     finding = serializers.CharField(help_text="The finding a reviewer confirmed, e.g. evidence for work not done.")
-    flag_id = serializers.UUIDField(required=False, allow_null=True, help_text="An upheld Tenmina Field flag.")
+    flag_id = serializers.UUIDField(required=False, allow_null=True, help_text="An upheld Haily Field flag.")
 
 
 class ConflictLinkSerializer(serializers.ModelSerializer):

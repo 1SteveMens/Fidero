@@ -116,7 +116,7 @@ def on_dispute_flag(ev):
 
 @subscribe("submission.received", "flags.cleared")
 def on_field_submission(ev):
-    """Tenmina Field evidence for a case task: close the task when it has everything (FR-CASE-006)."""
+    """Haily Field evidence for a case task: close the task when it has everything (FR-CASE-006)."""
     from accounts.models import Person
 
     from . import services

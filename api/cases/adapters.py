@@ -2,8 +2,8 @@
 
 registry_search (IF-09, RUL-30, 02 9.5): official searches through the registry's own
 channel. The manual adapter is the R1 path: a named case manager or reviewer lodges the
-search on the registry's portal (or at its office) from Tenmina's own account and records
-it in Tenmina; nothing is sent automatically, and a runner never holds the account.
+search on the registry's portal (or at its office) from Haily's own account and records
+it in Haily; nothing is sent automatically, and a runner never holds the account.
 """
 from core.adapters import get_adapter
 

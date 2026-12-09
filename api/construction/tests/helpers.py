@@ -168,7 +168,7 @@ class Builder:
 
 
     def capture(self, person, subject_type, subject_id):
-        """An app-captured photo from Tenmina Field (RUL-08)."""
+        """An app-captured photo from Haily Field (RUL-08)."""
         from evidence.models import Evidence
         from mobile.devtools import jpeg
         from mobile.seed import _item, _phone

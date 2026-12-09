@@ -2,7 +2,7 @@
 
 A party to an escrow, project, milestone or listing opens a dispute with a reason and evidence. Every release
 linked to it is frozen (RUL-15) until it closes or the party who raised it withdraws. Each step has a deadline
-in working days (FR-DSP-003). Two Tenmina staff approve the decision (approval `dispute_decision`), or a
+in working days (FR-DSP-003). Two Haily staff approve the decision (approval `dispute_decision`), or a
 reviewer refers it to mediation and the outcome is approved the same way (FR-DSP-004, FR-DSP-005).
 """
 from django.conf import settings
@@ -104,7 +104,7 @@ class Party(BaseModel):
 
 
 class Statement(BaseModel):
-    """What a party or Tenmina said, with its evidence. Append-only (dbsql)."""
+    """What a party or Haily said, with its evidence. Append-only (dbsql)."""
 
     KINDS = ["statement", "response", "evidence", "staff_note"]
     dispute = models.ForeignKey(Dispute, on_delete=models.PROTECT, related_name="statements")

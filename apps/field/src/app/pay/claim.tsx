@@ -11,7 +11,7 @@ import { CaptureButton, OfflineBanner, Submitted } from '../../screens/common';
 const KINDS = [
   { key: 'official_search_fee', title: 'Official search fee', detail: 'Paid at the registry counter' },
   { key: 'travel', title: 'Travel', detail: 'To and from assigned work' },
-  { key: 'approved_cost', title: 'A cost Tenmina approved', detail: 'Agreed with your case manager first' },
+  { key: 'approved_cost', title: 'A cost Haily approved', detail: 'Agreed with your case manager first' },
 ];
 
 /**
@@ -73,7 +73,7 @@ export default function Claim() {
         </View>
         <CaptureButton subjectType="pro_expense_receipt" subjectId={subjectId} reqKey="receipt" label="Receipt" count={receipts.length} />
       </Panel>
-      <T v="footnote" muted>A claim above the limit for its kind needs a second approval. Paid by Tenmina in the next payment run.</T>
+      <T v="footnote" muted>A claim above the limit for its kind needs a second approval. Paid by Haily in the next payment run.</T>
       <Button title="Cancel" variant="quiet" onPress={() => router.back()} />
     </Screen>
   );

@@ -6,7 +6,7 @@ All periods and limits here are working assumptions, not verified requirements. 
 
 ## 1. Where the folders live
 
-- One cloud drive account owned by Tenmina, not by a person: a business Google Workspace or Microsoft 365 account `[TO VERIFY which]`. It must keep version history and allow sharing one folder with named people.
+- One cloud drive account owned by Haily, not by a person: a business Google Workspace or Microsoft 365 account `[TO VERIFY which]`. It must keep version history and allow sharing one folder with named people.
 - Turn on two-step sign-in for every account that can open case folders.
 - A second copy of every case folder on an encrypted external drive, updated every week, kept by the founder away from the laptop. Record the copy in the tracker's Evidence log (column K).
 - Never use personal WhatsApp, personal email or a personal phone gallery as the place evidence is kept.
@@ -48,7 +48,7 @@ C014_F_2027-01-20_pillar-ne.jpg
 - Upload photos and videos from the phone with the cloud drive app, choosing the original quality. **Never send evidence by WhatsApp**: it compresses files, so the version you keep is not the original.
 - Never edit, crop, rotate, filter, trim or compress evidence. If a copy needs marking up for the report, save the marked copy as a new file with `-marked` at the end of its name, and keep the original.
 - Scan paper documents to PDF at the office or with the drive app's scanner. Keep the paper original in the locked case file.
-- Phones: camera location tag on, date and time set to automatic. From R2 the Tenmina Field app does this and signs each photo; until then the fingerprint is the protection.
+- Phones: camera location tag on, date and time set to automatic. From R2 the Haily Field app does this and signs each photo; until then the fingerprint is the protection.
 
 ## 5. Fingerprint and log within 24 hours
 
@@ -67,7 +67,7 @@ Fingerprints logged late prove less. The tracker records the logging date, and t
 
 | Folder | Who may open it |
 |---|---|
-| Whole case folder | The founder, the case's lawyer, the case's Tenmina reviewer |
+| Whole case folder | The founder, the case's lawyer, the case's Haily reviewer |
 | A, B, C, D, F | Also the case's surveyor and runner, to add files |
 | E Consent | Only the founder, the lawyer and the reviewer. Never the surveyor, runner or client |
 | R Report | The client receives the released PDF by email, not access to the folder |
@@ -84,14 +84,14 @@ Fingerprints logged late prove less. The tracker records the logging date, and t
 3. The lawyer and the second reviewer have signed (section 13).
 4. Save as PDF: `C014_R_<date>_report-v1.pdf` in R Report.
 5. Fingerprint the PDF and log it in the tracker's **Reports released** tab, with the scope statement version and both reviewers.
-6. Send the PDF and its fingerprint to the client. Tell them that anyone can check the report against the fingerprint with Tenmina.
+6. Send the PDF and its fingerprint to the client. Tell them that anyone can check the report against the fingerprint with Haily.
 7. Never change a released PDF. A correction is a new version with a reason, logged as a new row, and the client is told.
 
 ## 8. How long files are kept
 
 - Keep each case for the retention period the lawyer sets `[TO VERIFY]`, then delete both copies and record the deletion in the Evidence log notes.
 - Keep a case longer only if there is a dispute, a legal hold, or the lawyer says so.
-- Anyone recorded may ask what Tenmina holds about them (Data Protection Act 2012, Act 843). The founder answers within the period the law sets `[TO VERIFY]`.
+- Anyone recorded may ask what Haily holds about them (Data Protection Act 2012, Act 843). The founder answers within the period the law sets `[TO VERIFY]`.
 
 ## 9. When R1 arrives
 

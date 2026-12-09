@@ -48,7 +48,7 @@ def run(ctx):
                                         evidence_ids=[_ev(gh, cm, "search_result-acknowledgement-prampram",
                                                           title="Registry acknowledgement").pk])
 
-    # 2. Land watch (F-40): a plot the client verified with Tenmina.
+    # 2. Land watch (F-40): a plot the client verified with Haily.
     if not flags.enabled(services.FLAG, gh):
         return
     if LandWatch.objects.filter(client=client).exists():

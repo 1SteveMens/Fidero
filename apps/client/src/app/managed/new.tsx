@@ -10,7 +10,7 @@ import { useCountry } from '../../components/country';
  * Register a property for management in the app (SCR-PTL-46, FR-PMG-001):
  * proof of ownership first, from Files or the photo library; a condition
  * inspection with photos follows. Rent goes from the tenant into the owner's
- * own bank account, never to Tenmina.
+ * own bank account, never to Haily.
  */
 export default function NewManagedProperty() {
   const { me } = useSession();
@@ -28,7 +28,7 @@ export default function NewManagedProperty() {
 
   return (
     <Screen ground="paper" back eyebrow="Property management" title="Register a property" footer={<Button title="Register the property" disabled={!ready} loading={act.busy} onPress={() => void register()} />}>
-      <T v="callout" muted>Tenmina checks you own it and inspects its condition with photos. Rent is paid by the tenant into your own bank account, never to Tenmina.</T>
+      <T v="callout" muted>Haily checks you own it and inspects its condition with photos. Rent is paid by the tenant into your own bank account, never to Haily.</T>
       <Field label="Name" value={f.title} onChange={set('title')} placeholder="For example: Family house in Kumasi" />
       <Field label="Town or area" value={f.locality} onChange={set('locality')} />
       <Field label="Address" value={f.address} onChange={set('address')} />

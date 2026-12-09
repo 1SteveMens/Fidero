@@ -38,8 +38,8 @@ export default function TaskDetail() {
       <PageHead back={{ href: '/work/tasks', label: 'Tasks' }} label={t.case_reference} title={t.title} />
       <div className="row"><Status value={t.is_overdue && !closed ? 'overdue' : t.status} />{t.site_visit ? <span className="chip">Site visit</span> : null}</div>
       {isSearch ? (
-        <Blocked title="Search results come from Tenmina's office, not from you.">
-          Tenmina asks the registry from its own account and records the result itself (RUL-30). Do not upload a search result, even if someone gives you one.
+        <Blocked title="Search results come from Haily's office, not from you.">
+          Haily asks the registry from its own account and records the result itself (RUL-30). Do not upload a search result, even if someone gives you one.
         </Blocked>
       ) : null}
       {t.notice && !isSearch ? <div className="banner-info">{t.notice}</div> : null}
@@ -80,7 +80,7 @@ export default function TaskDetail() {
                 </Select>
               </Field>
             ) : null}
-            <FilePick label="File or photo" file={file} onFile={setFile} accept="image/*,video/*,application/pdf" hint="Tenmina records the file's fingerprint so nobody can change it later." />
+            <FilePick label="File or photo" file={file} onFile={setFile} accept="image/*,video/*,application/pdf" hint="Haily records the file's fingerprint so nobody can change it later." />
             <Button variant="dark" onClick={upload} busy={act.busy === 'upload'} disabled={!file}>Upload</Button>
           </Card>
         </Section>
@@ -143,7 +143,7 @@ function SiteSafety({ task }: { task: Task }) {
           </Field>
           <Field label="What happened"><Textarea value={narrative} onChange={(e) => setNarrative(e.target.value)} /></Field>
           <Field label="Where"><Input value={where} onChange={(e) => setWhere(e.target.value)} /></Field>
-          <Button variant="dark" disabled={!narrative.trim()} busy={act.busy === 'inc'} onClick={() => act.run('inc', async () => { await api('POST', `/v1/cases/${task.case}/safety-incidents`, { severity, narrative, location_note: where }); setNarrative(''); }, 'Incident logged. Tenmina will contact you.')}>Log incident</Button>
+          <Button variant="dark" disabled={!narrative.trim()} busy={act.busy === 'inc'} onClick={() => act.run('inc', async () => { await api('POST', `/v1/cases/${task.case}/safety-incidents`, { severity, narrative, location_note: where }); setNarrative(''); }, 'Incident logged. Haily will contact you.')}>Log incident</Button>
         </Card>
       </Section>
       <ProblemBox error={act.error} />

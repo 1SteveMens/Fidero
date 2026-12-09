@@ -31,7 +31,7 @@ interface Errand {
 
 /**
  * Errand progress (SCR-PTL-50, W-34; FR-TSK-002 to FR-TSK-005): the steps,
- * the documents Tenmina needs, each official fee paid straight to the agency,
+ * the documents Haily needs, each official fee paid straight to the agency,
  * and the handover. The agent never handles the money.
  */
 export default function ErrandScreen() {
@@ -63,7 +63,7 @@ export default function ErrandScreen() {
           {d.fee_order_id && !d.fee_paid_at ? (
             <Panel tone="gold" onPress={() => router.push(`/pay-fee/${d.fee_order_id}`)}>
               <View style={{ alignSelf: 'flex-start' }}><Chip label="Needs you" tone="gold" /></View>
-              <T v="headline">{`Pay Tenmina's charge, ${money(d.tenmina_charge)}`}</T>
+              <T v="headline">{`Pay Haily's charge, ${money(d.tenmina_charge)}`}</T>
             </Panel>
           ) : null}
           {waitingApproval?.release_instruction_id ? (
@@ -128,7 +128,7 @@ export default function ErrandScreen() {
           {d.result_evidence || d.handover?.evidence || d.steps.some((s) => s.acknowledgement_evidence || s.receipt_evidence) ? (
             <Section title="Proof from the agent">
               <View>
-                {d.result_evidence ? <FileRow id={d.result_evidence} name="The document" type="" detail={d.result_checked_at ? `Checked by Tenmina ${day(d.result_checked_at)}` : 'Waiting for Tenmina to check it'} /> : null}
+                {d.result_evidence ? <FileRow id={d.result_evidence} name="The document" type="" detail={d.result_checked_at ? `Checked by Haily ${day(d.result_checked_at)}` : 'Waiting for Haily to check it'} /> : null}
                 {d.handover?.evidence ? <FileRow id={d.handover.evidence} name="Proof of handover" type="" /> : null}
                 {d.steps.flatMap((s) => [
                   s.acknowledgement_evidence ? <FileRow key={`a${s.id}`} id={s.acknowledgement_evidence} name={`Step ${s.seq}: acknowledgement`} type="image/jpeg" /> : null,

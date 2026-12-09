@@ -42,7 +42,7 @@ const OUTCOME: Record<string, string> = { pass: 'Passed', pass_with_defects: 'Pa
 /**
  * Build dashboard and project fund (SCR-PTL-22, SCR-PTL-30; W-19, W-20): each
  * milestone, its inspection and payment, money held and paid, and the photo
- * timeline taken in Tenmina Field. A milestone is paid only after it passes.
+ * timeline taken in Haily Field. A milestone is paid only after it passes.
  */
 export default function ProjectScreen() {
   const pal = usePalette();
@@ -92,7 +92,7 @@ export default function ProjectScreen() {
               <Empty
                 icon="list-outline"
                 title="No milestones yet"
-                detail={`Tenmina is setting up this project${d.contractor ? ` with ${d.contractor}` : ''}. The milestones and what each one pays show here once they are agreed.`}
+                detail={`Haily is setting up this project${d.contractor ? ` with ${d.contractor}` : ''}. The milestones and what each one pays show here once they are agreed.`}
               />
             ) : null}
             {d.milestones.length ? <View>
@@ -134,7 +134,7 @@ export default function ProjectScreen() {
                   <View key={ph.evidence_id} style={{ width: 132, gap: 4 }}>
                     <EvidenceThumb id={ph.evidence_id} label={`Photo, ${ph.milestone}`} />
                     <Label>{`${ph.milestone} · ${day(ph.captured_at)}`}</Label>
-                    {ph.app_captured ? <T v="footnote" muted>Taken in Tenmina Field</T> : null}
+                    {ph.app_captured ? <T v="footnote" muted>Taken in Haily Field</T> : null}
                   </View>
                 ))}
               </ScrollView>

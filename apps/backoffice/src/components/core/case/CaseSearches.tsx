@@ -1,6 +1,6 @@
 'use client';
 /* Official search record · SCR-BO-43 (FR-CASE-016, RUL-30). One record per search: registry and channel, the
- * Tenmina account used, who submitted it, the registry's reference, the result as received from that channel.
+ * Haily account used, who submitted it, the registry's reference, the result as received from that channel.
  * A copy someone hands over is noted in muted text, never as evidence. */
 import { Empty, ProblemBox, Skeleton, useGet } from '@tenmina/web-ui';
 import { ActionForm, day, dayTime, iso, Panel, str, words } from '../kit';
@@ -19,17 +19,17 @@ export function CaseSearches({ c, reload }: { c: CaseDetail; reload: () => void 
   const refresh = () => { list.mutate(); reload(); };
   return (
     <Panel title="Official searches" actions={searchTasks.length ? (
-      <ActionForm label="+ Record a search lodged" path={`/v1/cases/${c.id}/search-requests`} title="Record a search lodged from Tenmina's registry account" fields={[
+      <ActionForm label="+ Record a search lodged" path={`/v1/cases/${c.id}/search-requests`} title="Record a search lodged from Haily's registry account" fields={[
         { name: 'task_id', label: 'Search task', type: 'select', required: true, options: searchTasks.map((t) => ({ value: t.id, label: t.title })) },
         { name: 'channel', label: 'Channel', type: 'select', required: true, options: Object.entries(CHANNEL).map(([value, label]) => ({ value, label })) },
-        { name: 'tenmina_account_ref', label: "Tenmina's registry account", required: true },
+        { name: 'tenmina_account_ref', label: "Haily's registry account", required: true },
         { name: 'registry_reference', label: "Registry's reference" },
         { name: 'search_on', label: 'What was searched (plot, site plan, title)' },
         { name: 'submitted_at', label: 'Lodged at', type: 'datetime' },
       ]} body={(v) => ({ task_id: v.task_id, channel: v.channel, tenmina_account_ref: v.tenmina_account_ref, registry_reference: v.registry_reference || '', search_on: v.search_on || '', submitted_at: iso(v.submitted_at) })}
-        onDone={refresh} submitLabel="Save record" intro="Only searches lodged by staff from Tenmina's own registry account count (RUL-30)." />
+        onDone={refresh} submitLabel="Save record" intro="Only searches lodged by staff from Haily's own registry account count (RUL-30)." />
     ) : null}>
-      <div className="notice">A result someone hands over (a runner, the seller, an agent or the client) never closes a search. Tenmina must have the same result from the registry&apos;s own channel.</div>
+      <div className="notice">A result someone hands over (a runner, the seller, an agent or the client) never closes a search. Haily must have the same result from the registry&apos;s own channel.</div>
       <ProblemBox error={list.error} />
       {list.isLoading ? <Skeleton /> : list.data?.length ? (
         <div className="rows">
@@ -43,7 +43,7 @@ export function CaseSearches({ c, reload }: { c: CaseDetail; reload: () => void 
                 <span className={`chip ${s.usable ? 'chip-lime' : ''}`}>{s.usable ? '✓ Official record' : words(s.status)}</span>
               </div>
               <dl className="facts">
-                <div><dt>Tenmina account</dt><dd className="mono">{s.tenmina_account_ref}</dd></div>
+                <div><dt>Haily account</dt><dd className="mono">{s.tenmina_account_ref}</dd></div>
                 <div><dt>Lodged by</dt><dd>{s.submitted_by?.name ?? '—'}, {dayTime(s.submitted_at)}</dd></div>
                 <div><dt>Registry reference</dt><dd className="mono">{s.registry_reference || '—'}</dd></div>
                 <div><dt>Result dated</dt><dd className="mono">{day(s.registry_result_date)}</dd></div>

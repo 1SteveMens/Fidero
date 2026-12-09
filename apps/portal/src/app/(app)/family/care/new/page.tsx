@@ -60,7 +60,7 @@ function NewCare() {
         {members.filter((m: Any) => m.may_confirm_visits).map((m: Any) => (
           <label key={m.id} className="row" style={{ flexWrap: 'nowrap' }}><input type="checkbox" checked={confirmers.includes(m.id)} onChange={(e) => setConfirmers(e.target.checked ? [...confirmers, m.id] : confirmers.filter((x) => x !== m.id))} style={{ width: 22, height: 22 }} /> {m.full_name}</label>
         ))}
-        <Field label="Send the code by"><Select value={channel} onChange={(e) => setChannel(e.target.value)}><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option><option value="app">The Tenmina app</option></Select></Field>
+        <Field label="Send the code by"><Select value={channel} onChange={(e) => setChannel(e.target.value)}><option value="sms">SMS</option><option value="whatsapp">WhatsApp</option><option value="app">The Haily app</option></Select></Field>
       </Section>
       <Field label={`Carer's fee per visit (${country.currency})`} hint="As agreed with your case manager. Paid only after the visit is confirmed."><Input inputMode="decimal" value={fee} onChange={(e) => setFee(e.target.value.replace(/[^\d.]/g, ''))} required /></Field>
       <Field label="Notes for the carer"><Textarea value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>

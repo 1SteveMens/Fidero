@@ -1,4 +1,4 @@
-"""The client's one Tenmina account per country (decision 2026-11-17;
+"""The client's one Haily account per country (decision 2026-11-17;
 FR-ESC-025 to FR-ESC-028, RUL-34).
 
 The client sees one account at the licensed bank, with one set of pay-in
@@ -136,7 +136,7 @@ def _money(amount, currency):
 
 def pay_in_details(acc: ClientAccount, currency=None) -> dict:
     """FR-ESC-003, RUL-01: one set of pay-in details for the whole account: the bank's programme account for each
-    currency the account holds, and the client's one reference. Never a Tenmina account."""
+    currency the account holds, and the client's one reference. Never a Haily account."""
     lines = []
     for line in free_lines(acc).select_related("programme_account", "programme_account__bank_partner"):
         if line.status == "proposed" or not line.virtual_account_ref or line.programme_account_id is None:
@@ -162,7 +162,7 @@ def pay_in_details(acc: ClientAccount, currency=None) -> dict:
             "virtual_account_ref": acc.virtual_account_ref or main["virtual_account_ref"],
             "reference": acc.virtual_account_ref or main["virtual_account_ref"], "account_reference": acc.reference,
             "currency": main["currency"], "lines": lines,
-            "note": "Pay the bank, never Tenmina. Use your reference so the bank credits your Tenmina account. "
+            "note": "Pay the bank, never Haily. Use your reference so the bank credits your Haily account. "
                     "Everything is paid from this one account.",
             "foreign_currency_accounts": [x for x in lines if x is not main]}
 
@@ -279,7 +279,7 @@ def activity_row(ev) -> dict:
         row = ("out", "Returned to where it came from", where)
     elif ev.kind == "commitment_credit":
         row = ("move", "Moved to your free balance" if e.kind == "held_funds" else f"Set aside for {e.title}",
-               "Inside your Tenmina account")
+               "Inside your Haily account")
     elif ev.kind == "conversion_credit":
         row = ("move", f"Converted into {ev.currency}", where)
     else:  # correction_debit

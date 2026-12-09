@@ -58,7 +58,7 @@ function LoginForm() {
   const sms = ask?.method === 'sms';
   return (
     <form onSubmit={(e) => { e.preventDefault(); void attempt(!!ask); }} className="stack" style={{ width: 'min(420px, 100%)' }}>
-      <div className="row"><span className="pt-wordmark">tenmina</span></div>
+      <div className="row"><span className="pt-wordmark">haily</span></div>
       <h1>{ask ? 'Enter your code' : 'Sign in'}</h1>
       {!ask ? (
         <>
@@ -72,7 +72,7 @@ function LoginForm() {
           <button type="button" className="btn btn-ghost btn-sm" style={{ alignSelf: 'flex-start' }} disabled={busy} onClick={() => void attempt(false)}>
             {resent ? 'Sent again. Send another' : 'Send a new code'}
           </button>
-          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Do not share this code. Tenmina will never call you for it.</p>
+          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Do not share this code. Haily will never call you for it.</p>
         </div>
       ) : (
         <Field label="Code from your authenticator app"><CodeBoxes value={code} onChange={setCode} autoFocus /></Field>
@@ -82,7 +82,7 @@ function LoginForm() {
       {ask ? (
         <button type="button" className="btn btn-ghost" onClick={() => { setAsk(null); setCode(''); setError(null); }}>Use a different account</button>
       ) : (
-        <p className="muted">New to Tenmina? <Link href="/register">Create an account</Link></p>
+        <p className="muted">New to Haily? <Link href="/register">Create an account</Link></p>
       )}
     </form>
   );

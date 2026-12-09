@@ -41,7 +41,7 @@ def _paid_purchase(b, **kw):
 # --------------------------------------------------------------------------- FR-ESC-030
 
 def test_purchase_escrow_carries_the_registration_conditions(b):
-    """FR-ESC-030: the indenture signed and the originals with Tenmina's lawyer, on every purchase."""
+    """FR-ESC-030: the indenture signed and the originals with Haily's lawyer, on every purchase."""
     e = b.purchase()
     keys = set(e.conditions.values_list("key", flat=True))
     assert {"indenture_signed", "originals_with_lawyer"} <= keys
@@ -87,7 +87,7 @@ def test_registration_follows_the_purchase_to_the_certificate(b, monkeypatch):
                                     evidence_ids=[b.ev("lodgement", by=lawyer).pk])
     assert reg.status == "lodged" and reg.case.tasks.get(step_key="lodged").status == "done"
 
-    # RUL-30: the registry's acknowledgement is received by Tenmina staff, not the lawyer.
+    # RUL-30: the registry's acknowledgement is received by Haily staff, not the lawyer.
     with pytest.raises(Forbidden):
         services.record_acknowledgement(reg, lawyer, evidence_ids=[b.ev("ack").pk])
     held = e.conditions.get(release_part="held_back")
@@ -177,7 +177,7 @@ def test_lodged_registration_needs_a_reference_in_the_database(b):
 # --------------------------------------------------------------------------- land watch
 
 def _owned(seeded):
-    """A plot the seed's client verified with a released Tenmina report."""
+    """A plot the seed's client verified with a released Haily report."""
     from cases.models import Case
 
     c = Case.objects.filter(status="released", product_line="land", asset__isnull=False,
@@ -205,7 +205,7 @@ def unlocked(db):
 
 
 def test_watch_needs_ownership_through_tenmina(seeded, b):
-    """FR-WCH-001: a plot with no Tenmina purchase or recent report needs a verification first."""
+    """FR-WCH-001: a plot with no Haily purchase or recent report needs a verification first."""
     from cases.models import Case
     from geo.models import Asset
 

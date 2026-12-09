@@ -5,7 +5,7 @@ import { Blocked, Button, Chip, KV, Money, ProblemBox, Skeleton, When, useGet } 
 import { ApproveMoney, EvidenceLink, Ink, PageHead, Proof, RadioCard, Section, money, useAction, words, type Any } from '@/components/kit';
 
 /** W-27 · SCR-PTL-40: pay a bill, by either route. Client-direct: the client pays the verified account and tells us.
- * Held funds: the bank pays from money it holds, after the client's approval and two Tenmina staff. */
+ * Held funds: the bank pays from money it holds, after the client's approval and two Haily staff. */
 export default function InvoicePage() {
   const { id } = useParams<{ id: string }>();
   const q = useGet<Any>(`/v1/invoices/${id}`);
@@ -36,7 +36,7 @@ export default function InvoicePage() {
         <div className="card" style={{ paddingTop: 4, paddingBottom: 4 }}>
           <div className="check-row"><span className={`tick ${inv.contact_confirmed ? 'done' : ''}`}>{inv.contact_confirmed ? '✓' : ''}</span><div>{inv.contact_confirmed ? <>Confirmed with the institution on <When value={inv.contact_confirmed.at} /></> : 'Confirm the bill with the institution'}</div><span /></div>
           <div className="check-row"><span className={`tick ${inv.institution.status === 'verified' ? 'done' : ''}`}>{inv.institution.status === 'verified' ? '✓' : ''}</span><div>The institution and its account are verified</div><span /></div>
-          <div className="check-row"><span className={`tick ${inv.check_status === 'checked' ? 'done' : ''}`}>{inv.check_status === 'checked' ? '✓' : ''}</span><div>{inv.check_status === 'checked' ? `Checked by ${inv.checked_by_name ?? 'Tenmina'}` : `Bill check: ${words(inv.check_status)}`}{inv.check_note ? <div className="muted" style={{ fontSize: 13 }}>{inv.check_note}</div> : null}</div><span /></div>
+          <div className="check-row"><span className={`tick ${inv.check_status === 'checked' ? 'done' : ''}`}>{inv.check_status === 'checked' ? '✓' : ''}</span><div>{inv.check_status === 'checked' ? `Checked by ${inv.checked_by_name ?? 'Haily'}` : `Bill check: ${words(inv.check_status)}`}{inv.check_note ? <div className="muted" style={{ fontSize: 13 }}>{inv.check_note}</div> : null}</div><span /></div>
           {(inv.check_flags ?? []).map((f: Any, i: number) => <div key={i} className="check-row"><span className="tick">✕</span><div>{f.message ?? String(f)}</div><span /></div>)}
         </div>
       </Section>
@@ -46,9 +46,9 @@ export default function InvoicePage() {
             <strong>I pay the institution myself</strong><div className="muted" style={{ fontSize: 14 }}>We show you its verified account. You pay from your bank and tell us. The institution confirms it.</div>
           </RadioCard>
           <RadioCard name="route" checked={inv.route === 'held_funds'} onChange={() => a.run('route', () => a.post(`/v1/invoices/${id}/route`, { route: 'held_funds' }), undefined, refresh)}>
-            <strong>The bank pays from money it holds for me</strong><div className="muted" style={{ fontSize: 14 }}>After you approve, two Tenmina staff approve, then the bank pays the institution.</div>
+            <strong>The bank pays from money it holds for me</strong><div className="muted" style={{ fontSize: 14 }}>After you approve, two Haily staff approve, then the bank pays the institution.</div>
           </RadioCard>
-          {short ? <Blocked title="Not enough held at the bank">{held ? <>Pay into your Tenmina account first. <Link href="/money/pay-in" style={{ color: '#a3ee5b' }}>How to pay in</Link></> : <>You have no money held at the bank yet. <Link href="/money" style={{ color: '#a3ee5b' }}>Open your Tenmina account</Link></>}</Blocked> : null}
+          {short ? <Blocked title="Not enough held at the bank">{held ? <>Pay into your Haily account first. <Link href="/money/pay-in" style={{ color: '#a3ee5b' }}>How to pay in</Link></> : <>You have no money held at the bank yet. <Link href="/money" style={{ color: '#a3ee5b' }}>Open your Haily account</Link></>}</Blocked> : null}
         </Section>
       ) : null}
       {canApprove && p ? (
@@ -64,14 +64,14 @@ export default function InvoicePage() {
           onApprove={(code) => a.post(`/v1/invoices/${id}/client-approval`, { confirm_amount: inv.amount, confirm_payee_account_name: p.institution.account_name, code }).then(() => { refresh(); a.show('Approved.'); })}
           onDecline={(reason) => a.post(`/v1/invoices/${id}/client-decline`, { reason }).then(() => { refresh(); a.show('Declined. Nothing is paid.'); })}
           declineLabel="Question this bill"
-          note={<p className="muted" style={{ margin: 0, fontSize: 14 }}>Your approval alone pays nothing{inv.route === 'held_funds' ? '. Two Tenmina staff approve next, then the bank pays the institution.' : '. Next we show you the account to pay.'}</p>}
+          note={<p className="muted" style={{ margin: 0, fontSize: 14 }}>Your approval alone pays nothing{inv.route === 'held_funds' ? '. Two Haily staff approve next, then the bank pays the institution.' : '. Next we show you the account to pay.'}</p>}
         />
       ) : null}
       {inv.client_approved_at ? <p style={{ margin: 0 }}>You approved <Money value={inv.amount} /> on <When value={inv.client_approved_at} withTime />.</p> : null}
       {inv.payment ? <Link href={`/family/fee-payments/${inv.payment.id}`} className="btn btn-primary">{inv.payment.status === 'awaiting_client_payment' ? 'See where to pay' : 'Follow the payment'}</Link> : null}
       {inv.service_order ? (
         <section className="card spread">
-          <span>Tenmina&apos;s charge for checking this payment · <span className="mono">{inv.service_order.reference}</span></span>
+          <span>Haily&apos;s charge for checking this payment · <span className="mono">{inv.service_order.reference}</span></span>
           {inv.service_order.status === 'paid' ? <Proof>Paid</Proof> : <Link className="btn btn-ghost btn-sm" href={`/property/orders/${inv.service_order.id}`}>Pay the charge</Link>}
         </section>
       ) : null}

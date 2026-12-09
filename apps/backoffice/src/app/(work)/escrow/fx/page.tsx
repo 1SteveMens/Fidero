@@ -34,7 +34,7 @@ export default function FxPage() {
   const isOpen = (reqId: string | null) => !!reqId && (open.data?.items ?? []).some((a) => a.id === reqId);
   return (
     <div className="stack" style={{ gap: 18 }}>
-      <Head crumb={{ href: '/escrow', label: 'Escrow' }} title="Rates and accounts" sub="Tenmina takes no margin on the exchange. “Best rate” is said only when the day's comparison is complete and shows it." actions={hasRole('AD', 'CM') ? <Button variant="dark" size="sm" busy={act.busy} onClick={() => act.run(() => call(client, 'POST', '/v1/admin/fx-collections', { country: country.code }).then(() => cmp.mutate()), 'Rates collected.')}>Collect today&apos;s rates now</Button> : null} />
+      <Head crumb={{ href: '/escrow', label: 'Escrow' }} title="Rates and accounts" sub="Haily takes no margin on the exchange. “Best rate” is said only when the day's comparison is complete and shows it." actions={hasRole('AD', 'CM') ? <Button variant="dark" size="sm" busy={act.busy} onClick={() => act.run(() => call(client, 'POST', '/v1/admin/fx-collections', { country: country.code }).then(() => cmp.mutate()), 'Rates collected.')}>Collect today&apos;s rates now</Button> : null} />
       <ProblemBox error={act.error} />
       <Panel title="Today's comparison">
         <ProblemBox error={cmp.error} />
@@ -121,7 +121,7 @@ export default function FxPage() {
             { name: 'account_number', label: 'Account number', required: true }, { name: 'account_name', label: 'Account name', required: true },
             { name: 'agreement_evidence_id', label: 'The three-party agreement', type: 'file', required: true },
           ]} body={(v) => ({ country: country.code, bank_partner_id: v.bank_partner_id, currency: String(v.currency).toUpperCase(), kind: v.kind || 'programme', account_number: v.account_number, account_name: v.account_name, agreement_evidence_id: v.agreement_evidence_id })}
-            onDone={() => accounts.mutate()} submitLabel="Prepare" intro="The bank holds the money as escrow agent. Tenmina never holds client money." />
+            onDone={() => accounts.mutate()} submitLabel="Prepare" intro="The bank holds the money as escrow agent. Haily never holds client money." />
         ) : null}>
           {accounts.isLoading ? <Skeleton /> : accounts.data?.length ? (
             <div className="rows">

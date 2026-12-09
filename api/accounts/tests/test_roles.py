@@ -81,7 +81,7 @@ def test_database_refuses_rights_without_two_administrators(seeded, people):
 def test_release_rights_journey_with_two_administrators(seeded, api, people, mfa):
     """01 C2: one administrator asks, two other administrators approve with MFA."""
     admin, admin2, admin3 = people["admin"], people["admin2"], people["admin3"]
-    target = Person.objects.create_user("rv3@tenmina.test", "tenmina-dev-123", full_name="Kweku Reviewer")
+    target = Person.objects.create_user("rv3@haily.test", "tenmina-dev-123", full_name="Kweku Reviewer")
     RoleGrant.objects.create(person=target, role="RV")
     c1 = api(admin)
     r = c1.post("/v1/admin/rights-requests", {"person": str(target.pk), "right": "RR"}, format="json")

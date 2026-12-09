@@ -1,4 +1,4 @@
-"""Disclosed exchange with no Tenmina margin (ADR-27, RUL-35, RUL-36,
+"""Disclosed exchange with no Haily margin (ADR-27, RUL-35, RUL-36,
 FR-ESC-021 to FR-ESC-024). Rates are units of the `to` currency per one
 unit of the `from` currency. A margin is (reference - rate) / reference as a
 percentage. Every figure is synthetic in development and tests.
@@ -27,7 +27,7 @@ from .models import (BankEvent, Escrow, FxAccount, FxComparisonItem, FxCompariso
 
 R8 = Decimal("0.00000001")
 P4 = Decimal("0.0001")
-NO_MARGIN_LINE = "Tenmina takes no margin on the exchange."
+NO_MARGIN_LINE = "Haily takes no margin on the exchange."
 
 
 def _on(country):
@@ -139,7 +139,7 @@ def _route_figures(e: Escrow, route, provider, from_currency, amount, ref, clien
         if "margin_pct" not in details or "fee" not in details:
             return None, "This partner has not published its margin and fees."
         if "pays_tenmina" not in details:
-            return None, "This partner has not answered whether it pays Tenmina anything."
+            return None, "This partner has not answered whether it pays Haily anything."
         corridors = details.get("corridors") or []
         if f"{from_currency}/{to_currency}" not in corridors:
             return None, "This partner does not serve this corridor."
@@ -147,7 +147,7 @@ def _route_figures(e: Escrow, route, provider, from_currency, amount, ref, clien
         fees, fees_to = _fees([{"name": "Transfer fee", "amount": details["fee"], "currency": from_currency,
                                 "charged_by": provider.name}], from_currency, to_currency, rate)
         payment, estimate, lim = Decimal(str(details.get("pays_tenmina") or 0)), False, details
-    else:  # the client's own bank converts: Tenmina cannot see its rate
+    else:  # the client's own bank converts: Haily cannot see its rate
         rate = Decimal(str(client_rate)).quantize(R8) if client_rate else ref.rate
         fees, fees_to = [], Decimal("0.00")
         payment, estimate, lim = Decimal("0"), True, {}
@@ -163,7 +163,7 @@ def _route_figures(e: Escrow, route, provider, from_currency, amount, ref, clien
             "fees_total_to": f"{fees_to:.2f}", "expected_to_amount": f"{delivered:.2f}",
             "limits_text": limits_text, "transfers_needed": transfers, "over_limit": over,
             "partner_payment_to_tenmina": f"{payment:.2f}", "tenmina_margin": "0.00", "is_estimate": estimate,
-            "note": "Estimate from the reference rate, not checked by Tenmina." if estimate else "",
+            "note": "Estimate from the reference rate, not checked by Haily." if estimate else "",
             "programme_rate_id": str(prate.pk) if prate else None}, ""
 
 
@@ -259,7 +259,7 @@ def issue_quote(e: Escrow, by, *, purpose, route, from_currency, from_amount, pr
     lines += [f"Fee: {f['name']} {fmt(f['amount'], f['currency'])}" for f in fig["fees"]]
     lines += [f"Amount delivered: {fmt(fig['expected_to_amount'], pair_to)}", NO_MARGIN_LINE]
     if Decimal(fig["partner_payment_to_tenmina"]) > 0:
-        lines.append(f"{fig['provider']} pays Tenmina {fmt(fig['partner_payment_to_tenmina'], pair_from)} for this "
+        lines.append(f"{fig['provider']} pays Haily {fmt(fig['partner_payment_to_tenmina'], pair_from)} for this "
                      "deposit.")
     if fig["is_estimate"]:
         lines.append(fig["note"])
@@ -547,7 +547,7 @@ def _record_conversion(e, qt: FxQuote, *, route, credit, debit, from_amount, to_
                     f"A conversion on {e.reference} differs from the client's quote: {' '.join(findings)} Claim the "
                     "difference (RB-48).", obj=conv)
         notify(e.client, "fx_outside_margin", "The exchange on your money differed from the quote you accepted: "
-                                              + " ".join(findings) + " Tenmina is claiming the difference from the "
+                                              + " ".join(findings) + " Haily is claiming the difference from the "
                                                                      "bank or partner.", obj=conv, category="money")
     return conv
 

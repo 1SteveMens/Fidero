@@ -166,7 +166,7 @@ def test_cannot_assign_until_documents_charge_and_fees_are_in(tsk, monkeypatch):
 
 
 def test_each_payment_by_its_own_route(tsk):
-    """TC-TSK-002-04, RUL-01: Tenmina's charge only through the provider (an order); official fees only into the
+    """TC-TSK-002-04, RUL-01: Haily's charge only through the provider (an order); official fees only into the
     held funds at the bank."""
     e = tsk.errand(pay=False)
     routes = services.payment_routes(e)

@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
-import { ApiError, createTenminaClient, type Problem } from '@tenmina/api-client';
+import { ApiError, createHailyClient, type Problem } from '@tenmina/api-client';
 import { secureDelete, secureGet, secureSet } from './storage';
 
 export { ApiError, type Problem };
@@ -77,7 +77,7 @@ export class OfflineError extends Error {
   reason?: string;
 
   constructor(reason?: string) {
-    super(`No connection to Tenmina at ${apiBaseUrl()}.${reason ? ` (${reason})` : ''} Check your signal and try again.`);
+    super(`No connection to Haily at ${apiBaseUrl()}.${reason ? ` (${reason})` : ''} Check your signal and try again.`);
     this.reason = reason;
   }
 }
@@ -116,13 +116,13 @@ export class MobileApi {
   constructor(app: AppName) {
     this.app = app;
     this.header = `${app}/${platformName()}/${APP_VERSION}`;
-    this.client = createTenminaClient({
+    this.client = createHailyClient({
       mode: 'bearer',
       baseUrl: apiBaseUrl(),
       app: this.header,
       getToken: () => this.tokens?.access,
     });
-    this.anonClient = createTenminaClient({ mode: 'bearer', baseUrl: apiBaseUrl(), app: this.header });
+    this.anonClient = createHailyClient({ mode: 'bearer', baseUrl: apiBaseUrl(), app: this.header });
   }
 
   on(fn: (e: { kind: 'signedOut' } | { kind: 'update'; info: UpdateRequired }) => void): () => void {

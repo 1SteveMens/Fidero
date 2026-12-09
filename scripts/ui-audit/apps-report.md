@@ -1,6 +1,6 @@
 # Phone apps UI audit: findings and fixes
 
-Tenmina (`apps/client`) and Tenmina Field (`apps/field`), 17 November 2026. The founder saw white text on white
+Haily (`apps/client`) and Haily Field (`apps/field`), 17 November 2026. The founder saw white text on white
 backgrounds. This audit looked for that and every other UI and UX bug the two apps' screens can show.
 
 ## How it was checked
@@ -48,7 +48,7 @@ the start (commit `c28c084`); "after" is this commit. The full output of the las
 
 A finding is one element on one screen for one person, merged across the four modes. A few "before" findings on
 Home and Money are the seal's decorative words, now hidden from screen readers. The 6 API 404s left at the time (for
-information) were: kofi has no Tenmina account yet (the screens say "No account yet"), an escrow's "Open the case" and
+information) were: kofi has no Haily account yet (the screens say "No account yet"), an escrow's "Open the case" and
 a held-funds release asking for a commitment. The last two are fixed in the follow-up below; the 3 left are kofi's.
 
 Before and after, dark mode, 390x844 (`docs/screenshots/ui-audit/apps/`):
@@ -219,11 +219,11 @@ them (home rows and notifications for the client; payables, errands and jobs in 
   button only for the client's own case.
 - Escrow opened for the account itself (held funds) asked for it as a commitment (404) before going to Money. It no
   longer asks.
-- Inbox: the in-app copy of "Tenmina approved a change to the account of…" showed a raw path with the change's id
+- Inbox: the in-app copy of "Haily approved a change to the account of…" showed a raw path with the change's id
   and its stop token. The stop link now goes only in the email; the in-app copy opens the change.
 - Payee change sheet: "Old account" showed "— ••—" before the change was applied. It now shows the payee's current
   account until the change records the old one.
-- Field, My pay: errand agents (CE) were told they are paid from the family's money, and saw no pay, though Tenmina
+- Field, My pay: errand agents (CE) were told they are paid from the family's money, and saw no pay, though Haily
   pays them per finished errand under an agreement. A CE with an agreement now sees My pay; a carer paid from the
   family's money still sees the note.
 - Field, a payable on hold showed its code word (`payee_not_verified`). It now says why in plain words.
@@ -245,7 +245,7 @@ given through that module's services (case manager assignment, licence and agree
 - Surveyor: Kofi's land case, "Check the boundary and the overlays" (`api/cases/seed.py`, `run_late`). It opens after
   the runner's site visit, so the screen shows it closed with the reason.
 - Lawyer: Kofi's consent meeting and the off-plan check's title check (open), and the off-plan permit check (done:
-  the permit photographed in Tenmina Field and sent; CASE closed the step from the clean submission).
+  the permit photographed in Haily Field and sent; CASE closed the step from the clean submission).
 - QS: a new build being set up, "Boundary wall at Millennium City, Kasoa", with Adjoa assigned and no bill of
   quantities yet. Her Field job is to measure the site (photos); the bill itself is uploaded in the portal. After
   her photos are sent the job stays, closed, until the bill is in (`api/construction/handlers.py`).

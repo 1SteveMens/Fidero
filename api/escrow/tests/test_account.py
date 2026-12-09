@@ -1,4 +1,4 @@
-"""One Tenmina account per client per country, with commitments inside it (decision 2026-11-17; FR-ESC-025 to
+"""One Haily account per client per country, with commitments inside it (decision 2026-11-17; FR-ESC-025 to
 FR-ESC-028, RUL-29, RUL-34; 05 TC-ESC-025 to TC-ESC-028). Every rule of the escrow module still holds on the new
 structure: a commitment's money pays only that commitment's verified, locked payee."""
 from decimal import Decimal
@@ -85,7 +85,7 @@ def test_pay_in_details_are_one_set_for_the_account(b, acct):
     assert pi["available"] and pi["reference"] == free.virtual_account_ref
     assert {x["currency"] for x in pi["lines"]} == {"GHS", "USD"}
     assert e.virtual_account_ref not in {x["virtual_account_ref"] for x in pi["lines"]}
-    assert all("Tenmina" not in x["account_name"].replace("Tenmina Partner", "") for x in pi["lines"])
+    assert all("Haily" not in x["account_name"].replace("Haily Partner", "") for x in pi["lines"])
 
 
 def test_line_belongs_to_its_own_clients_account_db(b, acct):

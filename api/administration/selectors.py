@@ -2,7 +2,7 @@
 
 - setting(key, country)            a configurable value (FR-ADM-005)
 - current_config(kind, country)    the published configuration version to start new work with (ADR-11)
-- current_price(country, tier)     Tenmina's fee now; store the row id and amount on the order (FR-ADM-002)
+- current_price(country, tier)     Haily's fee now; store the row id and amount on the order (FR-ADM-002)
 - guide_rate(country, base, quote) the exchange-rate guide with its date (RUL-18)
 - assignable_partner(id)           a partner that may be assigned (FR-ADM-003)
 - current_locked_text(kind, country) the locked text version in force (RUL-04)

@@ -39,7 +39,7 @@ def create_member(by, *, country, kind, name, person=None, organisation=None, re
     if person is not None and not person.has_tenmina_role(role):
         raise Invalid(f"{person.full_name} does not hold the {kind.replace('_', ' ')} role.", code="validation-error")
     if person is not None and person.has_tenmina_role("CM", "RV", "AD", "RR", "PY"):
-        raise RuleBlocked("Tenmina staff cannot be on the panel.", code="separation-of-duties",
+        raise RuleBlocked("Haily staff cannot be on the panel.", code="separation-of-duties",
                           blocking_reasons=[{"rule": "RUL-10", "message": "Staff are never panel members."}])
     dup = PanelMember.objects.filter(country=country, kind=kind).exclude(status="removed")
     dup = dup.filter(person=person) if person is not None else dup.filter(organisation=organisation)
@@ -142,7 +142,7 @@ def approve(m: PanelMember, by) -> PanelMember:
     m.approved_by, m.approved_at = by, now()
     state.transition(m, "panel_member", "active", actor=by, extra_fields=["approved_by", "approved_at"],
                      payload={"panel_member_id": m.pk, "kind": m.kind})
-    notify(m.person, "panel_approved", "You are on the Tenmina panel. Work will reach you in Tenmina Field.",
+    notify(m.person, "panel_approved", "You are on the Haily panel. Work will reach you in Haily Field.",
            obj=m, channels=("in_app", "email"))
     return m
 
@@ -318,12 +318,12 @@ def require_assignable_inspector(inspector: PanelMember, contractor: PanelMember
         raise RuleBlocked("This inspector has a link to the contractor and cannot be assigned.",
                           code="inspector-conflicted", blocking_reasons=reasons)
     if inspector.person is None:
-        raise Invalid("An inspector on the panel must be a person with Tenmina Field.", code="validation-error")
+        raise Invalid("An inspector on the panel must be a person with Haily Field.", code="validation-error")
     require_valid_licence(inspector.person, "IN")
 
 
 def track_record(m: PanelMember) -> dict:
-    """FR-BLD-003, FR-RAT-003: what the panel member has done with Tenmina."""
+    """FR-BLD-003, FR-RAT-003: what the panel member has done with Haily."""
     from .models import Defect, Inspection
 
     if m.kind in ("contractor", "developer"):
@@ -350,7 +350,7 @@ def link_payee(m: PanelMember, by, *, payee=None, details=None):
 
     require_staff(by, m.country, "CM", "RV")
     if m.kind not in ("contractor", "developer"):
-        raise StateConflict("Inspectors and quantity surveyors are paid by Tenmina, never from client money.")
+        raise StateConflict("Inspectors and quantity surveyors are paid by Haily, never from client money.")
     if payee is None:
         d = dict(details or {})
         kind = "developer" if m.kind == "developer" else "contractor"

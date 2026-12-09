@@ -1,4 +1,4 @@
-"""The milestone path (FR-BLD-005, 01 C8 Milestone; sequence 5.4): submitted from Tenmina Field, evidence checked,
+"""The milestone path (FR-BLD-005, 01 C8 Milestone; sequence 5.4): submitted from Haily Field, evidence checked,
 inspection scheduled with an inspector who has no link to the contractor (RUL-10), inspected, re-priced
 (RUL-18), approved by the client (RUL-11), approved by two staff, paid. Defects hold back their value
 (FR-BLD-006, RUL-09); the retention waits for the defects period (FR-BLD-012)."""
@@ -126,18 +126,18 @@ def _received(m: Milestone, payload):
     else:
         alert_staff(m.country, ("CM",), "milestone_submitted", f"{m.label} was submitted. Check the evidence.",
                     obj=m, link=f"/back-office/milestones/{m.pk}")
-    notify(m.project.client, "milestone_update", f"The builder submitted {m.name} with photos. Tenmina is checking "
+    notify(m.project.client, "milestone_update", f"The builder submitted {m.name} with photos. Haily is checking "
                                                  "them.", obj=m, link=f"/projects/{m.project_id}")
 
 
 @transaction.atomic
 def submit_stage_evidence(m: Milestone, by, *, evidence_ids, note="") -> Milestone:
     """Project funds stages: receipts uploaded in the portal by the person running the project, the client or a
-    case manager. Photos come from the visit in Tenmina Field (RUL-08)."""
+    case manager. Photos come from the visit in Haily Field (RUL-08)."""
     p = m.project
     require_on(p.type, p.country)
     if p.type != "funds":
-        raise StateConflict("Building milestones are submitted from Tenmina Field.")
+        raise StateConflict("Building milestones are submitted from Haily Field.")
     allowed = by.pk in (p.client_id, p.runner_person_id) or has_role(by, "CM", country=p.country)
     if not allowed:
         raise NotFound()
@@ -233,7 +233,7 @@ def return_milestone(m: Milestone, by, reason):
     move(m, "returned", actor=by, reason=reason, extra_fields=["return_reasons"])
     p = m.project
     who = p.contractor.person if p.contractor else None
-    notify(who, "milestone_returned", f"{m.label} was returned: {reason}. Fix it and submit again from Tenmina "
+    notify(who, "milestone_returned", f"{m.label} was returned: {reason}. Fix it and submit again from Haily "
                                       "Field. Your saved evidence stays linked.", obj=m, needs_action=True,
            channels=("in_app", "push"))
     notify(p.client, "milestone_update", f"{m.name} needs more work before it is paid: {reason}", obj=m,
@@ -700,7 +700,7 @@ def main_blockers(pay: Payment, stage) -> list[dict]:
             out.append(_r("RUL-09", "contract-unsigned", "The contract is not signed."))
         hb = p.handover_confirmed_by
         if hb is None or not has_role(hb, "CM", "RV", country=p.country):
-            out.append(_r("RUL-09", "handover-unconfirmed", "A Tenmina staff member has not confirmed site handover."))
+            out.append(_r("RUL-09", "handover-unconfirmed", "A Haily staff member has not confirmed site handover."))
         if m.status not in ("not_started", "client_approved", "release_approved"):
             out.append(_r("RUL-09", "milestone-state", f"Mobilisation is {m.status.replace('_', ' ')}."))
     else:
@@ -915,7 +915,7 @@ def on_dispute(payload: dict, opened: bool):
 
 
 def overdue_actions():
-    """Milestones whose next step is waiting on Tenmina, for the back office."""
+    """Milestones whose next step is waiting on Haily, for the back office."""
     return Milestone.objects.filter(status__in=["submitted", "evidence_checked"]).select_related("project")
 
 

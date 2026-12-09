@@ -10,8 +10,8 @@ import { KeepInAccount, SetAside, commitmentState, kindWord, type Commitment } f
 
 const TRANSFER = ['commitment_fund', 'commitment_return'];
 
-/** W-09 · SCR-PTL-17: a commitment inside the client's Tenmina account (decision 2026-11-17), with its terms,
- * conditions and releases. Money is held by the bank, never by Tenmina. Also served at /money/commitments/{id}. */
+/** W-09 · SCR-PTL-17: a commitment inside the client's Haily account (decision 2026-11-17), with its terms,
+ * conditions and releases. Money is held by the bank, never by Haily. Also served at /money/commitments/{id}. */
 export default function EscrowTracker() {
   const { id } = useParams<{ id: string }>();
   const { me } = useSession();
@@ -44,7 +44,7 @@ export default function EscrowTracker() {
   const refresh = () => { q.mutate(); detail.mutate(); acct.mutate(); ins.mutate(); stmt.mutate(); setSetting(false); };
   return (
     <div className="stack" style={{ gap: 20 }}>
-      <PageHead back={isClient ? { href: '/money', label: 'Your Tenmina account' } : { href: '/property', label: 'Property' }} label={`${kindWord(e.kind)} · commitment ${e.reference}`} title={e.title} />
+      <PageHead back={isClient ? { href: '/money', label: 'Your Haily account' } : { href: '/property', label: 'Property' }} label={`${kindWord(e.kind)} · commitment ${e.reference}`} title={e.title} />
       <div className="card-ink stack" style={{ gap: 6 }}>
         <span className="label" style={{ color: 'var(--color-text-muted)' }}>Now</span>
         <div style={{ fontSize: 18, fontWeight: 700 }}>{ESCROW_SENTENCE[e.status] ?? words(e.status)}</div>
@@ -66,7 +66,7 @@ export default function EscrowTracker() {
         </Section>
       ) : null}
 
-      <Section title="Inside your Tenmina account">
+      <Section title="Inside your Haily account">
         <div className="acct-one">
           <div className="acct-head">
             <div style={{ minWidth: 0 }}>
@@ -89,7 +89,7 @@ export default function EscrowTracker() {
           ) : null}
           <div className="acct-foot"><span>{(me?.full_name ?? '').toUpperCase()}</span><span style={{ color: 'var(--color-text-muted)' }}>{bank}</span></div>
         </div>
-        <p className="muted" style={{ margin: 0 }}>{bank} holds this money for this deal only, not Tenmina. It pays only {c?.payees?.length ? c.payees.join(', ') : 'the verified payee'}, on proof, after you approve. {Number(e.agreed_price?.amount) > 0 ? <>Price: <Money value={e.agreed_price} />.</> : null}</p>
+        <p className="muted" style={{ margin: 0 }}>{bank} holds this money for this deal only, not Haily. It pays only {c?.payees?.length ? c.payees.join(', ') : 'the verified payee'}, on proof, after you approve. {Number(e.agreed_price?.amount) > 0 ? <>Price: <Money value={e.agreed_price} />.</> : null}</p>
         {Number(e.held_back_amount) > 0 ? <div className="card"><strong>Release 2 of 2.</strong> Held back until: {e.held_back_condition}. <Money value={money(e.held_back_amount, e.currency)} /></div> : null}
         {c?.can_fund && !setting ? (
           <div className="row">
@@ -125,7 +125,7 @@ export default function EscrowTracker() {
             {e.kind === 'purchase' ? (
               <div className="check-row">
                 <span className={`tick ${e.fresh_search_result_date ? 'done' : ''}`} aria-hidden>{e.fresh_search_result_date ? '✓' : ''}</span>
-                <div><div style={{ fontWeight: 600 }}>Fresh search and site check</div><div className="muted" style={{ fontSize: 13 }}>Must be in date when you approve and when Tenmina sends the instruction.</div></div>
+                <div><div style={{ fontWeight: 600 }}>Fresh search and site check</div><div className="muted" style={{ fontSize: 13 }}>Must be in date when you approve and when Haily sends the instruction.</div></div>
                 <span className="mono" style={{ fontSize: 12 }}>{e.fresh_search_result_date ? <When value={e.fresh_search_result_date} /> : 'not yet'}</span>
               </div>
             ) : null}
@@ -142,20 +142,20 @@ export default function EscrowTracker() {
             </div>
             <ApprovalChain ins={i} />
           </Link>
-        )) : <p className="muted">No payment is waiting. When every condition is closed, Tenmina prepares the release and asks you first. You approve before any Tenmina staff.</p>}
+        )) : <p className="muted">No payment is waiting. When every condition is closed, Haily prepares the release and asks you first. You approve before any Haily staff.</p>}
         <p className="muted" style={{ fontSize: 14, margin: 0 }}>No waiting period after the last approval. The bank pays the verified payee only.</p>
       </Section>
 
       {refunds.length || e.status === 'cancelled' ? (
         <Section title="Refunds">
           {refunds.map((r: Any) => <div key={r.id} className="card"><Money value={r.money} /> back to the account it came from{r.payee_account_last4 ? `, ending ${r.payee_account_last4}` : ''}. {RELEASE_SENTENCE[r.status] ?? words(r.status)}</div>)}
-          {!refunds.length ? <p className="muted">Money set aside goes back only to the account it came from, unless you choose to keep it in your Tenmina account. Tenmina prepares the refund and two staff approve it.</p> : null}
+          {!refunds.length ? <p className="muted">Money set aside goes back only to the account it came from, unless you choose to keep it in your Haily account. Haily prepares the refund and two staff approve it.</p> : null}
         </Section>
       ) : null}
 
       {list(conv.data).length ? (
         <Section title="Currency conversions">
-          {list(conv.data).map((c: Any) => <div key={c.id} className="card"><div className="spread"><span>{c.quote?.from_currency} {c.from_amount} → {c.quote?.to_currency} {c.to_amount}</span><Chip>{words(c.status)}</Chip></div><div className="mono muted" style={{ fontSize: 13 }}>Rate {c.applied_rate} · margin {c.margin_pct}% · reference {c.reference_rate}</div>{c.short_of_quote ? <div>The bank gave less than the quote. Tenmina is claiming the difference.</div> : null}</div>)}
+          {list(conv.data).map((c: Any) => <div key={c.id} className="card"><div className="spread"><span>{c.quote?.from_currency} {c.from_amount} → {c.quote?.to_currency} {c.to_amount}</span><Chip>{words(c.status)}</Chip></div><div className="mono muted" style={{ fontSize: 13 }}>Rate {c.applied_rate} · margin {c.margin_pct}% · reference {c.reference_rate}</div>{c.short_of_quote ? <div>The bank gave less than the quote. Haily is claiming the difference.</div> : null}</div>)}
         </Section>
       ) : null}
 

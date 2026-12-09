@@ -34,7 +34,7 @@ export default function ContractorProject() {
       {prj.status_reason ? <div className="banner-info">{prj.status_reason}</div> : null}
 
       <Section title="Milestones">
-        <div className="banner-info">Send milestone photos and video from Tenmina Field. The app seals each capture with the time and place, so no old or borrowed photo is accepted (RUL-08).</div>
+        <div className="banner-info">Send milestone photos and video from Haily Field. The app seals each capture with the time and place, so no old or borrowed photo is accepted (RUL-08).</div>
         {ms.isLoading ? <Skeleton /> : null}
         {milestones.map((m) => (
           <Card key={m.id} className="stack">
@@ -46,7 +46,7 @@ export default function ContractorProject() {
             {m.return_reasons.length ? <div><strong>Fix before you resend:</strong><ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>{m.return_reasons.map((r, n) => <li key={n}>{r}</li>)}</ul></div> : null}
             {m.accepts_submissions || m.status === 'returned' ? (
               <div>
-                <div className="label">Capture in Tenmina Field</div>
+                <div className="label">Capture in Haily Field</div>
                 {m.required_evidence.map((e) => <div key={e.key} className="check-row"><span className="tick" aria-hidden /> <span>{e.label} <span className="muted">({e.media})</span></span></div>)}
               </div>
             ) : null}

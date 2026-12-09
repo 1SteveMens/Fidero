@@ -70,7 +70,7 @@ function dayGroup(iso: string, now = new Date()): string {
 }
 
 /**
- * Notifications (FR-NTF-001): what Tenmina told you, newest first, grouped by day. Each has an icon for what it is
+ * Notifications (FR-NTF-001): what Haily told you, newest first, grouped by day. Each has an icon for what it is
  * about; one that still needs you is gold with a "Needs you" chip; an unread one carries a cobalt dot.
  * Opening one never approves anything. "All" or "Needs you · N" at the top (UX proposal 14, 8 December 2026): the
  * second shows only what still waits for you, counted by the server.

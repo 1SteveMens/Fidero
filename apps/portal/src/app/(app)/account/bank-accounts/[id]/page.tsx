@@ -6,7 +6,7 @@ import { EvidenceLink, Ink, PageHead, Proof, Upload, useAction, words, type Any 
 
 const TEXT: Record<string, string> = {
   unverified: 'Send a letter from your bank so we can verify it.',
-  pending: 'Tenmina is checking this account.',
+  pending: 'Haily is checking this account.',
   rejected: 'We could not verify this account. Send a new bank letter.',
   suspended: 'This account is suspended. Contact your case manager.',
   verified: 'Verified.',
@@ -29,7 +29,7 @@ export default function BankAccount() {
       {['unverified', 'rejected'].includes(b.verification_status) && me ? (
         <div className="card stack">
           <Upload subject={{ type: 'pmg_owner_document', id: me.id, role: 'bank_letter' }} label={letter ? 'Letter attached' : 'Attach the bank letter'} onDone={setLetter} />
-          <Button variant="action" disabled={!letter} busy={!!a.busy} onClick={() => a.run('s', () => a.post(`/v1/bank-accounts/${id}`, { evidence: letter.id }, 'PATCH'), 'Sent to Tenmina', () => q.mutate())}>Send for checking</Button>
+          <Button variant="action" disabled={!letter} busy={!!a.busy} onClick={() => a.run('s', () => a.post(`/v1/bank-accounts/${id}`, { evidence: letter.id }, 'PATCH'), 'Sent to Haily', () => q.mutate())}>Send for checking</Button>
         </div>
       ) : null}
       <ProblemBox error={a.error} />

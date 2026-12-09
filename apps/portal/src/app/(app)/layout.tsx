@@ -22,7 +22,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="pt-desk">
       <aside className="pt-side">
-        <div style={{ padding: '0 12px' }}><Link href="/" className="pt-wordmark" aria-label="Tenmina, Money">tenmina</Link></div>
+        <div style={{ padding: '0 12px' }}><Link href="/" className="pt-wordmark" aria-label="Haily, Money">haily</Link></div>
         <nav aria-label="Main">
           {TABS.map((t) => {
             const on = active(t);
@@ -45,7 +45,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <div style={{ minWidth: 0 }}>
         <header className="pt-top">
           <div className="pt-top-inner" style={{ justifyContent: 'space-between' }}>
-            <Link href="/" className="pt-wordmark" aria-label="Tenmina, Money">tenmina</Link>
+            <Link href="/" className="pt-wordmark" aria-label="Haily, Money">haily</Link>
             <Link href="/inbox" className="circle-btn" aria-label={count ? `Inbox, ${count} unread` : 'Inbox'}>
               <Icon name="bell" size={20} />
               {count ? <span aria-hidden style={{ position: 'absolute', top: 9, right: 10, width: 9, height: 9, borderRadius: 5, background: 'var(--gold)', boxShadow: '0 0 0 2px var(--color-surface)' }} /> : null}

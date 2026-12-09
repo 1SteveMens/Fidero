@@ -10,7 +10,7 @@ import { CurrencySwitch, useGuide } from './guide';
 
 /** Press and hold, then the client's second factor (RUL-11, FR-ACC-015): a 6-digit code sent by SMS ("Send code",
  * then the boxes), or the authenticator's code for a client who set one up. The code steps up first; the move then
- * rests on that fresh step-up. It pays nobody, so no Tenmina staff approve it; the bank confirms it before it
+ * rests on that fresh step-up. It pays nobody, so no Haily staff approve it; the bank confirms it before it
  * counts. Silence is never approval: nothing moves until the client holds and enters the code. */
 function HoldThenCode({ label, onApprove, disabled }: { label: string; onApprove: () => Promise<unknown>; disabled?: boolean }) {
   const f = useWebFactor();
@@ -70,8 +70,8 @@ export function KeepInAccount({ c, onDone }: { c: Commitment; onDone: () => void
   return (
     <div className="card stack" style={{ gap: 10 }}>
       <strong>This commitment is being cancelled</strong>
-      <span>The <Money value={c.available_to_instruct} /> set aside goes back to the bank account it came from. Two Tenmina staff approve that refund.</span>
-      <span className="muted">You can keep it in your Tenmina account instead, to use for something else. Only you can choose this.</span>
+      <span>The <Money value={c.available_to_instruct} /> set aside goes back to the bank account it came from. Two Haily staff approve that refund.</span>
+      <span className="muted">You can keep it in your Haily account instead, to use for something else. Only you can choose this.</span>
       <HoldThenCode label="Hold to keep it in my account" onApprove={() => a.post(`/v1/account/commitments/${c.id}/keep-in-account`, { gesture: 'press_and_hold' }).then(() => { a.show('Asked the bank to move it back to your free balance.'); onDone(); })} />
       {a.toast}
     </div>
@@ -149,9 +149,9 @@ function Rings({ color, opacity }: { color: string; opacity: number }) {
  * The account card (decision 2026-12-08, 03 6.1f): a bank card's proportions, lime over ink, soft rings, flat with no
  * shadow. On the lime, the wordmark and the bank that holds the money; on the ink, the balance in DM Mono, the holder,
  * the pay-in reference and a cobalt seal. Never a payment card: no number, expiry, chip or contactless mark, because
- * the bank holds the money and Tenmina never does (RUL-01). Nothing to press on it but the card itself.
+ * the bank holds the money and Haily never does (RUL-01). Nothing to press on it but the card itself.
  */
-export function TenminaCard({ acc, holder, switcher }: { acc: Account; holder: string; switcher?: React.ReactNode }) {
+export function HailyCard({ acc, holder, switcher }: { acc: Account; holder: string; switcher?: React.ReactNode }) {
   const guide = useGuide();
   // In your currency when you chose it (UX proposal 7): "≈ £1,250" large, what the bank holds beneath.
   const homeBal = acc.balances.find((b) => b.currency === guide.home);
@@ -162,10 +162,10 @@ export function TenminaCard({ acc, holder, switcher }: { acc: Account; holder: s
     // The GH₵ | £ switch sits in the lime band where the shield is (founder, 9 December 2026). It is laid over the
     // card beside the link, not inside it: a button inside a link is not allowed and a screen reader would miss it.
     <div className="tcard-wrap">
-    <Link href="/money" className="tcard" aria-label={`Your Tenmina account, ${holder}, reference ${ref}, held at ${bank}`}>
+    <Link href="/money" className="tcard" aria-label={`Your Haily account, ${holder}, reference ${ref}, held at ${bank}`}>
       <div className="tcard-top">
         <Rings color="#13141F" opacity={0.1} />
-        <div className="tcard-in"><div className="tcard-word">tenmina</div><div className="tcard-held">Held at {bank}</div></div>
+        <div className="tcard-in"><div className="tcard-word">haily</div><div className="tcard-held">Held at {bank}</div></div>
         {switcher ? null : <span className="tcard-in"><Icon name="shieldTick" size={24} stroke={2} /></span>}
       </div>
       <div className="tcard-bot">
@@ -199,13 +199,13 @@ export function AccountCard({ holder, max = 4, openIfMissing = false }: { holder
   if (q.missing) {
     if (!openIfMissing) return null;
     return (
-      <section className="acct-one stack" aria-label="Your Tenmina account">
+      <section className="acct-one stack" aria-label="Your Haily account">
         <div className="spread" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-          <span className="tcard-word" style={{ fontSize: 20 }}>tenmina</span>
+          <span className="tcard-word" style={{ fontSize: 20 }}>haily</span>
           <Seal />
         </div>
         <div style={{ fontSize: 20, fontWeight: 800, marginTop: 6 }}>One account at the bank for everything at home.</div>
-        <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>A licensed bank holds it, not Tenmina. School fees, care, building stages and land purchases are all paid from it, only on proof and after you approve.</p>
+        <p style={{ margin: 0, color: 'var(--color-text-muted)' }}>A licensed bank holds it, not Haily. School fees, care, building stages and land purchases are all paid from it, only on proof and after you approve.</p>
         <Button variant="action" busy={a.busy === 'open'} onClick={() => a.run('open', () => a.post('/v1/account', { country: country.code }), 'Your account is open', () => q.mutate())}>Open my account</Button>
         <ProblemBox error={a.error} />
         {a.toast}
@@ -217,10 +217,10 @@ export function AccountCard({ holder, max = 4, openIfMissing = false }: { holder
   const open = acc.commitments.filter((c) => !['released', 'cancelled'].includes(c.status) || Number(c.set_aside.amount) > 0);
   const shown = open.slice(0, max);
   const main = acc.balances[0];
-  const card = <TenminaCard acc={acc} holder={holder} switcher={guide.away ? <CurrencySwitch guide={guide} /> : null} />;
+  const card = <HailyCard acc={acc} holder={holder} switcher={guide.away ? <CurrencySwitch guide={guide} /> : null} />;
   if (max <= 0) return <div className="stack" style={{ gap: 10, minWidth: 0 }}>{card}</div>;
   return (
-    <section className="stack" style={{ gap: 12, minWidth: 0 }} aria-label="Your Tenmina account">
+    <section className="stack" style={{ gap: 12, minWidth: 0 }} aria-label="Your Haily account">
       {card}
       <div className="acct-actions">
         <Link className="pill lime" href="/money/pay-in"><Icon name="plus" size={16} stroke={2.4} />Pay in</Link>

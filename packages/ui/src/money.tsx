@@ -50,7 +50,7 @@ export function MiniCard() {
   return (
     <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ width: 44, height: 30, borderRadius: 6, overflow: 'hidden' }}>
       <View style={{ flex: 16, backgroundColor: brand.lime, paddingLeft: 5, paddingTop: 2 }}>
-        <T v="footnote" color={brand.ink} style={{ fontSize: 7, lineHeight: 9, fontFamily: font.heavyItalic }}>tenmina</T>
+        <T v="footnote" color={brand.ink} style={{ fontSize: 7, lineHeight: 9, fontFamily: font.heavyItalic }}>haily</T>
       </View>
       <View style={{ flex: 14, backgroundColor: brand.ink }} />
     </View>
@@ -89,7 +89,7 @@ export interface AccountCommitmentRow {
   progress?: number;
 }
 
-export interface TenminaAccountCardData {
+export interface HailyAccountCardData {
   /** The client's one pay-in reference at the bank. */
   reference: string;
   heldAt: string;
@@ -109,15 +109,15 @@ function balanceSize(text: string) {
 }
 
 /**
- * The client's one Tenmina account (rule 2, decisions 2026-11-17 and 2026-12-08). The only thing shaped like a card:
+ * The client's one Haily account (rule 2, decisions 2026-11-17 and 2026-12-08). The only thing shaped like a card:
  * a bank card's proportions, lime over ink, a soft ring pattern across both halves, flat with no shadow. On top,
  * the wordmark and the bank that holds the money; below, the balance in DM Mono, the holder, the pay-in reference and
  * a check seal. Never a payment card: no card number, expiry, chip or contactless mark, because the bank holds the
  * money and releases it only on proof (RUL-01). Pay in and Statement are buttons under the card, never on it.
  * Contrast: ink on lime 13.3:1, white on ink 17:1. Pass `rows` to show the commitments under the card.
  */
-export function TenminaAccountCard({ account, holder, max = 4, rows = true, display, switcher }: {
-  account: TenminaAccountCardData; holder: string; max?: number; rows?: boolean;
+export function HailyAccountCard({ account, holder, max = 4, rows = true, display, switcher }: {
+  account: HailyAccountCardData; holder: string; max?: number; rows?: boolean;
   /** The balance in the client's own currency (UX proposal 7): "≈ £1,250" large, "GH₵ 20,000 held at the bank" small. */
   display?: { headline: string; note: string } | null;
   /**
@@ -139,7 +139,7 @@ export function TenminaAccountCard({ account, holder, max = 4, rows = true, disp
           router.push(account.href as never);
         }}
         accessibilityRole="button"
-        accessibilityLabel={`Your Tenmina account, ${holder}, reference ${account.reference}. ${account.balances.map((b) => `${formatMoney(b.held)} held by ${account.heldAt}, ${formatMoney(b.free)} free to use, ${formatMoney(b.setAside)} set aside`).join('. ')}.${display ? ` About ${display.headline.replace('≈ ', '')} at the guide rate.` : ''}`}
+        accessibilityLabel={`Your Haily account, ${holder}, reference ${account.reference}. ${account.balances.map((b) => `${formatMoney(b.held)} held by ${account.heldAt}, ${formatMoney(b.free)} free to use, ${formatMoney(b.setAside)} set aside`).join('. ')}.${display ? ` About ${display.headline.replace('≈ ', '')} at the guide rate.` : ''}`}
         style={({ pressed }) => ({ height: h, borderRadius: radius.lg, opacity: pressed ? 0.94 : 1 })}
       >
         <View style={{ flex: 1, borderRadius: radius.lg, overflow: 'hidden' }}>
@@ -147,7 +147,7 @@ export function TenminaAccountCard({ account, holder, max = 4, rows = true, disp
             <CardRings color={brand.ink} opacity={0.1} top={0} height={h} />
             <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space[2] }}>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <T v="title" color={brand.ink} style={{ fontFamily: font.heavyItalic, fontSize: 24, lineHeight: 29, letterSpacing: -0.6 }}>tenmina</T>
+                <T v="title" color={brand.ink} style={{ fontFamily: font.heavyItalic, fontSize: 24, lineHeight: 29, letterSpacing: -0.6 }}>haily</T>
                 <T v="footnote" color={brand.ink} numberOfLines={1} style={{ fontFamily: font.bold, fontSize: 12, opacity: 0.72 }}>{`Held at ${account.heldAt}`}</T>
               </View>
               {switcher ? <View style={{ height: 30 }} /> : <Ionicons name="shield-checkmark-outline" size={24} color={brand.ink} />}
@@ -228,7 +228,7 @@ export function CommitmentList({ commitments, max = 50, moreHref }: { commitment
 
 /**
  * Where the money goes (rule 3): From (a small account card and the line it is paid from), a dashed line with
- * "Sent by the bank, not Tenmina", and To (the payee with its bank, masked account and "name matched").
+ * "Sent by the bank, not Haily", and To (the payee with its bank, masked account and "name matched").
  */
 export function MoneyBox({
   from,
@@ -252,7 +252,7 @@ export function MoneyBox({
   const p = usePalette();
   const initials = to.split(/\s+/).map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase();
   return (
-    <View accessible accessibilityLabel={`Where the money goes. From ${from}. Sent by ${bank}, not Tenmina. To ${to}${toDetail ? `, ${toDetail}` : ''}, ${check}.`} style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: p.lineStrong, padding: 18, gap: 6 }}>
+    <View accessible accessibilityLabel={`Where the money goes. From ${from}. Sent by ${bank}, not Haily. To ${to}${toDetail ? `, ${toDetail}` : ''}, ${check}.`} style={{ borderRadius: radius.lg, borderWidth: 1, borderColor: p.lineStrong, padding: 18, gap: 6 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <MiniCard />
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -264,7 +264,7 @@ export function MoneyBox({
         <View style={{ width: 44, alignItems: 'center' }}>
           <View style={{ width: 0, height: 28, borderLeftWidth: 2, borderStyle: 'dashed', borderColor: brand.limeDeep }} />
         </View>
-        <Chip tone="surface" label={`Sent by ${bank}, not Tenmina`} />
+        <Chip tone="surface" label={`Sent by ${bank}, not Haily`} />
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: brand.lime, alignItems: 'center', justifyContent: 'center' }}>

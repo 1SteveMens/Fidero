@@ -40,7 +40,7 @@ def _report(gh, *, client, paid, released, verdict, tier="standard", kind="verif
         from administration.models import ConfigVersion
 
         order = Order.objects.create(
-            reference=f"TMR-GH-ANL-{tag}", client=client, placed_by=client, kind=kind, tier=tier, country=gh,
+            reference=f"HLR-GH-ANL-{tag}", client=client, placed_by=client, kind=kind, tier=tier, country=gh,
             status="paid", price_amount=Decimal(price), price_currency="USD", local_price_amount=Decimal("4500.00"),
             local_price_currency="GHS", terms_accepted_at=paid, paid_at=paid, asset_type="plot")
         case = Case.objects.create(
@@ -267,7 +267,7 @@ def test_only_staff_and_analysts_open_the_dashboard(seeded, api, people):
 def analyst(seeded, gh):
     from accounts.models import Person, RoleGrant
 
-    p = Person.objects.create_user("analyst@tenmina.test", "tenmina-dev-123", full_name="Abena Analyst",
+    p = Person.objects.create_user("analyst@haily.test", "tenmina-dev-123", full_name="Abena Analyst",
                                    home_country=gh)
     RoleGrant.objects.create(person=p, role="AN", country=gh)
     return p

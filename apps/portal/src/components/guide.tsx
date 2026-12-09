@@ -7,7 +7,7 @@ import { useCountry, type Any } from './kit';
 /**
  * Your currency, one tap away (UX proposal 7, 8 December 2026), as in the app: a GH₵ | £ switch by the card, and
  * "≈ £1,250" from the published guide rate (`GET /v1/fx-guides`, US-ADM-002). A guide, never a quote or a
- * conversion; Tenmina moves no money across borders. Approvals keep the home currency large. Which currency is the
+ * conversion; Haily moves no money across borders. Approvals keep the home currency large. Which currency is the
  * client's comes from the API (`me.guide_currency`): their choice under Account, else what configuration gives where
  * they live (setting `display.residence_currencies`). Nothing about a country is in the portal.
  */

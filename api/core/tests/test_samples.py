@@ -1,5 +1,5 @@
 """Sample files for demo data (core.samples): real images and PDFs, marked SAMPLE, the same bytes every time,
-small, accepted by the evidence store, and far enough apart for Tenmina Field's near-duplicate check."""
+small, accepted by the evidence store, and far enough apart for Haily Field's near-duplicate check."""
 import io
 import itertools
 
@@ -31,7 +31,7 @@ def test_every_document_is_a_one_page_pdf_marked_sample(kind):
 
 
 def test_phone_exif_is_kept_for_field_checks():
-    """The metadata check in Tenmina Field compares EXIF make and model with the registered phone."""
+    """The metadata check in Haily Field compares EXIF make and model with the registered phone."""
     meta, phash = _image_meta(samples.photo("foundation", "exif-test", model="SM-A045F"))
     assert meta["exif_model"] == "SM-A045F" and meta["exif_make"] == "Samsung" and phash
 

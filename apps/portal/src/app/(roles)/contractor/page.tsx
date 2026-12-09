@@ -1,5 +1,5 @@
 'use client';
-/* Contractor home: the projects you build (J-03). Milestone evidence is captured in Tenmina Field (RUL-08). */
+/* Contractor home: the projects you build (J-03). Milestone evidence is captured in Haily Field (RUL-08). */
 import { Money, NeedsYou, Status, useGet } from '@tenmina/web-ui';
 import { EmptyText, Loaded, PageHead, RowLink, Section, items, words, type Page } from '@/components/roles/kit';
 import type { Defect, Project, Variation } from '@/components/roles/build';
@@ -17,7 +17,7 @@ export default function ContractorHome() {
           <Section title="Projects">
             {items(d).map((p) => <ProjectRow key={p.id} p={p} />)}
           </Section>
-        ) : <EmptyText>No projects yet. Tenmina adds you when a client chooses you.</EmptyText>}
+        ) : <EmptyText>No projects yet. Haily adds you when a client chooses you.</EmptyText>}
       </Loaded>
     </div>
   );

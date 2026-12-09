@@ -1,5 +1,5 @@
 'use client';
-/* Client account · SCR-BO-46: the client's one Tenmina account at the bank (decision 2026-11-17, FR-ESC-025 to 028).
+/* Client account · SCR-BO-46: the client's one Haily account at the bank (decision 2026-11-17, FR-ESC-025 to 028).
  * Pay-in details, the balance per currency against the bank's own figure, the free balance, and every commitment
  * inside it with what the bank holds for it and the bank's position for it. Read only: money moves on each line. */
 import Link from 'next/link';
@@ -19,9 +19,9 @@ export default function AccountPage() {
   const done = a.commitments.filter((c) => !open.includes(c));
   return (
     <div className="stack" style={{ gap: 16 }}>
-      <Head crumb={{ href: '/escrow?tab=accounts', label: 'Accounts' }} title={`${a.client_name}'s Tenmina account`}
+      <Head crumb={{ href: '/escrow?tab=accounts', label: 'Accounts' }} title={`${a.client_name}'s Haily account`}
         chips={<><span className="chip mono">{a.reference}</span><span className="chip">{a.country} · {words(a.status)}</span></>}
-        sub={`Opened ${day(a.opened_at)}. Held by ${a.bank_name}, never by Tenmina. The bank keeps each commitment apart.`} />
+        sub={`Opened ${day(a.opened_at)}. Held by ${a.bank_name}, never by Haily. The bank keeps each commitment apart.`} />
 
       <div className="grid2">
         <Panel title="Pay-in details the client sees">

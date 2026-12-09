@@ -242,7 +242,7 @@ def open_dispute(actor, *, subject_type, subject_id, reason, category="other", s
         Party.objects.create(dispute=d, person=who if org is None else None, organisation=org, side="raised_by",
                              role=role, name=org.name if org else who.full_name)
     else:
-        Party.objects.create(dispute=d, person=actor, side="other", role="tenmina", name="Tenmina")
+        Party.objects.create(dispute=d, person=actor, side="other", role="tenmina", name="Haily")
     seen = {raiser_key}
     for who, org, role in subject.parties:
         key = (getattr(org, "pk", None), getattr(who, "pk", None) if org is None else None)
@@ -299,7 +299,7 @@ def _to_decision(d, actor=None, why=""):
     d.decision_due = _add_wd(d.country, _today(d.country), days["decision_days"])
     d.early_move_note = why if "confirmed" in why else d.early_move_note
     _move(d, "decision", actor=actor, reason=why, extra=["decision_due", "early_move_note"])
-    _tell_parties(d, "dispute_decision_stage", f"Dispute {d.reference} is with Tenmina for a decision by "
+    _tell_parties(d, "dispute_decision_stage", f"Dispute {d.reference} is with Haily for a decision by "
                   f"{d.decision_due:%d %B %Y}.")
     _alert_staff(d.country, ("RV",), "dispute_decide", f"Dispute {d.reference} is ready for a decision.", d)
 
@@ -381,7 +381,7 @@ def deadline_tick(today=None) -> dict:
                 _alert_staff(d.country, roles, "dispute_escalated", f"Dispute {d.reference} passed its decision "
                              f"deadline of {d.decision_due:%d %B %Y}. It needs a decision now.", d)
                 _tell_parties(d, "dispute_escalated", f"The decision on dispute {d.reference} is late. It has been "
-                              "escalated within Tenmina.")
+                              "escalated within Haily.")
                 out["escalated"] += 1
     return out
 
@@ -421,7 +421,7 @@ def conflicted(person, d) -> list[str]:
 
 def _decider(person, d, roles):
     if not is_staff(person, d.country, *roles):
-        raise Forbidden("Only Tenmina staff decide a dispute.")
+        raise Forbidden("Only Haily staff decide a dispute.")
     why = conflicted(person, d)
     if why:
         raise DomainError(" ".join(why), code="conflict-of-interest", status=409,
@@ -503,8 +503,8 @@ def _close_effects(d, dec):
     """Lift or apply the outcome on every frozen subject, tell everyone, and tell RAT."""
     words = {"continue": "Payments continue under the normal checks.",
              "refund": "The escrow is cancelled and the money goes back to where it came from.",
-             "partial_refund": "Tenmina will prepare the partial refund under the escrow rules.",
-             "other": "Tenmina will contact you about the next steps."}[dec.outcome]
+             "partial_refund": "Haily will prepare the partial refund under the escrow rules.",
+             "other": "Haily will contact you about the next steps."}[dec.outcome]
     _publish_each("dispute.resolved", d, outcome="refund" if dec.outcome == "refund" else dec.outcome,
                   in_favour_of=dec.in_favour_of)
     if dec.outcome == "partial_refund":

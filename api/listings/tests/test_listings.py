@@ -72,7 +72,7 @@ def test_badge_date_and_report_for_any_signed_in_buyer(seeded, api, people):
     r = api().get(f"/v1/listings/{live.pk}")
     assert r.status_code == 200, r.content
     badge = r.json()["badge"]
-    assert badge["label"] == "Tenmina Verified" and badge["checks_date"] == live.checks_date.isoformat()
+    assert badge["label"] == "Haily Verified" and badge["checks_date"] == live.checks_date.isoformat()
     assert badge["report_link"] == f"/v1/listings/{live.pk}/report"
     assert r.json()["disclosure"] and r.json()["seller"]["established"] is True
     assert api().get(f"/v1/listings/{live.pk}/report").status_code in (401, 403)
@@ -146,7 +146,7 @@ def test_listing_page_is_server_rendered_and_not_indexed_when_not_live(seeded, a
     """US-LST-010, TC-LST-010-01, -02: title and description in HTML; non-live pages 404 with noindex."""
     live = L(seeded, "live")
     r = api().get(f"/v1/listings/{live.pk}/page")
-    assert r.status_code == 200 and b"<title>" in r.content and b"Tenmina Verified" in r.content
+    assert r.status_code == 200 and b"<title>" in r.content and b"Haily Verified" in r.content
     assert b"meta name=description" in r.content and b"application/ld+json" in r.content
     for key in ("draft", "suspended", "sold"):
         r = api().get(f"/v1/listings/{L(seeded, key).pk}/page")
@@ -316,7 +316,7 @@ def test_removal_by_reviewer_with_reason(seeded, api, people):
     url = f"/v1/listings/{live.pk}/removals"
     assert api(people["cm"]).post(url, {"reason": "Fake documents"}, format="json").status_code == 403
     assert api(people["reviewer"]).post(url, {"reason": ""}, format="json").status_code == 400
-    r = api(people["reviewer"]).post(url, {"reason": "Sold the same plot twice outside Tenmina.",
+    r = api(people["reviewer"]).post(url, {"reason": "Sold the same plot twice outside Haily.",
                                            "scope": "seller"}, format="json")
     assert r.status_code == 201, r.content
     assert r.json()["listings_removed"] >= 4

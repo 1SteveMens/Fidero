@@ -96,15 +96,15 @@ def fee_home_items(person):
         inst = link.institution
         if inst.status == "verified":
             continue
-        text = {"pending": "Tenmina is checking it: registration, bank account in its own name, a named contact.",
-                "not_verified": inst.status_reason or "We could not verify it. Tenmina cannot pay it.",
-                "not_eligible": inst.status_reason or "Tenmina cannot pay it.",
+        text = {"pending": "Haily is checking it: registration, bank account in its own name, a named contact.",
+                "not_verified": inst.status_reason or "We could not verify it. Haily cannot pay it.",
+                "not_eligible": inst.status_reason or "Haily cannot pay it.",
                 "suspended": inst.status_reason or "Payments to it are paused."}.get(inst.status, "")
         out.append(home.item(kind="institution", id=inst.pk, title=inst.legal_name, status=inst.status,
                              status_text=text, link=f"/institutions/{inst.pk}", line="fee"))
-    texts = {"draft": "Waiting for the institution's bill.", "submitted": "Tenmina is checking the bill.",
+    texts = {"draft": "Waiting for the institution's bill.", "submitted": "Haily is checking the bill.",
              "checked": "Checked. Approve it to pay.", "client_approved": "Approved. Waiting for the payment.",
-             "instructed": "Two Tenmina staff are approving the bank's payment.",
+             "instructed": "Two Haily staff are approving the bank's payment.",
              "paid": "Paid. Waiting for the receipt.", "receipted": "Paid. Receipt returned."}
     for inv in Invoice.objects.filter(client=person).exclude(status__in=["rejected", "cancelled"]) \
             .select_related("institution", "family_member").order_by("-created_at")[:50]:

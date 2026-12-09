@@ -25,7 +25,7 @@ export default function Statements() {
           ))}
         </Panel>
       ) : null}
-      <T v="footnote" muted>Each statement is a sealed PDF. Download them on the Tenmina website.</T>
+      <T v="footnote" muted>Each statement is a sealed PDF. Download them on the Haily website.</T>
     </Screen>
   );
 }

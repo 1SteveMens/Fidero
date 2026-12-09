@@ -6,7 +6,7 @@ import { ProblemBox, SmsPaused, biometricSupport, enrolApprovalKey, toProblem, u
 
 /**
  * Turn on Face ID or a fingerprint for approvals on this phone (FR-ACC-014).
- * The phone makes a key and Tenmina registers only its public half, with one
+ * The phone makes a key and Haily registers only its public half, with one
  * code: the one entered at sign-in if it was in the last 5 minutes, otherwise
  * the authenticator code, or for a client without one a code sent by SMS
  * (FR-ACC-015). While SMS approvals are paused, an SMS code cannot do it.
@@ -111,7 +111,7 @@ export function EnrolBiometric({ onDone, onSkip, skipLabel = 'Not now' }: { onDo
         />
       )}
       {onSkip ? <Button title={skipLabel} variant="quiet" onPress={onSkip} /> : null}
-      <T v="footnote" muted>Your face or fingerprint never leaves this phone. Tenmina keeps only a key that proves the approval came from this phone.</T>
+      <T v="footnote" muted>Your face or fingerprint never leaves this phone. Haily keeps only a key that proves the approval came from this phone.</T>
     </View>
   );
 }

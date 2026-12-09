@@ -78,7 +78,7 @@ export default function CareVisitScreen() {
           ) : null}
           {d.needs_review_reason ? (
             <Panel>
-              <Label>Being checked by Tenmina</Label>
+              <Label>Being checked by Haily</Label>
               <T v="callout">{d.needs_review_reason}</T>
             </Panel>
           ) : null}

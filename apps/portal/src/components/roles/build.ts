@@ -20,8 +20,8 @@ export type ProjectPayment = {
 export type Defect = { id: string; inspection_id: string; milestone_id: string; project_id: string; description: string; value: Money; status: string; photo_evidence_ids: string[]; closing_evidence_ids: string[]; fixed_at: string | null; closed_at: string | null; note: string };
 
 export const MILESTONE_TEXT: Record<string, string> = {
-  not_started: 'Not started.', submitted: 'Evidence sent. Tenmina is checking it.', evidence_checked: 'Evidence checked. An inspection comes next.',
-  returned: 'Returned. Fix what is listed and send the evidence again from Tenmina Field.', inspection_scheduled: 'Inspection booked.',
-  inspected: 'Inspected.', awaiting_client: 'Waiting for the client to approve.', client_approved: 'The client approved. Two Tenmina staff approve the payment next.',
+  not_started: 'Not started.', submitted: 'Evidence sent. Haily is checking it.', evidence_checked: 'Evidence checked. An inspection comes next.',
+  returned: 'Returned. Fix what is listed and send the evidence again from Haily Field.', inspection_scheduled: 'Inspection booked.',
+  inspected: 'Inspected.', awaiting_client: 'Waiting for the client to approve.', client_approved: 'The client approved. Two Haily staff approve the payment next.',
   paid: 'Paid by the bank.', frozen: 'Frozen while a dispute or review is open.',
 };

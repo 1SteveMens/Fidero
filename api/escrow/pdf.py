@@ -43,9 +43,9 @@ def render(doc_bytes: bytes, *, document_sha256: str) -> bytes:
     pdf.set_creation_date(created.replace(microsecond=0))
     title = f"{LABELS.get(doc.get('kind'), 'Instruction')} {doc.get('escrow_reference', '')}"
     pdf.set_title(_latin(title))
-    pdf.set_author("Tenmina")
-    pdf.set_creator("Tenmina escrow service")
-    pdf.set_producer("Tenmina")
+    pdf.set_author("Haily")
+    pdf.set_creator("Haily escrow service")
+    pdf.set_producer("Haily")
     pdf.set_auto_page_break(True, margin=18)
     pdf.add_page()
     w = pdf.epw
@@ -123,5 +123,5 @@ def render(doc_bytes: bytes, *, document_sha256: str) -> bytes:
     pdf.ln(3)
     line(f"Signed structured file SHA-256: {document_sha256}", 8, "I", 0.3)
     line("The structured file is the instruction; this PDF shows the same content for people. The signature on "
-         "the structured file is checked with Tenmina's public key held by the bank.", 8, "I", 0.3)
+         "the structured file is checked with Haily's public key held by the bank.", 8, "I", 0.3)
     return bytes(pdf.output())

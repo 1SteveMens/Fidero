@@ -1,5 +1,5 @@
 'use client';
-/* Report a repair (US-PMG-004): Tenmina collects at least two quotes from vetted contractors and the
+/* Report a repair (US-PMG-004): Haily collects at least two quotes from vetted contractors and the
    owner approves one. */
 import { useState } from 'react';
 import { Button, Card, Field, Input, ProblemBox, Select, Status, Textarea, When, useGet } from '@tenmina/web-ui';
@@ -10,7 +10,7 @@ import type { Tenancy } from '@/components/roles/tenancy';
 type Repair = { id: string; property_title: string; title: string; description: string; urgent: boolean; status: string; quotes_needed: number; work_done_at: string | null; created_at: string };
 
 const REPAIR_TEXT: Record<string, string> = {
-  reported: 'Reported. Tenmina is asking contractors for quotes.', quoting: 'Collecting quotes.', quotes_ready: 'Quotes are with the owner.',
+  reported: 'Reported. Haily is asking contractors for quotes.', quoting: 'Collecting quotes.', quotes_ready: 'Quotes are with the owner.',
   approved: 'The owner approved a quote.', funded: 'The money is at the bank. The contractor will contact you.', in_progress: 'Work in progress.',
   inspected: 'Inspected.', paid: 'Done and paid.', closed: 'Closed.',
 };
@@ -29,7 +29,7 @@ export default function TenantRepairs() {
   const property = prop || tenancies[0]?.property || '';
   return (
     <div className="stack">
-      <PageHead back={{ href: '/tenant', label: 'Tenancy' }} label="My home" title="Repairs">Tell Tenmina what needs fixing. You never pay a contractor yourself.</PageHead>
+      <PageHead back={{ href: '/tenant', label: 'Tenancy' }} label="My home" title="Repairs">Tell Haily what needs fixing. You never pay a contractor yourself.</PageHead>
       <Section title="Report a repair">
         <Card className="stack">
           {tenancies.length > 1 ? <Field label="Property"><Select value={property} onChange={(e) => setProp(e.target.value)}>{tenancies.map((t) => <option key={t.id} value={t.property}>{t.property_title}</option>)}</Select></Field> : null}
@@ -41,7 +41,7 @@ export default function TenantRepairs() {
             const ev = await uploadEvidence(file!, { type: 'managed_property', id: property, role: 'repair_photo' });
             await api('POST', '/v1/repairs', { property_id: property, title, description: desc, photo_ids: [ev.id], urgent });
             setTitle(''); setDesc(''); setFile(null); await q.mutate();
-          }, 'Reported. Tenmina will tell you what happens next.')}>Report the repair</Button>
+          }, 'Reported. Haily will tell you what happens next.')}>Report the repair</Button>
           <ProblemBox error={act.error} />
         </Card>
       </Section>

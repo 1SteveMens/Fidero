@@ -332,7 +332,7 @@ export function Panel({
 
 export type IconTone = 'ink' | 'cobalt' | 'lime' | 'gold' | 'orange' | 'surface' | 'paper';
 
-/** A 42 point icon box (radius 14). Cobalt tint is the default Tenmina mark; ink is the Bloc name for it. */
+/** A 42 point icon box (radius 14). Cobalt tint is the default Haily mark; ink is the Bloc name for it. */
 export function IconTile({ name, tone = 'cobalt', size = 42 }: { name: IconName; tone?: IconTone; size?: number }) {
   const p = usePalette();
   const map = {
@@ -361,7 +361,7 @@ export function ArrowBox({ color = brand.cobalt, arrow = brand.paper }: { color?
 }
 
 /**
- * cobalt: Tenmina's state ("With Tenmina staff"). gold (orange is the Bloc name): needs you. ok: done or proof.
+ * cobalt: Haily's state ("With Haily staff"). gold (orange is the Bloc name): needs you. ok: done or proof.
  * lime: sealed, held. ink: Bloc name for cobalt. amber, red: their tints.
  */
 export type ChipTone = 'cobalt' | 'gold' | 'ok' | 'lime' | 'orange' | 'amber' | 'red' | 'ink' | 'paper' | 'surface';

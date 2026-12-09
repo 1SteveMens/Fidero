@@ -32,7 +32,7 @@ def _home(person):
             (d.status == "evidence" and party.evidence_complete_at is None)
         text = {"awaiting_response": f"Responses are due by {d.response_due:%d %B %Y}." if d.response_due else "",
                 "evidence": f"Evidence is due by {d.evidence_due:%d %B %Y}." if d.evidence_due else "",
-                "decision": "Tenmina is deciding.", "referred": f"With the mediator {d.mediator}.",
+                "decision": "Haily is deciding.", "referred": f"With the mediator {d.mediator}.",
                 "open": "Opened."}.get(d.status, "")
         out.append(item(kind="dispute", id=d.pk, title=f"Dispute about {services.about(d)}", status=d.status,
                         status_text=text, needs_action=needs, link=f"/disputes/{d.pk}", line="disputes",

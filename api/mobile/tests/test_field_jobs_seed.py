@@ -1,4 +1,4 @@
-"""The demo field roles have real work in Tenmina Field (FR-MOB-001): every job in the seeded inboxes is a real
+"""The demo field roles have real work in Haily Field (FR-MOB-001): every job in the seeded inboxes is a real
 row from BLD or CASE, opens through its own detail endpoint, and was assigned through the line's services."""
 from datetime import timedelta
 
@@ -62,7 +62,7 @@ def test_a_waiting_step_says_what_it_waits_for_in_words(seeded, api, people):
 
 
 def test_finished_jobs_keep_their_field_evidence(seeded, people):
-    """FR-CASE-006, RUL-08: the lawyer's permit check was closed by a clean Tenmina Field submission; its photo is
+    """FR-CASE-006, RUL-08: the lawyer's permit check was closed by a clean Haily Field submission; its photo is
     app-captured and signed. The inspector's recorded inspection has its defect photo."""
     from cases.models import Task
     from evidence.models import EvidenceLink

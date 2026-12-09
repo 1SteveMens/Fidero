@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * Walks the client app's recently changed money flows on phone sizes, on the web export, and saves a screenshot
- * of each step: Tenmina's fee paid in the app (pay-fee, then the in-app checkout, at 375x667), the one account
+ * of each step: Haily's fee paid in the app (pay-fee, then the in-app checkout, at 375x667), the one account
  * (/money), and setting money aside with a code by text message and press and hold (at 390x844). It changes data:
  * run it only against a development database.
  *
@@ -55,7 +55,7 @@ async function token() {
   };
   const press = (re) => p.getByRole('button', { name: re }).first().click();
 
-  // 1. Tenmina's fee in the app: continue a payment left open, or start one by card; pay with the test card.
+  // 1. Haily's fee in the app: continue a payment left open, or start one by card; pay with the test card.
   await p.goto(`${base}/pay-fee/${args.order}`);
   await step('1-pay-fee');
   if (await p.getByRole('button', { name: /Continue the payment$/ }).count()) await press(/Continue the payment$/);

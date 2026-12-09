@@ -43,7 +43,7 @@ LICENCE_WARNING_DAYS = 30           # assumption [TO VERIFY]
 
 # FR-ACC-003: staff, professionals, administrators and anyone who approves a
 # release or a payment run. Field roles (RN, IN, CT, CE) use device keys in
-# Tenmina Field (10.3) instead of an authenticator app.
+# Haily Field (10.3) instead of an authenticator app.
 MFA_REQUIRED_ROLES = {"CM", "RV", "AD", "LW", "SV", "QS", "RR", "PY", "DPO", "SUP", "IS"}
 # 6.4 acc.no_money_roles(): release rights never sit with these roles.
 NO_RELEASE_RIGHTS_ROLES = {"CL", "FM", "CE", "CT"}
@@ -260,7 +260,7 @@ def _count_failure(p):
         publish("account.locked", p.pk, {"person_id": p.pk, "until": p.locked_until})
         # Approval keys stay: anyone who knows an email address could lock an
         # account, and must not be able to wipe a client's Face ID phones.
-        _notify(p, "account_locked", subject="Your Tenmina account is locked for 15 minutes",
+        _notify(p, "account_locked", subject="Your Haily account is locked for 15 minutes",
                 body="Someone entered the wrong password 5 times. Your account is locked for 15 minutes. "
                      "If this was not you, reset your password.", channels=("in_app", "email"), obj=p)
     p.save(update_fields=fields)
@@ -286,7 +286,7 @@ def check_credentials(request, identifier, password=None, *, otp=None, channel=N
         p.failed_logins = 0
         p.save(update_fields=["failed_logins"])
     if p.status in ("suspended", "closed", "anonymised") or not p.is_active:
-        raise DomainError("This account is not active. Contact Tenmina.", code="account-inactive", status=403)
+        raise DomainError("This account is not active. Contact Haily.", code="account-inactive", status=403)
     if not p.is_verified:
         raise DomainError("Confirm your email and mobile number first. Use the codes we sent you.",
                           code="account-unverified", status=403,
@@ -359,8 +359,8 @@ def confirm_password_reset(identifier, code, new_password, channel=None, sms_cod
         revoke_tokens(p)
         revoke_approval_keys(p, reason="password_reset")
         record(actor=p, action="person.password_reset", entity="person", entity_id=p.pk)
-        _notify(p, "password_changed", subject="Your Tenmina password was changed",
-                body="Your password was changed. If this was not you, contact Tenmina at once.",
+        _notify(p, "password_changed", subject="Your Haily password was changed",
+                body="Your password was changed. If this was not you, contact Haily at once.",
                 channels=("in_app", "email"), obj=p)
     return p
 
@@ -393,7 +393,7 @@ def mfa_required(person) -> bool:
 def mfa_setup(person) -> str:
     person.mfa_secret = pyotp.random_base32()
     person.save(update_fields=["mfa_secret"])
-    return pyotp.TOTP(person.mfa_secret).provisioning_uri(name=person.email, issuer_name="Tenmina")
+    return pyotp.TOTP(person.mfa_secret).provisioning_uri(name=person.email, issuer_name="Haily")
 
 
 def mfa_verify(person, code) -> bool:
@@ -471,7 +471,7 @@ def _sms_rate_limit(person, now):
         raise DomainError("You asked for 3 codes in 10 minutes. Wait a few minutes, then ask again.",
                           code="rate-limited", status=429, extra={"retry_after_seconds": 600})
     if qs.filter(created_at__gte=now - timedelta(days=1)).count() >= SMS_MAX_PER_DAY:
-        raise DomainError("You asked for too many codes today. Try again tomorrow, or contact Tenmina.",
+        raise DomainError("You asked for too many codes today. Try again tomorrow, or contact Haily.",
                           code="rate-limited", status=429, extra={"retry_after_seconds": 86400})
 
 
@@ -522,12 +522,12 @@ def sms_pause(person, *, check_network=False) -> dict | None:
            else "Your mobile network told us the SIM card for your number changed")
     ways = []
     if ApprovalKey.objects.filter(person=person, status="active").exists():
-        ways.append("with Face ID or a fingerprint in the Tenmina app")
+        ways.append("with Face ID or a fingerprint in the Haily app")
     if person.mfa_enabled:
         ways.append("with your authenticator app")
     then = (f"You can still approve {' or '.join(ways)}." if ways else
             "Nothing is paid until you approve, so payments wait safely at the bank. If something is urgent, "
-            "contact Tenmina.")
+            "contact Haily.")
     return {"reason": reason, "until": until,
             "detail": f"{why}. To keep your money safe, approvals by text message are paused until {_when(until)}. "
                       f"{then}"}
@@ -535,7 +535,7 @@ def sms_pause(person, *, check_network=False) -> dict | None:
 
 def _refuse_sms_for(person):
     if not sms_allowed(person):
-        raise DomainError("Tenmina staff approve with the authenticator app. Codes by text message are for "
+        raise DomainError("Haily staff approve with the authenticator app. Codes by text message are for "
                           "clients only.", code="sms-not-allowed", status=403)
     if not person.phone or person.phone_verified_at is None:
         raise DomainError("Confirm your mobile number first.", code="phone-not-confirmed", status=409)
@@ -676,10 +676,10 @@ def confirm_phone_change(person, code) -> Person:
            data={"old": mask_phone(old), "new": mask_phone(new)})
     publish("person.phone_changed", person.pk, {"person_id": person.pk})
     until = _when(now + SMS_PAUSE)
-    _notify(person, "phone_changed", subject="Your Tenmina mobile number was changed",
+    _notify(person, "phone_changed", subject="Your Haily mobile number was changed",
             body=f"Your mobile number is now {mask_phone(new)}. Approvals by text message are paused until {until}. "
                  "Face ID approvals were turned off on your phones; turn them on again in the app. If this was not "
-                 "you, contact Tenmina at once.", channels=("in_app", "email"), obj=person, category="safety")
+                 "you, contact Haily at once.", channels=("in_app", "email"), obj=person, category="safety")
     return person
 
 
@@ -721,7 +721,7 @@ def parse_approval_public_key(text: str):
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric import ed25519
 
-    bad = Invalid("The phone sent a key Tenmina cannot use. Update the app and try again.",
+    bad = Invalid("The phone sent a key Haily cannot use. Update the app and try again.",
                   code="approval-key-invalid")
     text = (text or "").strip()
     try:
@@ -769,7 +769,7 @@ def enrol_approval_key(person, *, public_key="", device_name, platform, code=Non
                           "for approvals." if person.mfa_enabled else
                           "Enter the code we text you to turn on Face ID or fingerprint for approvals.")
     if platform not in ApprovalKey.PLATFORMS:
-        raise Invalid("Face ID and fingerprint approvals work only in the Tenmina app.",
+        raise Invalid("Face ID and fingerprint approvals work only in the Haily app.",
                       code="approval-key-platform")
     device_name = (device_name or "").strip()[:80]
     if not device_name:
@@ -815,7 +815,7 @@ def enrol_approval_key(person, *, public_key="", device_name, platform, code=Non
         publish("approval_key.enrolled", key.pk, {"person_id": person.pk, "key_id": key.pk})
         _notify(person, "approval_key_enrolled", subject="Face ID or fingerprint approvals turned on",
                 body=f"Approvals with Face ID or fingerprint were turned on for {device_name}. If this was not you, "
-                     "remove the phone in Account and contact Tenmina at once.",
+                     "remove the phone in Account and contact Haily at once.",
                 channels=("in_app", "email"), obj=key, category="safety")
     return key
 
@@ -1169,8 +1169,8 @@ def invite(*, by, email, roles, full_name="", country=None, organisation=None, c
                                     expires_at=_now() + timedelta(hours=hours), invited_by=by)
     link = f"{link_base or '/invitations/accept'}?token={raw}"
     _notify(None, "invitation", to_address=email, channels=("email",),
-            subject="You are invited to Tenmina",
-            body=f"{by.full_name} invited you to Tenmina. Accept here: {link} . The link works once and "
+            subject="You are invited to Haily",
+            body=f"{by.full_name} invited you to Haily. Accept here: {link} . The link works once and "
                  f"expires in {hours} hours.")
     record(actor=by, action="invitation.sent", entity="invitation", entity_id=inv.pk,
            data={"roles": roles, "case_id": str(case_id) if case_id else None,
@@ -1288,7 +1288,7 @@ def add_member(org, by, *, email, org_role="member", full_name=""):
         inv, _ = invite(by=by, email=email, roles=[], full_name=full_name, country=org.country, organisation=org)
         return None, inv
     m = _add_membership(org, p, by, org_role)
-    _notify(p, "membership_added", body=f"You were added to {org.name} on Tenmina.", obj=org)
+    _notify(p, "membership_added", body=f"You were added to {org.name} on Haily.", obj=org)
     return m, None
 
 
@@ -1730,7 +1730,7 @@ def name_representative(client, *, email, full_name="", subject_type, subject_id
         raise Invalid("You cannot name yourself.", code="validation-error")
     rep = Person.objects.filter(email=email).first()
     if rep is not None and rep.has_tenmina_role("RR", "PY", *STAFF_ROLES):
-        raise DomainError("A Tenmina staff member cannot be a client's representative.",
+        raise DomainError("A Haily staff member cannot be a client's representative.",
                           code="separation-of-duties", status=409)
     if RepresentativeGrant.objects.filter(client=client, invited_email=email, subject_type=subject_type,
                                           subject_id=subject_id, status__in=["pending", "active"]).exists():
@@ -1743,7 +1743,7 @@ def name_representative(client, *, email, full_name="", subject_type, subject_id
            data={"subject_type": subject_type, "subject_id": str(subject_id)})
     publish("representative.named", g.pk, {"grant_id": g.pk, "client_id": client.pk,
                                            "subject_type": subject_type, "subject_id": subject_id})
-    body = (f"{client.full_name} named you as a representative on Tenmina. You can follow the {subject_type} "
+    body = (f"{client.full_name} named you as a representative on Haily. You can follow the {subject_type} "
             "read-only. You cannot approve or pay anything.")
     if rep:
         _notify(rep, "representative_named", body=body, obj=g, channels=("in_app", "email"))
@@ -1798,8 +1798,8 @@ def add_family_member(client, data: dict) -> FamilyMember:
     publish("family_member.added", fm.pk, {"family_member_id": fm.pk, "client_id": client.pk})
     if fm.phone:
         _notify(None, "family_member_added", to_address=fm.phone, channels=("sms",),
-                body=f"{client.full_name} added you on Tenmina to arrange payments or visits for you. "
-                     "Reply STOP to object. Tenmina's privacy notice explains how your details are used.")
+                body=f"{client.full_name} added you on Haily to arrange payments or visits for you. "
+                     "Reply STOP to object. Haily's privacy notice explains how your details are used.")
     return fm
 
 
@@ -1857,7 +1857,7 @@ def _name_match(account_name, holder):
     return "matched" if normalise_name(account_name) == normalise_name(holder.full_name) else "mismatch"
 
 
-# Professionals Tenmina contracts and pays from its own operating account (PRO, RUL-27): their own pay account.
+# Professionals Haily contracts and pays from its own operating account (PRO, RUL-27): their own pay account.
 PROFESSIONAL_ROLES = ("LW", "SV", "RN", "IN", "QS", "CE")
 BANK_ACCOUNT_PURPOSES = {"rent_destination": ("CL",), "professional_pay": PROFESSIONAL_ROLES}
 
@@ -1866,13 +1866,13 @@ BANK_ACCOUNT_PURPOSES = {"rent_destination": ("CL",), "professional_pay": PROFES
 def add_bank_account(holder, *, bank_name, account_number, account_name, country=None, branch="", evidence=None,
                      bank_partner_id=None, name_source="", purpose=None) -> BankAccount:
     """A person's OWN account, in their own name, verified by a preparer and two other staff: a client's rent
-    destination (RUL-24) or a contracted professional's pay account (FR-PRO-006). Never a Tenmina account."""
+    destination (RUL-24) or a contracted professional's pay account (FR-PRO-006). Never a Haily account."""
     if purpose is None:
         purpose = "rent_destination" if holder.has_tenmina_role("CL") else "professional_pay"
     if purpose not in BANK_ACCOUNT_PURPOSES:
         raise Invalid(f"Purpose must be one of {', '.join(BANK_ACCOUNT_PURPOSES)}.", code="validation-error")
     if not holder.has_tenmina_role(*BANK_ACCOUNT_PURPOSES[purpose]):
-        raise Forbidden("Only a client registers a rent account, and only a professional Tenmina contracts "
+        raise Forbidden("Only a client registers a rent account, and only a professional Haily contracts "
                         "registers a pay account, each in their own name.")
     number = re.sub(r"\s+", "", account_number or "")
     if not re.fullmatch(r"[0-9A-Za-z-]{6,34}", number):
@@ -2056,7 +2056,7 @@ def complete_vetting(v: Vetting, by) -> Vetting:
     state.transition(v, "vetting", "vetted", actor=by, event="vetting.completed",
                      extra_fields=["vetted_by", "vetted_at", "valid_until"],
                      payload={"vetting_id": v.pk, "person_id": v.person_id, "kind": v.kind})
-    _notify(v.person, "vetting_completed", obj=v, body="Your vetting with Tenmina is complete.")
+    _notify(v.person, "vetting_completed", obj=v, body="Your vetting with Haily is complete.")
     return v
 
 

@@ -11,11 +11,11 @@ from accounts.seed import open_request
 from .models import (BulkExport, Consent, DataCatalogueEntry, DataLocation, DataRequest, LegalHold,
                      PrivacyAcceptance, PrivacyNotice, RetentionRule)
 
-NOTICE_V1 = """How Tenmina uses your data (version 1.0, working draft for legal review [TO VERIFY])
+NOTICE_V1 = """How Haily uses your data (version 1.0, working draft for legal review [TO VERIFY])
 
 We collect your name, email, phone number and the details of the work you ask us to do.
 We use them to check land, houses and institutions, to arrange payments through a licensed bank,
-and to keep you informed. A licensed bank holds your money, not Tenmina.
+and to keep you informed. A licensed bank holds your money, not Haily.
 We keep records as the law requires, then delete or anonymise them.
 You can ask for a copy of your data, ask us to correct it, or delete your account at any time."""
 
@@ -83,7 +83,7 @@ NON_PERSONAL = {"id", "created_at", "updated_at", "row_version", "status", "coun
 def _notice(people):
     n = PrivacyNotice.objects.filter(country__isnull=True, version="1.0").first()
     if n is None:
-        n = PrivacyNotice.objects.create(version="1.0", title="How Tenmina uses your data",
+        n = PrivacyNotice.objects.create(version="1.0", title="How Haily uses your data",
                                          summary="What we collect, why, who holds your money, and your rights.",
                                          text=NOTICE_V1, status="published", published_at=timezone.now(),
                                          published_by=people["admin"])

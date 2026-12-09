@@ -109,7 +109,7 @@ export default function Capture() {
           <CameraView ref={cam} style={{ flex: 1 }} facing="back" mode={kind === 'video' ? 'video' : 'picture'} />
         ) : (
           <View style={{ flex: 1, justifyContent: 'center', padding: space[6], gap: space[4] }}>
-            <T v="title" header>Tenmina Field needs the camera</T>
+            <T v="title" header>Haily Field needs the camera</T>
             <T v="callout" muted>Evidence comes only from this app's camera, never from your gallery, so the client can trust where and when it was taken.</T>
             <Button title="Allow the camera" icon="camera" onPress={() => void requestPerm()} />
           </View>
@@ -198,11 +198,11 @@ function Review({ draft, label, onRetake, onUse }: { draft: Draft; label: string
       {check.far ? (
         <Panel tone="gold" style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Ionicons name="alert-circle-outline" size={20} color={brand.goldText} />
-          <T v="callout" style={{ flex: 1 }}>Taken away from the site. Say why below. Tenmina reviews it.</T>
+          <T v="callout" style={{ flex: 1 }}>Taken away from the site. Say why below. Haily reviews it.</T>
         </Panel>
       ) : null}
 
-      {check.far ? <Input label="Why was this taken away from the site?" value={why} onChange={setWhy} multiline placeholder="For example: the pillar is behind the neighbour's wall" hint="Tenmina reviews it. The client sees your reason." /> : null}
+      {check.far ? <Input label="Why was this taken away from the site?" value={why} onChange={setWhy} multiline placeholder="For example: the pillar is behind the neighbour's wall" hint="Haily reviews it. The client sees your reason." /> : null}
     </Screen>
   );
 }

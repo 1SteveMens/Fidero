@@ -18,13 +18,13 @@ Land verification was the launch product. A person abroad buys land or a house o
 
 ## How family payments work before a licensed partner is in place
 
-Tenmina never holds client money. Until a licensed partner can pay on a client's behalf, the model is **verify and confirm**:
+Haily never holds client money. Until a licensed partner can pay on a client's behalf, the model is **verify and confirm**:
 
-1. Tenmina verifies the school, hospital or provider: registration, a bank or mobile money account in its own name, and a named contact who confirms the invoice.
+1. Haily verifies the school, hospital or provider: registration, a bank or mobile money account in its own name, and a named contact who confirms the invoice.
 2. The client pays that verified account directly, from their own bank or money transfer service.
-3. The institution confirms receipt, and Tenmina sends the client the official receipt.
+3. The institution confirms receipt, and Haily sends the client the official receipt.
 
-Tenmina charges a fee per payment or a monthly plan `[TO VERIFY]` through its payment provider. Building stages work the same way: Tenmina inspects and confirms the stage and the builder's invoice, and the client pays the builder's verified account.
+Haily charges a fee per payment or a monthly plan `[TO VERIFY]` through its payment provider. Building stages work the same way: Haily inspects and confirms the stage and the builder's invoice, and the client pays the builder's verified account.
 
 ## Why not drop land
 
@@ -32,7 +32,7 @@ Land and houses are where the dramatic losses are, which makes them the best mar
 
 ## Watch-outs
 
-- Everyday payments are crowded: money transfer apps already send money home cheaply. Tenmina wins on verification, direct payment to the institution and proof, not on price. Fees per payment are small, so this door works only at volume.
+- Everyday payments are crowded: money transfer apps already send money home cheaply. Haily wins on verification, direct payment to the institution and proof, not on price. Fees per payment are small, so this door works only at volume.
 - Paying on a client's behalf needs a licensed partner first, the same rule as escrow.
 
 ## Consequences

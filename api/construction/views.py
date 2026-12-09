@@ -325,7 +325,7 @@ class ProjectViewSet(ETagMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin
     @action(detail=True, methods=["post"])
     @idempotent
     def handover(self, request, pk=None):
-        """RUL-09: Tenmina staff confirm site handover; mobilisation is then prepared for payment."""
+        """RUL-09: Haily staff confirm site handover; mobilisation is then prepared for payment."""
         s = S.EvidenceIdsInput(data=request.data)
         s.is_valid(raise_exception=True)
         return self._out(projects.confirm_handover(self.get_object(), request.user,

@@ -4,7 +4,7 @@ export const partners: SectionSpec = {
   href: '/partners',
   title: 'Partner API',
   screens: 'SCR-BO-21',
-  intro: 'Banks and other partners that call Tenmina\'s API. Each has scopes, a rate limit and a monthly quota. A partner sees a client\'s report only with that client\'s consent.',
+  intro: 'Banks and other partners that call Haily\'s API. Each has scopes, a rate limit and a monthly quota. A partner sees a client\'s report only with that client\'s consent.',
   resources: [
     {
       key: 'clients', label: 'Partner clients', list: '/v1/admin/partner-clients', roles: ['AD'],

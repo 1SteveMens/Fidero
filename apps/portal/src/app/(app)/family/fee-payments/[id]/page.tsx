@@ -39,7 +39,7 @@ export default function FeePayment() {
             <Field label="Date you paid"><Input type="date" value={f.paid_on} onChange={(e) => setF({ ...f, paid_on: e.target.value })} /></Field>
             <Field label="Your bank's transfer reference"><Input value={f.reference} onChange={(e) => setF({ ...f, reference: e.target.value })} /></Field>
             <FilePick label={file ? `Proof: ${file.name}` : 'Add proof of transfer (optional)'} onFile={setFile} />
-            <Button variant="action" type="submit" busy={a.busy === 'paid'}>Tell Tenmina I have paid</Button>
+            <Button variant="action" type="submit" busy={a.busy === 'paid'}>Tell Haily I have paid</Button>
           </form>
         </>
       ) : null}

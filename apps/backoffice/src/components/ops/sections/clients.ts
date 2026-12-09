@@ -108,7 +108,7 @@ export const clients: SectionSpec = {
     },
     {
       key: 'rewards', label: 'Referral rewards', list: '/v1/referral-rewards', detail: null,
-      intro: 'Paid by Tenmina from its own account, never from client money.',
+      intro: 'Paid by Haily from its own account, never from client money.',
       columns: [
         { key: 'code', label: 'Code', kind: 'mono' },
         { key: 'order_reference', label: 'Order', kind: 'ref' },

@@ -482,7 +482,7 @@ def register_reference_prefix(prefix: str, country: Country) -> DirectoryEntry |
 
 
 def route(*, signin: str | None = None, reference: str | None = None) -> Cell | None:
-    """The cell for a sign-in or a reference such as TMR-NG-2027-00042. Falls
+    """The cell for a sign-in or a reference such as HLR-NG-2027-00042. Falls
     back to the default cell so the answer never reveals whether an account exists."""
     from .selectors import default_cell
 

@@ -1,6 +1,6 @@
 'use client';
 /* Partner orders (FR-PTR-003): order a verification for a consenting client. The client confirms in
-   Tenmina and pays Tenmina's fee; the client stays Tenmina's client. */
+   Haily and pays Haily's fee; the client stays Haily's client. */
 import { useEffect, useState } from 'react';
 import { Button, Card, Field, Input, ProblemBox, Select, Skeleton, Status, When } from '@tenmina/web-ui';
 import { EmptyText, PageHead, Section, useAct, words } from '@/components/roles/kit';
@@ -23,15 +23,15 @@ export default function PartnerOrders() {
       <PageHead label="Partner" title="Orders">Verifications you ordered for your customers.</PageHead>
       <Section title="Order a verification">
         <Card className="stack">
-          <p className="muted" style={{ margin: 0 }}>Your customer must have a Tenmina account and confirm the order there.</p>
-          <Field label="Customer's email at Tenmina"><Input type="email" value={f.client_email} onChange={set('client_email')} /></Field>
+          <p className="muted" style={{ margin: 0 }}>Your customer must have a Haily account and confirm the order there.</p>
+          <Field label="Customer's email at Haily"><Input type="email" value={f.client_email} onChange={set('client_email')} /></Field>
           <Field label="What"><Select value={f.asset_type} onChange={set('asset_type')}><option value="plot">Land</option><option value="building">Building</option></Select></Field>
           <Field label="Locality"><Input value={f.locality} onChange={set('locality')} /></Field>
           <Field label="Plot number"><Input value={f.plot_number} onChange={set('plot_number')} /></Field>
           <Field label="Site plan reference"><Input value={f.site_plan_ref} onChange={set('site_plan_ref')} /></Field>
           <Field label="Seller's name"><Input value={f.seller_name} onChange={set('seller_name')} /></Field>
           <Field label="Your reference"><Input value={f.partner_reference} onChange={set('partner_reference')} /></Field>
-          <Button variant="primary" disabled={!f.client_email || !f.locality} busy={act.busy === 'o'} onClick={() => act.run('o', async () => { await call('POST', '/v1/partner/orders', f); await load(); }, 'Ordered. Your customer confirms it in Tenmina.')}>Order</Button>
+          <Button variant="primary" disabled={!f.client_email || !f.locality} busy={act.busy === 'o'} onClick={() => act.run('o', async () => { await call('POST', '/v1/partner/orders', f); await load(); }, 'Ordered. Your customer confirms it in Haily.')}>Order</Button>
         </Card>
       </Section>
       <Section title="Your orders">

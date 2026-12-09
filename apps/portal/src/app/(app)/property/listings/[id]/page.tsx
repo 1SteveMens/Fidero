@@ -57,12 +57,12 @@ export default function ListingDetail() {
       </div>
       <ActionDialog open={reserve} onClose={() => setReserve(false)} title="Reserve this plot" submit="Reserve" busy={a.busy === 'res'} error={a.error}
         onSubmit={() => a.run('res', () => a.post<Any>(`/v1/listings/${id}/reservations`), undefined, (r) => router.push(`/property/reservations/${r.id}`))}>
-        <p style={{ margin: 0 }}>Reserving holds the plot for you while Tenmina runs a fresh search at the registry. An escrow is proposed: the bank holds the price and pays the seller only on proof, after you approve.</p>
+        <p style={{ margin: 0 }}>Reserving holds the plot for you while Haily runs a fresh search at the registry. An escrow is proposed: the bank holds the price and pays the seller only on proof, after you approve.</p>
       </ActionDialog>
       <ActionDialog open={ask} onClose={() => setAsk(false)} title="Ask about this plot" submit="Send" busy={a.busy === 'ask'} error={a.error} disabled={!msg.trim()}
         onSubmit={() => a.run('ask', () => a.post<Any>(`/v1/listings/${id}/enquiries`, { message: msg }), undefined, (e) => router.push(`/property/enquiries/${e.id}`))}>
         <Field label="Your question"><Textarea value={msg} onChange={(e) => setMsg(e.target.value)} /></Field>
-        <p className="muted" style={{ margin: 0, fontSize: 14 }}>Tenmina answers. Your contact details are not given to the seller.</p>
+        <p className="muted" style={{ margin: 0, fontSize: 14 }}>Haily answers. Your contact details are not given to the seller.</p>
       </ActionDialog>
     </div>
   );

@@ -88,7 +88,7 @@ def test_family_member_of_another_client_refused(seeded, api, people, gh):
 
 
 def test_institution_contact_submits_to_tenmina_reference(seeded, api, people, gh):
-    """US-FEE-002, TC-FEE-002-02: the institution sends a bill quoting Tenmina's reference; it is linked to the
+    """US-FEE-002, TC-FEE-002-02: the institution sends a bill quoting Haily's reference; it is linked to the
     right client and family member and the client is told."""
     from fees.models import Beneficiary, Institution, Invoice
 
@@ -160,7 +160,7 @@ def test_client_direct_journey_api(seeded, api, mfa, people, gh):
     assert r.status_code == 200, r.content
     out = r.json()
     assert out["status"] == "client_approved" and out["pay_to"]["account_name"] == inst.payee.account_name
-    assert "Tenmina" not in out["pay_to"]["account_holder"]
+    assert "Haily" not in out["pay_to"]["account_holder"]
     pay = Payment.objects.get(invoice=inv)
     assert pay.route == "client_direct" and pay.release_instruction_id is None
     r = c.post(f"/v1/fee-payments/{pay.pk}/client-payment", {"reference": "MY-BANK-123"}, format="json")
@@ -233,7 +233,7 @@ def test_held_funds_short_then_deposit_prepares_instruction(seeded, people, gh):
     services.set_route(inv, people["cm"], "held_funds")
     out = approve(inv, client)
     assert out["status"] == "client_approved" and out["top_up"]["payment_instructions"]["available"]
-    assert "Tenmina" not in out["top_up"]["payment_instructions"]["account_name"].replace("Tenmina Partner", "")
+    assert "Haily" not in out["top_up"]["payment_instructions"]["account_name"].replace("Haily Partner", "")
     e = Escrow.objects.get(client=client, kind="held_funds", currency="GHS")
     _deposit(e, people["cm"], people["reviewer"], "90000.00", "DEP-T-BIG")
     inv.refresh_from_db()

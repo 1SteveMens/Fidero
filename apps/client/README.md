@@ -1,6 +1,6 @@
-# Tenmina client app
+# Haily client app
 
-The **Tenmina** app for clients, family members and tenants, for iOS and Android (Apple App Store and Google Play from R2). Built with Expo SDK 58, React Native and Expo Router. Requirements: `docs/specs/01` (module APP and the client features it reuses); architecture: `docs/specs/02` ADR-22.
+The **Haily** app for clients, family members and tenants, for iOS and Android (Apple App Store and Google Play from R2). Built with Expo SDK 58, React Native and Expo Router. Requirements: `docs/specs/01` (module APP and the client features it reuses); architecture: `docs/specs/02` ADR-22.
 
 This first build runs on **sample data** from `@tenmina/shared` (`createSampleApi`). Nothing here moves money: approvals change sample state only, and the server will enforce every rule again.
 
@@ -11,10 +11,10 @@ On 3 December 2026 the founder chose **cobalt and lime** for all four front ends
 The shared values and components are rebuilt (step 1 of the rebuild, `packages/tokens` design version 4 and `packages/ui`). Step 2 laid this app's main screens out as in the prototype (4 December 2026): the five tabs, Approve a payment (`ApprovalSheet`) and Statement. The detail screens followed on the same day: case, report, build project, bills, receipt, care visit and plan, managed house and repairs, event, cover, errands, pay in, notifications and help. They use outlined panels, plain lists with dividers, label-and-value rows (`KV`), gold panels for what needs you, step bars (`DotStepper`, `StageBar`) and numbered stage marks (`StageMark`). The tab headers, lead card, lists and service tiles are in `src/components/rows.tsx`; bank-confirmed activity is `src/components/activity.tsx`. Two prototype pieces wait for their API: New commitment (FR-ESC-029) and the monthly statement PDFs. The Money tab keeps a Needs you card above the commitments, so nothing that needs the client is hidden behind a toggle.
 
 - Light and flat: every screen is white, no gradients or drop shadows. The system dark setting does not change the app; only the camera keeps a dark ground.
-- Cobalt for Tenmina and its actions, lime for proof and the main money action, gold for what needs the client (a border or a fill, never text), verdict colours only on a verdict.
+- Cobalt for Haily and its actions, lime for proof and the main money action, gold for what needs the client (a border or a fill, never text), verdict colours only on a verdict.
 - DM Sans for all text (`@expo-google-fonts/dm-sans`).
 - Money held at the bank shows as one flat cobalt account card, with commitments listed under it. The card shape is only for money in the account.
-- Approvals: a ticket with the amount and exactly who is paid, every condition ticked, the approval chain (you, two Tenmina staff, the bank), a six-box code, then **press and hold**: an ink bar fills cobalt in 1.5 seconds. With VoiceOver or TalkBack, a double tap approves.
+- Approvals: a ticket with the amount and exactly who is paid, every condition ticked, the approval chain (you, two Haily staff, the bank), a six-box code, then **press and hold**: an ink bar fills cobalt in 1.5 seconds. With VoiceOver or TalkBack, a double tap approves.
 - A white tab bar with a line on top; the current tab is cobalt. Motion only when the person acts.
 
 Tokens live in `packages/tokens` (design version 4). Components are in `packages/ui`: `ui.tsx` (text, panels, chips, steps, buttons, hold, code field), `money.tsx` (account card, progress ring, money box, ticket), `TabBar.tsx` and `Mark.tsx`; the approval sheet is `src/components/ApprovalSheet.tsx`.
@@ -60,7 +60,7 @@ pnpm -r test
 | `/account` | You: security, account and money settings, help |
 | `/statement` | Statement (SCR-PTL-59): bank-confirmed activity by month (`/v1/account/activity`) |
 | `/order` | Order a report in four steps with the site plan (SCR-PTL-06 to 09) |
-| `/pay-fee/[id]` | Pay Tenmina's fee (SCR-APP-06): in `web` mode it opens the website checkout in the browser, never an in-app purchase |
+| `/pay-fee/[id]` | Pay Haily's fee (SCR-APP-06): in `web` mode it opens the website checkout in the browser, never an in-app purchase |
 | `/case/[id]`, `/report/[id]` | Case tracker and report viewer (SCR-PTL-12, 14) |
 | `/escrow/[id]` | Escrow tracker, terms acceptance and the bank's own payment details (SCR-PTL-16 to 18) |
 | `/release/[id]` | Approve any release from a held account: purchase, milestone, carer, errand fee (ticket, conditions, code, press and hold) |

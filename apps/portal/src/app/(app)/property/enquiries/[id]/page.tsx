@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import { Button, Money, ProblemBox, Skeleton, When, useGet } from '@tenmina/web-ui';
 import { PageHead, useAction, words, type Any } from '@/components/kit';
 
-/** An enquiry about a listing or a wanted plot, and Tenmina's answer. */
+/** An enquiry about a listing or a wanted plot, and Haily's answer. */
 export default function Enquiry() {
   const { id } = useParams<{ id: string }>();
   const q = useGet<Any>(`/v1/enquiries/${id}`);
@@ -22,10 +22,10 @@ export default function Enquiry() {
       </div>
       {e.answer ? (
         <div className="msg">
-          <div className="label">Tenmina · <When value={e.answered_at} withTime /></div>
+          <div className="label">Haily · <When value={e.answered_at} withTime /></div>
           {e.answer}
         </div>
-      ) : <p className="muted">Tenmina will answer here and in your inbox.</p>}
+      ) : <p className="muted">Haily will answer here and in your inbox.</p>}
       {e.listing_id ? <Link className="btn btn-ghost" href={`/property/listings/${e.listing_id}`}>Open the listing</Link> : <Link className="btn btn-ghost" href="/property/listings">See checked plots</Link>}
       {e.status !== 'closed' ? <Button variant="ghost" busy={!!a.busy} onClick={() => a.run('close', () => a.post(`/v1/enquiries/${id}/closures`, { reason: 'Closed by the buyer' }), 'Closed', () => q.mutate())}>I have my answer, close it</Button> : null}
       <ProblemBox error={a.error} />

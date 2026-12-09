@@ -25,7 +25,7 @@ export default function Institution() {
         {verified ? <span className="proof">✓ Verified</span> : <Chip>{words(i.status)}</Chip>}
         <div>{i.status_text}{i.verified_at ? <> <When value={i.verified_at} />.</> : null}{i.not_eligible_reason ? <div className="muted">{i.not_eligible_reason}</div> : null}</div>
       </div>
-      <Section title="What Tenmina checked">
+      <Section title="What Haily checked">
         <div className="card" style={{ paddingTop: 4, paddingBottom: 4 }}>
           {(i.checklist ?? []).map((c: Any) => (
             <div key={c.key} className="check-row"><span className={`tick ${c.done ? 'done' : ''}`} aria-hidden>{c.done ? '✓' : ''}</span><div>{c.label}{c.detail ? <div className="muted" style={{ fontSize: 13 }}>{c.detail}</div> : null}</div><span /></div>

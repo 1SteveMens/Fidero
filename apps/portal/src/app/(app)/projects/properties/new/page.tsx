@@ -15,7 +15,7 @@ export default function NewProperty() {
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <form className="stack" style={{ gap: 16 }} onSubmit={(e) => { e.preventDefault(); a.run('go', () => a.post<Any>('/v1/managed-properties', { ...f, country: country.code, ownership_evidence_ids: docs.map((d) => d.id) }), undefined, (p) => router.push(`/projects/properties/${p.id}`)); }}>
-      <PageHead back={{ href: '/projects', label: 'Projects' }} label="Property management" title="Register a property" sub="Tenmina checks you own it and inspects its condition with photos. Rent is paid by the tenant into your own bank account, never to Tenmina." />
+      <PageHead back={{ href: '/projects', label: 'Projects' }} label="Property management" title="Register a property" sub="Haily checks you own it and inspects its condition with photos. Rent is paid by the tenant into your own bank account, never to Haily." />
       <Field label="Name"><Input value={f.title} onChange={set('title')} required placeholder="For example: Family house in Kumasi" /></Field>
       <Field label="Town or area"><Input value={f.locality} onChange={set('locality')} required /></Field>
       <Field label="Address"><Input value={f.address} onChange={set('address')} /></Field>

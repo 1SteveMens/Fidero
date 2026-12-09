@@ -150,7 +150,7 @@ SQL = [
       IF NOT EXISTS (SELECT 1 FROM adm_partner p WHERE p.id = NEW.operating_account_id
                        AND p.kind IN ('operating_bank', 'operating_mobile_money')
                        AND p.country_id = NEW.country_id) THEN
-        RAISE EXCEPTION 'A payment run debits only Tenmina''s operating account in its country (RUL-27)'
+        RAISE EXCEPTION 'A payment run debits only Haily''s operating account in its country (RUL-27)'
           USING ERRCODE = 'check_violation';
       END IF;
       IF NEW.approved_by_id IS NOT NULL AND (TG_OP = 'INSERT' OR OLD.approved_by_id IS DISTINCT FROM NEW.approved_by_id)

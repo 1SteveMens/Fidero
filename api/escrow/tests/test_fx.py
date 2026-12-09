@@ -31,14 +31,14 @@ def _reset_fake():
 def test_deposit_routes_show_every_part(b, fx_escrow):
     """FR-ESC-021 AC1, AC4, AC6: rate, source, margin, fees, limits, amount delivered; own bank is an estimate."""
     out = services.deposit_routes(fx_escrow, b.client, currency="USD", amount="18000.00")
-    assert out["tenmina_margin_line"] == "Tenmina takes no margin on the exchange."
+    assert out["tenmina_margin_line"] == "Haily takes no margin on the exchange."
     routes = {(r["route"], r["provider"]): r for r in out["routes"]}
     bank = next(r for (k, _), r in routes.items() if k == "escrow_fx_account")
     assert Decimal(bank["margin_pct"]) == Decimal("0.5000")
     assert bank["fees"] and bank["reference_source"] and bank["tenmina_margin"] == "0.00"
     assert Decimal(bank["expected_to_amount"]) == Decimal("18000") * Decimal("14.925") - Decimal("149.25")
     own = next(r for (k, _), r in routes.items() if k == "escrow_local_account")
-    assert own["is_estimate"] and "not checked by Tenmina" in own["note"]
+    assert own["is_estimate"] and "not checked by Haily" in own["note"]
     remit = routes[("transfer_partner", "Remit Bridge [demo]")]
     assert remit["transfers_needed"] == 4 and remit["over_limit"]
     diaspora = routes[("transfer_partner", "DiasporaPay [demo]")]
@@ -48,7 +48,7 @@ def test_deposit_routes_show_every_part(b, fx_escrow):
 
 
 def test_route_without_published_margin_not_offered(b, fx_escrow):
-    """FR-ESC-021 AC2, AC5: no published margin and fees, or no answer on payments to Tenmina: not offered."""
+    """FR-ESC-021 AC2, AC5: no published margin and fees, or no answer on payments to Haily: not offered."""
     from administration import services as adm
 
     adm.create_partner(country=b.gh, kind="transfer_partner", name="Hidden Margin Co", by=b.p["admin"],

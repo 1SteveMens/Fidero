@@ -99,7 +99,7 @@ export default function CarePlanScreen() {
           {d.fee_order_id && !d.fee_paid_at && d.status === 'active' ? (
             <Panel tone="orange" onPress={() => router.push(`/pay-fee/${d.fee_order_id}`)}>
               <Label color={brand.ink}>Needs you</Label>
-              <T v="headline" color={brand.ink}>Pay Tenmina's fee for the plan</T>
+              <T v="headline" color={brand.ink}>Pay Haily's fee for the plan</T>
             </Panel>
           ) : null}
 

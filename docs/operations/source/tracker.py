@@ -132,9 +132,9 @@ calc(cs,'U',f'=IF(OR(A{{r}}="",LEFT(A{{r}},3)="EX-",J{{r}}="",T{{r}}=""),"",NETW
 calc(cs,'Z','=IF(A{r}="","",SUMIFS(Costs!$H$5:$H$304,Costs!$B$5:$B$304,A{r}))','#,##0.00')
 calc(cs,'AA','=IF(OR(A{r}="",H{r}="",H{r}=0),"",IFERROR(Z{r}/H{r},""))','0.0%')
 calc(cs,'AD','=IF(OR(A{r}="",LEFT(A{r},3)="EX-",T{r}=""),"",IF(COUNTIFS(\'Reports released\'!$A$5:$A$304,A{r},\'Reports released\'!$L$5:$L$304,"Yes")>0,"Yes","No"))')
-cs['AG4'].comment=Comment('Seller when an established seller paid for the check of a plot to be offered as a checked plot. Seller-paid reports are left out of the day-90 demand counts.','Tenmina')
-cs['AD4'].comment=Comment('Yes once the delivered report has a row in Reports released with a valid fingerprint (EN-02). Blank until delivery.','Tenmina')
-cs['U4'].comment=Comment('Working days from fee paid to delivery, skipping weekends and the holidays in Lists. Blank for the example row.','Tenmina')
+cs['AG4'].comment=Comment('Seller when an established seller paid for the check of a plot to be offered as a checked plot. Seller-paid reports are left out of the day-90 demand counts.','Haily')
+cs['AD4'].comment=Comment('Yes once the delivered report has a row in Reports released with a valid fingerprint (EN-02). Blank until delivery.','Haily')
+cs['U4'].comment=Comment('Working days from fee paid to delivery, skipping weekends and the holidays in Lists. Blank for the example row.','Haily')
 example(cs,{'A':'EX-C001','B':'EX-L001','C':'Example client','D':'Yes','E':'Kasoa, plot 14','F':450,'G':'USD','I':'450','J':date(2027,1,13),'K':'Lawyer A','L':'Surveyor A','M':'Runner A','N':date(2027,1,15),'O':date(2027,1,29),'P':date(2027,1,20),'Q':date(2027,1,27),'R':date(2027,2,3),'S':date(2027,2,5),'T':date(2027,2,8),'V':'Amber','W':'Yes','X':'No','Y':'Yes','AB':'Delivered','AE':'CT-1','AF':date(2027,1,12),'AG':'Buyer'})
 
 # ---------- Costs ----------
@@ -153,7 +153,7 @@ example(se,{'A':'EX-C001','B':'Plot search','C':date(2027,1,15),'D':date(2027,1,
 
 # ---------- Institution payments (EN-51) ----------
 ip=sheet('Institution payments','Family payments (EN-51)','Every school, hospital, pharmacy, utility or landlord paid for a client. Verify the payee once, confirm each invoice, record the receipt. In R0 the client pays the verified account directly (validation plan 1a).',
- ['Payment ID','Date paid','Client','Family member','Institution','Type','Registration checked?','Bank account in its own name?','Named contact confirmed?','Invoice reference','Amount','Currency','Paid by (client directly, or partner)','Receipt returned?','Receipt date','Amount in USD','Notes','Tenmina fee','Fee currency'],
+ ['Payment ID','Date paid','Client','Family member','Institution','Type','Registration checked?','Bank account in its own name?','Named contact confirmed?','Invoice reference','Amount','Currency','Paid by (client directly, or partner)','Receipt returned?','Receipt date','Amount in USD','Notes','Haily fee','Fee currency'],
  [11,13,18,18,26,11,13,14,13,16,11,9,18,11,13,12,26,11,9])
 dates(ip,'B','O')
 for c,k in [('F','InstType'),('G','YesNo'),('H','YesNo'),('I','YesNo'),('L','Currency'),('N','YesNo'),('S','Currency')]: dv(ip,c,refs[k])
@@ -183,7 +183,7 @@ dates(ev,'E','I','K'); dv(ev,'D',refs['EvidenceFolder'])
 calc(ev,'M',hexok('C'))
 calc(ev,'N','=IF(OR(C{r}="",LEFT(A{r},3)="EX-"),"",IF(COUNTIFS($C$5:$C$304,C{r},$A$5:$A$304,"<>"&A{r})>0,"Another case",IF(COUNTIFS($C$5:$C$304,C{r},$A$5:$A$304,A{r})>1,"Twice in this case","")))')
 calc(ev,'O','=IF(OR(E{r}="",I{r}=""),"",IF(E{r}-I{r}<=1,"Yes","No"))')
-ev['N4'].comment=Comment('"Another case" means the same file (same fingerprint) is logged under a different case: a reused photo or a document in two deals. Find out why before any report goes out.','Tenmina')
+ev['N4'].comment=Comment('"Another case" means the same file (same fingerprint) is logged under a different case: a reused photo or a document in two deals. Find out why before any report goes out.','Haily')
 example(ev,{'A':'EX-C001','B':'C001_F_2027-01-20_pillar-ne.jpg','C':'0000000000000000000000000000000000000000000000000000000000000000','D':'F Site visit','E':date(2027,1,20),'F':'Runner A','G':'North-east pillar, close up','H':'Surveyor A','I':date(2027,1,20),'J':'GA-000-0000','K':date(2027,1,24)})
 
 # ---------- Reports released (EN-02) ----------
@@ -193,7 +193,7 @@ rr=sheet('Reports released','Reports released (EN-02)','One row per released PDF
 dates(rr,'D','K'); dv(rr,'G',refs['ScopeVersion'])
 calc(rr,'L',hexok('F'))
 calc(rr,'M','=IF(OR(H{r}="",I{r}=""),"",IF(TRIM(LOWER(H{r}))<>TRIM(LOWER(I{r})),"Yes","No"))')
-example(rr,{'A':'EX-C001','B':'TMN-GH-2027-0001','C':1,'D':date(2027,2,8),'E':'C001_R_2027-02-08_report-v1.pdf','F':'0000000000000000000000000000000000000000000000000000000000000000','G':'S1','H':'Lawyer A','I':'Reviewer A','J':'First release','K':date(2027,2,8)})
+example(rr,{'A':'EX-C001','B':'HLY-GH-2027-0001','C':1,'D':date(2027,2,8),'E':'C001_R_2027-02-08_report-v1.pdf','F':'0000000000000000000000000000000000000000000000000000000000000000','G':'S1','H':'Lawyer A','I':'Reviewer A','J':'First release','K':date(2027,2,8)})
 
 # ---------- Folder access (EN-06) ----------
 fa=sheet('Folder access','Folder access (EN-06)','Every time someone is given or loses access to a case folder. Named people only, never "anyone with the link".',
@@ -201,7 +201,7 @@ fa=sheet('Folder access','Folder access (EN-06)','Every time someone is given or
  [11,20,12,18,12,12,16,12,28,14])
 dates(fa,'F','H'); dv(fa,'C',refs['AccessRole']); dv(fa,'D',refs['AccessFolder']); dv(fa,'E',refs['AccessLevel'])
 calc(fa,'J','=IF(OR(C{r}="",D{r}=""),"",IF(AND(OR(D{r}="E Consent",D{r}="Whole case"),OR(C{r}="Surveyor",C{r}="Runner",C{r}="Other")),"Not allowed","Yes"))')
-fa['J4'].comment=Comment('Surveyors, runners and others never see the consent folder or the whole case folder (evidence-folders.md section 6).','Tenmina')
+fa['J4'].comment=Comment('Surveyors, runners and others never see the consent folder or the whole case folder (evidence-folders.md section 6).','Haily')
 example(fa,{'A':'EX-C001','B':'Surveyor A','C':'Surveyor','D':'F Site visit','E':'Add files','F':date(2027,1,15),'G':'Founder','H':date(2027,2,8)})
 
 # ---------- Sellers (checked plots test, validation plan 4a) ----------
@@ -210,7 +210,7 @@ sl=sheet('Sellers','Established sellers','Screening of each seller before any of
  [11,22,14,18,16,13,16,13,11,11,13,13,11,12,9,18,26,12])
 dates(sl,'F','G','H','L'); dv(sl,'C',refs['SellerType']); dv(sl,'I',refs['YesNo']); dv(sl,'J',refs['YesNo']); dv(sl,'M',refs['SellerAgreement']); dv(sl,'O',refs['Currency'])
 calc(sl,'R','=IF(A{r}="","",IF(AND(D{r}<>"",G{r}<>"",H{r}<>"",I{r}="Yes",J{r}="Yes",N(K{r})>=3,L{r}<>""),"Yes","No"))')
-sl['R4'].comment=Comment('Yes only when registration, the Lands Commission check, a clear court search, clear overlays, at least 3 references and a signed agreement are all recorded. The licence is checked where the law requires it [TO VERIFY].','Tenmina')
+sl['R4'].comment=Comment('Yes only when registration, the Lands Commission check, a clear court search, clear overlays, at least 3 references and a signed agreement are all recorded. The licence is checked where the law requires it [TO VERIFY].','Haily')
 example(sl,{'A':'EX-S01','B':'Example Estates Ltd','C':'Estate developer','D':'CS000000000','E':'REAC-0000','F':date(2027,1,8),'G':date(2027,1,12),'H':date(2027,1,12),'I':'Yes','J':'Yes','K':3,'L':date(2027,1,15),'M':'SA-1','N':200,'O':'USD'})
 
 # ---------- Checked plots ----------
@@ -221,7 +221,7 @@ dates(cp,'I','K','N'); dv(cp,'G',refs['Currency']); dv(cp,'J',refs['Verdict']); 
 calc(cp,'Q','=IF(OR(A{r}="",I{r}=""),"",TODAY()-I{r})','0')
 calc(cp,'R','=IF(B{r}="","",IFERROR(INDEX(Sellers!$R$5:$R$304,MATCH(B{r},Sellers!$A$5:$A$304,0)),"Not found"))')
 calc(cp,'S','=IF(A{r}="","",IF(AND(J{r}="Green",N(Q{r})<='+VALID+',R{r}="Yes",K{r}<>"",N{r}=""),"Yes","No"))')
-cp['S4'].comment=Comment('Yes only for a green report younger than the validity in Lists, from a screened seller who has paid the fixed fee, and not yet sold. A buyer who chooses it still gets a fresh search in their own name.','Tenmina')
+cp['S4'].comment=Comment('Yes only for a green report younger than the validity in Lists, from a screened seller who has paid the fixed fee, and not yet sold. A buyer who chooses it still gets a fresh search in their own name.','Haily')
 example(cp,{'A':'EX-P01','B':'EX-S01','C':'Oyibi','D':'12','E':'70 x 100 ft','F':45000,'G':'USD','H':'EX-C002','I':date(2027,1,25),'J':'Green','K':date(2027,1,16),'L':'EX-L002'})
 
 # ---------- Build stages (validation plan 1b) ----------
@@ -369,7 +369,7 @@ for row in rv.iter_rows():
 # ---------- Start here ----------
 st=wb.create_sheet('Start here',0)
 st.column_dimensions['A'].width=110
-lines=[('Tenmina R0 tracker',TITLE),
+lines=[('Haily R0 tracker',TITLE),
 ('Manual service, months 0 to 3, Ghana. Replaces nothing yet: the R1 platform will take these records over (EN-30).',NOTE),
 ('',BODY),
 ('What each tab is for',BOLD),

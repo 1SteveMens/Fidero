@@ -23,17 +23,17 @@ interface BankAccount {
 
 /** Each verification state in plain words, and its colour: lime for proof, orange only when it needs you. */
 const STATE: Record<string, { label: string; tone: ChipTone; detail: string }> = {
-  unverified: { label: 'Needs your bank letter', tone: 'orange', detail: 'Add a letter from your bank that shows the name and number. Tenmina checks it.' },
-  pending: { label: 'Being checked', tone: 'paper', detail: 'Tenmina staff are checking the letter. Two staff must agree.' },
+  unverified: { label: 'Needs your bank letter', tone: 'orange', detail: 'Add a letter from your bank that shows the name and number. Haily checks it.' },
+  pending: { label: 'Being checked', tone: 'paper', detail: 'Haily staff are checking the letter. Two staff must agree.' },
   verified: { label: 'Verified', tone: 'lime', detail: 'Money for you can be paid here.' },
-  rejected: { label: 'Not accepted', tone: 'orange', detail: 'The letter did not match. Add a new letter or contact Tenmina.' },
-  suspended: { label: 'Stopped', tone: 'paper', detail: 'Payments to this account are stopped. Contact Tenmina.' },
+  rejected: { label: 'Not accepted', tone: 'orange', detail: 'The letter did not match. Add a new letter or contact Haily.' },
+  suspended: { label: 'Stopped', tone: 'paper', detail: 'Payments to this account are stopped. Contact Haily.' },
 };
 
 /**
  * Your own bank accounts at home (SCR-PTL-21, FR-ACC-012, RUL-24): add one and
  * see its verification state. Each account is in your own name and is checked
- * with a letter from your bank before any money goes there. Tenmina never holds
+ * with a letter from your bank before any money goes there. Haily never holds
  * the money.
  */
 export default function BankAccounts() {
@@ -74,19 +74,19 @@ export default function BankAccounts() {
         )
       }
     >
-      <T v="callout" muted>Accounts in your own name at home, for rent from a tenant and refunds. Money only goes to an account Tenmina has verified.</T>
+      <T v="callout" muted>Accounts in your own name at home, for rent from a tenant and refunds. Money only goes to an account Haily has verified.</T>
       <LoadState loading={list.loading} problem={list.problem} onRetry={list.reload} hasData={!!list.data} />
       {added ? (
         <Panel style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Tick size={26} />
-          <T v="callout" style={{ flex: 1 }}>Added. Tenmina checks it before any money goes there.</T>
+          <T v="callout" style={{ flex: 1 }}>Added. Haily checks it before any money goes there.</T>
         </Panel>
       ) : null}
       {list.data && !items.length && !adding ? <Empty icon="wallet-outline" title="No bank accounts yet" detail="Add one if a tenant pays you rent or you expect a refund." /> : null}
       {items.map((b) => {
         const st =
           b.verification_status === 'unverified' && b.evidence
-            ? { label: 'Waiting to be checked', tone: 'paper' as ChipTone, detail: 'Your bank letter is here. Tenmina staff check it, and two staff must agree.' }
+            ? { label: 'Waiting to be checked', tone: 'paper' as ChipTone, detail: 'Your bank letter is here. Haily staff check it, and two staff must agree.' }
             : (STATE[b.verification_status] ?? { label: b.verification_status.replace(/_/g, ' '), tone: 'paper' as ChipTone, detail: '' });
         return (
           <Panel key={b.id} style={{ gap: space[2] }}>

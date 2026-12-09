@@ -65,7 +65,7 @@ export function CheckCard({ job, kind, done, onDone }: { job: Job; kind: 'checki
         </View>
       </View>
       <Button title="Check my position again" variant="soft" icon="refresh" onPress={() => void locate()} />
-      {!pos && !locating ? <T v="callout" muted>Turn on location for Tenmina Field. A check-in needs your position.</T> : null}
+      {!pos && !locating ? <T v="callout" muted>Turn on location for Haily Field. A check-in needs your position.</T> : null}
       {check.far && pos && !locating ? <Input label={`Why are you ${kind === 'checkin' ? 'checking in' : 'checking out'} from here?`} value={why} onChange={setWhy} multiline hint="It is flagged for review. The family or client sees your reason." /> : null}
       {err ? (
         <View accessibilityRole="alert" style={{ flexDirection: 'row', gap: space[2], alignItems: 'flex-start' }}>

@@ -2,7 +2,7 @@
 
 - Report templates for land and building (published from CASE's seed so reports can be built at once).
 - Ama's land case taken through the whole of sequence 5.2: tasks done with evidence, the official search
-  received from Tenmina's registry account, parties checked, sections written and signed, an amber verdict
+  received from Haily's registry account, parties checked, sections written and signed, an amber verdict
   with three conditions, review, approval by the signing lawyer and a different reviewer, and release with a
   stored PDF and its SHA-256.
 - A fresh search started on that plot, and this month's re-check draw.
@@ -43,7 +43,7 @@ FINDINGS = {
     3: ("Searches on the plot and the seller, a site visit, a survey and overlay checks, and the consent "
         "meeting.", None),
     4: ("The pillars found on site match the site plan within 0.5 m.", "green"),
-    5: ("The official search from Tenmina's registry account shows no registered interest other than the "
+    5: ("The official search from Haily's registry account shows no registered interest other than the "
         "vendor's and no caveat.", "green"),
     6: ("No overlap with neighbouring plots on the cadastral extract.", "green"),
     7: ("Clear of the road reserve, wetland and acquisition layers checked.", "green"),
@@ -58,7 +58,7 @@ CONDITIONS = [
     ("family_consent", "Signed consent of every family head recorded on video", "seller",
      "Consent form and video reference"),
     ("fresh_search", "Fresh official search within the window before release", "tenmina",
-     "Official search result from Tenmina's registry account"),
+     "Official search result from Haily's registry account"),
     ("indenture_signed", "Indenture signed by the vendor and witnessed", "lawyer", "Signed indenture copy"),
 ]
 

@@ -29,7 +29,7 @@ class ChallengeSerializer(serializers.Serializer):
 class DeviceRegisterSerializer(serializers.Serializer):
     challenge = serializers.CharField()
     platform = serializers.ChoiceField(choices=["android", "ios"])
-    app_id = serializers.CharField(help_text="Package name or bundle ID of Tenmina Field.")
+    app_id = serializers.CharField(help_text="Package name or bundle ID of Haily Field.")
     public_key = serializers.CharField(help_text="P-256 (ES256) or Ed25519 public key, base64 DER SPKI or PEM.")
     attestation = serializers.JSONField(help_text="Key attestation and Play Integrity, or the App Attest object.")
     model = serializers.CharField(required=False, allow_blank=True, default="")

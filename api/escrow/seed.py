@@ -305,7 +305,7 @@ def run(ctx):
                                       title=title, report_id=report(name), parties=seller_party)
 
     today = timezone.localdate()
-    # 0. The client's one Tenmina account (decision 2026-11-17, FR-ESC-025): one pay-in reference at the bank and
+    # 0. The client's one Haily account (decision 2026-11-17, FR-ESC-025): one pay-in reference at the bank and
     # a free balance. Every deposit below lands here; money for a purchase is then set aside as a commitment.
     hf = services.open_held_funds(client, gh, "GHS", by=client)
     services.record_virtual_account(hf, cm, virtual_account_ref="VA-GH-HF-000201")

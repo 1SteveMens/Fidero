@@ -102,14 +102,14 @@ class _PlannedSmsProvider:
 
 
 class HubtelSms(_PlannedSmsProvider):
-    """Hubtel SMS API (Ghana) [TO VERIFY]: client id and secret, sender ID 'Tenmina'."""
+    """Hubtel SMS API (Ghana) [TO VERIFY]: client id and secret, sender ID 'Haily'."""
 
     name = "hubtel"
     env_key = "TENMINA_HUBTEL_CLIENT_ID and TENMINA_HUBTEL_CLIENT_SECRET"
 
 
 class ArkeselSms(_PlannedSmsProvider):
-    """Arkesel SMS API (Ghana) [TO VERIFY]: API key, sender ID 'Tenmina'."""
+    """Arkesel SMS API (Ghana) [TO VERIFY]: API key, sender ID 'Haily'."""
 
     name = "arkesel"
     env_key = "TENMINA_ARKESEL_API_KEY"

@@ -25,7 +25,7 @@ function Wizard() {
   return (
     <div className="stack" style={{ gap: 18 }}>
       <PageHead back={{ href: '/property', label: 'Property' }} label={`${o.reference} · ${o.product_name}`}
-        title={step === 2 ? (o.asset?.type === 'building' ? 'The building' : 'The plot') : step === 3 ? 'Documents and seller' : step === 4 ? 'Check and agree' : o.status === 'paid' ? 'Paid. Your case is open.' : o.status === 'cancelled' ? 'Order cancelled' : "Pay Tenmina's fee"} />
+        title={step === 2 ? (o.asset?.type === 'building' ? 'The building' : 'The plot') : step === 3 ? 'Documents and seller' : step === 4 ? 'Check and agree' : o.status === 'paid' ? 'Paid. Your case is open.' : o.status === 'cancelled' ? 'Order cancelled' : "Pay Haily's fee"} />
       {isLand ? <Steps items={orderSteps(Math.min(step - 1, 4)).map((s) => ({ ...s, state: o.status === 'paid' ? 'done' : s.state }))} /> : null}
       {step === 2 ? <PlotStep o={o} onSaved={() => { q.mutate(); go(3); }} country={o.country || me?.home_country || ''} /> : null}
       {step === 3 ? <DocsStep o={o} onBack={() => go(2)} onSaved={() => { q.mutate(); go(4); }} /> : null}
@@ -142,7 +142,7 @@ function AgreeStep({ o, onBack, onDone }: { o: Any; onBack: () => void; onDone: 
         <section className="card stack"><h3 style={{ margin: 0 }}>{terms.data.scope.title}</h3><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{terms.data.scope.text}</p><small className="mono muted">{terms.data.scope_version}</small></section>
         <section className="card stack"><h3 style={{ margin: 0 }}>{terms.data.terms.title}</h3><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{terms.data.terms.text}</p><small className="mono muted">{terms.data.terms_version}</small></section>
       </> : <Skeleton />}
-      <Field label="How did you hear about Tenmina?">
+      <Field label="How did you hear about Haily?">
         <Select value={lead} onChange={(e) => setLead(e.target.value)} required>
           <option value="">Choose one</option>
           {(leads.data?.lead_sources ?? []).map((l: string) => <option key={l} value={l}>{LEAD_LABELS[l] ?? words(l)}</option>)}
@@ -164,7 +164,7 @@ function AgreeStep({ o, onBack, onDone }: { o: Any; onBack: () => void; onDone: 
   );
 }
 
-/** W-06 · SCR-PTL-10: Tenmina's fee only, by card or mobile money. */
+/** W-06 · SCR-PTL-10: Haily's fee only, by card or mobile money. */
 function PayStep({ o, refresh }: { o: Any; refresh: () => void }) {
   const [method, setMethod] = useState('card');
   const [wallet, setWallet] = useState('');
@@ -188,11 +188,11 @@ function PayStep({ o, refresh }: { o: Any; refresh: () => void }) {
   return (
     <Ink>
       <div className="stack" style={{ gap: 4 }}>
-        <div className="label">Tenmina&apos;s fee for {o.product_name}{o.tier_name ? `, ${o.tier_name}` : ''}</div>
+        <div className="label">Haily&apos;s fee for {o.product_name}{o.tier_name ? `, ${o.tier_name}` : ''}</div>
         <div style={{ fontSize: 36, fontWeight: 800 }}><Money value={o.price} /></div>
         {o.local_price ? <div className="muted"><Money value={o.local_price} /> · {o.guides?.note}</div> : null}
       </div>
-      <p className="muted" style={{ margin: 0 }}>This pays for the work only. Land money never goes to Tenmina: it goes to a licensed bank as escrow agent.</p>
+      <p className="muted" style={{ margin: 0 }}>This pays for the work only. Land money never goes to Haily: it goes to a licensed bank as escrow agent.</p>
       {o.last_payment_message ? <div className="card">{o.last_payment_message}</div> : null}
       <RadioCard name="method" checked={method === 'card'} onChange={() => setMethod('card')}><strong>Card</strong></RadioCard>
       <RadioCard name="method" checked={method === 'mobile_money'} onChange={() => setMethod('mobile_money')}><strong>Mobile money</strong></RadioCard>

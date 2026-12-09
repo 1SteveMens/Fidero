@@ -311,14 +311,14 @@ def _render_page(x) -> str:
     return (
         "<!doctype html><html lang=en><head><meta charset=utf-8>"
         "<meta name=viewport content='width=device-width,initial-scale=1'>"
-        f"<title>{e(x.title)}, {e(x.locality)} | Tenmina Verified</title>"
+        f"<title>{e(x.title)}, {e(x.locality)} | Haily Verified</title>"
         f"<meta name=description content=\"{e(desc)}\">"
         f"<link rel=canonical href=\"/listings/{x.pk}/{e(x.slug)}\">"
         f"<script type=application/ld+json>{json.dumps(ld, default=str)}</script>"
         "<style>body{font:16px/1.5 system-ui,sans-serif;margin:0 auto;max-width:720px;padding:16px}"
         ".badge{background:#c6f432;padding:4px 8px;border-radius:4px;font-weight:600}"
         "img{max-width:100%;height:auto}</style></head><body>"
-        f"<h1>{e(x.title)}</h1><p><span class=badge>Tenmina Verified</span> Checks dated "
+        f"<h1>{e(x.title)}</h1><p><span class=badge>Haily Verified</span> Checks dated "
         f"{x.checks_date:%d %B %Y}. Badge valid until {timezone.localtime(x.badge_expires_at):%d %B %Y}.</p>"
         f"<p><strong>{e(price)}</strong> &middot; {e(x.locality)}{', ' + e(x.region) if x.region else ''}</p>"
         f"<p>{e(x.description)}</p>{photos}"
@@ -365,7 +365,7 @@ class EnquiryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
         return qs
 
     @extend_schema(request=GeneralEnquiryIn, responses={201: EnquirySerializer},
-                   summary="Ask about a listing, or tell Tenmina what land you are looking for")
+                   summary="Ask about a listing, or tell Haily what land you are looking for")
     @idempotent
     def create(self, request):
         d = _valid(GeneralEnquiryIn, request)

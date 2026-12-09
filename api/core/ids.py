@@ -16,5 +16,5 @@ def uuid7() -> uuid.UUID:
 
 
 def human_ref(prefix: str, country_code: str, year: int, number: int) -> str:
-    """Human reference such as TMR-GH-2027-00042."""
+    """Human reference such as HLR-GH-2027-00042."""
     return f"{prefix}-{country_code.upper()}-{year}-{number:05d}"

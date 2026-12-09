@@ -12,7 +12,7 @@ Read from the country's published configuration, key `errand_catalogue`:
                 {"key": "collect", "description": "Collect the certificate", "official_fee": "0.00"}],
       "office": {"address": "...", "lat": 5.55, "lng": -0.2}}]
 
-An item is orderable only when it is complete: a checklist, official fees, Tenmina's charge, a target time
+An item is orderable only when it is complete: a checklist, official fees, Haily's charge, a target time
 and steps whose fees add up to the official fees (TC-TSK-001-02). Incomplete items are listed for staff with
 what is missing, never offered to clients. Every figure is a working assumption [TO VERIFY].
 """
@@ -38,7 +38,7 @@ def _cur(v, default):
 
 def normalise(raw: dict, country, price_currency="USD") -> dict:
     """One catalogue item in a fixed shape, with `problems` listing what makes it incomplete. Official fees are
-    in the country's currency unless stated; Tenmina's charge in the configured price currency (as ORD prices
+    in the country's currency unless stated; Haily's charge in the configured price currency (as ORD prices
     it from the same item)."""
     local = country.currency
     problems = []
@@ -62,7 +62,7 @@ def normalise(raw: dict, country, price_currency="USD") -> dict:
     charge_raw = raw.get("tenmina_charge")
     charge = _dec(charge_raw) if charge_raw is not None else None
     if charge is None or charge <= 0:
-        problems.append("No Tenmina charge.")
+        problems.append("No Haily charge.")
     try:
         target = int(raw.get("target_days") or 0)
     except (TypeError, ValueError):

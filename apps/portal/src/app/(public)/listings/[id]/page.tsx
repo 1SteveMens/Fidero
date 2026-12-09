@@ -14,10 +14,10 @@ type P = Promise<{ id: string }>;
 export async function generateMetadata({ params }: { params: P }): Promise<Metadata> {
   const { id } = await params;
   const { data } = await apiGet<Listing>(`/v1/listings/${id}`);
-  if (!data) return { title: 'Listing not found | Tenmina', robots: { index: false, follow: false } };
+  if (!data) return { title: 'Listing not found | Haily', robots: { index: false, follow: false } };
   return {
-    title: `${data.title} | Tenmina Verified`,
-    description: `${data.title}, ${data.locality}. ${money(data.price)}. Checked by Tenmina on ${day(data.checks_date)}.`,
+    title: `${data.title} | Haily Verified`,
+    description: `${data.title}, ${data.locality}. ${money(data.price)}. Checked by Haily on ${day(data.checks_date)}.`,
     robots: data.status === 'live' ? { index: true, follow: true } : { index: false, follow: true },
     alternates: { canonical: `/listings/${data.id}` },
   };
@@ -53,7 +53,7 @@ export default async function ListingDetail({ params }: { params: P }) {
           <div className="statline"><span>Checked on</span><span className="v">{day(x.badge.checks_date)}</span></div>
           <div className="statline"><span>Badge valid until</span><span className="v">{day(x.badge.expires_at)}</span></div>
           <div className="statline"><span>Report</span><span className="v mono">{x.badge.report_reference}</span></div>
-          <p style={{ margin: 0, fontSize: 14 }}>The check is not a guarantee of title. When you reserve, Tenmina runs a fresh search for you before any money moves.</p>
+          <p style={{ margin: 0, fontSize: 14 }}>The check is not a guarantee of title. When you reserve, Haily runs a fresh search for you before any money moves.</p>
         </div>
       ) : null}
       {x.description ? <p style={{ whiteSpace: 'pre-wrap' }}>{x.description}</p> : null}
@@ -61,12 +61,12 @@ export default async function ListingDetail({ params }: { params: P }) {
         <div className="card">
           <div className="label">Seller</div>
           <strong>{x.seller.name}</strong>
-          <div className="muted" style={{ fontSize: 14 }}>{x.seller.kind === 'developer' ? 'Developer' : 'Seller'}{x.seller.established ? ' · established seller, checked by Tenmina' : ''}</div>
+          <div className="muted" style={{ fontSize: 14 }}>{x.seller.kind === 'developer' ? 'Developer' : 'Seller'}{x.seller.established ? ' · established seller, checked by Haily' : ''}</div>
         </div>
       ) : null}
       <div className="banner-info" style={{ fontSize: 14 }}>{x.disclosure}</div>
       <ListingActions id={x.id} live={x.status === 'live'} hasReport={!!x.badge} />
-      <p className="muted" style={{ fontSize: 13 }}>Your money is held by the partner bank, never by Tenmina. Tenmina never asks you to pay a seller directly.</p>
+      <p className="muted" style={{ fontSize: 13 }}>Your money is held by the partner bank, never by Haily. Haily never asks you to pay a seller directly.</p>
     </article>
   );
 }

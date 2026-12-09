@@ -28,15 +28,15 @@ Every report follows the template in `docs/operations/verification-report-templa
 
 ## 1a. How family payments work by hand
 
-Tenmina never holds client money. Until a licensed partner can pay on a client's behalf, family payments use **verify and confirm**:
+Haily never holds client money. Until a licensed partner can pay on a client's behalf, family payments use **verify and confirm**:
 
 1. **Verify the payee once.** School, hospital, pharmacy, utility or landlord: registration, a bank or mobile money account in its own name, and a named contact. Record it in the tracker.
 2. **Confirm each invoice** with the institution: amount, reference, the pupil or patient.
 3. **The client pays** the verified account directly, from their own bank or money transfer service, using the reference.
-4. **The institution confirms receipt**, and Tenmina sends the client the official receipt. Record it in the tracker's Institution payments tab.
+4. **The institution confirms receipt**, and Haily sends the client the official receipt. Record it in the tracker's Institution payments tab.
 5. **Repeat on a calendar.** School terms, monthly bills and repeat prescriptions are reminded before they are due.
 
-Fee: a charge per payment or a monthly plan `[TO VERIFY]`, paid through the payment provider. Never cash to a relative, and never Tenmina's account.
+Fee: a charge per payment or a monthly plan `[TO VERIFY]`, paid through the payment provider. Never cash to a relative, and never Haily's account.
 
 ## 1b. Test: building a house in stages
 
@@ -55,7 +55,7 @@ Learn: how often stages come, what clients pay for the inspection, and how often
 |---|---|---|
 | Lawyer (land and conveyancing) | Runs Lands Commission searches, reviews documents, attends consent meetings, signs off the legal section | Per-report fee `[TO VERIFY]`, retainer later |
 | Licensed surveyor | Site visit, pillar pick-up, comparison to site plan and cadastral records, surveyor's section of the report | Per-visit fee `[TO VERIFY]`, travel extra |
-| Field runner | Follows up searches that Tenmina's office submits from its own Lands Commission account, arranges site visits and consent meetings, takes photos and video | Monthly fee `[TO VERIFY]` plus expenses |
+| Field runner | Follows up searches that Haily's office submits from its own Lands Commission account, arranges site visits and consent meetings, takes photos and video | Monthly fee `[TO VERIFY]` plus expenses |
 | Building inspector or engineer `[TO VERIFY which]` | Structural inspection for house checks; inspects each stage in the building test | Per-visit fee `[TO VERIFY]` |
 
 Rules:
@@ -96,13 +96,13 @@ Every lead goes into a simple spreadsheet: source, date, price offered, outcome,
 
 ## 4a. Test: checked plots from established sellers
 
-Decided 12 November 2026 (`docs/decisions/2026-11-12-checked-plots-and-established-sellers.md`). Buyer-found verification stays the main product. Alongside it, test whether buyers will buy plots Tenmina has already checked.
+Decided 12 November 2026 (`docs/decisions/2026-11-12-checked-plots-and-established-sellers.md`). Buyer-found verification stays the main product. Alongside it, test whether buyers will buy plots Haily has already checked.
 
 1. **Weeks 3-6.** Screen 2 or 3 established sellers: registered company, Real Estate Agency Council licence where it applies `[TO VERIFY]`, the estate's title or lease checked at the Lands Commission, a clear court search, clear overlays, at least 3 references from past buyers, and a signed seller agreement. Record each in the tracker's Sellers tab.
 2. **Weeks 5-8.** Check 10 to 20 of their plots in full. Each seller pays a fixed fee per plot `[TO VERIFY]`, the same whatever the verdict, and no success fee. Record each in the Checked plots tab.
-3. **Weeks 6-12.** Offer plots that can be offered (green, in date, screened seller, not sold) to every buyer whose own plot came back red, and to every lead looking for land. Tell them the seller pays Tenmina to check plots. A buyer who chooses one gets a fresh search and a report in their own name, at a reduced fee `[TO VERIFY]`.
+3. **Weeks 6-12.** Offer plots that can be offered (green, in date, screened seller, not sold) to every buyer whose own plot came back red, and to every lead looking for land. Tell them the seller pays Haily to check plots. A buyer who chooses one gets a fresh search and a report in their own name, at a reduced fee `[TO VERIFY]`.
 
-Rules: the buyer is always the client; no shortcuts for established sellers; sellers never see a buyer's report first and never pay Tenmina's professionals. Seller-paid checks do not count toward the day-90 demand criteria.
+Rules: the buyer is always the client; no shortcuts for established sellers; sellers never see a buyer's report first and never pay Haily's professionals. Seller-paid checks do not count toward the day-90 demand criteria.
 
 **Decision at day 90 (working assumptions):**
 

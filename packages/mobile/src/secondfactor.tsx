@@ -37,7 +37,7 @@ export interface SecondFactor {
   /** SMS: where the code went once sent, e.g. "+44 •••• 123". */
   sentTo?: string;
   sending: boolean;
-  /** SMS: ask Tenmina to text a code (POST /v1/auth/mfa/sms). */
+  /** SMS: ask Haily to text a code (POST /v1/auth/mfa/sms). */
   send: () => Promise<void>;
   /** A problem from sending the SMS code. */
   sendProblem?: Problem;
@@ -252,7 +252,7 @@ export function SecondFactorInput({ factor }: { factor: SecondFactor }) {
             <T v="callout">{`We sent a code to ${factor.sentTo}. It works for 5 minutes.`}</T>
             <CodeField label="Code from the text message" value={factor.code} onChange={factor.setCode} />
             <Button title="Send a new code" variant="quiet" icon="refresh" loading={factor.sending} onPress={() => void factor.send()} />
-            <T v="footnote" muted>Do not share this code. Tenmina will never call you for it.</T>
+            <T v="footnote" muted>Do not share this code. Haily will never call you for it.</T>
           </>
         ) : (
           <>

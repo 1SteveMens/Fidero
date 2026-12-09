@@ -18,7 +18,7 @@ Content (schema version 1):
 - evidence: evidence kinds that must be linked to the task before it can be done (FR-CASE-004).
 - after: steps that must be done first; until then the step shows as waiting.
 - site_visit: a field visit, so a risk screen is needed before assignment (FR-CASE-009, RUL-17).
-- search: "lodge" needs an official search recorded as submitted from Tenmina's registry account;
+- search: "lodge" needs an official search recorded as submitted from Haily's registry account;
   "result" needs a usable result received from the registry's own channel (FR-CASE-016, RUL-30).
 - review: done by the review and release of the report or verification decision, not by hand.
 - client_message: the plain-language status the client sees when the step is done (FR-CASE-007).
@@ -73,7 +73,7 @@ MODULE_NOTIFIES = {
     "watch_visit": {"case_opened", "case_started", "compare"},
 }
 
-SEARCH_NOTICE = "Search results come from Tenmina's office, not from you."
+SEARCH_NOTICE = "Search results come from Haily's office, not from you."
 
 
 def _t(key, title, role, due_days, evidence=(), after=(), site_visit=False, search="", review=False, msg=""):
@@ -85,7 +85,7 @@ def _t(key, title, role, due_days, evidence=(), after=(), site_visit=False, sear
 LAND_TASKS = [
     _t("intake", "Check the order and the documents", "CM", 1,
        msg="We checked your order and documents on {date}. Next update by {next_date}."),
-    _t("searches_lodged", "Lodge the official searches from Tenmina's registry account", "CM", 2,
+    _t("searches_lodged", "Lodge the official searches from Haily's registry account", "CM", 2,
        evidence=["search_fee_receipt"], after=["intake"], search="lodge",
        msg="Searches lodged at the {registry} on {date}. Results expected by {next_date}."),
     _t("site_visit", "Visit the plot and capture evidence", "RN", 5, evidence=["site_photo", "pillar_photo"],
@@ -139,20 +139,20 @@ def _building_tasks():
 
 
 FRESH_SEARCH_TASKS = [
-    _t("fresh_search", "Repeat the official search from Tenmina's registry account", "CM", 7, search="result",
+    _t("fresh_search", "Repeat the official search from Haily's registry account", "CM", 7, search="result",
        msg="A new official search came back from the {registry} on {date}."),
     _t("site_check", "Check the plot again on site", "RN", 5, evidence=["site_photo"], site_visit=True,
        msg="Our team checked the plot again on {date}."),
 ]
 
 
-# RUL-39: the lawyer lodges the signed originals and Tenmina follows the registration to the certificate. The
+# RUL-39: the lawyer lodges the signed originals and Haily follows the registration to the certificate. The
 # steps are driven from the registration's own actions (ownership.services), which attach the evidence and close
 # each step. Target days count from the day the case opens, after the bank confirms the release [TO VERIFY].
 REGISTRATION_TASKS = [
     _t("originals_held", "Confirm the signed originals are complete and with the lawyer", "LW", 1,
        evidence=["originals_receipt"],
-       msg="Your signed documents are complete and with Tenmina's lawyer ({date})."),
+       msg="Your signed documents are complete and with Haily's lawyer ({date})."),
     _t("lodged", "Lodge the documents for stamping and registration", "LW", 7, evidence=["lodgement_receipt"],
        after=["originals_held"],
        msg="Your documents were lodged at the {registry} for stamping and registration on {date}. "
@@ -169,13 +169,13 @@ REGISTRATION_TASKS = [
 
 # RUL-40, FR-WCH-002: a scheduled official search on a watched plot, received from the registry's own channel.
 WATCH_SEARCH_TASKS = [
-    _t("watch_search", "Search the watched plot at the registry from Tenmina's account", "CM", 10, search="result",
+    _t("watch_search", "Search the watched plot at the registry from Haily's account", "CM", 10, search="result",
        msg="We searched your plot at the {registry} on {date}."),
     _t("compare", "Compare with the last search and record what changed", "RV", 12, after=["watch_search"],
        review=True, msg="We compared the new search with the last one on {date}."),
 ]
 
-# RUL-40, FR-WCH-003: a scheduled site visit, captured in Tenmina Field at each pillar and from fixed points.
+# RUL-40, FR-WCH-003: a scheduled site visit, captured in Haily Field at each pillar and from fixed points.
 WATCH_VISIT_TASKS = [
     _t("site_visit", "Visit the watched plot: photograph each pillar and the land", "RN", 7,
        evidence=["pillar_photo", "site_photo"], site_visit=True, msg="Our team visited your plot on {date}."),

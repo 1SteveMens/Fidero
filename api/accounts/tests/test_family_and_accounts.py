@@ -109,7 +109,7 @@ def test_bank_account_verification_two_steps(seeded, api, people, mfa, gh):
 
 
 def test_professional_adds_own_pay_account(seeded, api, people, mfa, gh):
-    """FR-PRO-006, RUL-24 pattern: a professional Tenmina contracts (LW, SV, RN, IN, QS, CE) adds their own pay
+    """FR-PRO-006, RUL-24 pattern: a professional Haily contracts (LW, SV, RN, IN, QS, CE) adds their own pay
     account, in their own name, verified like a client's: a preparer and two other staff."""
     from evidence.services import store
 

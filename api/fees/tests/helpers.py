@@ -72,8 +72,8 @@ def fund_held(client, gh, amount="20000.00"):
     from django.contrib.auth import get_user_model
 
     Person = get_user_model()
-    cm = Person.objects.get(email="cm@tenmina.test")
-    rv = Person.objects.get(email="rv1@tenmina.test")
+    cm = Person.objects.get(email="cm@haily.test")
+    rv = Person.objects.get(email="rv1@haily.test")
     e = esc.held_funds_for(client, gh, "GHS")
     if e is None:
         e = esc.open_held_funds(client, gh, "GHS", by=client)

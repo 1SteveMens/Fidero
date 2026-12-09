@@ -1,4 +1,4 @@
-# The Tenmina test server: the API, with the client app's web build served at the same address
+# The Haily test server: the API, with the client app's web build served at the same address
 # (docs/operations/test-server.md). Built from the repository root: docker build -f api/Dockerfile .
 
 # 1. The client app's web build. EXPO_PUBLIC_API_URL=same-origin: the app calls the address it was opened from.

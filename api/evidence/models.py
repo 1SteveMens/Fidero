@@ -177,7 +177,7 @@ class AccessLog(CountryScopedModel):
 
 
 class IssuedDocument(CountryScopedModel):
-    """A document Tenmina issued (a released report PDF, a statement), so anyone holding
+    """A document Haily issued (a released report PDF, a statement), so anyone holding
     it can confirm its fingerprint (FR-RPT-008 by hash only)."""
 
     evidence = models.ForeignKey(Evidence, on_delete=models.PROTECT, related_name="issued_as")

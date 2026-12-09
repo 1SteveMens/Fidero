@@ -27,7 +27,7 @@ interface Repair {
 /**
  * Repair quote approval (SCR-PTL-48, W-33; FR-PMG-005): compare the quotes, pick
  * one, approve with the code and press and hold. The money is then held at the
- * bank and paid only after Tenmina inspects the work.
+ * bank and paid only after Haily inspects the work.
  */
 export default function RepairScreen() {
   const api = useApi();
@@ -80,7 +80,7 @@ export default function RepairScreen() {
               title={`Repair: ${d.title}`}
               amount={quote.amount}
               payee={quote.payee.name}
-              note="Paid only after Tenmina inspects the work."
+              note="Paid only after Haily inspects the work."
               onApprove={() => api.post(`/v1/repairs/${id}/quote-approvals`, { quote_id: quote.id, confirm_amount: quote.amount })}
               onDone={r.reload}
             />

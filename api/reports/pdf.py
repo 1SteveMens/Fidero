@@ -60,9 +60,9 @@ class Fpdf2Renderer:
         fixed = doc.get("rendered_at") or datetime(2026, 1, 1, tzinfo=dt_tz.utc)
         pdf.set_creation_date(fixed)
         pdf.set_title(latin(doc["title"]))
-        pdf.set_author("Tenmina")
-        pdf.set_creator("Tenmina report service")
-        pdf.set_producer("Tenmina")
+        pdf.set_author("Haily")
+        pdf.set_creator("Haily report service")
+        pdf.set_producer("Haily")
         pdf.set_auto_page_break(True, margin=18)
         pdf.add_page()
         w = pdf.epw

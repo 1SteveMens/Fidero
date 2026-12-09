@@ -1,7 +1,7 @@
 'use client';
-/* My pay (SCR-BO-33 to SCR-BO-36 content, W-40): totals, the account Tenmina pays, jobs, payables,
+/* My pay (SCR-BO-33 to SCR-BO-36 content, W-40): totals, the account Haily pays, jobs, payables,
    expense claims and statements. Only black, white and lime on pay screens; never a verdict or result
-   next to an amount (RUL-26, 5.6b). Paid by Tenmina from its own account (RUL-27). */
+   next to an amount (RUL-26, 5.6b). Paid by Haily from its own account (RUL-27). */
 import Link from 'next/link';
 import { useState } from 'react';
 import { Chip, Money, ProblemBox, Skeleton, When, useGet } from '@tenmina/web-ui';
@@ -46,13 +46,13 @@ export default function MyPay() {
     <div className="stack">
       <PageHead label="My pay" title="My pay">The same amount whatever the result of the work.</PageHead>
       {ag.isLoading || pay.isLoading ? <Skeleton lines={4} /> : null}
-      {!ag.isLoading && !a ? <EmptyText>You have no active agreement with Tenmina yet. Your pay shows here once you do.</EmptyText> : null}
+      {!ag.isLoading && !a ? <EmptyText>You have no active agreement with Haily yet. Your pay shows here once you do.</EmptyText> : null}
       {a ? (
         <div className="card-ink stack">
           <div className="label">{now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</div>
           <div className="statline"><span>Accepted, not yet paid</span><span className="v">{unpaid.length ? <Money value={sum(unpaid, (p) => p.net)} /> : '—'}</span></div>
           <div className="statline"><span>Paid this month</span><span className="v">{paidMonth.length ? <Money value={sum(paidMonth, (p) => p.net)} /> : '—'}</span></div>
-          <p style={{ margin: 0 }}>Paid by Tenmina, from its own account{a.destination ? <>, to <strong>{a.destination.account_name}</strong>, account ending <span className="mono">{a.destination.account_last4}</span> at {a.destination.bank_name}</> : null}.</p>
+          <p style={{ margin: 0 }}>Paid by Haily, from its own account{a.destination ? <>, to <strong>{a.destination.account_name}</strong>, account ending <span className="mono">{a.destination.account_last4}</span> at {a.destination.bank_name}</> : null}.</p>
           {a.destination && a.destination.verification_status !== 'verified' ? <p style={{ margin: 0 }}>We have not yet confirmed this account. Payments wait until we do.</p> : null}
           <Link href="/work/pay/expenses/new" className="btn btn-primary">Claim an expense</Link>
         </div>
@@ -71,7 +71,7 @@ export default function MyPay() {
               {p.accepted_at ? <span className="muted">Accepted <When value={p.accepted_at} /></span> : null}
               {p.status === 'paid' && p.paid_at ? <span className="muted">Paid <When value={p.paid_at} /></span> : p.due_by ? <span className="muted">Due by <When value={p.due_by} /></span> : null}
             </div>
-            {p.status === 'held' ? <span style={{ fontSize: 14 }}>{HOLD_TEXT[p.hold_reason] ?? 'Held. Tenmina will tell you why.'}</span> : null}
+            {p.status === 'held' ? <span style={{ fontSize: 14 }}>{HOLD_TEXT[p.hold_reason] ?? 'Held. Haily will tell you why.'}</span> : null}
             {p.status === 'failed' ? <span style={{ fontSize: 14 }}>Your bank returned the payment. We will pay it in the next run.</span> : null}
             {p.run_reference ? <span className="muted mono" style={{ fontSize: 13 }}>{p.run_reference}</span> : null}
             <span className="muted" style={{ fontSize: 13 }}>Gross <Money value={p.gross} /> · tax withheld <Money value={p.withholding} /></span>
@@ -94,7 +94,7 @@ export default function MyPay() {
         {items(docs.data).map((d) => (
           <div key={d.id} className="card spread">
             <div><div className="label">{d.kind === 'remittance_advice' ? 'Remittance advice' : `Yearly statement ${d.tax_year ?? ''}`} · <When value={d.issued_at} /></div><strong><Money value={d.net} /></strong> <span className="muted" style={{ fontSize: 14 }}>net, tax <Money value={d.withholding} /></span></div>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => download(`/v1/me/pro/statements/${d.id}/pdf`, `tenmina-${d.line_reference ?? d.id}.pdf`).catch(setErr)}>PDF</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => download(`/v1/me/pro/statements/${d.id}/pdf`, `haily-${d.line_reference ?? d.id}.pdf`).catch(setErr)}>PDF</button>
           </div>
         ))}
         <ProblemBox error={err} />

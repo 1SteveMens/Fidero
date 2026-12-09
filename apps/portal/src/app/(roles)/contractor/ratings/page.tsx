@@ -1,5 +1,5 @@
 'use client';
-/* Your track record on Tenmina's panel (US-RAT-001, US-RAT-003): what clients see when they choose. */
+/* Your track record on Haily's panel (US-RAT-001, US-RAT-003): what clients see when they choose. */
 import { Card, Skeleton, useGet } from '@tenmina/web-ui';
 import { EmptyText, PageHead, Section, items, type Page } from '@/components/roles/kit';
 import type { Project } from '@/components/roles/build';

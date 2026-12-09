@@ -1,6 +1,6 @@
-"""PAY Tenmina fee payments (FR-PAY-001 to FR-PAY-008; ADR-03, ADR-24; 02 sections 6.4, 6.8).
+"""PAY Haily fee payments (FR-PAY-001 to FR-PAY-008; ADR-03, ADR-24; 02 sections 6.4, 6.8).
 
-Only Tenmina's own fees. There is no balance, wallet or ledger, and no purpose
+Only Haily's own fees. There is no balance, wallet or ledger, and no purpose
 for purchase, construction, project or premium money (RUL-01, RUL-25). Every
 payment links to a fee order or a seller invoice. A refund has no destination
 column: it goes back through the provider to the original payment method, or
@@ -162,7 +162,7 @@ REFUND = state.register("pay_refund", "pay_refund", {
 
 
 class Invoice(CountryScopedModel):
-    """A Tenmina invoice to a seller or developer organisation (FR-PAY-007, checked plots)."""
+    """A Haily invoice to a seller or developer organisation (FR-PAY-007, checked plots)."""
 
     KINDS = ["checked_plot_fee", "listing_fee", "success_fee", "api_fee", "other_fee"]
     STATUSES = ["draft", "issued", "paid", "void"]

@@ -65,7 +65,7 @@ def is_staff(person, country=None) -> bool:
     return has_role(person, *STAFF, country=country)
 
 
-def require_staff(person, country, *roles, message="Only Tenmina staff can do this."):
+def require_staff(person, country, *roles, message="Only Haily staff can do this."):
     if not has_role(person, *(roles or STAFF), country=country):
         raise Forbidden(message)
 

@@ -33,7 +33,7 @@ export default function ConfirmLink() {
   return (
     <div className="stack confirm-page" style={{ maxWidth: 520, margin: '0 auto' }}>
       {!info && !error ? <Skeleton lines={3} /> : null}
-      {notFound ? <><h1>This link does not work</h1><p>Check the message we sent you, or call Tenmina.</p></> : null}
+      {notFound ? <><h1>This link does not work</h1><p>Check the message we sent you, or call Haily.</p></> : null}
       {info ? (
         <>
           <h1 style={{ fontSize: 28 }}>Did {what} happen?</h1>
@@ -47,11 +47,11 @@ export default function ConfirmLink() {
           ) : status === 'confirmed' ? (
             <div className="result-yes" role="status"><strong>✓ Thank you.</strong> {answer ? 'Confirmed.' : 'This was already confirmed.'}</div>
           ) : status === 'disputed' ? (
-            <div className="result-no" role="status">We are sorry. Tenmina will call you today. Nobody is paid for this.</div>
+            <div className="result-no" role="status">We are sorry. Haily will call you today. Nobody is paid for this.</div>
           ) : status === 'expired' ? (
-            <div className="result-no" role="status">This link has expired. Tenmina will call you.</div>
+            <div className="result-no" role="status">This link has expired. Haily will call you.</div>
           ) : status === 'locked' ? (
-            <div className="result-no" role="status">This confirmation is locked. Tenmina will call you to confirm.</div>
+            <div className="result-no" role="status">This confirmation is locked. Haily will call you to confirm.</div>
           ) : (
             <div className="result-no" role="status">There is nothing to answer here any more.</div>
           )}

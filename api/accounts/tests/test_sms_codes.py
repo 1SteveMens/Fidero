@@ -81,7 +81,7 @@ def test_codes_are_single_use_short_lived_hashed_and_limited_to_five_tries(seede
     assert abs((otp.expires_at - otp.created_at) - timedelta(minutes=5)) < timedelta(seconds=2)
     sms = FakeSmsProvider.sent[-1]
     assert sms["to"] == ama.phone and code in sms["text"]
-    assert "Do not share this code. Tenmina will never call you for it." in sms["text"]
+    assert "Do not share this code. Haily will never call you for it." in sms["text"]
     msg = Message.objects.filter(template="security_code", to_address=ama.phone).latest("created_at")
     assert code not in msg.body and msg.status == "sent"
 

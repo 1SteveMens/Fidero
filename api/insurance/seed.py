@@ -1,5 +1,5 @@
 """INS demo data through the real services: a licensed insurer partner with its verified payee (escrow's seed),
-Tenmina's intermediary licence [TO VERIFY], two products, and applications, policies, premiums and a claim in
+Haily's intermediary licence [TO VERIFY], two products, and applications, policies, premiums and a claim in
 several states. Every premium and date is a synthetic figure [TO VERIFY]."""
 from datetime import timedelta
 
@@ -78,7 +78,7 @@ def run(ctx):
                                    starts_on=today - timedelta(days=340), renews_on=today + timedelta(days=25),
                                    note="Accepted with a waiting period of 3 months [demo]")
     # The policy began 340 days ago, so its first premium would be eleven months overdue. In the sample the earlier
-    # months were paid before Tenmina; this month's premium fell due a week ago and the next falls due before renewal.
+    # months were paid before Haily; this month's premium fell due a week ago and the next falls due before renewal.
     pol1.premiums.filter(status__in=["due", "overdue"]).update(status="due", due_on=today - timedelta(days=7))
     c = services.start_claim(pol1, client, description="Admitted to hospital for three nights [demo]",
                              event_date=today - timedelta(days=6))

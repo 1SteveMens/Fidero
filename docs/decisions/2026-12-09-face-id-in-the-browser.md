@@ -7,15 +7,15 @@ Decided by: the founder
 
 The founder tried the demo link and the test server on an iPhone. Each approval ended with a 6-digit code, even after Face ID. The founder said: "once approved a payment with face id or fingerprint, there is no need to enter code."
 
-The phone apps already worked that way. An approval key on the phone signs Tenmina's one-time challenge after Face ID or a fingerprint, and no code is asked for (FR-ACC-014, `docs/decisions/2026-11-17-biometric-approvals.md`). But the client app also runs in a browser: on the test server, in the demo, and as the phone-first web app. A browser had no Face ID path, so it always fell back to a code. That decision already named WebAuthn passkeys as "the later web equivalent". This is that step.
+The phone apps already worked that way. An approval key on the phone signs Haily's one-time challenge after Face ID or a fingerprint, and no code is asked for (FR-ACC-014, `docs/decisions/2026-11-17-biometric-approvals.md`). But the client app also runs in a browser: on the test server, in the demo, and as the phone-first web app. A browser had no Face ID path, so it always fell back to a code. That decision already named WebAuthn passkeys as "the later web equivalent". This is that step.
 
 The founder also asked to remove the line under the card, "≈ is a guide at the rate of 8 Dec 2026. Not a quote: your bank sets the final rate."
 
 ## Decision
 
-1. **A passkey is the approval key in a browser** (FR-ACC-014, spec 01 v0.31). When the client app runs in a browser that can use Face ID, Touch ID, a fingerprint or Windows Hello, it offers to turn it on, as the phone app does. The browser makes a passkey on this device. Only its public key reaches Tenmina. Turning it on needs the code once, as on a phone.
-2. **One hold, then Face ID, and no code.** At each approval the browser signs Tenmina's one-time challenge (2 minutes, single use) after Face ID or a fingerprint. The API checks the signature and records the step-up as `device_biometric`, exactly as for a phone. The approval then goes with no code.
-3. **Only Tenmina's own site.** The passkey is made for, and works only on, a host Tenmina serves the app from: the origins in `TENMINA_WEBAUTHN_ORIGINS` (default: the CORS list), or the API's own host over HTTPS on the test server. The device must verify the person (Face ID, fingerprint or passcode). A passkey made on another site is refused.
+1. **A passkey is the approval key in a browser** (FR-ACC-014, spec 01 v0.31). When the client app runs in a browser that can use Face ID, Touch ID, a fingerprint or Windows Hello, it offers to turn it on, as the phone app does. The browser makes a passkey on this device. Only its public key reaches Haily. Turning it on needs the code once, as on a phone.
+2. **One hold, then Face ID, and no code.** At each approval the browser signs Haily's one-time challenge (2 minutes, single use) after Face ID or a fingerprint. The API checks the signature and records the step-up as `device_biometric`, exactly as for a phone. The approval then goes with no code.
+3. **Only Haily's own site.** The passkey is made for, and works only on, a host Haily serves the app from: the origins in `TENMINA_WEBAUTHN_ORIGINS` (default: the CORS list), or the API's own host over HTTPS on the test server. The device must verify the person (Face ID, fingerprint or passcode). A passkey made on another site is refused.
 4. **The code stays the fallback.** It is used in a browser without passkeys, after three cancelled prompts, or when "Use the code instead" is tapped.
 5. **The demo stands in for the device.** The demo link cannot reach the device's real passkeys, so it draws its own Face ID prompt and answers in memory. Hold, then Face ID, then approved: no code.
 6. **No guide line under the card.** The "≈" amounts stay. Where the guide comes from is still explained under You, in "Your currency".

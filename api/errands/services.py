@@ -74,7 +74,7 @@ def _on(country):
 
 def _staff(by, country, *roles):
     if by is None or not has_role(by, *(roles or ("CM", "RV", "AD")), country=country):
-        raise Forbidden("Only Tenmina staff can do this.")
+        raise Forbidden("Only Haily staff can do this.")
 
 
 def _reference(country):
@@ -174,7 +174,7 @@ def upload_document(errand: Errand, by, key, *, evidence) -> ErrandDocument:
     if doc is None:
         raise NotFound("This document is not on the errand's checklist.")
     if doc.status == "accepted":
-        raise StateConflict("Tenmina already accepted this document.")
+        raise StateConflict("Haily already accepted this document.")
     link(evidence, "errand_document", doc.pk, role=f"checklist:{key}", by=by)
     doc.evidence, doc.status, doc.uploaded_at, doc.reject_reason = evidence, "uploaded", _now(), ""
     doc.save()
@@ -192,7 +192,7 @@ def missing_documents(errand) -> list[ErrandDocument]:
 
 @transaction.atomic
 def submit_errand(errand: Errand, client, *, terms_version, scope_version) -> Errand:
-    """US-TSK-002 AC1, AC2: refused while a checklist item is missing, naming it. Tenmina's charge goes through
+    """US-TSK-002 AC1, AC2: refused while a checklist item is missing, naming it. Haily's charge goes through
     the payment provider (an order); the official fees go into held funds at the partner bank. They are shown
     separately, each with its own receipt (RUL-01)."""
     from escrow import services as esc
@@ -235,10 +235,10 @@ def payment_routes(errand: Errand) -> dict:
                               "currency": errand.tenmina_charge_currency, "route": "payment_provider",
                               "order_id": str(errand.fee_order_id) if errand.fee_order_id else None,
                               "paid": errand.fee_paid_at is not None,
-                              "note": "Paid by card or mobile money to Tenmina. Never into the partner bank."},
+                              "note": "Paid by card or mobile money to Haily. Never into the partner bank."},
            "official_fees": {"amount": f"{errand.official_fees_amount:.2f}",
                              "currency": errand.official_fees_currency, "route": "partner_bank_held_funds",
-                             "note": "Paid into your held funds at the partner bank. Tenmina never holds it.",
+                             "note": "Paid into your held funds at the partner bank. Haily never holds it.",
                              "bank": None}}
     if errand.escrow_id:
         try:
@@ -280,12 +280,12 @@ def funding_blockers(errand: Errand) -> list[dict]:
     if not errand.submitted_at:
         out.append({"rule": "FR-TSK-002", "code": "not-submitted", "message": "The order is not submitted yet."})
     for d in errand.documents.filter(required=True).exclude(status="accepted"):
-        msg = {"missing": f"'{d.label}' is missing.", "uploaded": f"Tenmina is checking '{d.label}'.",
+        msg = {"missing": f"'{d.label}' is missing.", "uploaded": f"Haily is checking '{d.label}'.",
                "rejected": f"'{d.label}' needs uploading again: {d.reject_reason}"}.get(d.status, d.label)
         out.append({"rule": "FR-TSK-002", "code": f"document-{d.status}", "message": msg, "key": d.key})
     if errand.fee_paid_at is None:
         out.append({"rule": "FR-TSK-002", "code": "charge-unpaid",
-                    "message": "Tenmina's charge is not paid yet (card or mobile money)."})
+                    "message": "Haily's charge is not paid yet (card or mobile money)."})
     need = remaining_fees(errand)
     if need > 0:
         cur = errand.official_fees_currency
@@ -310,7 +310,7 @@ def check_funded(errand: Errand) -> Errand:
     state.transition(errand, "tsk_errand", "funded", event="errand.funded",
                      payload={"errand_id": errand.pk, "client_id": errand.client_id})
     _alert_cms(errand, "errand_assign", f"{errand.reference} is ready: assign a vetted agent and the agency.")
-    _notify(errand.client, "errand_funded", f"Everything for {errand.item.get('name')} is in place. Tenmina is "
+    _notify(errand.client, "errand_funded", f"Everything for {errand.item.get('name')} is in place. Haily is "
             "assigning a vetted agent.", obj=errand, link=f"/errands/{errand.pk}")
     return errand
 
@@ -319,7 +319,7 @@ def check_funded(errand: Errand) -> Errand:
 def cancel_errand(errand: Errand, by, *, reason) -> Errand:
     _client_or_cm(errand, by)
     if errand.status not in ("ordered", "documents_pending", "funded", "assigned"):
-        raise StateConflict("An errand the agent has started cannot be cancelled here. Ask Tenmina.")
+        raise StateConflict("An errand the agent has started cannot be cancelled here. Ask Haily.")
     if errand.steps.filter(status__in=["fee_instructed", "fee_paid"]).exists():
         raise StateConflict("An official fee is being paid. It cannot be cancelled now.")
     if not (reason or "").strip():
@@ -392,7 +392,7 @@ def agent_blockers(agent: Agent) -> list[dict]:
                     "message": f"{agent.person.full_name}'s vetting is not current ({v.status})."})
     if not _agreement_ok(agent):
         out.append({"rule": "FR-PRO-001", "code": "agent-no-agreement",
-                    "message": "The agent has no active agreement with Tenmina, so Tenmina cannot pay them."})
+                    "message": "The agent has no active agreement with Haily, so Haily cannot pay them."})
     return out
 
 
@@ -411,7 +411,7 @@ def add_agent(by, *, person, vetting=None, agency_org=None, pro_agreement_id=Non
         raise RuleBlocked("The agent's vetting is not complete or has expired.", code="agent-not-vetted",
                           blocking_reasons=[{"rule": "FR-TSK-003", "message": f"Vetting is {vetting.status}."}])
     if person.has_tenmina_role("CM", "RV", "AD"):
-        raise RuleBlocked("Tenmina staff are not errand agents.", code="separation-of-duties",
+        raise RuleBlocked("Haily staff are not errand agents.", code="separation-of-duties",
                           blocking_reasons=[{"rule": "FR-TSK-003", "message": "Staff"}])
     if Agent.objects.filter(person=person).exists():
         raise StateConflict("This person is already on the agent panel.")
@@ -566,7 +566,7 @@ def start_step(step: ErrandStep, person) -> ErrandStep:
 
 
 def _field_evidence(person, step, evidence_id, what):
-    """RUL-08: taken in Tenmina Field for this step (or this errand)."""
+    """RUL-08: taken in Haily Field for this step (or this errand)."""
     from evidence.models import Evidence
     from mobile.models import SignedManifest
 
@@ -574,7 +574,7 @@ def _field_evidence(person, step, evidence_id, what):
     if ev is None or ev.uploaded_by_id != person.pk:
         raise Invalid(f"The {what} was not found.")
     if not ev.is_release_grade:
-        raise Invalid(f"The {what} must be photographed in Tenmina Field.", code="evidence-rejected",
+        raise Invalid(f"The {what} must be photographed in Haily Field.", code="evidence-rejected",
                       blocking_reasons=[{"rule": "RUL-08", "message": "Not app-captured."}],
                       extra={"reason": "not_app_captured"})
     m = SignedManifest.objects.filter(evidence=ev).first()
@@ -667,7 +667,7 @@ def step_payable_blockers(step: ErrandStep, payee=None, amount=None) -> list[dic
                         "message": "An official fee is paid only to the errand's agency."})
         if e.agent_id and payee.person_id == e.agent.person_id:
             out.append({"rule": "RUL-27", "code": "payee-not-verified",
-                        "message": "The agent is paid by Tenmina, never from the client's money."})
+                        "message": "The agent is paid by Haily, never from the client's money."})
     if amount is not None and Decimal(amount) != step.official_fee_amount:
         out.append({"rule": "RUL-22", "code": "step-amount",
                     "message": f"The fee for step {step.seq} is "
@@ -736,7 +736,7 @@ def on_release(payload: dict, topic: str):
         e = step.errand
         if e.agent:
             _notify(e.agent.person, "errand_fee_paid", f"The bank paid the official fee for {e.reference} step "
-                    f"{step.seq}. Upload the agency's receipt in Tenmina Field.", obj=e, channels=("in_app", "push"),
+                    f"{step.seq}. Upload the agency's receipt in Haily Field.", obj=e, channels=("in_app", "push"),
                     needs_action=True)
         _notify(e.client, "errand_progress", f"The bank paid the official fee for step {step.seq} to "
                 f"{e.agency_payee.legal_name if e.agency_payee_id else 'the agency'}.", obj=e,
@@ -799,7 +799,7 @@ def upload_result(errand: Errand, person, *, evidence_id) -> Errand:
     if ev is None:
         raise Invalid("The result photo was not found.")
     if not ev.is_release_grade:
-        raise Invalid("Photograph the resulting document in Tenmina Field.", code="evidence-rejected",
+        raise Invalid("Photograph the resulting document in Haily Field.", code="evidence-rejected",
                       blocking_reasons=[{"rule": "RUL-08", "message": "Not app-captured."}])
     m = SignedManifest.objects.filter(evidence=ev).first()
     step_ids = {str(s) for s in errand.steps.values_list("pk", flat=True)}
@@ -841,8 +841,8 @@ def result_blockers(errand: Errand) -> list[dict]:
 
 @transaction.atomic
 def check_result(errand: Errand, by, *, accept, note="") -> Errand:
-    """US-TSK-004 AC2, TC-TSK-004-01, TC-TSK-004-02: completed only when Tenmina checks the document; the agent's
-    payable follows through work.accepted (FR-PRO-002), paid from Tenmina's own account (RUL-27)."""
+    """US-TSK-004 AC2, TC-TSK-004-01, TC-TSK-004-02: completed only when Haily checks the document; the agent's
+    payable follows through work.accepted (FR-PRO-002), paid from Haily's own account (RUL-27)."""
     _on(errand.country)
     _staff(by, errand.country, "CM", "RV")
     errand = Errand.objects.select_for_update().get(pk=errand.pk)
@@ -876,7 +876,7 @@ def check_result(errand: Errand, by, *, accept, note="") -> Errand:
         "subject_id": errand.pk, "person_id": errand.agent.person_id, "role": "CE",
         "errand_code": errand.catalogue_key, "assigned_at": errand.assigned_at, "accepted_at": now, "quantity": 1,
         "country": errand.country.code})
-    _notify(errand.client, "errand_completed", f"{errand.item.get('name')} is done. Tenmina checked the "
+    _notify(errand.client, "errand_completed", f"{errand.item.get('name')} is done. Haily checked the "
             "document. We will tell you when it is handed over.", obj=errand, link=f"/errands/{errand.pk}")
     return errand
 
@@ -905,7 +905,7 @@ def record_handover(errand: Errand, by, *, method, proof_kind, evidence, receive
     if evidence is None:
         raise Invalid("Attach the signature or photo.")
     if is_agent and not evidence.is_release_grade:
-        raise Invalid("Take the signature or photo in Tenmina Field.", code="evidence-rejected",
+        raise Invalid("Take the signature or photo in Haily Field.", code="evidence-rejected",
                       blocking_reasons=[{"rule": "RUL-08", "message": "Not app-captured."}])
     name = (receiver_name or "").strip()
     if method == "client":
@@ -947,7 +947,7 @@ def record_handover(errand: Errand, by, *, method, proof_kind, evidence, receive
         conf = send_confirmation_code(subject_type="errand_handover", subject_id=h.pk, country=errand.country,
                                       purpose="errand_handover", to_address=family_member.phone, channel="sms",
                                       recipient_name=family_member.full_name, recipient_person=family_member.person,
-                                      summary=f"You received {errand.item.get('name')} from Tenmina", created_by=by)
+                                      summary=f"You received {errand.item.get('name')} from Haily", created_by=by)
         h.confirmation_id = conf.pk
         h.save(update_fields=["confirmation_id"])
     return h
@@ -1019,7 +1019,7 @@ def target_watch(now=None) -> dict:
                 e.overdue_warned_at = now
                 e.save(update_fields=["overdue_warned_at"])
                 _notify(e.client, "errand_overdue", f"{e.item.get('name')} has passed its target date "
-                        f"({e.due_on:%d %B}). Tenmina is chasing it.", obj=e, link=f"/errands/{e.pk}")
+                        f"({e.due_on:%d %B}). Haily is chasing it.", obj=e, link=f"/errands/{e.pk}")
                 _alert_cms(e, "errand_overdue", f"{e.reference} is past its target date.")
                 out["overdue"] += 1
             elif today <= e.due_on <= today + timedelta(days=2) and e.near_warned_at is None:
@@ -1038,16 +1038,16 @@ def status_text(e: Errand) -> str:
                 "Accept the terms and submit to pay.")
     if e.status in ("ordered", "documents_pending"):
         reasons = funding_blockers(e)
-        # What the client can do comes first; "Tenmina is checking" only when nothing else is waiting on them.
+        # What the client can do comes first; "Haily is checking" only when nothing else is waiting on them.
         mine = [r for r in reasons if r["code"] != "document-uploaded"]
         return (mine or reasons)[0]["message"] if reasons else "Ready for an agent."
     if e.status == "funded":
-        return "Tenmina is assigning a vetted agent."
+        return "Haily is assigning a vetted agent."
     if e.status in ("assigned", "in_progress"):
         step = e.steps.exclude(status="done").order_by("seq").first()
         if step is None:
             return "All steps are done. Waiting for the resulting document."
         return f"Step {step.seq}: {step.description} ({step.status.replace('_', ' ')})"
-    return {"result_uploaded": "Tenmina is checking the resulting document.",
+    return {"result_uploaded": "Haily is checking the resulting document.",
             "completed": "Done. Waiting for handover.", "handed_over": "Handed over.",
             "cancelled": f"Cancelled: {e.cancel_reason}"}.get(e.status, e.status)

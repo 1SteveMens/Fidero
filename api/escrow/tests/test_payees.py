@@ -76,7 +76,7 @@ def test_payee_identity_must_match(b):
 
 
 def test_staff_never_a_payee(b):
-    """RUL-22, 6.11 esc.payee_not_staff: Tenmina staff and runners are never paid from client money."""
+    """RUL-22, 6.11 esc.payee_not_staff: Haily staff and runners are never paid from client money."""
     with pytest.raises(RuleBlocked):
         _new_payee(b, name="Efua Runner", person=b.p["runner"])
 
@@ -383,8 +383,8 @@ def test_add_payee_to_agreed_escrow(b, codes):
 
 
 def test_contracted_professional_never_paid_from_client_money(b, codes):
-    """RUL-27, 02 6.11: a professional Tenmina contracts is a `contracted_professional` payee, paid by PRO from
-    Tenmina's own account. No release subject may pay it, it is never locked on an escrow, never added to one."""
+    """RUL-27, 02 6.11: a professional Haily contracts is a `contracted_professional` payee, paid by PRO from
+    Haily's own account. No release subject may pay it, it is never locked on an escrow, never added to one."""
     from escrow.models import PAYEE_KIND_FOR_SUBJECT, RELEASABLE_KINDS
 
     assert all("contracted_professional" not in kinds for kinds in PAYEE_KIND_FOR_SUBJECT.values())

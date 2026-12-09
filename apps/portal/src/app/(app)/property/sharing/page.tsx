@@ -7,7 +7,7 @@ const PURPOSE: Record<string, string> = {
   partner_status: 'See the status of my checks',
   partner_full_report: 'See my full report',
   case_study: 'Use my case, without my name, as a case study',
-  marketing: 'Send me news from Tenmina',
+  marketing: 'Send me news from Haily',
 };
 
 /** W-24 · SCR-PTL-21: grant and withdraw sharing with partners; case study consent (FR-PTR-002, FR-RPT-011, RUL-16). */

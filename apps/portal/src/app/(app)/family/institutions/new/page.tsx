@@ -25,23 +25,23 @@ export default function NewInstitution() {
           <Field label="Name"><Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="For example: Accra Hills School" /></Field>
           {q.isLoading ? <Skeleton /> : list(q.data).length ? list(q.data).map((i: Any) => (
             <Item key={i.id} href={`/family/institutions/${i.id}`} meta={`${words(i.type)} · ${i.address || ''}`} title={i.legal_name} sentence={i.status_text} chip={i.status === 'verified' ? <span className="proof">✓ Verified</span> : undefined} />
-          )) : <Empty>Not found. Propose it and Tenmina will check it.</Empty>}
+          )) : <Empty>Not found. Propose it and Haily will check it.</Empty>}
         </div>
       ) : (
         <form className="stack" onSubmit={(e) => { e.preventDefault(); a.run('go', () => a.post<Any>('/v1/institutions', { ...f, country: country.code }), undefined, (i) => router.push(`/family/institutions/${i.id}`)); }}>
-          <p className="muted" style={{ margin: 0 }}>Tenmina checks its registration, a bank account in its own name and a named contact who confirms bills. Nothing is paid until then. We never pay in cash.</p>
+          <p className="muted" style={{ margin: 0 }}>Haily checks its registration, a bank account in its own name and a named contact who confirms bills. Nothing is paid until then. We never pay in cash.</p>
           <Field label="Type"><Select value={f.type} onChange={set('type')}>{TYPES.map((t) => <option key={t} value={t}>{words(t)}</option>)}</Select></Field>
           <Field label="Name"><Input value={f.legal_name} onChange={set('legal_name')} required /></Field>
           <Field label="Town and address"><Input value={f.address} onChange={set('address')} /></Field>
           <Field label="Phone (the office, not a person)"><Input type="tel" value={f.phone} onChange={set('phone')} /></Field>
           <Field label="Email"><Input type="email" value={f.email} onChange={set('email')} /></Field>
           <h3 style={{ margin: '8px 0 0' }}>Their bank account, if you know it</h3>
-          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Tenmina confirms it with the bank in the institution&apos;s own name before any payment.</p>
+          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Haily confirms it with the bank in the institution&apos;s own name before any payment.</p>
           <Field label="Bank"><Input value={f.proposed_bank_name} onChange={set('proposed_bank_name')} /></Field>
           <Field label="Account number"><Input inputMode="numeric" value={f.proposed_account_number} onChange={set('proposed_account_number')} /></Field>
           <Field label="Account name"><Input value={f.proposed_account_name} onChange={set('proposed_account_name')} /></Field>
           <ProblemBox error={a.error} />
-          <Button variant="primary" type="submit" busy={!!a.busy}>Ask Tenmina to check it</Button>
+          <Button variant="primary" type="submit" busy={!!a.busy}>Ask Haily to check it</Button>
         </form>
       )}
     </div>

@@ -53,7 +53,7 @@ export default function ReportWork() {
       {isLawyer && r.status === 'in_review' ? (
         <Section title="Your approval as signing lawyer">
           <div className="card-ink stack">
-            <p style={{ margin: 0 }}>Two people approve every report: you, and a different Tenmina reviewer (RUL-03).</p>
+            <p style={{ margin: 0 }}>Two people approve every report: you, and a different Haily reviewer (RUL-03).</p>
             {lawyerSlot ? <p style={{ margin: 0 }}>You chose <strong>{lawyerSlot.decision}</strong> on <When value={lawyerSlot.at} withTime />.</p> : (
               <>
                 <Field label="Note (needed to return it)"><Textarea value={note} onChange={(e) => setNote(e.target.value)} /></Field>

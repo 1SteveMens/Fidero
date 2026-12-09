@@ -104,7 +104,7 @@ def _setting(key, country, default):
 
 def _staff(by, country, *roles):
     if not has_role(by, *(roles or ("CM", "RV", "AD")), country=country):
-        raise Forbidden("Only Tenmina staff can do this.")
+        raise Forbidden("Only Haily staff can do this.")
 
 
 def _tz(country):
@@ -191,7 +191,7 @@ def _check_payee(person, pay_route, payee, agency_org):
         raise Invalid("Choose how the carer is paid: held_funds or tenmina.")
     if pay_route == "tenmina":
         if payee is not None:
-            raise Invalid("A carer Tenmina contracts is paid by Tenmina under professional pay, never from a "
+            raise Invalid("A carer Haily contracts is paid by Haily under professional pay, never from a "
                           "client's held funds (RUL-27). Leave the payee empty.")
         return
     if payee is None:
@@ -233,7 +233,7 @@ def add_carer(by, *, person, vetting=None, pay_route="held_funds", payee=None, a
     if by.pk == person.pk:
         raise Forbidden("You cannot add yourself to the panel.")
     if person.has_tenmina_role("CM", "RV", "AD", "RN"):
-        raise RuleBlocked("Tenmina staff and runners cannot be carers paid from client money.",
+        raise RuleBlocked("Haily staff and runners cannot be carers paid from client money.",
                           code="separation-of-duties", blocking_reasons=[{"rule": "RUL-22", "message": "Staff"}])
     _check_payee(person, pay_route, payee, agency_org)
     if Carer.objects.filter(person=person).exists():
@@ -330,11 +330,11 @@ def remove_carer(carer: Carer, by, *, reason, replacement: Carer | None = None) 
             for v in future:
                 _cancel_visit(v, by, "The carer was removed from the panel.")
             if plan.status == "active":
-                plan.status_reason = "The carer was removed. Tenmina is assigning a new carer."
+                plan.status_reason = "The carer was removed. Haily is assigning a new carer."
                 state.transition(plan, "care_plan", "paused", actor=by, extra_fields=["status_reason"],
                                  reason=plan.status_reason)
             _notify(plan.client, "care_carer_changed",
-                    f"The carer for {plan.family_member.full_name} can no longer visit. Tenmina is choosing a new "
+                    f"The carer for {plan.family_member.full_name} can no longer visit. Haily is choosing a new "
                     "vetted carer and will tell you who.", obj=plan, link=f"/care/plans/{plan.pk}")
     return carer
 
@@ -506,7 +506,7 @@ def create_plan(by, *, client, family_member_id, items, schedule, visit_fee, con
         f = _family(fmid)
         if f and f.phone:
             _notify(None, "care_confirmer_named",
-                    f"{client.full_name} named you on Tenmina to confirm care visits to {fm.full_name}. After each "
+                    f"{client.full_name} named you on Haily to confirm care visits to {fm.full_name}. After each "
                     "visit you get a one-time code. Never share it with the carer.", channels=("sms",),
                     to_address=f.phone, country=country)
     _alert_staff(country, ("CM",), "care_plan_new", f"New care plan {plan.reference} for {fm.full_name}. Assign a "
@@ -621,7 +621,7 @@ def _set_carer(plan, carer, by, reason=""):
     publish("care_plan.carer_assigned", plan.pk, {"plan_id": plan.pk, "carer_id": carer.pk,
                                                   "carer_person_id": carer.person_id, "person_id": carer.person_id})
     days = ", ".join(d.capitalize() for d in plan.schedule.get("weekly", []))
-    who = f"{carer.person.full_name}, a vetted carer from Tenmina"
+    who = f"{carer.person.full_name}, a vetted carer from Haily"
     for fmid in plan.confirmers:
         f = _family(fmid)
         if f and f.phone:
@@ -678,7 +678,7 @@ def _lock_carer_payee(plan, at):
 
 @transaction.atomic
 def activate_plan(plan: CarePlan, client, *, terms_version="", scope_version="", mfa_at=None) -> CarePlan:
-    """US-CARE-001 AC3: the client accepts the terms (Tenmina's fee order) and agrees the carer before the
+    """US-CARE-001 AC3: the client accepts the terms (Haily's fee order) and agrees the carer before the
     first visit. Visit payments come from the client's held funds at the partner bank (FR-ESC-014)."""
     from escrow import services as esc
     from orders.services import create_line_order
@@ -689,7 +689,7 @@ def activate_plan(plan: CarePlan, client, *, terms_version="", scope_version="",
     if plan.status != "draft":
         raise StateConflict("Only a draft plan is started this way.")
     if plan.carer is None:
-        raise StateConflict("Tenmina has not assigned a carer yet.")
+        raise StateConflict("Haily has not assigned a carer yet.")
     reasons = carer_blockers(plan.carer)
     if reasons:
         raise RuleBlocked("The carer cannot start visits.", code="carer-not-vetted", blocking_reasons=reasons)
@@ -923,7 +923,7 @@ def on_checkout(payload: dict):
 
 
 def _app_evidence(person, visit, evidence_id, key):
-    """RUL-08: an item's photo is taken in Tenmina Field for this visit."""
+    """RUL-08: an item's photo is taken in Haily Field for this visit."""
     from evidence.models import Evidence
     from mobile.models import SignedManifest
 
@@ -931,7 +931,7 @@ def _app_evidence(person, visit, evidence_id, key):
     if ev is None or ev.uploaded_by_id != person.pk:
         raise Invalid(f"The photo for '{key}' was not found.")
     if not ev.is_release_grade:
-        raise Invalid(f"The photo for '{key}' must be taken in Tenmina Field with its own camera.",
+        raise Invalid(f"The photo for '{key}' must be taken in Haily Field with its own camera.",
                       code="evidence-rejected", blocking_reasons=[{"rule": "RUL-08", "message": "Not app-captured."}],
                       extra={"reason": "not_app_captured"})
     m = SignedManifest.objects.filter(evidence=ev).first()
@@ -1092,7 +1092,7 @@ def _carer_tried_to_confirm(visit, person, channel):
         v.save(update_fields=["needs_review_reason"])
         _notify(v.plan.client, "care_self_confirmation",
                 f"Someone tried to confirm {v.plan.family_member.full_name}'s visit from the carer's account. It was "
-                "refused and a Tenmina reviewer is checking it.", obj=v, link=f"/care/visits/{v.pk}",
+                "refused and a Haily reviewer is checking it.", obj=v, link=f"/care/visits/{v.pk}",
                 category="safety")
         _alert_staff(v.country, ("RV",), "care_self_confirmation",
                      f"The carer tried to confirm visit {v.pk} on {v.plan.reference}. Review it.", obj=v,
@@ -1119,7 +1119,7 @@ def confirm_with_code(visit: Visit, person, *, code, method="code") -> Visit:
         raise Invalid("method must be code, link or app.")
     if person.pk == visit.carer.person_id or Visit.objects.filter(carer__person=person, plan=visit.plan).exists():
         _carer_tried_to_confirm(visit, person, method)
-        raise Forbidden("A carer cannot confirm a visit. Only the family member Tenmina sent the code to can.")
+        raise Forbidden("A carer cannot confirm a visit. Only the family member Haily sent the code to can.")
     fm = confirmer_for(visit.plan, person)
     if fm is None:
         raise Forbidden("Only a family member named to confirm visits can do this.")
@@ -1223,7 +1223,7 @@ def _confirm(visit: Visit, actor=None):
                      extra_fields=["confirmed_at", "needs_review_reason"],
                      payload=_visit_payload(visit, method=c.method,
                                             family_member_id=c.confirmed_by_family_member_id))
-    who = _fm_label(c.confirmed_by_family_member) if c.confirmed_by_family_member_id else "a Tenmina reviewer"
+    who = _fm_label(c.confirmed_by_family_member) if c.confirmed_by_family_member_id else "a Haily reviewer"
     _notify(visit.plan.client, "care_visit_confirmed",
             f"{visit.plan.family_member.full_name}'s visit was confirmed by {who}.", obj=visit,
             link=f"/care/visits/{visit.pk}")
@@ -1319,7 +1319,7 @@ def on_family_disputed(payload: dict):
     _queue_review(v, "The family said the visit did not happen as recorded.")
     _notify(v.plan.client, "care_visit_disputed",
             f"The family said {v.plan.family_member.full_name}'s visit did not happen as recorded. It will not be "
-            "paid unless a Tenmina reviewer finds otherwise.", obj=v, link=f"/care/visits/{v.pk}", category="safety")
+            "paid unless a Haily reviewer finds otherwise.", obj=v, link=f"/care/visits/{v.pk}", category="safety")
     return v
 
 
@@ -1336,8 +1336,8 @@ def on_family_locked(payload: dict):
     c.save(update_fields=["locked_at", "attempts"])
     fm = c.sent_to_family_member
     if fm.phone:
-        _notify(None, "care_code_locked", "Too many wrong codes were entered. Tenmina will call you to confirm the "
-                "visit, or you can confirm in the Tenmina app.", channels=("sms",), to_address=fm.phone,
+        _notify(None, "care_code_locked", "Too many wrong codes were entered. Haily will call you to confirm the "
+                "visit, or you can confirm in the Haily app.", channels=("sms",), to_address=fm.phone,
                 country=v.country)
     _alert_staff(v.country, ("CM",), "care_code_locked",
                  f"The confirmation code for a visit on {v.plan.reference} locked after 5 wrong tries. Call "
@@ -1397,7 +1397,7 @@ def reviewer_decide(visit: Visit, by, *, decision, note) -> Visit:
         state.transition(visit, "care_visit", "unconfirmed", actor=by, event="visit.unconfirmed",
                          payload=_visit_payload(visit, reason="reviewer: not confirmed"))
     _notify(visit.plan.client, "care_visit_not_confirmed",
-            f"A Tenmina reviewer could not confirm {visit.plan.family_member.full_name}'s visit. It will not be "
+            f"A Haily reviewer could not confirm {visit.plan.family_member.full_name}'s visit. It will not be "
             "paid.", obj=visit, link=f"/care/visits/{visit.pk}")
     return visit
 
@@ -1435,7 +1435,7 @@ def missed_and_unconfirmed(now=None) -> dict:
                              payload=_visit_payload(v))
             name = v.plan.family_member.full_name
             _notify(v.plan.client, "care_visit_missed",
-                    f"The carer did not check in for {name}'s visit ({_when(v.window_start, v.country)}). Tenmina "
+                    f"The carer did not check in for {name}'s visit ({_when(v.window_start, v.country)}). Haily "
                     "is following up today.", obj=v, link=f"/care/visits/{v.pk}", category="safety",
                     channels=("in_app", "email"))
             cms = [v.plan.case_manager] if v.plan.case_manager else _staff_in(v.country, "CM")
@@ -1463,7 +1463,7 @@ def missed_and_unconfirmed(now=None) -> dict:
             c = getattr(v, "confirmation", None)
             if c is not None and c.sent_to_family_member.phone and c.reminded_at is None:
                 _notify(None, "care_confirm_reminder",
-                        f"Please confirm {v.carer.person.full_name}'s visit to {name} with the code Tenmina sent "
+                        f"Please confirm {v.carer.person.full_name}'s visit to {name} with the code Haily sent "
                         "you, or reply to that message.", channels=("sms",), to_address=c.sent_to_family_member.phone,
                         country=v.country)
                 c.reminded_at = now
@@ -1498,10 +1498,10 @@ def visit_reminders(now=None) -> dict:
             v.save(update_fields=["reminder_sent_at"])
             _notify(v.carer.person, "care_visit_reminder",
                     f"Visit {v.plan.family_member.full_name} at {_local(v.window_start, v.country):%H:%M}. Check in "
-                    "at the house in Tenmina Field.", channels=("in_app", "push"), obj=v)
+                    "at the house in Haily Field.", channels=("in_app", "push"), obj=v)
             fm = v.plan.family_member
             if fm.phone:
-                _notify(None, "care_who_to_expect", f"{v.carer.person.full_name} from Tenmina visits today at "
+                _notify(None, "care_who_to_expect", f"{v.carer.person.full_name} from Haily visits today at "
                         f"{_local(v.window_start, v.country):%H:%M}.", channels=("sms",), to_address=fm.phone,
                         country=v.country)
         reminded += 1
@@ -1510,7 +1510,7 @@ def visit_reminders(now=None) -> dict:
 
 @transaction.atomic
 def on_checkout_missing(payload: dict):
-    """checkout.missing from MOB's end-of-day job: the client and Tenmina are told (FR-CARE-005)."""
+    """checkout.missing from MOB's end-of-day job: the client and Haily are told (FR-CARE-005)."""
     if payload.get("subject_type") != "care_visit":
         return None
     v = Visit.objects.filter(pk=_uuid(payload.get("subject_id"))).first()
@@ -1520,7 +1520,7 @@ def on_checkout_missing(payload: dict):
     v.needs_review_reason = v.needs_review_reason or "The carer did not check out."
     v.save(update_fields=["checkout_missing_at", "needs_review_reason"])
     _notify(v.plan.client, "care_checkout_missing",
-            f"The carer checked in for {v.plan.family_member.full_name} but did not check out. Tenmina is "
+            f"The carer checked in for {v.plan.family_member.full_name} but did not check out. Haily is "
             "following up.", obj=v, link=f"/care/visits/{v.pk}", category="safety")
     _alert_staff(v.country, ("CM",), "care_checkout_missing", f"No check-out on {v.plan.reference}.", obj=v,
                  link=f"/back-office/care-visits/{v.pk}")
@@ -1580,7 +1580,7 @@ def raise_concern(person, *, kind, severity, narrative, visit: Visit | None = No
         link(ev, "care_concern", c.pk, role="concern_photo", by=person)
     name = plan.family_member.full_name
     _notify(plan.client, "care_concern_raised",
-            f"The carer raised a {kind} concern about {name}. A Tenmina reviewer is looking at it today and will "
+            f"The carer raised a {kind} concern about {name}. A Haily reviewer is looking at it today and will "
             "tell you what is done.", obj=c, link=f"/care/concerns/{c.pk}", category="safety",
             channels=("in_app", "email", "sms") if severity in ("high", "urgent") else ("in_app", "email"))
     c.client_notified_at = now
@@ -1656,7 +1656,7 @@ def payable_blockers(v: Visit, payee=None, amount=None) -> list[dict]:
         out.append({"rule": "RUL-23", "code": "visit-not-confirmed", "message": msg})
     if v.carer.pay_route != "held_funds":
         out.append({"rule": "RUL-27", "code": "payee-not-verified",
-                    "message": "This carer is paid by Tenmina, never from the client's held funds."})
+                    "message": "This carer is paid by Haily, never from the client's held funds."})
     elif payee is not None and v.carer.payee_id != payee.pk:
         out.append({"rule": "RUL-22", "code": "payee-not-verified",
                     "message": "A visit is paid only to its carer's or agency's verified account."})
@@ -1679,7 +1679,7 @@ def prepare_payment(visit: Visit, by):
     flags.require("escrow.enabled", visit.country)
     visit = Visit.objects.select_for_update().get(pk=visit.pk)
     if visit.carer.pay_route != "held_funds":
-        raise StateConflict("This carer is paid by Tenmina under professional pay, not from the client's money.")
+        raise StateConflict("This carer is paid by Haily under professional pay, not from the client's money.")
     reasons = payable_blockers(visit)
     if visit.status == "instructed" or visit.instruction_id:
         raise StateConflict("This visit already has a payment instruction.")

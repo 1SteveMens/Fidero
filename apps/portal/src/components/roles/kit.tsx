@@ -169,7 +169,7 @@ export function NotAllowed({ home }: { home?: string }) {
   return (
     <div className="stack">
       <h1>This page is not for your account</h1>
-      <p className="muted">You can only see the work Tenmina has given you.</p>
+      <p className="muted">You can only see the work Haily has given you.</p>
       {home ? <Link className="btn btn-primary" href={home}>Go to your page</Link> : null}
     </div>
   );

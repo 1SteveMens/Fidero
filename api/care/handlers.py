@@ -159,7 +159,7 @@ def care_home(person):
         if plan.status == "draft" and plan.carer_id:
             needs, text = True, f"{plan.carer.person.full_name} is ready to visit. Accept the terms to start."
         elif plan.status == "draft":
-            text = "Tenmina is choosing a vetted carer."
+            text = "Haily is choosing a vetted carer."
         elif plan.carer_id and plan.carer.pay_route == "held_funds" and plan.carer_approved_at is None:
             needs, text = True, f"Approve {plan.carer.person.full_name} as the new carer."
         elif plan.status == "paused":

@@ -1,10 +1,10 @@
-# Payment provider for Tenmina's fees (EN-04)
+# Payment provider for Haily's fees (EN-04)
 
-Tenmina's own fees (land checks, later errands and listings) are collected through a licensed payment provider by card and mobile money (FR-PAY-001, IF-02). Purchase money never goes through this provider: it goes to the escrow bank (RUL-01, RUL-34).
+Haily's own fees (land checks, later errands and listings) are collected through a licensed payment provider by card and mobile money (FR-PAY-001, IF-02). Purchase money never goes through this provider: it goes to the escrow bank (RUL-01, RUL-34).
 
 Compared 12 November 2026 from secondary sources, not the providers' own price lists. Every figure is a working assumption `[TO VERIFY]` with the provider before signing.
 
-## What matters for Tenmina
+## What matters for Haily
 
 1. **International cards.** Most clients pay from the UK, US, Canada and Europe with cards issued there.
 2. **Mobile money.** Local clients and family members pay by MTN MoMo, Telecel Cash or AirtelTigo Money.
@@ -23,7 +23,7 @@ Compared 12 November 2026 from secondary sources, not the providers' own price l
 | Nigeria and Kenya | Yes | Yes | Ghana only |
 | Notes | Payment links and pages without code | Prices foreign-currency payments as international | Strong local brand; needs a registered business; a monthly fee was reported in 2025 |
 
-All three need Tenmina to be a registered business before going live. Refunds to the original method: confirm with each `[TO VERIFY]`.
+All three need Haily to be a registered business before going live. Refunds to the original method: confirm with each `[TO VERIFY]`.
 
 ## Recommendation
 

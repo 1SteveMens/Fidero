@@ -308,7 +308,7 @@ def test_database_keeps_challenges_single_use_and_revocations_final(seeded, api,
     req = approvals.request_approval("refund", seeded["gh"].pk, ama)
     from accounts.models import Person
 
-    rv = Person.objects.get(email="rv1@tenmina.test")
+    rv = Person.objects.get(email="rv1@haily.test")
     with pytest.raises(IntegrityError), transaction.atomic():
         Approval.objects.create(request=req, slot="approver_1", approver=rv, decision="approve",
                                 mfa_at=timezone.now(), mfa_method="sms")

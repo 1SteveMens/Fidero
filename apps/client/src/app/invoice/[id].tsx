@@ -37,7 +37,7 @@ interface Preview {
 
 /**
  * Pay an invoice (SCR-PTL-40, W-27; FR-FEE-003): the institution's bill,
- * checked by Tenmina, paid by either route. On "you pay directly" the client
+ * checked by Haily, paid by either route. On "you pay directly" the client
  * pays the institution's verified account; on "from your held money" the bank
  * pays it after two staff approve. There is no cash route (FR-FEE-006).
  */
@@ -93,7 +93,7 @@ export default function InvoiceSheet() {
       amount={preview.amount}
       payee={{ name: inst.account_name, last4: inst.account_last4, matched: inst.name_match === 'matched' ? true : inst.name_match ? false : null, place: inv.name_on_invoice || undefined }}
       checks={[
-        { label: 'Institution verified by Tenmina', ok: inst.payee_status === 'verified' },
+        { label: 'Institution verified by Haily', ok: inst.payee_status === 'verified' },
         { label: `Bill checked${inv.checked_by_name ? ` by ${inv.checked_by_name}` : ''}`, ok: inv.check_status === 'checked', detail: inv.checked_at ? day(inv.checked_at) : undefined },
         { label: 'Confirmed with the institution', ok: inv.contact_confirmed },
       ]}
@@ -102,7 +102,7 @@ export default function InvoiceSheet() {
         direct
           ? [
               { title: 'You pay the institution', detail: `From your own bank, to ${inst.account_name} ••${inst.account_last4}` },
-              { title: 'The institution confirms', detail: 'Tenmina checks it with the institution' },
+              { title: 'The institution confirms', detail: 'Haily checks it with the institution' },
               { title: 'The receipt comes here', detail: 'With the institution’s confirmation' },
             ]
           : undefined
@@ -110,8 +110,8 @@ export default function InvoiceSheet() {
       blockers={inst.payee_status !== 'verified' ? ['The institution is not verified yet. We pay only verified institutions (RUL-22).'] : []}
       approvedMessage={
         direct
-          ? `Next, pay ${inst.account_name} from your own bank. The account details are on the payment screen. Never pay Tenmina or a relative.`
-          : `Two Tenmina staff check next, then the bank pays ${inst.account_name} from your held money. Its receipt comes back here.`
+          ? `Next, pay ${inst.account_name} from your own bank. The account details are on the payment screen. Never pay Haily or a relative.`
+          : `Two Haily staff check next, then the bank pays ${inst.account_name} from your held money. Its receipt comes back here.`
       }
       onApprove={async (code) => {
         try {
@@ -134,7 +134,7 @@ export default function InvoiceSheet() {
         <Ionicons name={direct ? 'swap-horizontal-outline' : 'business-outline'} size={20} color={brand.limeDeep} />
         <T v="callout" muted style={{ flex: 1 }}>
           {direct
-            ? `Route: you pay ${inst.name} directly, into its verified account. Tenmina confirms it with the institution.`
+            ? `Route: you pay ${inst.name} directly, into its verified account. Haily confirms it with the institution.`
             : `Route: the partner bank pays ${inst.name} from your held money. Never to a person.`}
         </T>
       </View>

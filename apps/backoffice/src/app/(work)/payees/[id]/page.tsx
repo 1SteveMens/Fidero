@@ -86,7 +86,7 @@ export default function PayeeDetail() {
       <Panel title="Payee changes" actions={hasRole('CM', 'RV') ? (
         <ActionForm label="Start a payee change" path={`/v1/payees/${id}/changes`} upload={{ subject_type: 'payee', subject_id: id, role: 'account_name_evidence' }} fields={[
           { name: 'reason', label: 'Why the account changes', type: 'textarea', required: true },
-          { name: 'request_source', label: 'How it was asked', type: 'select', required: true, options: [{ value: 'staff_in_person', label: 'In person, identity seen by staff' }, { value: 'payee_signed_in', label: 'Payee signed in to Tenmina' }] },
+          { name: 'request_source', label: 'How it was asked', type: 'select', required: true, options: [{ value: 'staff_in_person', label: 'In person, identity seen by staff' }, { value: 'payee_signed_in', label: 'Payee signed in to Haily' }] },
           { name: 'escrow_id', label: 'Escrow affected (ID)' },
           { name: 'bank_name', label: 'New bank', required: true }, { name: 'account_number', label: 'New account number', required: true }, { name: 'account_name', label: 'Account name' },
           { name: 'account_name_source', label: 'Name from', type: 'select', required: true, options: [{ value: 'bank_name_check', label: "The bank's name check" }, { value: 'bank_letter', label: 'A bank letter' }] },

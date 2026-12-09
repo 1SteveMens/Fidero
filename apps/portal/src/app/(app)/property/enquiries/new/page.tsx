@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Button, Field, Input, ProblemBox, Textarea } from '@tenmina/web-ui';
 import { PageHead, useAction, useCountry, type Any } from '@/components/kit';
 
-/** Ask Tenmina to find a checked plot (FR-LST-010). */
+/** Ask Haily to find a checked plot (FR-LST-010). */
 export default function NewEnquiry() {
   const country = useCountry();
   const router = useRouter();

@@ -9,7 +9,7 @@ import { FIRST_RUN_KEY } from '../lib';
 /**
  * First run: two front doors (UX proposal 8, 8 December 2026; decision 2026-11-12 two front doors). On first open,
  * with nothing running yet, the client sees one question, "What do you need done at home?", and the two things
- * Tenmina launches with: a school or hospital bill paid straight to them, and a check on a plot or house. "Just
+ * Haily launches with: a school or hospital bill paid straight to them, and a check on a plot or house. "Just
  * looking around" goes to the home. Two big doors, not five empty tabs.
  */
 export default function Start() {
@@ -19,7 +19,7 @@ export default function Start() {
     router.replace(to as never);
   };
   return (
-    <Screen ground="paper" title="What do you need done at home?" eyebrow="Tenmina">
+    <Screen ground="paper" title="What do you need done at home?" eyebrow="Haily">
       <View style={{ gap: space[3] }}>
         <Door
           icon="school-outline"

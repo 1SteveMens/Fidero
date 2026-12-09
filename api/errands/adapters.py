@@ -1,5 +1,5 @@
 """TSK ports (ADR-10). Agencies and couriers have no integration yet: the manual path is the agent's signed
-photos of acknowledgements, receipts and handovers in Tenmina Field, and the courier's tracking reference typed
+photos of acknowledgements, receipts and handovers in Haily Field, and the courier's tracking reference typed
 in.
 
 - errand_courier_tracking: turns a courier's tracking reference into a link the client can follow.

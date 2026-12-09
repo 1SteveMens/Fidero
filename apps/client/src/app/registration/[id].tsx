@@ -27,7 +27,7 @@ interface Registration {
 
 /** Plain words for each step the client sees (RUL-39); the staff titles stay in the back office. */
 const WORDS: Record<string, string> = {
-  originals_held: 'Your signed documents are with Tenmina\'s lawyer',
+  originals_held: 'Your signed documents are with Haily\'s lawyer',
   lodged: 'Lodged at the registry for stamping and registration',
   acknowledged: 'The registry acknowledged your documents',
   certificate: 'Certificate issued in your name',
@@ -63,14 +63,14 @@ export default function RegistrationScreen() {
             <Panel tone="gold" style={{ gap: space[1] }}>
               <T v="headline">The registry asked a question</T>
               <T v="callout">{d.query_text}</T>
-              <T v="footnote" muted>Tenmina&apos;s lawyer is answering it. You do not need to do anything unless we ask you.</T>
+              <T v="footnote" muted>Haily&apos;s lawyer is answering it. You do not need to do anything unless we ask you.</T>
             </Panel>
           ) : null}
           {refused ? (
             <Panel tone="gold" style={{ gap: space[1] }}>
               <T v="headline">What the registry said</T>
               <T v="callout">{d.refused_reason}</T>
-              <T v="footnote" muted>Your case manager and Tenmina&apos;s lawyer will call you about what happens next.</T>
+              <T v="footnote" muted>Your case manager and Haily&apos;s lawyer will call you about what happens next.</T>
             </Panel>
           ) : null}
           <StepTrail steps={steps} />
@@ -88,7 +88,7 @@ export default function RegistrationScreen() {
           ) : null}
           <Section title="Why this matters">
             <T v="callout" muted>
-              Until the registry has your documents, someone could try to register a sale of the same plot. Tenmina&apos;s lawyer holds your originals and lodges them, and we follow the registration until your certificate is in your hands.
+              Until the registry has your documents, someone could try to register a sale of the same plot. Haily&apos;s lawyer holds your originals and lodges them, and we follow the registration until your certificate is in your hands.
             </T>
           </Section>
           {d.status === 'handed_over' && d.asset ? (

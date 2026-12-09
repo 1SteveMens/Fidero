@@ -1,6 +1,6 @@
 """PRO ports and adapters (ADR-10, ADR-23 point 4).
 
-Port `pro_bulk_file`: builds the bulk payment file for Tenmina's operating bank
+Port `pro_bulk_file`: builds the bulk payment file for Haily's operating bank
 or mobile money provider and reads its confirmation file. R1 builds one
 format (EN-78, TQ-27). The real column layout is the bank's `[TO VERIFY]`;
 `GenericCsvBulkFile` is a plain CSV a staff member uploads in the bank's own

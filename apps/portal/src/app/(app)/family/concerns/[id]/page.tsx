@@ -27,7 +27,7 @@ export default function Concern() {
       ]} />
       {c.evidence ? <EvidenceLink id={c.evidence} label="Photo or file" variant="preview" /> : null}
       {c.visit ? <Link className="btn btn-ghost" href={`/family/visits/${c.visit}`}>The visit</Link> : null}
-      <p className="muted" style={{ margin: 0, fontSize: 14 }}>A Tenmina reviewer handles every concern and tells you what was done. In an emergency, call the family member and local emergency services first.</p>
+      <p className="muted" style={{ margin: 0, fontSize: 14 }}>A Haily reviewer handles every concern and tells you what was done. In an emergency, call the family member and local emergency services first.</p>
     </div>
   );
 }

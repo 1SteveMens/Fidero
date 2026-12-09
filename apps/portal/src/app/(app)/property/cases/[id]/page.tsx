@@ -72,13 +72,13 @@ export default function CaseTracker() {
         <div className="stack" style={{ gap: 8 }}>
           {msgsSorted.length ? msgsSorted.map((m: Any) => (
             <div key={m.id} className={`msg ${m.sender?.id === me?.id ? 'mine' : ''}`}>
-              <div className="label" style={{ color: 'inherit', opacity: 0.92 }}>{m.sender?.id === me?.id ? 'You' : m.sender?.name || 'Tenmina'} · <When value={m.created_at} withTime /></div>
+              <div className="label" style={{ color: 'inherit', opacity: 0.92 }}>{m.sender?.id === me?.id ? 'You' : m.sender?.name || 'Haily'} · <When value={m.created_at} withTime /></div>
               <div style={{ whiteSpace: 'pre-wrap' }}>{m.body}</div>
             </div>
           )) : <p className="muted">No messages yet. Ask your case manager anything.</p>}
         </div>
         <form className="stack" onSubmit={(e) => { e.preventDefault(); a.run('msg', () => a.post(`/v1/cases/${id}/messages`, { body }), 'Sent', () => { setBody(''); msgs.mutate(); }); }}>
-          <label className="field"><span>Message Tenmina</span><Textarea value={body} onChange={(e) => setBody(e.target.value)} required /></label>
+          <label className="field"><span>Message Haily</span><Textarea value={body} onChange={(e) => setBody(e.target.value)} required /></label>
           <Button variant="dark" type="submit" busy={a.busy === 'msg'} disabled={!body.trim()}>Send</Button>
         </form>
       </Section>

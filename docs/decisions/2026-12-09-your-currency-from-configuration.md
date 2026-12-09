@@ -9,7 +9,7 @@ The "≈" guide on the card and the Money home (UX proposal 7) shows amounts in 
 
 The founder's answer: "Do both: move it into configuration and let clients choose".
 
-No money rule changes. A guide is never a quote or a conversion (RUL-35). Payees are paid in the home currency, approvals lead with it, and Tenmina moves no money across borders.
+No money rule changes. A guide is never a quote or a conversion (RUL-35). Payees are paid in the home currency, approvals lead with it, and Haily moves no money across borders.
 
 ## Decision
 

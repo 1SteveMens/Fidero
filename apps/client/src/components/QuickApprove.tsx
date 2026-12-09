@@ -11,7 +11,7 @@ import { routeFor, type HomeItem, type Instruction } from '../lib';
 
 /**
  * Approve from the list (UX proposal 4, 8 December 2026). The gold "Approve" chip on a payment or a bill opens this
- * sheet over the list: the amount, who is paid with the bank's name check, what Tenmina checked, who sends the money
+ * sheet over the list: the amount, who is paid with the bank's name check, what Haily checked, who sends the money
  * (the bank, or the client from their own bank), and the same hold and second factor as the full screen (RUL-11, FR-ACC-014, FR-ACC-015). The full
  * screen is one tap away. Anything that blocks the approval sends the person to the full screen instead.
  */
@@ -97,7 +97,7 @@ function Body({ heading, amount, line, payee, check, sentBy, blockers, full, onA
           <Ionicons name="checkmark" size={34} color={brand.ink} />
         </View>
         <T v="title" style={{ textAlign: 'center' }}>{`You approved ${money(amount)}`}</T>
-        <T v="callout" muted style={{ textAlign: 'center' }}>Approved. Tenmina staff check next. The money stays at the bank until then.</T>
+        <T v="callout" muted style={{ textAlign: 'center' }}>Approved. Haily staff check next. The money stays at the bank until then.</T>
         <Button title="Done" onPress={onClose} />
       </View>
     );
@@ -163,8 +163,8 @@ function ReleaseBody({ id, item, onClose }: { id: string; item: HomeItem; onClos
       amount={ins.money}
       line={[item.due_label, name.sub].filter(Boolean).join(' · ')}
       payee={{ name: ins.payee_name, last4: ins.payee_account_last4, matched: !mismatch }}
-      check="Payee checked by Tenmina and the bank"
-      sentBy="Sent by the bank, not Tenmina"
+      check="Payee checked by Haily and the bank"
+      sentBy="Sent by the bank, not Haily"
       blockers={ins.status !== 'awaiting_client' ? ['This payment no longer needs you.'] : ins.blocking_reasons.map((b) => b.message)}
       full={`/release/${id}`}
       onApprove={(code) => api.post(`/v1/release-instructions/${id}/client-approval`, { approve: true, code, gesture: 'press_and_hold' })}
@@ -194,10 +194,10 @@ function InvoiceBody({ id, item, onClose }: { id: string; item: HomeItem; onClos
     <Body
       heading={[inv.description || 'Bill', inv.name_on_invoice].filter(Boolean).join(' · ')}
       amount={preview.amount}
-      line={[inv.due_on ? `Due ${day(inv.due_on)}` : '', 'bill checked by Tenmina'].filter(Boolean).join(' · ')}
+      line={[inv.due_on ? `Due ${day(inv.due_on)}` : '', 'bill checked by Haily'].filter(Boolean).join(' · ')}
       payee={{ name: inst.name, last4: inst.account_last4, matched: inst.name_match === 'matched' ? true : inst.name_match ? false : null }}
       check="Bill checked"
-      sentBy={preview.route === 'client_direct' ? 'You pay from your own bank. Tenmina never holds the money.' : 'Sent by the bank, not Tenmina'}
+      sentBy={preview.route === 'client_direct' ? 'You pay from your own bank. Haily never holds the money.' : 'Sent by the bank, not Haily'}
       blockers={
         inst.payee_status !== 'verified'
           ? ['The institution is not verified yet. We pay only verified institutions.']

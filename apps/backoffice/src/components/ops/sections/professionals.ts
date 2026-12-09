@@ -5,7 +5,7 @@ export const professionals: SectionSpec = {
   href: '/professionals',
   title: 'Professionals',
   screens: 'SCR-BO-37 · SCR-BO-38',
-  intro: 'Contracted lawyers, surveyors, runners, inspectors, quantity surveyors, carers and agents. Paid by Tenmina from its own account, for accepted work at the approved rate. Never from client money, and never by the result of their work.',
+  intro: 'Contracted lawyers, surveyors, runners, inspectors, quantity surveyors, carers and agents. Paid by Haily from its own account, for accepted work at the approved rate. Never from client money, and never by the result of their work.',
   resources: [
     {
       key: 'agreements', label: 'Agreements', list: '/v1/admin/pro/agreements', screen: 'SCR-BO-37',

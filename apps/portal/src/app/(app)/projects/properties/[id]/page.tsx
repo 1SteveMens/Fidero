@@ -43,7 +43,7 @@ export default function ManagedProperty() {
           </div>
         </section>
       ) : null}
-      {p.fee_order_id ? <Link className="btn btn-ghost btn-sm" href={`/property/orders/${p.fee_order_id}`}>Tenmina&apos;s fee to register it</Link> : null}
+      {p.fee_order_id ? <Link className="btn btn-ghost btn-sm" href={`/property/orders/${p.fee_order_id}`}>Haily&apos;s fee to register it</Link> : null}
       <KV items={[
         ['Ownership', p.ownership_outcome === 'verified' ? <Proof key="o">Checked <When value={p.ownership_verified_at} /></Proof> : words(p.ownership_outcome || 'being checked')],
         ['Rent goes to', p.rent_account ? `${p.rent_account.bank_name} · ${p.rent_account.account_name} · ending ${p.rent_account.last4}` : 'Not chosen yet'],
@@ -55,7 +55,7 @@ export default function ManagedProperty() {
         {!p.mandate || p.mandate.status !== 'active' ? <Button variant="ghost" size="sm" onClick={() => setDlg('mandate')}>Sign the statement mandate</Button> : null}
         {!p.active_tenancy && p.status === 'managed' ? <Button variant="ghost" size="sm" onClick={() => setDlg('tenancy')}>Record a tenancy</Button> : null}
       </div>
-      <p className="muted" style={{ margin: 0, fontSize: 14 }}>The tenant pays rent into your own account. Tenmina reads the bank&apos;s statement lines under your mandate to check rent arrived. Tenmina never collects rent.</p>
+      <p className="muted" style={{ margin: 0, fontSize: 14 }}>The tenant pays rent into your own account. Haily reads the bank&apos;s statement lines under your mandate to check rent arrived. Haily never collects rent.</p>
       <Tabs current={tab} onChange={setTab} items={[{ key: 'rent', label: 'Rent' }, { key: 'repairs', label: `Repairs (${myRepairs.length})` }, { key: 'inspections', label: 'Inspections' }, { key: 'timeline', label: 'Timeline' }]} />
       {tab === 'rent' ? (
         <Section title="Rent record">
@@ -101,7 +101,7 @@ export default function ManagedProperty() {
       </ActionDialog>
       <ActionDialog open={dlg === 'mandate'} onClose={() => setDlg(null)} title="Statement mandate" submit="Send the signed mandate" busy={a.busy === 'm'} error={a.error} disabled={!mandate}
         onSubmit={() => a.run('m', () => a.post(`/v1/managed-properties/${id}/statement-mandates`, { mandate_evidence_id: mandate.id }), 'Sent. The bank acknowledges it next.', done)}>
-        <p style={{ margin: 0 }}>Sign the letter that lets your bank share this account&apos;s statement lines with Tenmina, so we can check rent arrived. You can revoke it at any time.</p>
+        <p style={{ margin: 0 }}>Sign the letter that lets your bank share this account&apos;s statement lines with Haily, so we can check rent arrived. You can revoke it at any time.</p>
         <Upload subject={{ type: 'managed_property', id, role: 'statement_mandate' }} label={mandate ? 'Signed mandate attached' : 'Attach the signed mandate'} onDone={setMandate} />
       </ActionDialog>
       <ActionDialog open={dlg === 'tenancy'} onClose={() => setDlg(null)} title="Record a tenancy" submit="Save" busy={a.busy === 't'} error={a.error}

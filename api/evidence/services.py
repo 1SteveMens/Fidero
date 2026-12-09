@@ -41,7 +41,7 @@ ALLOWED_UPLOAD_TYPES = {
     "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "video/mp4", "video/quicktime",
     "application/pdf", "text/plain", "text/csv",
 }
-# RUL-08: from R2 these subjects take only evidence captured in Tenmina Field (country config may change the list).
+# RUL-08: from R2 these subjects take only evidence captured in Haily Field (country config may change the list).
 DEFAULT_APP_CAPTURE_SUBJECTS = [
     "milestone", "inspection", "milestone_inspection", "defect", "care_visit", "care_visit_item", "errand_step",
     "property_inspection", "checkin", "handover",
@@ -232,7 +232,7 @@ def store(*, data: bytes, country, uploaded_by=None, content_type="application/o
 
 
 def requires_app_capture(country, subject_type: str, role: str = "") -> bool:
-    """RUL-08: from R2 (flag mobile.capture) these subjects take only Tenmina Field captures."""
+    """RUL-08: from R2 (flag mobile.capture) these subjects take only Haily Field captures."""
     from administration import flags
 
     if not flags.enabled("mobile.capture", country):
@@ -249,7 +249,7 @@ def _check_rul08(evidence, subject_type, role):
         return
     if evidence.provenance != "app_captured" or not evidence.signature_valid:
         raise Invalid(
-            "This evidence must be taken in the Tenmina Field app with its own camera. Uploaded files are not "
+            "This evidence must be taken in the Haily Field app with its own camera. Uploaded files are not "
             "accepted here.", code="evidence-rejected",
             blocking_reasons=[{"rule": "RUL-08", "message": "Only app-captured evidence with a verified device "
                                                             "signature is accepted for this item."}],
@@ -265,9 +265,9 @@ def _check_rul30(evidence, subject_type, role, by):
     for who, label in ((by, "The person linking it"), (evidence.uploaded_by, "The person who received it")):
         if who is None or not who.has_tenmina_role("CM", "RV", country=evidence.country) \
                 or who.has_tenmina_role(*RUL30_EXCLUDED_ROLES, country=evidence.country):
-            reasons.append(f"{label} must be a Tenmina case manager or reviewer.")
+            reasons.append(f"{label} must be a Haily case manager or reviewer.")
     if reasons:
-        raise Invalid("Official search results come only from Tenmina's own registry channel.",
+        raise Invalid("Official search results come only from Haily's own registry channel.",
                       code="evidence-rejected", extra={"reason": "not_official_channel"},
                       blocking_reasons=[{"rule": "RUL-30", "message": r} for r in reasons])
 
@@ -359,9 +359,9 @@ def request_slot(*, user, subject_type, subject_id, content_type, size_bytes, sh
     if not access.can_attach(user, subject_type, subject_id, country):
         raise NotFound("We could not find that item, or you cannot add files to it.")
     if requires_app_capture(country, subject_type, role):
-        raise Invalid("This evidence must be taken in the Tenmina Field app with its own camera. Gallery and "
+        raise Invalid("This evidence must be taken in the Haily Field app with its own camera. Gallery and "
                       "file uploads are not accepted.", code="evidence-rejected",
-                      blocking_reasons=[{"rule": "RUL-08", "message": "Capture it in Tenmina Field."}],
+                      blocking_reasons=[{"rule": "RUL-08", "message": "Capture it in Haily Field."}],
                       extra={"reason": "gallery_source"})
     minutes = int(_cfg(country, "evidence.upload_slot_minutes", UPLOAD_SLOT_MINUTES))
     with transaction.atomic():
@@ -550,7 +550,7 @@ def refuse_delete(evidence: Evidence, person, request=None):
 
 def register_issued(evidence: Evidence, subject_type: str, subject_id, *, kind="report_pdf", issued_at=None,
                     by=None) -> IssuedDocument:
-    """Record a document Tenmina issued so its fingerprint can be checked by anyone holding it."""
+    """Record a document Haily issued so its fingerprint can be checked by anyone holding it."""
     doc, created = IssuedDocument.objects.get_or_create(
         evidence=evidence, subject_type=subject_type, subject_id=subject_id,
         defaults=dict(country=evidence.country, sha256=evidence.sha256, kind=kind,
@@ -563,7 +563,7 @@ def register_issued(evidence: Evidence, subject_type: str, subject_id, *, kind="
 
 
 def check_fingerprint(sha256: str, *, request=None) -> dict:
-    """Public. Answers only whether the hash matches a document Tenmina issued, and its release date."""
+    """Public. Answers only whether the hash matches a document Haily issued, and its release date."""
     digest = normalise_sha256(sha256)
     doc = IssuedDocument.objects.filter(sha256=digest).order_by("issued_at").first()
     FingerprintCheck.objects.create(sha256=digest, matched=doc is not None, ip_hash=_ip_hash(request))

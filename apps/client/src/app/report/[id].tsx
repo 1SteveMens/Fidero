@@ -82,7 +82,7 @@ export default function ReportScreen() {
               <Ionicons name="lock-closed" size={18} color={brand.limeDeep} />
               <View style={{ flex: 1, gap: space[2] }}>
                 <T v="mono">{`Sealed · ${shortHash(d.pdf_sha256)}`}</T>
-                <T v="footnote" muted>If anyone changes the PDF, this fingerprint will not match. Anyone you share it with can check it on the Tenmina website.</T>
+                <T v="footnote" muted>If anyone changes the PDF, this fingerprint will not match. Anyone you share it with can check it on the Haily website.</T>
               </View>
             </View>
           </Rise>

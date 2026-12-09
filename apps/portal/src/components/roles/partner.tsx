@@ -1,7 +1,7 @@
 'use client';
 /* Partner console. The partner API (FR-PTR-001 to FR-PTR-004) accepts only the partner's own client
    credentials; this page asks for them, keeps the short-lived token in this browser tab only, and calls
-   the same metered endpoints a partner's systems use. Tenmina never sees the secret again. */
+   the same metered endpoints a partner's systems use. Haily never sees the secret again. */
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { ApiError } from '@tenmina/api-client';
 import { Button, Card, Field, Input, ProblemBox } from '@tenmina/web-ui';
@@ -56,7 +56,7 @@ export function PartnerGate({ children }: { children: React.ReactNode }) {
     return (
       <form className="stack" onSubmit={connect} style={{ maxWidth: 520 }}>
         <h1>Connect your API client</h1>
-        <p className="muted">Enter the client ID and secret Tenmina issued to your organisation. The token lasts 15 minutes and stays in this browser tab. Every call is metered like your system&apos;s calls.</p>
+        <p className="muted">Enter the client ID and secret Haily issued to your organisation. The token lasts 15 minutes and stays in this browser tab. Every call is metered like your system&apos;s calls.</p>
         <Card className="stack">
           <Field label="Client ID"><Input value={id} onChange={(e) => setId(e.target.value)} autoComplete="username" required /></Field>
           <Field label="Client secret"><Input type="password" value={secret} onChange={(e) => setSecret(e.target.value)} autoComplete="current-password" required /></Field>

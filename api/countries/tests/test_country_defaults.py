@@ -17,7 +17,7 @@ def _activate(code):
     from core.models import ApprovalRequest
 
     c = Country.objects.get(code=code)
-    admin = Person.objects.get(email="admin@tenmina.test")
+    admin = Person.objects.get(email="admin@haily.test")
     req = ApprovalRequest.objects.create(subject_type="country_activation", subject_id=c.pk, prepared_by=admin,
                                          required=1, status="approved")
     Country.objects.filter(pk=c.pk).update(current_config=c.configs.first(), activation_request=req)

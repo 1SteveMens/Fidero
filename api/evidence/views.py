@@ -221,7 +221,7 @@ class FingerprintThrottle(SimpleRateThrottle):
 
 
 class FingerprintCheckView(APIView):
-    """Public: does this SHA-256 match a document Tenmina issued? Answers only yes or no and the release date."""
+    """Public: does this SHA-256 match a document Haily issued? Answers only yes or no and the release date."""
 
     permission_classes = [permissions.AllowAny]
     authentication_classes = []

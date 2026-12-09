@@ -1,5 +1,5 @@
 'use client';
-/* Insurer: applications Tenmina passed on (US-INS-002). Accept with the policy document, or decline. */
+/* Insurer: applications Haily passed on (US-INS-002). Accept with the policy document, or decline. */
 import { useState } from 'react';
 import { Button, Card, Field, Input, ProblemBox, Select, Status, Textarea, When, useGet } from '@tenmina/web-ui';
 import { EmptyText, FilePick, Loaded, PageHead, Section, items, useAct, useApi, words, type Page } from '@/components/roles/kit';
@@ -12,7 +12,7 @@ export default function InsurerApplications() {
   const open = all.filter((a) => a.status === 'submitted');
   return (
     <div className="stack">
-      <PageHead label="Insurer" title="Applications">Applications from Tenmina clients for their family members.</PageHead>
+      <PageHead label="Insurer" title="Applications">Applications from Haily clients for their family members.</PageHead>
       <InsurerLine />
       <Loaded q={q}>{() => (
         <>

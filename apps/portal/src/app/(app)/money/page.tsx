@@ -9,7 +9,7 @@ const MOVE: Record<string, string> = {
   refund_confirmed: 'Refunded to source', conversion_debit: 'Converted', conversion_credit: 'Converted', correction_debit: 'Bank correction',
 };
 
-/** SCR-PTL-57 · W-45: the client's one Tenmina account (decision 2026-11-17, FR-ESC-025 to 028). One balance,
+/** SCR-PTL-57 · W-45: the client's one Haily account (decision 2026-11-17, FR-ESC-025 to 028). One balance,
  * the free balance, and the commitments inside it. The bank holds it; released only on proof. */
 export default function MoneyAccount() {
   const { me } = useSession();
@@ -21,7 +21,7 @@ export default function MoneyAccount() {
   const lines = list(stmt.data?.lines).filter((l: Any) => l.counts).reverse().slice(0, 12);
   return (
     <div className="stack" style={{ gap: 18 }}>
-      <PageHead back={{ href: '/', label: 'Home' }} label="Held at the bank · released on proof" title="Your Tenmina account"
+      <PageHead back={{ href: '/', label: 'Home' }} label="Held at the bank · released on proof" title="Your Haily account"
         sub="One account at a licensed bank for everything at home. Pay in once. Set money aside for a deal. The bank releases it only on proof, after you approve." />
       {me ? <AccountCard holder={me.full_name} max={50} openIfMissing /> : null}
       {acc.isLoading ? <Skeleton /> : null}
@@ -31,9 +31,9 @@ export default function MoneyAccount() {
       {acc.data ? (
         <Section title="How it works">
           <div className="card stack" style={{ gap: 8 }}>
-            <div><strong>Free balance.</strong> Money you paid in that is not set aside. School fees, care visits, errands and premiums are paid from it, after you approve and two Tenmina staff approve.</div>
+            <div><strong>Free balance.</strong> Money you paid in that is not set aside. School fees, care visits, errands and premiums are paid from it, after you approve and two Haily staff approve.</div>
             <div><strong>Set aside.</strong> Money committed to one deal: a plot, a build, an event or a repair. The bank keeps it apart. It pays only that deal&apos;s verified payee, when its conditions are met.</div>
-            <div><strong>If a deal is cancelled.</strong> The money goes back to the bank account it came from. You can choose to keep it in your Tenmina account instead.</div>
+            <div><strong>If a deal is cancelled.</strong> The money goes back to the bank account it came from. You can choose to keep it in your Haily account instead.</div>
           </div>
         </Section>
       ) : null}
@@ -47,7 +47,7 @@ export default function MoneyAccount() {
               </div>
             ))}
           </div>
-          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Only what the bank has confirmed is shown. Tenmina never edits these figures.</p>
+          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Only what the bank has confirmed is shown. Haily never edits these figures.</p>
         </Section>
       ) : null}
       {closed.length ? (

@@ -28,7 +28,7 @@ export default function SellerHome() {
   const live = items(listings.data).filter((l) => l.status === 'live').length;
   return (
     <div className="stack">
-      <PageHead label="Selling" title={org?.name ?? 'Selling'}>{org ? `${words(org.kind)} account · you are ${org.my_org_role}` : 'Your listings on Tenmina.'}</PageHead>
+      <PageHead label="Selling" title={org?.name ?? 'Selling'}>{org ? `${words(org.kind)} account · you are ${org.my_org_role}` : 'Your listings on Haily.'}</PageHead>
       {orgs.isLoading || listings.isLoading ? <Skeleton lines={3} /> : null}
       {openEnq.length ? <NeedsYou title={`${openEnq.length} ${openEnq.length === 1 ? 'enquiry' : 'enquiries'} to answer`} detail="Buyers are waiting for a reply." href="/seller/enquiries" /> : null}
       {unpaid.length ? <NeedsYou title={`${unpaid.length} ${unpaid.length === 1 ? 'invoice' : 'invoices'} to pay`} detail="Listing and success fees." href="/seller/invoices" /> : null}

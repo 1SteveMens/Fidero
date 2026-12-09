@@ -43,17 +43,17 @@ export function ListingActions({ id, live, hasReport }: { id: string; live: bool
       ) : null}
       {live && me.roles.includes('CL') ? (
         reserved ? (
-          <Card className="stack"><strong>Reserved: {reserved.reference}</strong><span>Tenmina is running a fresh search for you. We will tell you when the escrow terms are ready.</span><Link className="btn btn-primary" href="/">Go to my home</Link></Card>
+          <Card className="stack"><strong>Reserved: {reserved.reference}</strong><span>Haily is running a fresh search for you. We will tell you when the escrow terms are ready.</span><Link className="btn btn-primary" href="/">Go to my home</Link></Card>
         ) : (
           <Card className="stack">
             <strong>Reserve this plot</strong>
-            <span style={{ fontSize: 14 }}>Tenmina runs a fresh official search for you and proposes a purchase escrow at the partner bank. You pay nothing to the seller directly.</span>
+            <span style={{ fontSize: 14 }}>Haily runs a fresh official search for you and proposes a purchase escrow at the partner bank. You pay nothing to the seller directly.</span>
             <Button variant="action" busy={act.busy === 'res'} onClick={() => act.run('res', async () => setReserved(await api<{ reference: string }>('POST', `/v1/listings/${id}/reservations`)))}>Reserve</Button>
           </Card>
         )
       ) : null}
       <Card className="stack">
-        {asked ? <strong>Question sent. The seller answers through Tenmina.</strong> : (
+        {asked ? <strong>Question sent. The seller answers through Haily.</strong> : (
           <>
             <Field label="Ask the seller a question"><Textarea value={msg} onChange={(e) => setMsg(e.target.value)} /></Field>
             <Button variant="ghost" disabled={!msg.trim()} busy={act.busy === 'q'} onClick={() => act.run('q', async () => { await api('POST', `/v1/listings/${id}/enquiries`, { message: msg }); setAsked(true); })}>Send question</Button>

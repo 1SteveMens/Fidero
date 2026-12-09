@@ -193,15 +193,15 @@ export interface Escrow {
   freezes: { reason?: string; kind?: string }[];
 }
 
-/** One commitment inside the client's Tenmina account (FR-ESC-026): GET /v1/account. */
+/** One commitment inside the client's Haily account (FR-ESC-026): GET /v1/account. */
 export interface AccountCommitment {
   id: string; reference: string; kind: string; title: string; status: string; currency: string;
   agreed: ApiMoney; set_aside: ApiMoney; paid_out: ApiMoney; on_its_way_in: ApiMoney; still_to_set_aside: ApiMoney; available_to_instruct: ApiMoney;
   payees: string[]; frozen: boolean; cancelling: boolean; can_fund: boolean; can_keep_in_account: boolean; needs_you: boolean;
 }
 
-/** The client's one Tenmina account per country (FR-ESC-025, decision 2026-11-17). */
-export interface TenminaAccount {
+/** The client's one Haily account per country (FR-ESC-025, decision 2026-11-17). */
+export interface HailyAccount {
   id: string; reference: string; country: string; client_name: string; bank_name: string; seal: string;
   pay_in: { available: boolean; message?: string; bank_name?: string; reference?: string; note?: string; lines: { currency: string; account_name: string; account_number: string; virtual_account_ref: string }[] };
   balances: { currency: string; held_at_bank: ApiMoney; free_balance: ApiMoney; set_aside: ApiMoney }[];

@@ -52,7 +52,7 @@ export default function EventPage() {
       ) : verified.length ? (
         <Button variant="primary" busy={a.busy === 'esc'} onClick={() => a.run('esc', () => a.post(`/v1/events/${id}/escrow`), 'The bank escrow is open', refresh)}>Open the bank escrow for the budget</Button>
       ) : <p className="muted" style={{ margin: 0 }}>Add vendors. Once one is verified, the budget goes to the bank.</p>}
-      {e.fee_order_id ? <Link className="btn btn-ghost" href={`/property/orders/${e.fee_order_id}`}>Tenmina&apos;s fee for this event</Link> : null}
+      {e.fee_order_id ? <Link className="btn btn-ghost" href={`/property/orders/${e.fee_order_id}`}>Haily&apos;s fee for this event</Link> : null}
       <KV items={[['Confirms deliveries', e.confirmer?.name ?? 'Nobody yet']]} />
       <Button variant="ghost" size="sm" onClick={() => setDlg('confirmer')}>Choose who confirms deliveries</Button>
       <Section title="Vendors" action={<Button variant="ghost" size="sm" onClick={() => setDlg('vendor')}>Add</Button>}>
@@ -79,7 +79,7 @@ export default function EventPage() {
         </div>
       ) : null}
 
-      <ActionDialog open={dlg === 'vendor'} onClose={() => setDlg(null)} title="Add a vendor" submit="Add and ask Tenmina to check it" busy={a.busy === 'v'} error={a.error}
+      <ActionDialog open={dlg === 'vendor'} onClose={() => setDlg(null)} title="Add a vendor" submit="Add and ask Haily to check it" busy={a.busy === 'v'} error={a.error}
         onSubmit={() => a.run('v', () => a.post(`/v1/events/${id}/vendors`, { kind: v.kind, name: v.name, registration_number: v.registration_number, contact_name: v.contact_name, contact_phone: v.contact_phone, quote: v.quote ? { amount: v.quote, currency: cur } : undefined, quote_evidence_id: quoteEv?.id }), 'Added', done)}>
         <Field label="What they do"><Select value={v.kind} onChange={(ev) => setV({ ...v, kind: ev.target.value })}>{VENDOR_KINDS.map((k) => <option key={k} value={k}>{words(k)}</option>)}</Select></Field>
         <Field label="Business name"><Input value={v.name} onChange={(ev) => setV({ ...v, name: ev.target.value })} required /></Field>

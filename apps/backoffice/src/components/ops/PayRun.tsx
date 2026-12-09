@@ -129,7 +129,7 @@ function RunView({ id }: { id: string }) {
 
       <section className="card-ink stack" aria-label="Total">
         <div className="ops-sentence">
-          Pay {formatMoney(run.total_net as Money)} to {lines.length} professional{lines.length === 1 ? '' : 's'} from {acct?.name ?? 'Tenmina\'s operating account'}
+          Pay {formatMoney(run.total_net as Money)} to {lines.length} professional{lines.length === 1 ? '' : 's'} from {acct?.name ?? 'Haily\'s operating account'}
           {acct?.bank_name ? ` at ${acct.bank_name}` : ''}{acct?.account_last4 ? `, ending ${acct.account_last4}` : ''}.{' '}
           <span className="chip chip-solid">Not client money</span>
         </div>

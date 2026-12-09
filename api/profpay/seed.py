@@ -229,7 +229,7 @@ def run(ctx):
     # ---- agreements (CASE's seed already made them before assigning work; idempotent)
     ensure_agreements(ctx)
 
-    # ---- the errand agent in Tenmina Field: his agreement pays into his own verified account, so his finished
+    # ---- the errand agent in Haily Field: his agreement pays into his own verified account, so his finished
     # errand becomes a payable (TSK published work.accepted) and his pay screens have data.
     field_agent = _field_agent_agreement(ctx)
 

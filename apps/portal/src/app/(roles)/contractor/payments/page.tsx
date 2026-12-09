@@ -9,7 +9,7 @@ export default function ContractorPayments() {
   const q = useGet<Page<ProjectPayment>>('/v1/project-payments');
   return (
     <div className="stack">
-      <PageHead label="Building" title="Payments">Paid by the partner bank to your verified account. Tenmina never holds the money.</PageHead>
+      <PageHead label="Building" title="Payments">Paid by the partner bank to your verified account. Haily never holds the money.</PageHead>
       <Loaded q={q}>{(d) => items(d).length ? items(d).map((x) => <PaymentCard key={x.id} x={x} onDone={() => q.mutate()} />) : <EmptyText>No payments yet.</EmptyText>}</Loaded>
     </div>
   );

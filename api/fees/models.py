@@ -2,11 +2,11 @@
 
 Two routes pay an institution invoice (decision 2026-11-12, two front doors):
 
-- `client_direct` ("verify and confirm"): Tenmina verifies the institution, its
+- `client_direct` ("verify and confirm"): Haily verifies the institution, its
   account in its own name and a named contact who confirms the invoice. The
   client pays that verified account from their own bank or transfer service;
-  the institution confirms receipt; Tenmina returns the official receipt.
-  Tenmina never touches the money.
+  the institution confirms receipt; Haily returns the official receipt.
+  Haily never touches the money.
 - `held_funds`: the partner bank pays the institution's verified payee record
   from the client's held funds, through `escrow.services.request_release`,
   after the client and then two staff approve (RUL-05, RUL-11, RUL-22).
@@ -126,7 +126,7 @@ class ClientInstitution(BaseModel):
 class Beneficiary(CountryScopedModel):
     """A family member who is a pupil, student or patient at an institution.
     `tenmina_reference` is what the institution quotes when it sends an invoice
-    to Tenmina (US-FEE-002); it names no one."""
+    to Haily (US-FEE-002); it names no one."""
 
     client = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
     family_member = models.ForeignKey("accounts.FamilyMember", on_delete=models.PROTECT, related_name="+")
@@ -143,7 +143,7 @@ class Beneficiary(CountryScopedModel):
 
 class InstitutionContact(BaseModel):
     """FR-FEE-001: the named contact who confirms invoices and sends receipts.
-    `person` is set when the contact has a Tenmina account (role IC)."""
+    `person` is set when the contact has a Haily account (role IC)."""
 
     institution = models.ForeignKey(Institution, on_delete=models.PROTECT, related_name="contacts")
     person = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT,
@@ -242,7 +242,7 @@ class Invoice(CountryScopedModel):
     client_approval_method = models.TextField(blank=True, default="")
     client_declined_at = models.DateTimeField(null=True, blank=True)
     service_order = models.ForeignKey("orders.Order", null=True, blank=True, on_delete=models.PROTECT,
-                                      related_name="+")  # Tenmina's fee, through PAY
+                                      related_name="+")  # Haily's fee, through PAY
     status = models.TextField(default="submitted", choices=[(s, s) for s in STATUSES])
     status_reason = models.TextField(blank=True, default="")
     client_reminded_at = models.DateTimeField(null=True, blank=True)
@@ -282,7 +282,7 @@ INVOICE = state.register("fee_invoice", "fee_invoice", {
 class Payment(CountryScopedModel):
     """FR-FEE-003, FR-FEE-004. One live payment per invoice. A held-funds
     payment names its escrow release instruction; a client-direct payment never
-    does (Tenmina sends no instruction: the client pays the institution)."""
+    does (Haily sends no instruction: the client pays the institution)."""
 
     STATUSES = ["awaiting_client_payment", "client_reported", "instructed", "paid", "receipted", "receipt_overdue",
                 "withdrawn"]

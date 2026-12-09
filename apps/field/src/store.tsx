@@ -130,7 +130,7 @@ function deviceModel(): string {
 class Wait extends Error {}
 
 /**
- * Tenmina Field's offline-first store (02 section 8.5, FR-MOB-005): this phone's
+ * Haily Field's offline-first store (02 section 8.5, FR-MOB-005): this phone's
  * registration and key, the jobs from the last sync, every capture with its
  * signed manifest, and the queue of calls waiting for signal. The queue is sent
  * in order, each call with its own client-generated id, so a retry never doubles.
@@ -185,7 +185,7 @@ export function FieldProvider({ children }: { children: ReactNode }) {
       const d = await api.post<{ id: string; status: string; key_alg: string; registered_at: string }>('/v1/mobile/devices', {
         challenge,
         platform,
-        app_id: 'com.tenmina.field',
+        app_id: 'com.haily.field',
         public_key: key.publicKey,
         attestation,
         model: deviceModel(),

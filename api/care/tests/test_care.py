@@ -513,7 +513,7 @@ def test_escrow_refuses_an_instruction_for_an_unconfirmed_visit(care):
 
 
 def test_tenmina_contracted_carer_is_paid_under_pro_never_from_client_money(care, topics):
-    """RUL-27, brief: a confirmed visit by a carer Tenmina contracts publishes work.accepted; no instruction from
+    """RUL-27, brief: a confirmed visit by a carer Haily contracts publishes work.accepted; no instruction from
     the client's held funds."""
     carer2, _ = care.new_carer(pay_route="tenmina")
     plan = care.plan(carer=carer2)

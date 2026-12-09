@@ -6,7 +6,7 @@ contain the text " ON " in capitals: core.dbsql.install() reads it as a table na
   unless a reviewer recorded an exception or the country allows one quote for small repairs (FR-PMG-004).
 - pmg_repair_escrow_amount(): the repair escrow's agreed amount is the approved quote's amount.
 - pmg_rent_received_is_bank_fact(): rent marked received or partial names a statement line of an
-  `owner_rent` statement (ADR-03: the figure is the bank's, never Tenmina's).
+  `owner_rent` statement (ADR-03: the figure is the bank's, never Haily's).
 """
 
 

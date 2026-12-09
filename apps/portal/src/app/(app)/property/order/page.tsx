@@ -43,7 +43,7 @@ function Step1() {
           <ProblemBox error={tiers.error} />
         </fieldset>
       ) : null}
-      <p className="muted" style={{ fontSize: 14 }}>You pay Tenmina&apos;s fee for the work, whatever the verdict. Any money for the land itself goes to a licensed bank, never to Tenmina.</p>
+      <p className="muted" style={{ fontSize: 14 }}>You pay Haily&apos;s fee for the work, whatever the verdict. Any money for the land itself goes to a licensed bank, never to Haily.</p>
       <ProblemBox error={a.error} />
       <Button variant="primary" block busy={!!a.busy} disabled={product?.tiered !== false && !tier}
         onClick={() => a.run('create', () => a.post<Any>('/v1/orders', { country, kind, draft: true, tier: tier || undefined, asset: { type: assetType } }), undefined, (o) => router.push(`/property/orders/${o.id}?step=2`))}>

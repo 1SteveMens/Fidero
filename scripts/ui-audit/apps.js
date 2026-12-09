@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * UI audit for the two phone apps, Tenmina (apps/client) and Tenmina Field
+ * UI audit for the two phone apps, Haily (apps/client) and Haily Field
  * (apps/field), run on their web export (React Native Web) in Chromium.
  *
  * It serves each exported app, signs in through the app's own sign-in screen as
@@ -359,11 +359,11 @@ async function settle(page, ms = SETTLE_MS) {
   while (Date.now() < until) {
     const busy = await page.evaluate(() => {
       const vis = (e) => { for (let x = e; x && x.nodeType === 1; x = x.parentElement) { const cs = getComputedStyle(x); if (cs.display === 'none' || cs.visibility === 'hidden') return false; } return e.getBoundingClientRect().width > 0; };
-      const loading = [...document.querySelectorAll('[aria-label=Loading], [aria-label="Connecting to Tenmina…"]')].some(vis) ||
+      const loading = [...document.querySelectorAll('[aria-label=Loading], [aria-label="Connecting to Haily…"]')].some(vis) ||
         [...document.querySelectorAll('[role=progressbar]')].some((e) => vis(e) && !e.hasAttribute('aria-valuenow') && [null, '1'].includes(e.getAttribute('aria-valuemax')));
-      /* the app's own start screen ("Connecting to Tenmina…") comes before every screen after a reload */
+      /* the app's own start screen ("Connecting to Haily…") comes before every screen after a reload */
       const text = (document.body.innerText || '').trim();
-      return loading || text.length < 3 || /Connecting to Tenmina/.test(text) || window.__auditInflight > 0;
+      return loading || text.length < 3 || /Connecting to Haily/.test(text) || window.__auditInflight > 0;
     }).catch(() => true);
     /* two quiet checks in a row, so a screen between two states is not taken as settled */
     quiet = busy ? 0 : quiet + 1;

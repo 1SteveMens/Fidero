@@ -1,19 +1,19 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { Button, Chip, Panel, Screen, T, TenminaAccountCard } from '@tenmina/ui';
+import { Button, Chip, Panel, Screen, T, HailyAccountCard } from '@tenmina/ui';
 import { Field, KV, LoadState, Section, money, toMinor, useGet, useGuide } from '@tenmina/mobile';
 import { CURRENCY_SIGN } from '@tenmina/shared';
-import { type TenminaAccount } from '../lib';
+import { type HailyAccount } from '../lib';
 
 /**
- * The client's one Tenmina account (SCR-PTL-57, W-45, decision 2026-11-17, FR-ESC-025 to 028): one card with the
+ * The client's one Haily account (SCR-PTL-57, W-45, decision 2026-11-17, FR-ESC-025 to 028): one card with the
  * balance, the free balance and the commitments inside it, then the one set of pay-in details. The bank holds the
  * money and releases it only on proof (RUL-01). For a client abroad, "You send £500, arrives as about GH₵ 9,800" from
- * the published guide rate (UX proposal 7): a guide, never a quote. Tenmina does not move money across borders; the
+ * the published guide rate (UX proposal 7): a guide, never a quote. Haily does not move money across borders; the
  * client's own bank or transfer service sends it and sets the rate.
  */
 export default function MoneyScreen() {
-  const q = useGet<TenminaAccount>('/v1/account');
+  const q = useGet<HailyAccount>('/v1/account');
   const acc = q.data;
   const fundable = acc?.commitments.filter((c) => c.can_fund) ?? [];
   const pi = acc?.pay_in;
@@ -22,12 +22,12 @@ export default function MoneyScreen() {
   const sendNum = Number(send.replace(/[^\d.]/g, ''));
   const arrives = guide.arrives(sendNum);
   return (
-    <Screen ground="paper" back title="Pay in" eyebrow="Pay the bank, never Tenmina">
+    <Screen ground="paper" back title="Pay in" eyebrow="Pay the bank, never Haily">
       <LoadState loading={q.loading} problem={q.problem?.status === 404 ? undefined : q.problem} onRetry={q.reload} hasData={!!acc} />
       {q.problem?.status === 404 ? (
         <Panel>
           <T v="headline">No account yet</T>
-          <T v="callout" muted>Your Tenmina account is opened at the partner bank. Open it from the portal or ask your case manager.</T>
+          <T v="callout" muted>Your Haily account is opened at the partner bank. Open it from the portal or ask your case manager.</T>
         </Panel>
       ) : null}
       {acc ? (
@@ -71,7 +71,7 @@ export default function MoneyScreen() {
             </Panel>
           ))}
           <Section title="Your account">
-            <TenminaAccountCard
+            <HailyAccountCard
               rows={false}
               holder={acc.client_name.toUpperCase()}
               account={{

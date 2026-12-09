@@ -1,4 +1,4 @@
-"""The monthly account statement as a PDF, in Tenmina's design (03 6.1f "Statements", SCR-PTL-59).
+"""The monthly account statement as a PDF, in Haily's design (03 6.1f "Statements", SCR-PTL-59).
 
 On white with no coloured band: the cobalt wordmark and the month above a black rule; the holder, reference and
 bank; for each currency a grey panel with the closing balance large, the opening balance, money in and out, and a
@@ -34,8 +34,8 @@ def render(summary: dict, lines: list[dict], *, account: dict, period_end=None) 
     pdf = FPDF(format="A4")
     pdf.set_compression(True)
     pdf.set_creation_date(datetime.now(dt_tz.utc).replace(microsecond=0))
-    pdf.set_title(_l(f"Tenmina account statement, {summary['label']}"))
-    pdf.set_author("Tenmina")
+    pdf.set_title(_l(f"Haily account statement, {summary['label']}"))
+    pdf.set_author("Haily")
     pdf.set_auto_page_break(True, margin=18)
     pdf.add_page()
     w = pdf.w - pdf.l_margin - pdf.r_margin
@@ -129,8 +129,8 @@ def render(summary: dict, lines: list[dict], *, account: dict, period_end=None) 
     pdf.set_font("Helvetica", "", 8)
     pdf.set_text_color(*MUTED)
     pdf.multi_cell(0, 4, _l(
-        "Only what the bank has confirmed. The bank holds this money, never Tenmina; it is released only to verified "
-        "payees after you and two Tenmina staff approve. Moves between your free balance and money set aside stay "
-        "inside the account. Tenmina keeps this file's SHA-256 fingerprint, so anyone holding it can check it was not changed."),
+        "Only what the bank has confirmed. The bank holds this money, never Haily; it is released only to verified "
+        "payees after you and two Haily staff approve. Moves between your free balance and money set aside stay "
+        "inside the account. Haily keeps this file's SHA-256 fingerprint, so anyone holding it can check it was not changed."),
         new_x="LMARGIN", new_y="NEXT")
     return bytes(pdf.output())

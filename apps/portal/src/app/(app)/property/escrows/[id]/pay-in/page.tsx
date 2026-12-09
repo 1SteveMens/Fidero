@@ -6,9 +6,9 @@ import { FactorField, useWebFactor } from '@/components/secondfactor';
 import { Ink, PageHead, RadioCard, useAction, words, type Any } from '@/components/kit';
 
 const ROUTE_LABEL: Record<string, string> = {
-  escrow_fx_account: "Bank transfer in your currency to your Tenmina account at the partner bank",
-  escrow_local_account: 'Send from your own bank into your Tenmina account; your bank converts',
-  transfer_partner: 'A transfer service into your Tenmina account',
+  escrow_fx_account: "Bank transfer in your currency to your Haily account at the partner bank",
+  escrow_local_account: 'Send from your own bank into your Haily account; your bank converts',
+  transfer_partner: 'A transfer service into your Haily account',
   local_bank: 'From a bank in the country, no exchange',
 };
 const CURRENCIES = ['GBP', 'USD', 'EUR', 'CAD'];
@@ -89,7 +89,7 @@ export default function PayIn() {
                 {x.fees?.length ? x.fees.map((f: Any) => <div key={f.name} style={{ fontSize: 14 }}>{f.name}: {f.charged_by} {f.currency} {f.amount}</div>) : <div style={{ fontSize: 14 }}>No fee</div>}
                 <div style={{ fontSize: 14 }}>{x.limits_text || 'Limit: none stated'}{x.transfers_needed > 1 ? `, so ${x.transfers_needed} transfers` : ''}{x.over_limit ? ' · over this route\'s limit' : ''}</div>
                 <div style={{ marginTop: 4 }}>You send <Money value={{ amount: x.from_amount, currency: x.from_currency }} />, which gives <strong><Money value={{ amount: x.expected_to_amount, currency: x.to_currency }} /></strong>{x.is_estimate ? ' (an estimate)' : ''}</div>
-                <div className="muted" style={{ fontSize: 13 }}>{Number(x.partner_payment_to_tenmina) > 0 ? `Tenmina receives ${x.from_currency} ${x.partner_payment_to_tenmina} from ${x.provider}.` : `Tenmina receives nothing from ${x.provider}.`} {x.note}</div>
+                <div className="muted" style={{ fontSize: 13 }}>{Number(x.partner_payment_to_tenmina) > 0 ? `Haily receives ${x.from_currency} ${x.partner_payment_to_tenmina} from ${x.provider}.` : `Haily receives nothing from ${x.provider}.`} {x.note}</div>
               </RadioCard>
             ))}
             {(routes.data.unavailable ?? []).map((u: Any, i: number) => <p key={i} className="muted" style={{ margin: 0 }}>{u.provider ?? words(u.route)}: {u.reason ?? 'not available now'}.</p>)}

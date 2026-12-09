@@ -63,7 +63,7 @@ def _alert(country, roles_, template, body, obj=None):
 # ---------------------------------------------------------------- privacy notice (FR-DPR-001)
 
 @transaction.atomic
-def publish_notice(by, *, version, text, title="How Tenmina uses your data", summary="", country=None):
+def publish_notice(by, *, version, text, title="How Haily uses your data", summary="", country=None):
     """A new version makes every person accept again at next sign-in."""
     _require(by, *DPR_ROLES, msg="Only an administrator or the data protection officer publishes the notice.")
     try:
@@ -157,7 +157,7 @@ def withdraw_consent(c: Consent, by) -> Consent:
     if c.person_id != by.pk and c.recorded_by_id != by.pk and not has_role(by, *DPR_ROLES, "CM", "RV"):
         raise Forbidden("You can withdraw only your own consent.")
     if c.purpose == "privacy_notice":
-        raise StateConflict("To stop using Tenmina, delete your account instead.")
+        raise StateConflict("To stop using Haily, delete your account instead.")
     if c.withdrawn_at:
         return c
     c.withdrawn_at = _now()
@@ -292,7 +292,7 @@ def run_export(req: DataRequest, by) -> DataRequest:
                      extra_fields=["export_evidence", "export_sha256", "completed_at", "completed_by"],
                      payload={"type": "access", "sha256": ev.sha256})
     _notify(req.subject, "dpr_export_ready", obj=req, channels=("in_app", "email"),
-            body="The copy of your data you asked for is ready. Tenmina will send it to you securely.")
+            body="The copy of your data you asked for is ready. Haily will send it to you securely.")
     return req
 
 
@@ -732,7 +732,7 @@ def expire_bulk_exports() -> int:
 # ---------------------------------------------------------------- data catalogue and locations (NFR-PRIV-01, 02)
 
 def sync_catalogue() -> int:
-    """Add a row for every model field of every Tenmina module that is not
+    """Add a row for every model field of every Haily module that is not
     catalogued yet, with no purpose (NFR-PRIV-02: CI lists the gaps)."""
     from django.apps import apps
     from django.conf import settings

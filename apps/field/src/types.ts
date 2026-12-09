@@ -89,7 +89,7 @@ export type OpKind =
   | 'errand_handover'
   | 'expense';
 
-/** Something waiting to reach Tenmina, kept on the phone until the server confirms it (FR-MOB-005). */
+/** Something waiting to reach Haily, kept on the phone until the server confirms it (FR-MOB-005). */
 export interface Op {
   id: string;
   kind: OpKind;

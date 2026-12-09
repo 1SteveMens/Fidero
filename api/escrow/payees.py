@@ -92,11 +92,11 @@ def create_payee(by, *, country, kind, subject_type, subject_id, legal_name, leg
                  contact_phone="") -> Payee:
     _registry_on(country)
     if not is_staff(by, country):
-        raise Forbidden("Only Tenmina staff add payees.")
+        raise Forbidden("Only Haily staff add payees.")
     if kind not in PAYEE_KINDS:
         raise Invalid(f"Unknown payee kind '{kind}'.", code="validation-error")
     if _payee_person_is_staff(person):
-        raise RuleBlocked("Tenmina staff and runners are never payees of client money.",
+        raise RuleBlocked("Haily staff and runners are never payees of client money.",
                           code="payee-not-verified", blocking_reasons=[{"rule": "RUL-22",
                                                                         "message": "Staff or runner as payee"}])
     number = "".join((account_number or "").split())
@@ -132,7 +132,7 @@ def update_payee(p: Payee, by, data: dict) -> Payee:
     payee change (RUL-28), except on a payee never verified nor locked."""
     _registry_on(p.country)
     if not is_staff(by, p.country):
-        raise Forbidden("Only Tenmina staff edit payees.")
+        raise Forbidden("Only Haily staff edit payees.")
     bank_change = {k for k in BANK_FIELDS if k in data and data[k] not in (None, "")}
     if bank_change:
         locked = EscrowPayee.objects.filter(payee=p).exists()
@@ -203,7 +203,7 @@ def prepare_verification(p: Payee, by) -> Payee:
     (`payee_verification`). A mismatch can never be verified (FR-ESC-015)."""
     _registry_on(p.country)
     if not is_staff(by, p.country):
-        raise Forbidden("Only Tenmina staff verify payees.")
+        raise Forbidden("Only Haily staff verify payees.")
     if p.person_id and p.person_id == by.pk:
         raise Forbidden("You cannot verify yourself as a payee.")
     p.refresh_from_db()
@@ -299,7 +299,7 @@ def reinstate_payee(p: Payee, by) -> Payee:
 
 def lock_payee(e: Escrow, p: Payee, *, client_approved_at, source="client_approved_payment", change=None):
     if p.kind == "contracted_professional":
-        raise RuleBlocked("A professional Tenmina contracts is paid from Tenmina's own account, never from client "
+        raise RuleBlocked("A professional Haily contracts is paid from Haily's own account, never from client "
                           "money.", code="payee-not-verified",
                           blocking_reasons=[{"rule": "RUL-27", "message": "Contracted professional on an escrow"}])
     row, _ = EscrowPayee.objects.get_or_create(
@@ -666,7 +666,7 @@ def apply_payee_change(ch: PayeeChange):
     for client in clients:
         what = "the refund account" if ch.kind == "refund_destination" else \
             f"the account of {(ch.payee.legal_name if ch.payee_id else '')}"
-        body = (f"Tenmina approved a change to {what}, now ending {ch.account_number[-4:] if ch.account_number else ''}"
+        body = (f"Haily approved a change to {what}, now ending {ch.account_number[-4:] if ch.account_number else ''}"
                 f". Nothing is paid to it before {timezone.localtime(until):%d %B %Y %H:%M %Z}. If you did not "
                 f"expect this, stop it now: /payee-changes/{ch.pk}/stop?token={token}")
         msgs = notify(client, "payee_change_notice", body, subject="An account change on your money",
@@ -679,7 +679,7 @@ def apply_payee_change(ch: PayeeChange):
 
             Message.objects.filter(pk__in=in_app).update(
                 body=body.split(" If you did not expect this")[0] + " If you did not expect this, use the stop link "
-                     "in the email we sent you, or tell Tenmina at once.",
+                     "in the email we sent you, or tell Haily at once.",
                 link=f"/payee-changes/{ch.pk}")
         if msgs and msg_id is None:
             msg_id = msgs[0].pk
@@ -806,7 +806,7 @@ def end_cooling_off(at=None) -> dict:
             for client in clients:
                 notify(client, "payee_change_effective",
                        f"The waiting time for the change to {what} has ended. Payments to it still need your "
-                       "approval and two Tenmina staff.", obj=ch, category="money",
+                       "approval and two Haily staff.", obj=ch, category="money",
                        link=f"/escrows/{ch.escrow_id}" if ch.escrow_id else "")
             alert_staff(ch.country, ("CM",), "payee_change_effective",
                         f"The cooling-off on the change to {what} has ended. Releases to it follow the usual "

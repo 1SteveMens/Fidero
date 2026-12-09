@@ -1,5 +1,5 @@
 'use client';
-/* Buyer enquiries on your listings: answer or close. The buyer stays Tenmina's client. */
+/* Buyer enquiries on your listings: answer or close. The buyer stays Haily's client. */
 import { useState } from 'react';
 import { Button, Card, Field, ProblemBox, Status, Textarea, When, useGet } from '@tenmina/web-ui';
 import { EmptyText, Loaded, PageHead, items, useAct, useApi, type Page } from '@/components/roles/kit';

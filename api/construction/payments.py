@@ -5,7 +5,7 @@ escrow route: one partial release instruction per payment through `escrow.servic
 (RUL-11), two staff with release rights approve it (RUL-05) and the bank pays the verified payee. BLD follows
 the instruction through the `release.*` events.
 
-client_direct route (launch, decision 2026-11-12-two-front-doors): Tenmina never touches the money. Tenmina
+client_direct route (launch, decision 2026-11-12-two-front-doors): Haily never touches the money. Haily
 confirms the stage and the invoice, the client approves, two staff confirm it may be paid, the client pays the
 verified payee's own account from their own bank, and the payee (or a case manager, with the bank's receipt)
 confirms it arrived.
@@ -72,7 +72,7 @@ def blockers(payment, stage="prepare") -> list[dict]:
         out.append(_r("FR-BLD-005", "project-not-active", f"The project is {project.status}."))
     entry = _SUBJECTS.get(payment.part)
     if entry is None:
-        out.append(_r("RUL-09", "subject-unknown", "Tenmina does not know what this payment is for."))
+        out.append(_r("RUL-09", "subject-unknown", "Haily does not know what this payment is for."))
     else:
         out.extend(entry["blockers"](payment, stage) or [])
     if payment.route == "client_direct":
@@ -156,7 +156,7 @@ def prepare(project, *, part, subject_type, subject_id, payee, amount, by, miles
         raise_if_blocked(pay, "prepare")
         state.transition(pay, "bld_payment", "awaiting_client", actor=by, payload=_payload(pay))
         notify(project.client, "approval_needed",
-               f"Please approve {fmt(amount, pay.currency)} to {payee.legal_name} for {label}. Tenmina checked the "
+               f"Please approve {fmt(amount, pay.currency)} to {payee.legal_name} for {label}. Haily checked the "
                "stage. Nothing is paid until you approve.", subject="Your approval is needed", needs_action=True,
                obj=pay, link=f"/projects/{project.pk}/payments/{pay.pk}", category="approval")
     audit(by, "bld_payment.prepared", pay, {"amount": f"{amount:.2f}", "part": part, "route": pay.route})
@@ -291,7 +291,7 @@ def on_direct_approval(payment_id, approved: bool):
     _move(p, "release_approved", extra_fields=["release_approved_at"])
     pe = p.payee
     notify(p.project.client, "pay_direct",
-           f"Tenmina checked {p.label}. Please pay {fmt(p.amount, p.currency)} to {pe.account_name}, "
+           f"Haily checked {p.label}. Please pay {fmt(p.amount, p.currency)} to {pe.account_name}, "
            f"{pe.bank_name}, account {pe.account_number}, from your own bank. Then tell us your payment reference.",
            subject="You can pay now", needs_action=True, obj=p, link=f"/projects/{p.project_id}/payments/{p.pk}",
            category="money")
@@ -307,7 +307,7 @@ def record_client_payment(p: Payment, client, *, reference, evidence=None) -> Pa
     if p.route != "client_direct":
         raise StateConflict("On the escrow route the bank pays. There is nothing for you to pay.")
     if p.status != "release_approved":
-        raise StateConflict("Tenmina has not confirmed this payment yet. Please wait for the confirmation.")
+        raise StateConflict("Haily has not confirmed this payment yet. Please wait for the confirmation.")
     if not (reference or "").strip():
         raise Invalid("Enter your bank's payment reference.", code="validation-error")
     p.client_paid_at, p.client_paid_reference, p.client_paid_evidence = now(), reference.strip(), evidence

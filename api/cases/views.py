@@ -245,7 +245,7 @@ class CaseViewSet(ETagMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, v
     @action(detail=True, methods=["get", "post"], url_path="search-requests")
     @idempotent
     def search_requests(self, request, pk=None):
-        """FR-CASE-016, RUL-30: searches lodged from Tenmina's own registry account, by staff only."""
+        """FR-CASE-016, RUL-30: searches lodged from Haily's own registry account, by staff only."""
         case = self.get_object()
         if not services.is_case_staff(request.user, case):
             raise NotFound("Not found.")
@@ -516,7 +516,7 @@ class SafetyReaderViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
 def work_queue(request):
     """Tasks by due date, overdue first and highlighted (FR-CASE-005, FR-CASE-006)."""
     if not has_role(request.user, "CM", "RV", "LW", "SV", "RN", "IN", "QS", "CE"):
-        raise Forbidden("The work queue is for Tenmina staff and professionals.")
+        raise Forbidden("The work queue is for Haily staff and professionals.")
     qp = request.query_params
     qs = selectors.work_queue(request.user, owner=qp.get("owner"), step=qp.get("step"), status=qp.get("status"))
     items = list(qs[:500])

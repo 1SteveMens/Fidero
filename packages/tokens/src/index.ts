@@ -1,10 +1,10 @@
-// Tenmina design tokens, version 4: "cobalt and lime" (decision docs/decisions/2026-12-03-cobalt-and-lime.md,
-// document 03 section 6.1f). Used by the client app and Tenmina Field; the portal and back office use the same
+// Haily design tokens, version 4: "cobalt and lime" (decision docs/decisions/2026-12-03-cobalt-and-lime.md,
+// document 03 section 6.1f). Used by the client app and Haily Field; the portal and back office use the same
 // values as CSS custom properties (packages/web-ui/src/tenmina.css).
 //
 // Light and flat: a white page with light grey panels, no gradients and no drop shadows. One exception (decision
 // docs/decisions/2026-12-08-account-card-and-home.md): the account card is two-tone, lime over ink, with a soft ring
-// pattern, still flat with no shadow, so it reads as a card. Cobalt for Tenmina and its
+// pattern, still flat with no shadow, so it reads as a card. Cobalt for Haily and its
 // actions; lime for proof and the main money action, always as a fill with ink text (lime on cobalt is 3.8:1, so
 // never text). Gold means "needs you" and is only ever a dot, a badge or a border: gold on white is 1.8:1. Red is a
 // real problem. The verdict colours appear only on a land check verdict.
@@ -17,7 +17,7 @@
 export const designVersion = 4;
 
 export const brand = {
-  /** Tenmina and its actions: the account card, main buttons, selected states, the hold fill. */
+  /** Haily and its actions: the account card, main buttons, selected states, the hold fill. */
   cobalt: '#2A62E8',
   /** Cobalt as text and links, and money in. */
   cobaltText: '#1E4FCC',

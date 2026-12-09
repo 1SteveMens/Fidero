@@ -48,7 +48,7 @@ function Checks() {
     <div className="stack">
       {drafts.length ? (
         <Section title="Orders to finish">
-          {drafts.map((o: Any) => <Item key={o.id} href={`/property/orders/${o.id}`} meta={o.reference} title={`${o.product_name}${o.asset?.locality ? `, ${o.asset.locality}` : ''}`} sentence={o.status === 'draft' ? 'Not sent yet. Finish the order.' : "Pay Tenmina's fee to start."} amount={o.price} />)}
+          {drafts.map((o: Any) => <Item key={o.id} href={`/property/orders/${o.id}`} meta={o.reference} title={`${o.product_name}${o.asset?.locality ? `, ${o.asset.locality}` : ''}`} sentence={o.status === 'draft' ? 'Not sent yet. Finish the order.' : "Pay Haily's fee to start."} amount={o.price} />)}
         </Section>
       ) : null}
       <Section title="Checks" count={cs.length}>
@@ -67,7 +67,7 @@ function Escrows() {
   if (q.isLoading) return <Skeleton lines={4} />;
   return (
     <Section title="Escrows" count={rows.length}>
-      <p className="muted" style={{ margin: 0 }}>A licensed bank holds the money as escrow agent. Tenmina never holds it.</p>
+      <p className="muted" style={{ margin: 0 }}>A licensed bank holds the money as escrow agent. Haily never holds it.</p>
       {rows.length ? rows.map((e: Any) => <Item key={e.id} href={`/property/escrows/${e.id}`} meta={`${words(e.kind)} · ${e.reference}`} title={e.title} sentence={ESCROW_SENTENCE[e.status] ?? words(e.status)} amount={e.agreed_price} />) : <Empty>No escrows yet. You can buy through escrow from a green or amber report.</Empty>}
     </Section>
   );
@@ -85,8 +85,8 @@ function Owned() {
   return (
     <div className="stack">
       <Section title="Registration after purchase" count={rs.length}>
-        <p className="muted" style={{ margin: 0 }}>A purchase is complete only when the registry has your documents. Tenmina&apos;s lawyer lodges them and we follow it to your certificate.</p>
-        {rs.length ? rs.map((r: Any) => <Item key={r.id} href={`/property/registrations/${r.id}`} meta={`${r.reference}${REG_DONE.includes(r.status) ? '' : ' · in progress'}`} title={`Registering ${r.place}`} sentence={r.status_text} needs={r.status === 'refused'} />) : <Empty>Nothing to register yet. It starts when the bank pays for a plot you buy through Tenmina.</Empty>}
+        <p className="muted" style={{ margin: 0 }}>A purchase is complete only when the registry has your documents. Haily&apos;s lawyer lodges them and we follow it to your certificate.</p>
+        {rs.length ? rs.map((r: Any) => <Item key={r.id} href={`/property/registrations/${r.id}`} meta={`${r.reference}${REG_DONE.includes(r.status) ? '' : ' · in progress'}`} title={`Registering ${r.place}`} sentence={r.status_text} needs={r.status === 'refused'} />) : <Empty>Nothing to register yet. It starts when the bank pays for a plot you buy through Haily.</Empty>}
       </Section>
       <Section title="Land watch" count={ws.length} action={<Link href="/property/land-watch/new" className="btn btn-ghost btn-sm">Watch a plot</Link>}>
         {ws.length ? ws.map((w: Any) => {
@@ -108,8 +108,8 @@ function Listings() {
         {list(res.data).length ? list(res.data).map((r: Any) => <Item key={r.id} href={`/property/reservations/${r.id}`} meta={r.reference} title={r.listing?.title} sentence={words(r.status)} />) : <Empty>No reservations.</Empty>}
       </Section>
       <Section title="Questions you asked">
-        {list(enq.data).length ? list(enq.data).map((e: Any) => <Item key={e.id} href={`/property/enquiries/${e.id}`} meta={e.reference} title={e.message} sentence={e.status === 'answered' ? 'Tenmina answered.' : words(e.status)} />) : <Empty>No questions yet.</Empty>}
-        <Link href="/property/enquiries/new" className="btn btn-ghost">Ask Tenmina to find a plot</Link>
+        {list(enq.data).length ? list(enq.data).map((e: Any) => <Item key={e.id} href={`/property/enquiries/${e.id}`} meta={e.reference} title={e.message} sentence={e.status === 'answered' ? 'Haily answered.' : words(e.status)} />) : <Empty>No questions yet.</Empty>}
+        <Link href="/property/enquiries/new" className="btn btn-ghost">Ask Haily to find a plot</Link>
       </Section>
     </div>
   );

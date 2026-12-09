@@ -4,7 +4,7 @@ export const payments: SectionSpec = {
   href: '/payments',
   title: 'Fee payments',
   screens: 'SCR-BO-13',
-  intro: 'Tenmina\'s own fees, paid by card, mobile money or bank transfer through the payment provider. Never client escrow money. Offline payments and refunds need a second person to approve.',
+  intro: 'Haily\'s own fees, paid by card, mobile money or bank transfer through the payment provider. Never client escrow money. Offline payments and refunds need a second person to approve.',
   resources: [
     {
       key: 'payments', label: 'Payments', list: '/v1/payments',
@@ -103,7 +103,7 @@ export const payments: SectionSpec = {
     },
     {
       key: 'seller-invoices', label: 'Seller invoices', list: '/v1/seller-invoices',
-      intro: 'Tenmina\'s invoices to sellers and developers for listing and checked-plot fees.',
+      intro: 'Haily\'s invoices to sellers and developers for listing and checked-plot fees.',
       columns: [
         { key: 'number', label: 'Invoice', kind: 'ref' },
         { key: 'organisation_name', label: 'Seller', kind: 'name' },

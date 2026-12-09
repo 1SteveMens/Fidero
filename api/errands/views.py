@@ -44,7 +44,7 @@ def _evidence(request, country, *, data_class="identity_documents", required=Tru
 
 
 class CatalogueView(APIView):
-    """The errand catalogue for a country (Pub): checklist, official fees, Tenmina's charge, target time
+    """The errand catalogue for a country (Pub): checklist, official fees, Haily's charge, target time
     (FR-TSK-001). Incomplete items are shown only to staff, with what is missing."""
 
     permission_classes = [permissions.AllowAny]
@@ -138,7 +138,7 @@ class ErrandViewSet(ETagMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin,
     @action(detail=True, methods=["post"])
     @idempotent
     def submit(self, request, pk=None):
-        """Submit with every checklist document; Tenmina's charge becomes an order to pay through the provider and
+        """Submit with every checklist document; Haily's charge becomes an order to pay through the provider and
         the official fees are paid into held funds at the partner bank (FR-TSK-002)."""
         s = S.ErrandSubmitInput(data=request.data)
         s.is_valid(raise_exception=True)
@@ -323,10 +323,10 @@ class AgentViewSet(ETagMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, 
                                                    reason=s.validated_data["reason"]))
 
 
-# --------------------------------------------------------------------------- Tenmina Field: /v1/mobile/errands/*
+# --------------------------------------------------------------------------- Haily Field: /v1/mobile/errands/*
 
 class FieldErrandViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
-    """The agent's own errands in Tenmina Field (FR-TSK-003)."""
+    """The agent's own errands in Haily Field (FR-TSK-003)."""
 
     lookup_value_regex = UUID_RE
     serializer_class = S.FieldErrandSerializer
@@ -383,7 +383,7 @@ class FieldErrandViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, views
     @action(detail=True, methods=["post"])
     @idempotent
     def results(self, request, pk=None):
-        """Upload the resulting document (FR-TSK-004); Tenmina checks it before the errand completes."""
+        """Upload the resulting document (FR-TSK-004); Haily checks it before the errand completes."""
         s = S.ErrandResultInput(data=request.data)
         s.is_valid(raise_exception=True)
         e = services.upload_result(self._errand(pk), request.user, evidence_id=s.validated_data["evidence_id"])

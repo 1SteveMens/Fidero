@@ -172,7 +172,7 @@ export default function Order() {
           <Field label="Seller's name" value={sellerName} onChange={setSellerName} />
           <Field label="Seller's phone" value={sellerPhone} onChange={setSellerPhone} keyboardType="phone-pad" placeholder={country.phone_prefix ? `${country.phone_prefix} …` : undefined} hint="We call the seller to arrange the site visit. Never pay the seller before the report." />
           <View>
-            <Label>How did you hear about Tenmina?</Label>
+            <Label>How did you hear about Haily?</Label>
             {(leads.data?.lead_sources ?? []).map((l) => (
               <Choice key={l} selected={lead === l} onPress={() => setLead(l)} title={words(l)} />
             ))}
@@ -193,7 +193,7 @@ export default function Order() {
           <Choice selected={agree} onPress={() => setAgree((a) => !a)} title="I have read the scope and the terms, and I agree" detail={chosen ? `${chosen.tier_name}: ${money(chosen.price)} by card${chosen.local_price && chosen.local_price.currency !== chosen.price.currency ? ` or ${money(chosen.local_price)} by mobile money` : ' or mobile money'}, paid in the app` : undefined} />
           <View style={{ flexDirection: 'row', gap: space[2] }}>
             <Ionicons name="lock-closed-outline" size={18} color={pal.text} />
-            <T v="footnote" muted style={{ flex: 1 }}>You pay Tenmina's fee for the work, whatever the verdict. Never pay the seller until the report is out and the escrow is set up.</T>
+            <T v="footnote" muted style={{ flex: 1 }}>You pay Haily's fee for the work, whatever the verdict. Never pay the seller until the report is out and the escrow is set up.</T>
           </View>
         </>
       ) : null}

@@ -4,7 +4,7 @@ export const payRuns: SectionSpec = {
   href: '/pay-runs',
   title: 'Payment runs',
   screens: 'SCR-BO-39 · SCR-BO-40 · SCR-BO-41',
-  intro: 'Professionals are paid by Tenmina from its own operating account. One person prepares a run to a cut-off; a different person with payment rights approves it with a code. Not client money.',
+  intro: 'Professionals are paid by Haily from its own operating account. One person prepares a run to a cut-off; a different person with payment rights approves it with a code. Not client money.',
   resources: [
     {
       key: 'runs', label: 'Runs', list: '/v1/pro/payment-runs',

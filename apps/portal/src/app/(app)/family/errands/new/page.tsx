@@ -5,7 +5,7 @@ import { Suspense, useState } from 'react';
 import { Button, Empty, Field, Money, ProblemBox, Select, Skeleton, Textarea, useGet } from '@tenmina/web-ui';
 import { PageHead, RadioCard, list, useAction, useCountry, type Any } from '@/components/kit';
 
-/** SCR-PTL-49: the errand catalogue for the country: checklist, official fees, Tenmina's charge and target time. */
+/** SCR-PTL-49: the errand catalogue for the country: checklist, official fees, Haily's charge and target time. */
 function NewErrand() {
   const sp = useSearchParams();
   const router = useRouter();
@@ -25,7 +25,7 @@ function NewErrand() {
         <RadioCard key={c.code} name="errand" checked={code === c.code} onChange={() => setCode(c.code)}>
           <strong>{c.name}</strong>
           <div className="muted" style={{ fontSize: 14 }}>{c.agency}{c.target_days ? ` · about ${c.target_days} days` : ''}</div>
-          <div style={{ fontSize: 14 }}>Official fees <Money value={c.official_fees} /> · Tenmina&apos;s charge <Money value={c.tenmina_charge} /></div>
+          <div style={{ fontSize: 14 }}>Official fees <Money value={c.official_fees} /> · Haily&apos;s charge <Money value={c.tenmina_charge} /></div>
           {code === c.code ? (
             <div className="stack" style={{ gap: 4, marginTop: 8 }}>
               <div style={{ fontSize: 14 }}>{c.description}</div>

@@ -35,13 +35,13 @@ def _mother(people):
 
 def test_products_show_insurer_and_statement(seeded, api, people):
     """US-INS-001 AC1, TC-INS-001-01, TC-RUL-25-04: each product shows the insurer's name, its terms and that
-    Tenmina is not the insurer."""
+    Haily is not the insurer."""
     r = api(people["client"]).get("/v1/insurance/products?country=GH")
     assert r.status_code == 200
     items = r.json()["items"]
     assert len(items) >= 2
     for p in items:
-        assert p["insurer_name"] in p["statement"] and "Tenmina is not the insurer" in p["statement"]
+        assert p["insurer_name"] in p["statement"] and "Haily is not the insurer" in p["statement"]
         assert p["terms_evidence"]
 
 
@@ -96,7 +96,7 @@ def test_application_to_policy_and_direct_premium_api(seeded, api, people, gh):
     pm = Premium.objects.get(policy=pol)
     r = c.get(f"/v1/insurance/premiums/{pm.pk}")
     pay_to = r.json()["pay_to"]
-    assert pay_to["account_name"] == pol.insurer_payee.account_name and "Tenmina" not in pay_to["account_holder"]
+    assert pay_to["account_name"] == pol.insurer_payee.account_name and "Haily" not in pay_to["account_holder"]
     r = c.post(f"/v1/insurance/premiums/{pm.pk}/client-payment", {"reference": "TRF-77"}, format="json")
     assert r.json()["status"] == "client_reported"
     r = ins_user.post(f"/v1/insurance/premiums/{pm.pk}/insurer-confirmation", {"received": True}, format="json")
@@ -158,7 +158,7 @@ def test_held_funds_premium_paid_on_bank_confirmation(seeded, people, gh):
 
 def test_premium_never_to_a_tenmina_or_other_account(seeded, people, gh):
     """TC-INS-002-02, TC-RUL-25-02: the premium account cannot be set to anything but the insurer's payee; there is
-    no Tenmina order kind for a premium; the database refuses a policy paying a non-insurer payee."""
+    no Haily order kind for a premium; the database refuses a policy paying a non-insurer payee."""
     from escrow.models import Payee
     from insurance import services
     from insurance.models import Insurer, Policy
@@ -203,7 +203,7 @@ def test_claim_tracked_never_decided_by_tenmina(seeded, api, people, gh):
 
 def test_renewal_reminder_and_lapse(seeded, people):
     """US-INS-003 AC2, TC-INS-003-02: a reminder before renewal; past the date with no renewal the policy shows
-    lapsed and Tenmina implies no cover; the insurer can renew it."""
+    lapsed and Haily implies no cover; the insurer can renew it."""
     from insurance import services
     from insurance.models import Policy
 

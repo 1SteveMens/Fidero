@@ -132,7 +132,7 @@ def escrow_home_items(person):
         held = held_at_bank(e)
         text = {"proposed": "Read and accept the escrow terms.", "agreed": "Pay the bank using its instructions.",
                 "funded": "The money is held at the bank.", "ready_to_release": "Ready for your approval.",
-                "client_approved": "Two Tenmina staff are approving.", "release_approved": "Sent to the bank.",
+                "client_approved": "Two Haily staff are approving.", "release_approved": "Sent to the bank.",
                 "partly_released": "Part paid; the rest is held at the bank.",
                 "frozen": "Payments are on hold while a check is made."}.get(e.status, "")
         out.append(home.item(kind="held_funds" if e.kind == "held_funds" else "escrow", id=e.pk,

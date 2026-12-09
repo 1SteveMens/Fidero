@@ -42,7 +42,7 @@ export default function CarePlan() {
         </section>
       ) : null}
       <KV items={[
-        ['Carer', p.carer ? `${p.carer.name} · ${words(p.carer.status)}` : 'Tenmina is choosing a vetted carer'],
+        ['Carer', p.carer ? `${p.carer.name} · ${words(p.carer.status)}` : 'Haily is choosing a vetted carer'],
         ['Days', days.map((d: string) => words(d)).join(', ') || '—'],
         ['Time', p.schedule?.window],
         ['Fee per visit', <Money key="f" value={p.visit_fee} />],
@@ -56,7 +56,7 @@ export default function CarePlan() {
         {p.standing_approval && p.standing_approval.status === 'active' ? (
           <div className="card stack">
             <Proof>Standing approval up to <Money value={money(p.standing_approval.monthly_max, p.standing_approval.currency)} /> a month</Proof>
-            <span className="muted" style={{ fontSize: 14 }}>Confirmed visits are paid without asking you each time, up to this amount. Two Tenmina staff still approve each payment.</span>
+            <span className="muted" style={{ fontSize: 14 }}>Confirmed visits are paid without asking you each time, up to this amount. Two Haily staff still approve each payment.</span>
             <Button variant="ghost" size="sm" busy={a.busy === 'w'} onClick={() => a.run('w', () => a.post(`/v1/care-plans/${id}/standing-approvals`, undefined, 'DELETE'), 'Withdrawn', refresh)}>Withdraw it</Button>
           </div>
         ) : (
@@ -65,7 +65,7 @@ export default function CarePlan() {
             <Button variant="ghost" onClick={() => setSa(true)}>Give a standing approval</Button>
           </div>
         )}
-        {p.fee_order_id ? <Link className="btn btn-ghost" href={`/property/orders/${p.fee_order_id}`}>Tenmina&apos;s fee for the plan{p.fee_paid_at ? ' (paid)' : ''}</Link> : null}
+        {p.fee_order_id ? <Link className="btn btn-ghost" href={`/property/orders/${p.fee_order_id}`}>Haily&apos;s fee for the plan{p.fee_paid_at ? ' (paid)' : ''}</Link> : null}
         {st.data ? <div className="card"><div className="label">Visits by status</div>{Object.entries(st.data.by_status ?? {}).map(([k, v]: [string, Any]) => <div key={k} className="spread"><span>{words(k)} ({v.count})</span><span className="mono">{p.visit_fee?.currency} {v.amount}</span></div>)}</div> : null}
       </Section>
       <Section title="Visits">

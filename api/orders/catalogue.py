@@ -1,6 +1,6 @@
-"""The product catalogue for Tenmina's fee side (FR-ORD-001, FR-ORD-002, FR-ORD-007).
+"""The product catalogue for Haily's fee side (FR-ORD-001, FR-ORD-002, FR-ORD-007).
 
-Every product a client can buy from Tenmina is an order kind here. The list
+Every product a client can buy from Haily is an order kind here. The list
 of kinds is code (each kind needs its own fields and its own downstream
 handler); everything that differs by country, such as prices, tiers, names
 and turnaround, is data read through `pricing.py`.
@@ -100,7 +100,7 @@ def product(kind: str) -> Product:
 
     p = PRODUCTS.get(kind)
     if p is None:
-        raise Invalid(f"'{kind}' is not something Tenmina sells.", code="validation-error")
+        raise Invalid(f"'{kind}' is not something Haily sells.", code="validation-error")
     return p
 
 

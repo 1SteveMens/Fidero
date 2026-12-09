@@ -1,7 +1,7 @@
 """ESC Escrow and held funds (document 02: 4.2, 6.5, 6.11, 6.15, 6.16, 6.17).
 
-Tenmina never holds client money (ADR-03). Every table here is a mirror of
-what the licensed bank reports, plus the instructions Tenmina sends it. No
+Haily never holds client money (ADR-03). Every table here is a mirror of
+what the licensed bank reports, plus the instructions Haily sends it. No
 column stores a balance: what is "held at the bank" is derived at read time
 from bank-confirmed events (ADR-18, ADR-26, view `esc_confirmed_funds`).
 """
@@ -45,7 +45,7 @@ PAYEE_KIND_FOR_SUBJECT = {
     "premium": {"insurer"},
 }
 # Kinds some release subject may pay. `contracted_professional` (a lawyer, surveyor, runner, inspector, quantity
-# surveyor or carer Tenmina contracts, paid by PRO from Tenmina's own account) is never valid for any release
+# surveyor or carer Haily contracts, paid by PRO from Haily's own account) is never valid for any release
 # subject (RUL-27); `client_own_account` only receives refunds.
 RELEASABLE_KINDS = set().union(*PAYEE_KIND_FOR_SUBJECT.values())
 assert "contracted_professional" not in RELEASABLE_KINDS
@@ -56,7 +56,7 @@ LIVE_INSTRUCTION = ["awaiting_client", "pending_approval", "approved", "sent"]
 
 class ProgrammeAccount(CountryScopedModel):
     """The partner bank's escrow account for the programme, one per currency
-    and country, held by the bank as escrow agent. Never a Tenmina account."""
+    and country, held by the bank as escrow agent. Never a Haily account."""
 
     KINDS = ["programme", "single_escrow"]
     STATUSES = ["pending", "active", "closed"]
@@ -180,7 +180,7 @@ PAYEE = state.register("payee", "esc_payee", {
 # ----------------------------------------------------------------- the client's account (decision 2026-11-17)
 
 class ClientAccount(CountryScopedModel):
-    """One Tenmina account per client per country at the licensed bank
+    """One Haily account per client per country at the licensed bank
     (FR-ESC-025). One set of pay-in details: the bank's programme account for
     each currency and the one reference the bank issued for this client
     (`virtual_account_ref`). No column holds a balance: the account's lines
@@ -1027,7 +1027,7 @@ class FxQuote(CountryScopedModel):
     tenmina_margin = amount_field(default=0)
     partner_payment_to_tenmina = amount_field(default=0)
     partner_payment_currency = currency_field(null=True, blank=True)
-    is_estimate = models.BooleanField(default=False)  # the client's own bank: not checked by Tenmina
+    is_estimate = models.BooleanField(default=False)  # the client's own bank: not checked by Haily
     best_rate_claim = models.BooleanField(default=False)
     comparison_run = models.ForeignKey(FxComparisonRun, null=True, blank=True, on_delete=models.PROTECT,
                                        related_name="+")

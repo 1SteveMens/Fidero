@@ -77,7 +77,7 @@ export default function ManagedScreen() {
                 <Chip label={d.active_tenancy ? 'Let' : 'Empty'} tone={d.active_tenancy ? 'ok' : 'surface'} />
               </View>
               <T v="footnote" muted>
-                {`${d.active_tenancy?.tenant_name ? `${d.active_tenancy.tenant_name} pays` : 'The tenant pays'} straight into your own account${d.rent_account ? ` at ${d.rent_account.bank_name}` : ''}. Tenmina never receives rent.`}
+                {`${d.active_tenancy?.tenant_name ? `${d.active_tenancy.tenant_name} pays` : 'The tenant pays'} straight into your own account${d.rent_account ? ` at ${d.rent_account.bank_name}` : ''}. Haily never receives rent.`}
               </T>
               {rents.length ? (
                 <View style={{ flexDirection: 'row', gap: 6 }}>

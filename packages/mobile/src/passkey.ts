@@ -2,7 +2,7 @@ import { toProblem, type MobileApi, type Problem } from './api';
 
 /**
  * Face ID or a fingerprint for approvals in a browser (FR-ACC-014, spec 01 v0.31): a passkey (WebAuthn) on this
- * device, platform authenticator only, user verification required. Tenmina keeps only its public key. At each
+ * device, platform authenticator only, user verification required. Haily keeps only its public key. At each
  * approval the browser signs the server's one-time challenge after Face ID, a fingerprint or the device passcode, and
  * that is the step-up: no code to type.
  */
@@ -78,9 +78,9 @@ export async function createPasskey(personId: string, challenge: string, label: 
   try {
     const cred = (await navigator.credentials.create({
       publicKey: {
-        rp: { name: 'Tenmina' },
-        // The person's id only, so the passkey names nobody: the keychain shows "Tenmina approvals".
-        user: { id: enc(personId), name: 'Tenmina approvals', displayName: 'Tenmina approvals' },
+        rp: { name: 'Haily' },
+        // The person's id only, so the passkey names nobody: the keychain shows "Haily approvals".
+        user: { id: enc(personId), name: 'Haily approvals', displayName: 'Haily approvals' },
         challenge: enc(challenge),
         pubKeyCredParams: [
           { type: 'public-key', alg: -7 },

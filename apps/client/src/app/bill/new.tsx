@@ -14,7 +14,7 @@ interface Institution { id: string; legal_name: string; status: string; type: st
 /**
  * The bill door (UX proposal 8, 8 December 2026; FR-FEE-001, FR-FEE-002): three short steps, and the family member
  * is added on the way. 1, who the bill is for (name, how they are related, their town); 2, the school or hospital;
- * 3, the bill and a photo of it. Tenmina then checks the bill with the institution before the client approves it,
+ * 3, the bill and a photo of it. Haily then checks the bill with the institution before the client approves it,
  * and the money goes only to the institution's verified account, never to a relative.
  */
 export default function NewBill() {
@@ -107,11 +107,11 @@ export default function NewBill() {
       {step === 2 ? (
         <>
           {institutions.map((i) => (
-            <Choice key={i.id} selected={inst === i.id} onPress={() => setInst(i.id)} title={i.legal_name} detail={i.status === 'verified' ? 'Checked by Tenmina' : 'Tenmina is checking it'} />
+            <Choice key={i.id} selected={inst === i.id} onPress={() => setInst(i.id)} title={i.legal_name} detail={i.status === 'verified' ? 'Checked by Haily' : 'Haily is checking it'} />
           ))}
           {insts.data && !institutions.length ? <T v="callout" muted>No schools or hospitals yet. Your case manager adds yours and checks it.</T> : null}
           <Panel tone="raised">
-            <T v="footnote">Not listed? Tell us its name from the Help screen. Tenmina checks its registration and its bank account before anything is paid.</T>
+            <T v="footnote">Not listed? Tell us its name from the Help screen. Haily checks its registration and its bank account before anything is paid.</T>
           </Panel>
         </>
       ) : null}
@@ -127,7 +127,7 @@ export default function NewBill() {
             <Button title={photo ? 'Choose another photo' : 'Choose a photo'} variant="quiet" onPress={() => void choosePhoto()} />
             {pickProblem ? <T v="footnote">{pickProblem}</T> : null}
           </Panel>
-          <T v="footnote" muted>Tenmina checks the bill with the institution. Then you approve it, and the bank pays the institution directly.</T>
+          <T v="footnote" muted>Haily checks the bill with the institution. Then you approve it, and the bank pays the institution directly.</T>
         </>
       ) : null}
       <ProblemBox problem={act.problem} />

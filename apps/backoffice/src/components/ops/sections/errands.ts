@@ -23,7 +23,7 @@ export const errands: SectionSpec = {
           { name: 'agency_payee_id', label: 'Agency account (verified payee)', source: { path: '/v1/payees', query: { verification_status: 'verified' }, label: (p) => `${p.legal_name} · ending ${p.account_last4}` } },
         ] },
         { label: 'Approve agency account', path: '/v1/errands/{id}/agency-approvals', when: (r) => !!r.agency_payee && !r.agency_approved_at, confirm: 'The official fee can be paid only to this agency\'s verified account.' },
-        { label: 'Check the result document', path: '/v1/errands/{id}/result-checks', tone: 'primary', when: (r) => r.status === 'result_uploaded', confirm: 'Check the document against the checklist. Accepting completes the errand, tells the client and creates the agent\'s payable (paid by Tenmina).' },
+        { label: 'Check the result document', path: '/v1/errands/{id}/result-checks', tone: 'primary', when: (r) => r.status === 'result_uploaded', confirm: 'Check the document against the checklist. Accepting completes the errand, tells the client and creates the agent\'s payable (paid by Haily).' },
         { label: 'Confirm handover', path: '/v1/errands/{id}/handover-confirmations', when: (r) => !!r.handover && r.status !== 'handed_over' },
         { label: 'Record handover', path: '/v1/errands/{id}/handovers', when: (r) => r.status === 'completed' && !r.handover, fields: [{ name: 'evidence_id', type: 'file', label: 'Signature or photo' }] },
         { label: 'Cancel errand', path: '/v1/errands/{id}/cancel', tone: 'ghost', when: (r) => !['completed', 'handed_over', 'cancelled'].includes(r.status) },
@@ -65,12 +65,12 @@ export const errands: SectionSpec = {
     },
     {
       key: 'catalogue', label: 'Catalogue', list: '/v1/errand-catalogue', listQuery: (me) => ({ country: me?.home_country ?? '', include_incomplete: 'true' }), detail: null, filters: ['country'],
-      intro: 'Errands clients can order per country, with the document checklist, official fees, Tenmina\'s charge and target time. Edit the catalogue in Admin › Configuration versions.',
+      intro: 'Errands clients can order per country, with the document checklist, official fees, Haily\'s charge and target time. Edit the catalogue in Admin › Configuration versions.',
       columns: [
         { key: 'name', label: 'Errand', kind: 'name' },
         { key: 'agency', label: 'Agency', kind: 'text' },
         { key: 'official_fees', label: 'Official fees', kind: 'money' },
-        { key: 'tenmina_charge', label: 'Tenmina charge', kind: 'money' },
+        { key: 'tenmina_charge', label: 'Haily charge', kind: 'money' },
         { key: 'target_days', label: 'Target days', kind: 'mono' },
         { key: 'orderable', label: 'Orderable', kind: 'bool' },
       ],

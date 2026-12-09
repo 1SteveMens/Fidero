@@ -33,9 +33,9 @@ function needsOf(i: PlanItem): string[] {
 }
 
 /**
- * Care visit on Tenmina Field (W-30; SCR-MOB-14, 15, 16; FR-MOB-012,
+ * Care visit on Haily Field (W-30; SCR-MOB-14, 15, 16; FR-MOB-012,
  * FR-CARE-003, FR-CARE-006, RUL-23): check in at the address, each plan item
- * with its agreed photo or reading, raise a concern, check out. Tenmina then
+ * with its agreed photo or reading, raise a concern, check out. Haily then
  * sends the family their own code; the carer never sees it.
  */
 export function VisitScreen({ job }: { job: Job }) {
@@ -122,7 +122,7 @@ export function VisitScreen({ job }: { job: Job }) {
     <Panel style={{ gap: space[2] }}>
       <T v="headline" style={{ fontSize: 15 }}>Raise a concern</T>
       {saved.concern ? (
-        <T v="callout">{`Sent at ${clock(saved.concern)}. The family and a Tenmina reviewer hear about it today.`}</T>
+        <T v="callout">{`Sent at ${clock(saved.concern)}. The family and a Haily reviewer hear about it today.`}</T>
       ) : (
         <>
           <View style={{ flexDirection: 'row', gap: space[2] }}>
@@ -163,7 +163,7 @@ export function VisitScreen({ job }: { job: Job }) {
         </View>
         <Panel tone="raised" style={{ gap: space[2] }}>
           <T v="headline" style={{ fontSize: 15 }}>Next: the family confirms</T>
-          <T v="callout">{`Tenmina sends ${family} a link and a code on their own phone. You never see the code, and nobody should ask you for it.`}</T>
+          <T v="callout">{`Haily sends ${family} a link and a code on their own phone. You never see the code, and nobody should ask you for it.`}</T>
           <T v="callout" muted>You are paid for this visit after the family confirms it.</T>
         </Panel>
         <OfflineBanner />

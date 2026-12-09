@@ -103,7 +103,7 @@ export default function ReportViewer() {
       <ProblemBox error={a.error} />
       <ActionDialog ink open={escrow} onClose={() => setEscrow(false)} title="Propose an escrow" submit="Propose the escrow" busy={a.busy === 'esc'} error={a.error}
         onSubmit={() => a.run('esc', () => a.post<Any>('/v1/escrows', { kind: 'purchase', country: country.code, title: `Purchase: ${r.case_reference}`, report_id: r.id, case_id: r.case, agreed_price: { amount: price, currency: country.currency }, parties: seller ? [{ role: 'seller', name: seller }] : [] }), undefined, (e) => router.push(`/property/escrows/${e.id}`))}>
-        <p className="muted" style={{ margin: 0 }}>The report&apos;s conditions become the escrow&apos;s conditions. Tenmina checks the seller and their bank account before anything can be paid.</p>
+        <p className="muted" style={{ margin: 0 }}>The report&apos;s conditions become the escrow&apos;s conditions. Haily checks the seller and their bank account before anything can be paid.</p>
         <Field label={`Agreed price (${country.currency})`}><Input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ''))} required /></Field>
         <Field label="Seller's name"><Input value={seller} onChange={(e) => setSeller(e.target.value)} /></Field>
       </ActionDialog>

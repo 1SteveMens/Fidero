@@ -725,7 +725,7 @@ class AccountPayInLine(serializers.Serializer):
 
 class AccountPayIn(serializers.Serializer):
     """One set of pay-in details for the whole account: the bank's programme account per currency and the
-    client's one reference. Never a Tenmina account (RUL-01)."""
+    client's one reference. Never a Haily account (RUL-01)."""
 
     available = serializers.BooleanField()
     message = serializers.CharField(required=False)

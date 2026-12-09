@@ -43,7 +43,7 @@ def test_card_payment_journey_marks_order_paid_and_issues_receipt(seeded, api, p
     assert started.json()["checkout_url"] == f"/v1/payments/{p['id']}/fake-checkout"
     assert p["amount"] == {"amount": "350.00", "currency": "USD"} and p["purpose"] == "report_fee"
     assert c.get(f"/v1/orders/{o['id']}").json()["last_payment_status"] == "initiated"
-    assert c.get(f"/v1/payments/{p['id']}/fake-checkout").json()["merchant"] == "Tenmina fees only"
+    assert c.get(f"/v1/payments/{p['id']}/fake-checkout").json()["merchant"] == "Haily fees only"
     done = checkout(c, p["id"])
     assert done["status"] == "confirmed" and done["card_last4"] == "4242"
     order = c.get(f"/v1/orders/{o['id']}").json()
@@ -59,10 +59,10 @@ def test_card_payment_journey_marks_order_paid_and_issues_receipt(seeded, api, p
 
 def test_return_address_is_a_tenmina_page_or_the_tenmina_app(seeded, api, people, gh):
     """FR-APP-005, FR-PAY-001: the client app pays in the app and returns from the provider to its own link
-    (tenmina://); any other site is refused, so the checkout cannot send the client elsewhere."""
+    (haily://); any other site is refused, so the checkout cannot send the client elsewhere."""
     c = api(people["client"])
     o = _order(api, people, gh)
-    r = c.post(f"/v1/orders/{o['id']}/payments", {"method": "card", "return_url": "tenmina://pay-fee/x"}, format="json")
+    r = c.post(f"/v1/orders/{o['id']}/payments", {"method": "card", "return_url": "haily://pay-fee/x"}, format="json")
     assert r.status_code == 201, r.content
     o2 = _order(api, people, gh)
     r = c.post(f"/v1/orders/{o2['id']}/payments", {"method": "card", "return_url": "evil://pay"}, format="json")
@@ -240,7 +240,7 @@ def test_fee_purposes_only_and_every_payment_linked(seeded, people, gh):
     with pytest.raises(IntegrityError), transaction.atomic():
         FeePayment.objects.create(country=gh, purpose="report_fee", payer=people["client"], amount=Decimal("10"),
                                   currency="USD", method="card", provider="fake")
-    o = Order.objects.create(country=gh, reference="TMR-T-1", client=people["client"], placed_by=people["client"],
+    o = Order.objects.create(country=gh, reference="HLR-T-1", client=people["client"], placed_by=people["client"],
                              kind="verification")
     with pytest.raises(IntegrityError), transaction.atomic():
         FeePayment.objects.create(country=gh, purpose="escrow_deposit", payer=people["client"], order=o,

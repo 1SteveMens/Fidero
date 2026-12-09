@@ -1,4 +1,4 @@
-"""MOB: server side of Tenmina Field for every field role (FR-MOB-001 to FR-MOB-012;
+"""MOB: server side of Haily Field for every field role (FR-MOB-001 to FR-MOB-012;
 ADR-19, ADR-22; 02 sections 6.6 and 8.2 to 8.8)."""
 from django.conf import settings
 from django.db import models
@@ -15,7 +15,7 @@ FLAG_KINDS = ("outside_buffer", "time_gap", "before_previous_pass", "duplicate_h
 
 
 class Device(BaseModel):
-    """A Tenmina Field install with its hardware-backed signing key (8.2)."""
+    """A Haily Field install with its hardware-backed signing key (8.2)."""
 
     PLATFORMS = ("android", "ios")
     SECURITY = ("strongbox", "tee", "secure_enclave", "software")

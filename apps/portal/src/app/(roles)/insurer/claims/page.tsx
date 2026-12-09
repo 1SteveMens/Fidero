@@ -13,7 +13,7 @@ export default function InsurerClaims() {
   const q = useGet<Page<Claim>>('/v1/insurance/claims');
   return (
     <div className="stack">
-      <PageHead label="Insurer" title="Claims">Claims clients started through Tenmina. Tenmina never decides a claim.</PageHead>
+      <PageHead label="Insurer" title="Claims">Claims clients started through Haily. Haily never decides a claim.</PageHead>
       <InsurerLine />
       <Loaded q={q}>{(d) => items(d).length ? items(d).map((c) => <ClaimCard key={c.id} c={c} onDone={() => q.mutate()} />) : <EmptyText>No claims.</EmptyText>}</Loaded>
     </div>

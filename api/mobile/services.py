@@ -48,7 +48,7 @@ def is_field_worker(person) -> bool:
 
 def _require_field_worker(person):
     if not is_field_worker(person):
-        raise Forbidden("Tenmina Field is for contractors, inspectors, runners, surveyors, lawyers, quantity "
+        raise Forbidden("Haily Field is for contractors, inspectors, runners, surveyors, lawyers, quantity "
                         "surveyors, carers and errand agents.")
 
 
@@ -97,7 +97,7 @@ def register_device(person, *, challenge, platform, app_id, public_key, attestat
             record(actor=person, action="device.attestation_failed", entity="person", entity_id=person.pk,
                    data={"platform": platform, "reasons": reasons, "model": model})
     if reasons:
-        raise DomainError("This copy of Tenmina Field could not be verified. Install it from the App Store or "
+        raise DomainError("This copy of Haily Field could not be verified. Install it from the App Store or "
                           "Google Play and try again.", code="attestation-failed", status=422,
                           title="Device attestation failed", extra={"reasons": reasons})
     with transaction.atomic():
@@ -206,8 +206,8 @@ def assign(*, person, subject_type, subject_id, title, country, by=None, **field
                                          "subject_type": subject_type, "subject_id": subject_id})
     from notifications.services import notify
 
-    notify(person, "field_assignment", subject="New work in Tenmina Field",
-           body=f"You have new work: {title}. Open Tenmina Field to see it.", channels=("in_app", "push"),
+    notify(person, "field_assignment", subject="New work in Haily Field",
+           body=f"You have new work: {title}. Open Haily Field to see it.", channels=("in_app", "push"),
            subject_obj=a)
     return a
 
@@ -353,7 +353,7 @@ def _create_manifest(*, person, device, m, canon, valid, sig, alg, kind, app_ver
     item = inbox.find(person, st, sid)
     country = _country_for(person, item)
     if country is None:
-        raise Invalid("Your account has no country. Contact Tenmina.")
+        raise Invalid("Your account has no country. Contact Haily.")
     lat, lng, acc, mock = _location(m)
     media = media or {}
     obj = SignedManifest.objects.create(
@@ -528,7 +528,7 @@ def _evidence_for_item(person, subject_type, subject_id, evidence_id, key):
     if ev is None or ev.uploaded_by_id != person.pk:
         raise Invalid(f"Evidence for '{key}' was not found.", extra={"requirement_key": key})
     if not ev.is_release_grade:
-        raise Invalid(f"'{key}' must be taken in Tenmina Field with its own camera. Uploaded files are not "
+        raise Invalid(f"'{key}' must be taken in Haily Field with its own camera. Uploaded files are not "
                       "accepted.", code="evidence-rejected",
                       blocking_reasons=[{"rule": "RUL-08", "message": f"'{key}' is not app-captured."}],
                       extra={"reason": "not_app_captured", "requirement_key": key})
@@ -733,7 +733,7 @@ def record_checkin(person, payload: dict, kind: str, *, app_version="") -> tuple
         raise Invalid("Check-in is for care visits, inspections and errand steps.")
     lat, lng, acc, mock = _location(m)
     if lat is None or acc is None:
-        raise Invalid("Turn on location to check in. Tenmina needs your position and its accuracy.",
+        raise Invalid("Turn on location to check in. Haily needs your position and its accuracy.",
                       extra={"errors": [{"pointer": "/manifest/location", "message": "Position is required."}]})
     item = inbox.find(person, subject.get("type"), subject.get("id"))
     if item is None:
@@ -879,7 +879,7 @@ def evidence_blockers(evidence_ids) -> list[dict]:
     out = []
     for ev in Evidence.objects.filter(pk__in=list(evidence_ids)):
         if not ev.is_release_grade:
-            out.append({"rule": "RUL-08", "message": f"Evidence {ev.pk} was not captured in Tenmina Field."})
+            out.append({"rule": "RUL-08", "message": f"Evidence {ev.pk} was not captured in Haily Field."})
         for f in FraudFlag.objects.filter(evidence=ev, status__in=["open", "upheld"]):
             out.append({"rule": "FR-MOB-011", "message": f"Evidence {ev.pk} has a {f.status} '{f.kind}' flag."})
     return out
@@ -902,7 +902,7 @@ def missing_checkouts(now=None) -> list[CheckIn]:
                                             "subject_id": ci.subject_id, "person_id": ci.person_id,
                                             "checked_in_at": ci.device_time})
         notify(ci.person, "field_checkout_missing", subject="Check-out missing",
-               body="You checked in but did not check out. Open Tenmina Field to check out or tell Tenmina why.",
+               body="You checked in but did not check out. Open Haily Field to check out or tell Haily why.",
                channels=("in_app", "push"), subject_obj=ci)
         out.append(ci)
     return out

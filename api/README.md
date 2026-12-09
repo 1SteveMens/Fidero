@@ -1,4 +1,4 @@
-# Tenmina API
+# Haily API
 
 The one API behind the portal, the back office and the two apps. Django 5 + Django REST Framework on PostgreSQL 16 with PostGIS (document 02, ADR-01 and ADR-02). How modules are built: `CONVENTIONS.md`.
 

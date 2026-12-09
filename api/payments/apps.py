@@ -3,7 +3,7 @@ from django.apps import AppConfig
 
 class PaymentsConfig(AppConfig):
     name = "payments"
-    verbose_name = "PAY Tenmina fee payments"
+    verbose_name = "PAY Haily fee payments"
 
     def ready(self):
         import importlib

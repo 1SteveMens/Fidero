@@ -35,11 +35,11 @@ export default function WatchAlertPage() {
           {(x.options as Any[]).map((o) => (
             <RadioCard key={o.key} name="choice" checked={choice === o.key} onChange={() => setChoice(o.key)}>
               <strong>{o.label}</strong>
-              {o.needs_lawyer ? <div className="muted" style={{ fontSize: 14 }}>Only with a lawyer&apos;s advice first. Tenmina puts you in touch.</div> : null}
+              {o.needs_lawyer ? <div className="muted" style={{ fontSize: 14 }}>Only with a lawyer&apos;s advice first. Haily puts you in touch.</div> : null}
             </RadioCard>
           ))}
           <label className="stack" style={{ gap: 4 }}><span className="label">Anything we should know (optional)</span><Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} /></label>
-          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Nothing is done on the land without your instruction and a lawyer&apos;s advice. Any visit after a change follows Tenmina&apos;s safety rules.</p>
+          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Nothing is done on the land without your instruction and a lawyer&apos;s advice. Any visit after a change follows Haily&apos;s safety rules.</p>
           <Button variant="primary" disabled={!choice} busy={a.busy === 'send'} onClick={() => a.run('send', () => a.post(`/v1/watch-alerts/${id}/instruction`, { choice, instruction: note }), 'Your choice is sent to your case manager.', () => q.mutate())}>Send my choice</Button>
           <ProblemBox error={a.error} />
         </Section>

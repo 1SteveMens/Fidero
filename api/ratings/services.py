@@ -357,7 +357,7 @@ def moderation_queue(actor):
 
 # --------------------------------------------------------------------------- client satisfaction (I-07)
 
-SATISFACTION_QUESTION = "How likely are you to recommend Tenmina to a friend or relative?"
+SATISFACTION_QUESTION = "How likely are you to recommend Haily to a friend or relative?"
 DEFAULT_SATISFACTION_GAP_DAYS = 30  # [TO VERIFY] at most one question per client in this many days
 
 
@@ -392,7 +392,7 @@ def ask_satisfaction(client, *, context_type, context_id, country=None, label=""
 
 @transaction.atomic
 def answer_satisfaction(sv: SatisfactionSurvey, person, *, score, comment="") -> SatisfactionSurvey:
-    """The client answers once, from 0 to 10, with an optional comment. The comment is private to Tenmina."""
+    """The client answers once, from 0 to 10, with an optional comment. The comment is private to Haily."""
     sv = SatisfactionSurvey.objects.select_for_update().get(pk=sv.pk)
     if person is None or sv.client_id != person.pk:
         raise NotFound("Not found.")

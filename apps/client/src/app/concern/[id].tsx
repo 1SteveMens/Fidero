@@ -15,7 +15,7 @@ interface Concern {
   closed_at: string | null;
 }
 
-/** A care concern (FR-CARE-006): what Tenmina did about it. The carer's own notes stay with Tenmina (US-CARE-006). */
+/** A care concern (FR-CARE-006): what Haily did about it. The carer's own notes stay with Haily (US-CARE-006). */
 export default function ConcernScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const c = useGet<Concern>(`/v1/concerns/${id}`);
@@ -29,7 +29,7 @@ export default function ConcernScreen() {
           <KV rows={[['About', d.family_member.full_name], ['Raised', day(d.raised_at)], ['How serious', words(d.severity)]]} />
           <Panel>
             <Label>What we did</Label>
-            <T v="callout">{d.client_outcome || 'A Tenmina reviewer is looking at it today. We will tell you what we did.'}</T>
+            <T v="callout">{d.client_outcome || 'A Haily reviewer is looking at it today. We will tell you what we did.'}</T>
           </Panel>
         </>
       ) : null}

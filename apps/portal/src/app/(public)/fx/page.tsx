@@ -5,7 +5,7 @@ import type { Metadata } from 'next';
 import { apiGet } from '@/components/roles/server-api';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Today’s exchange rates | Tenmina', description: 'How much each provider delivers today in the local currency, after every fee.' };
+export const metadata: Metadata = { title: 'Today’s exchange rates | Haily', description: 'How much each provider delivers today in the local currency, after every fee.' };
 
 type Item = { provider: string; kind: string; stale: boolean; rank: number | null; rate: string; margin_pct: string; fees_total: string; delivered_amount: string; collected_at: string };
 type Run = { run_id: string; run_date: string; pair: string; send_amount: string; status: string; providers_expected: number; providers_fresh: number; reference_rate: string; items: Item[]; bank_best_rate: boolean; statement: string };
@@ -23,7 +23,7 @@ export default async function FxPage({ searchParams }: { searchParams: Promise<{
       <div>
         <p className="label" style={{ margin: 0 }}>Exchange rates</p>
         <h1>Today&apos;s comparison</h1>
-        <p className="muted">How much arrives for each amount sent, after every fee. Tenmina takes no margin on the exchange.</p>
+        <p className="muted">How much arrives for each amount sent, after every fee. Haily takes no margin on the exchange.</p>
       </div>
       {status >= 400 ? <div className="error-box" role="alert"><strong>We could not load today&apos;s rates.</strong><div>Try again later.</div></div> : null}
       {status < 400 && !runs.length ? <div className="card muted">No comparison has run today yet.</div> : null}

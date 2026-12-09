@@ -42,7 +42,7 @@ export function InspectionScreen({ job }: { job: Job }) {
   }, [answers]);
 
   if (done) {
-    return <Submitted ground="paper" title="Result saved." detail="It goes to Tenmina when you have signal. The client and the bank see it only after Tenmina checks it." />;
+    return <Submitted ground="paper" title="Result saved." detail="It goes to Haily when you have signal. The client and the bank see it only after Haily checks it." />;
   }
 
   const photos = (k: string) => capturesFor(job.subject_type, job.subject_id, k).length;

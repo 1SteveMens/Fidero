@@ -34,7 +34,7 @@ def _case_with_boundary():
         pytest.skip("no case with a plot in the seed")
     from accounts.models import Person
 
-    cm = Person.objects.get(email="cm@tenmina.test")
+    cm = Person.objects.get(email="cm@haily.test")
     save_boundary(c.asset, actor=cm, source="drawn", points=_square(-0.1900, 5.6500, 0.0012))
     return Case.objects.select_related("asset__current_boundary").get(pk=c.pk)
 

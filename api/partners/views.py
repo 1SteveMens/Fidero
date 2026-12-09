@@ -105,7 +105,7 @@ class OrdersView(PartnerView):
     @extend_schema(tags=["partner"], request=PtrOrderIn, responses={201: PtrOrderSerializer})
     @idempotent
     def post(self, request):
-        """Order a verification for a consenting client (FR-PTR-003); the client confirms in Tenmina."""
+        """Order a verification for a consenting client (FR-PTR-003); the client confirms in Haily."""
         d = _valid(PtrOrderIn, request)
         o = services.create_order(self.client, **d)
         return Response(PtrOrderSerializer(o).data, status=201)

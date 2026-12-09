@@ -73,7 +73,7 @@ export default function Pay() {
   const { hasRole } = useSession();
   const { pay, problem, refresh } = usePay();
   const country = useCountry();
-  // Carers and errand agents (CE) see Pay when Tenmina pays them under an agreement (an errand agent is paid
+  // Carers and errand agents (CE) see Pay when Haily pays them under an agreement (an errand agent is paid
   // per finished errand, FR-PRO-001); a carer paid from the family's money at the bank sees the note instead.
   const professional = hasRole('RN', 'SV', 'IN', 'QS', 'LW') || (hasRole('CE') && !!pay?.agreement);
 
@@ -84,8 +84,8 @@ export default function Pay() {
           <Ionicons name="information-circle-outline" size={22} color={pal.text} />
           <T v="callout" style={{ flex: 1 }}>
             {hasRole('CT')
-              ? 'Contractors are paid by the bank for each milestone that passes inspection, after the client and two Tenmina staff approve.'
-              : 'Carers are paid from the money the family holds at the bank, for each visit that is confirmed. If Tenmina pays you under an agreement, your pay shows here.'}
+              ? 'Contractors are paid by the bank for each milestone that passes inspection, after the client and two Haily staff approve.'
+              : 'Carers are paid from the money the family holds at the bank, for each visit that is confirmed. If Haily pays you under an agreement, your pay shows here.'}
           </T>
         </Panel>
       </Screen>
@@ -111,7 +111,7 @@ export default function Pay() {
             <T v="footnote" muted>{`Paid in ${monthName}`}</T>
             <T v="amount" numberOfLines={1} style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1 }}>{money(sum(thisMonth.map((p) => p.net)) ?? { amount: '0', currency })}</T>
             <T v="footnote" muted>
-              {`${thisMonth.length} ${thisMonth.length === 1 ? 'job' : 'jobs'} · paid by Tenmina from its own account${dest ? ` to ${dest.bank_name.replace(/\s*\[TO VERIFY\]/, '')} ••${dest.account_last4}` : ''}`}
+              {`${thisMonth.length} ${thisMonth.length === 1 ? 'job' : 'jobs'} · paid by Haily from its own account${dest ? ` to ${dest.bank_name.replace(/\s*\[TO VERIFY\]/, '')} ••${dest.account_last4}` : ''}`}
             </T>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space[2], paddingTop: space[2], borderTopWidth: 1, borderTopColor: pal.line }}>
               <T v="footnote" muted>Accepted, not yet paid</T>

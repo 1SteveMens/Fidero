@@ -4,7 +4,7 @@ FR-LST-001 submit a plot, building, estate plot or off-plan unit and pay the lis
 FR-LST-002 publish only with a released green report within the configured age (RUL-12)
 FR-LST-003 badge, date of the checks and the full report behind it (RUL-14)
 FR-LST-004 search, filters and map (selectors)
-FR-LST-005 enquiries through Tenmina; reservations start a fresh search and a purchase escrow
+FR-LST-005 enquiries through Haily; reservations start a fresh search and a purchase escrow
 FR-LST-006 badge expiry and suspension on an unresolved monitoring alert (RUL-13)
 FR-LST-007 sold when the escrow releases; PAY invoices the success fee if Q-31 allows it
 FR-LST-008 removal of a listing or a seller for misconduct, with a reason
@@ -46,9 +46,9 @@ log = logging.getLogger(__name__)
 STAFF = ("CM", "RV", "AD")
 SELLER_ROLES = ("SE", "DV")
 DOCUMENT_KINDS = ("site_plan", "document")
-DISCLOSURE = ("This plot comes from a seller who pays Tenmina a fixed fee to check plots. The fee is the same "
+DISCLOSURE = ("This plot comes from a seller who pays Haily a fixed fee to check plots. The fee is the same "
               "whatever the verdict, and the seller never sees your report before you do. If you reserve it, "
-              "Tenmina runs a fresh search for you and you remain Tenmina's client. [Working text, TO VERIFY "
+              "Haily runs a fresh search for you and you remain Haily's client. [Working text, TO VERIFY "
               "by the lawyer: client terms clause 1.3.]")
 DEFAULT_RESERVATION_DAYS = 14  # [TO VERIFY]
 
@@ -191,7 +191,7 @@ def is_banned(*, organisation=None, person=None) -> Removal | None:
 # --------------------------------------------------------------------------- the publish rule (RUL-12)
 
 def _report_owner_ok(listing, report) -> bool:
-    """Tenmina stays neutral: a listing shows only a check its own seller paid for, never a buyer's report."""
+    """Haily stays neutral: a listing shows only a check its own seller paid for, never a buyer's report."""
     case = report.case
     if case.subject_type == "listing" and case.subject_id == listing.pk:
         return True
@@ -396,7 +396,7 @@ def update_listing(listing, actor, data: dict) -> Listing:
     touched = SYSTEM_FIELDS & set(data)
     if touched:
         _audit(actor, "listing.system_field_refused", listing, {"fields": sorted(touched)})
-        raise Forbidden("The badge, its expiry, the report link and the status are set by Tenmina, not by "
+        raise Forbidden("The badge, its expiry, the report link and the status are set by Haily, not by "
                         "the seller.", extra={"fields": sorted(touched)})
     unknown = set(data) - SELLER_EDITABLE
     if unknown:
@@ -576,7 +576,7 @@ def evaluate(listing, report, *, actor=None) -> Listing:
           extra_fields=["report", "checks_date", "badge_expires_at", "live_at", "status_reason"],
           badge_expires_at=listing.badge_expires_at, checks_date=listing.checks_date)
     _link_report(listing, report, actor)
-    _tell_seller(listing, "listing_live", f"Listing {listing.reference} is live with the Tenmina Verified badge "
+    _tell_seller(listing, "listing_live", f"Listing {listing.reference} is live with the Haily Verified badge "
                  f"until {timezone.localtime(listing.badge_expires_at):%d %B %Y}.")
     from geo.selectors import has_open_alert
 
@@ -619,7 +619,7 @@ def on_report_released(payload: dict):
             and Listing.objects.filter(country=case.country, status="live").exists()
             and not (case.order_id and case.order.organisation_id)):
         _notify(case.client, "listing_checked_plots_offer",
-                "Your plot's report is red. Tenmina has checked plots from screened sellers, each with a green "
+                "Your plot's report is red. Haily has checked plots from screened sellers, each with a green "
                 "report. You can look at them, with no obligation.", subject="Checked plots you can look at",
                 link="/listings", obj=case)
 
@@ -851,7 +851,7 @@ def remove(listing, actor, reason, *, scope="listing") -> Removal:
         if x.status in ("sold", "withdrawn", "removed"):
             continue
         if x.status == "reserved":
-            _end_reservation(x, "the listing was removed by Tenmina", actor=actor)
+            _end_reservation(x, "the listing was removed by Haily", actor=actor)
         x.closed_at, x.status_reason = _now(), reason
         _move(x, "removed", actor=actor, event="listing.removed", reason=reason,
               extra_fields=["closed_at", "status_reason"], scope=scope)
@@ -861,7 +861,7 @@ def remove(listing, actor, reason, *, scope="listing") -> Removal:
                                person=listing.submitted_by if scope == "seller" else None, reason=reason,
                                removed_by=actor, listings_removed=count)
     _audit(actor, f"listing.removed_{scope}", listing, {"reason": reason, "listings": count})
-    _tell_seller(listing, "listing_removed", f"Tenmina removed {'your listings' if scope == 'seller' else 'listing ' + listing.reference}"
+    _tell_seller(listing, "listing_removed", f"Haily removed {'your listings' if scope == 'seller' else 'listing ' + listing.reference}"
                  f" for misconduct: {reason}")
     return r
 
@@ -917,7 +917,7 @@ def enquire(buyer, *, message, listing=None, country=None, wanted_region="", wan
                  link=f"/enquiries/{e.pk}")
     if listing is not None:
         _tell_seller(listing, "listing_enquiry_seller", f"A buyer asked about listing {listing.reference}: "
-                     f"\"{e.message[:300]}\". Answer through Tenmina; the buyer's details stay private.")
+                     f"\"{e.message[:300]}\". Answer through Haily; the buyer's details stay private.")
     return e
 
 
@@ -940,7 +940,7 @@ def answer_enquiry(enquiry, actor, answer) -> Enquiry:
                      extra_fields=["answer", "answered_by", "answered_at", "seller_note"])
     if e.status == "answered":
         e.save(update_fields=["answer", "answered_by", "answered_at", "seller_note"])
-    who = "the seller, through Tenmina" if seller and not staff else "Tenmina"
+    who = "the seller, through Haily" if seller and not staff else "Haily"
     _notify(e.buyer, "listing_enquiry_answered", f"{who.capitalize()} answered your enquiry {e.reference}.",
             obj=e, link=f"/enquiries/{e.pk}")
     return e
@@ -1024,7 +1024,7 @@ def reserve(listing, buyer) -> Reservation:
             f"{timezone.localtime(res.expires_at):%d %B %Y}. A fresh search runs now. Read and accept the escrow "
             f"terms for {escrow.reference}.", subject=f"Reserved: {listing.title}", obj=res,
             link=f"/escrows/{escrow.pk}", needs_action=True, category="money")
-    _tell_seller(listing, "listing_reserved", f"Listing {listing.reference} is reserved by a buyer. Tenmina runs a "
+    _tell_seller(listing, "listing_reserved", f"Listing {listing.reference} is reserved by a buyer. Haily runs a "
                  f"fresh search; accept the escrow terms for {escrow.reference} when asked.")
     return res
 
@@ -1154,7 +1154,7 @@ def on_alert_raised(payload: dict):
     qs = qs.filter(asset_id=payload.get("asset_id")) if payload.get("asset_id") else qs.filter(pk__in=ids)
     for listing in qs:
         suspend(listing, kind="monitoring_alert", source_id=payload.get("alert_id"),
-                reason="Satellite monitoring saw a change on the plot. Tenmina is checking it.")
+                reason="Satellite monitoring saw a change on the plot. Haily is checking it.")
 
 
 def on_alert_resolved(payload: dict):

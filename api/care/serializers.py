@@ -301,7 +301,7 @@ class VisitSerializer(serializers.ModelSerializer):
                   "name": c.confirmed_by_family_member.full_name, "method": c.method,
                   "at": c.family_confirmed_at.isoformat() if c.family_confirmed_at else None}
         elif c.method == "reviewer":
-            by = {"relationship": "Tenmina reviewer", "name": "", "method": "reviewer",
+            by = {"relationship": "Haily reviewer", "name": "", "method": "reviewer",
                   "at": c.decided_at.isoformat() if c.decided_at else None}
         return {"sent_to": c.sent_to_family_member.full_name, "channel": c.sent_channel, "sent_at": c.sent_at,
                 "code_expires_at": c.code_expires_at, "attempts": ntf.attempts if ntf else c.attempts,
@@ -314,12 +314,12 @@ class VisitSerializer(serializers.ModelSerializer):
         if obj.status == "paid":
             return "Paid."
         if obj.carer.pay_route == "tenmina":
-            return ("Tenmina pays the carer for this visit from its own account." if obj.confirmed_at else
+            return ("Haily pays the carer for this visit from its own account." if obj.confirmed_at else
                     "The carer is paid only once the visit is confirmed.")
         if obj.status == "instructed":
             return "The payment instruction is with the approvers and the bank."
         if obj.status == "confirmed":
-            return "The carer is paid for this visit in the next weekly batch after two Tenmina staff approve."
+            return "The carer is paid for this visit in the next weekly batch after two Haily staff approve."
         if obj.status in ("missed", "cancelled"):
             return "Not paid."
         return "Not paid until the family confirms the visit."

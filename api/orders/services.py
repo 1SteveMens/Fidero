@@ -41,7 +41,7 @@ def _country(value) -> Country:
         return value
     c = Country.objects.filter(code=str(value or "").upper()).first()
     if c is None:
-        raise Invalid("Choose a country Tenmina works in.", extra={"errors": [
+        raise Invalid("Choose a country Haily works in.", extra={"errors": [
             {"pointer": "/country", "message": "Unknown country."}]})
     return c
 
@@ -49,7 +49,7 @@ def _country(value) -> Country:
 def _require_open(country: Country, product):
     flags.read_only_guard()
     if country.status not in ("active", "manual_phase"):
-        raise DomainError(f"Tenmina does not take orders in {country.name} yet.", code="feature-off", status=404)
+        raise DomainError(f"Haily does not take orders in {country.name} yet.", code="feature-off", status=404)
     if product.flag:
         flags.require(product.flag, country)
 
@@ -61,7 +61,7 @@ def next_reference(country: Country) -> str:
         c = ReferenceCounter.objects.select_for_update().get(country_code=country.code, year=year)
         c.last += 1
         c.save(update_fields=["last"])
-    return f"TMR-{country.code}-{year}-{c.last:05d}"
+    return f"HLR-{country.code}-{year}-{c.last:05d}"
 
 
 def lead_sources(country) -> list[str]:
@@ -363,7 +363,7 @@ def validation_errors(order: Order) -> list[dict]:
     if order.kind == "fresh_search":
         need("/parent_order_id", order.parent_order_id is not None or order.asset_id is not None,
              "Choose the earlier order or asset to search again.")
-    need("/lead_source", bool(order.lead_source), "Tell us how you heard about Tenmina.")
+    need("/lead_source", bool(order.lead_source), "Tell us how you heard about Haily.")
     if order.lead_source and order.lead_source not in lead_sources(order.country):
         errors.append({"pointer": "/lead_source", "message": "Choose one of the listed sources."})
     if product.needs_documents:
@@ -657,7 +657,7 @@ def deactivate_referral_code(actor, code: ReferralCode):
 
 @transaction.atomic
 def mark_reward_paid(actor, reward: ReferralReward, reference: str):
-    """Rewards are paid from Tenmina's operating account; the administrator records the payment."""
+    """Rewards are paid from Haily's operating account; the administrator records the payment."""
     if not has_role(actor, "AD"):
         raise Forbidden("Only an administrator records reward payments.")
     if not (reference or "").strip():

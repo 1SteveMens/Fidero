@@ -1,7 +1,7 @@
 import { moneyText } from '@tenmina/shared';
 export { CURRENCY_SIGN, currencyName, moneyText, regionName, splitTitle } from '@tenmina/shared';
 /**
- * One typed client for the Tenmina API, shared by the portal, the back office
+ * One typed client for the Haily API, shared by the portal, the back office
  * and both apps (document 02, 7.1, ADR-22). Types are generated from the
  * API's OpenAPI schema: run `pnpm --filter @tenmina/api-client generate`.
  *
@@ -54,7 +54,7 @@ function uuid(): string {
   });
 }
 
-export function createTenminaClient(opts: ClientOptions) {
+export function createHailyClient(opts: ClientOptions) {
   const client = createClient<paths>({
     baseUrl: opts.baseUrl ?? '',
     credentials: opts.mode === 'cookie' ? 'include' : 'omit',
@@ -88,7 +88,7 @@ export function createTenminaClient(opts: ClientOptions) {
   return client;
 }
 
-export type TenminaClient = ReturnType<typeof createTenminaClient>;
+export type HailyClient = ReturnType<typeof createHailyClient>;
 
 /** Unwrap an openapi-fetch result: return data or throw ApiError. */
 export async function unwrap<T>(p: Promise<{ data?: T; error?: unknown; response: Response }>): Promise<T> {

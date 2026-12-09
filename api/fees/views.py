@@ -284,7 +284,7 @@ class InstitutionViewSet(viewsets.GenericViewSet):
                                                                          200: FeeBeneficiarySerializer(many=True)})
     @action(detail=True, methods=["get", "post"])
     def beneficiaries(self, request, pk=None):
-        """The client's family member at this institution, with the Tenmina reference the institution quotes."""
+        """The client's family member at this institution, with the Haily reference the institution quotes."""
         from .models import Beneficiary
 
         inst = self._obj(pk)
@@ -364,7 +364,7 @@ class InvoiceViewSet(viewsets.GenericViewSet):
     @idempotent
     def create(self, request):
         """Submit a bill or fee note with its reference and document (FR-FEE-002). The client names the family
-        member; the institution's contact quotes the Tenmina reference."""
+        member; the institution's contact quotes the Haily reference."""
         d = _valid(FeeInvoiceIn, request)
         inst = selectors.institution(d["institution_id"])
         if inst is None:
@@ -623,7 +623,7 @@ class PlanViewSet(viewsets.GenericViewSet):
     @extend_schema(request=FeePlanIn, responses={201: FeeOrderOut})
     @idempotent
     def create(self, request):
-        """The monthly family payments plan: one Tenmina fee for every payment in that month [TO VERIFY]."""
+        """The monthly family payments plan: one Haily fee for every payment in that month [TO VERIFY]."""
         d = _valid(FeePlanIn, request)
         o = services.subscribe_plan(request.user, _country(d["country"]), d["period_month"])
         return Response({"id": o.pk, "reference": o.reference, "kind": o.kind, "status": o.status}, status=201)

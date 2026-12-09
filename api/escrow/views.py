@@ -504,7 +504,7 @@ def _my_account(request):
         home = getattr(request.user, "home_country_id", None)
         acc = (qs.filter(country_id=home).first() if home else None) or qs.order_by("-opened_at").first()
     if acc is None:
-        raise NotFound("You have no Tenmina account in this country yet.", code="account-missing")
+        raise NotFound("You have no Haily account in this country yet.", code="account-missing")
     return acc, list(qs.values_list("country__code", flat=True))
 
 
@@ -530,7 +530,7 @@ def _commitment_detail(e):
 
 
 class AccountView(viewsets.ViewSet):
-    """GET /v1/account: the client's one Tenmina account in a country (`?country=GH`; default their home
+    """GET /v1/account: the client's one Haily account in a country (`?country=GH`; default their home
     country): pay-in details, a balance per currency, the free balance and every commitment inside it."""
 
     @extend_schema(responses=AccountSerializer, parameters=[OpenApiParameter("country", str)])
@@ -583,7 +583,7 @@ def account_statements(request):
 @extend_schema(request=None, responses=OpenApiTypes.OBJECT, parameters=[OpenApiParameter("country", str)])
 @api_view(["POST"])
 def account_statement_pdf(request, month):
-    """POST /v1/account/statements/{yyyy-mm}/pdf: the month's statement as a PDF in Tenmina's design, stored
+    """POST /v1/account/statements/{yyyy-mm}/pdf: the month's statement as a PDF in Haily's design, stored
     write-once with its SHA-256 and registered as an issued document. A finished month's is made once and the same
     file comes back after; this month's is made fresh, marked "so far". Open it with `/v1/evidence/{id}/link`."""
     from .statements import parse_month, statement_pdf

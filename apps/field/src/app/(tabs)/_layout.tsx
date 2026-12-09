@@ -5,7 +5,7 @@ import { useField } from '../../store';
 
 const ICONS = { index: 'briefcase', queue: 'download', pay: 'card', account: 'person' } as const;
 
-/** Tenmina Field tabs (03 section 2.4a): Jobs, Queue with a count, Pay, Account. */
+/** Haily Field tabs (03 section 2.4a): Jobs, Queue with a count, Pay, Account. */
 export default function TabsLayout() {
   const { status } = useSession();
   const { device, ops } = useField();

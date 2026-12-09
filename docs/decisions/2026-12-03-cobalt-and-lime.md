@@ -11,13 +11,13 @@ This decision replaces the Dusk direction. Dusk and Bloc stay in `docs/specs/03`
 
 ## Decision
 
-All four front ends (the client app Tenmina, Tenmina Field, the client portal and the back office) use the **cobalt and lime** design: a light, flat look with cobalt for Tenmina and its actions, and lime for proof and the main money action. The prototype is the reference for every screen: https://claude.ai/artifact/JYMz7CRsHR6mDcfnoxVhov.
+All four front ends (the client app Haily, Haily Field, the client portal and the back office) use the **cobalt and lime** design: a light, flat look with cobalt for Haily and its actions, and lime for proof and the main money action. The prototype is the reference for every screen: https://claude.ai/artifact/JYMz7CRsHR6mDcfnoxVhov.
 
 ## The rules
 
 1. **Two main colours, flat.** Cobalt and lime on a white page with light grey panels. No gradients. No drop shadows: panels are told apart by a light grey fill or a 1 px line.
 2. **The card shape is only for money in the account.** The account card is the one card shaped like a bank card: flat cobalt, radius 24, a fine circle-line pattern, the balance, free to use and set aside. Nothing else takes that shape. A field job is a ticket; a commitment is a row with a progress ring; a payment is a "Where the money goes" box.
-3. **Where the money goes.** Every payment approval shows a box with **From** (a small account card and the line it is paid from), a dashed line with "Sent by the bank, not Tenmina", and **To** (the payee with its bank, masked account and "name matched").
+3. **Where the money goes.** Every payment approval shows a box with **From** (a small account card and the line it is paid from), a dashed line with "Sent by the bank, not Haily", and **To** (the payee with its bank, masked account and "name matched").
 4. **Hold to approve is a bar.** A dark bar that fills cobalt while it is pressed, about 1.5 seconds, then Face ID on a phone or a code by text message on the web (FR-ACC-015). Letting go empties it. Staff release with their security key.
 5. **Motion only when the person acts.** Nothing moves when a screen opens. The hold bar fills and the money line flows while it is held; a photo shows "Sealing…" when taken; the sync icon turns when tapped; a back office step ticks when approved. Amounts never count up. Reduce Motion turns all of it off.
 6. **Lime never says "safe" on its own.** A land check verdict is always a badge with its word and a shield icon, in its own fixed colours (Green, Amber, Red), and appears only on a verdict.
@@ -51,17 +51,17 @@ Contrast (WCAG 2.x): white on cobalt 5.2:1; cobalt text on white 6.9:1; ink on l
 ## Screens recorded with this decision
 
 - **Client app tabs:** Money (the home dashboard), Property, Family, Errands (projects and errands) and You. The screens and their IDs do not change.
-- **Statements:** a list of monthly PDF statements in Tenmina's design (white, the cobalt wordmark, no coloured band), each listing only what the bank has confirmed (FR-ESC-014), with a statement for dates the client chooses. Recent payments stay under Activity on the Money tab.
+- **Statements:** a list of monthly PDF statements in Haily's design (white, the cobalt wordmark, no coloured band), each listing only what the bank has confirmed (FR-ESC-014), with a statement for dates the client chooses. Recent payments stay under Activity on the Money tab.
 - **Own commitments:** a client can create one from Set aside (FR-ESC-029, `2026-12-03-own-set-aside-pots.md`).
 
 ## Rules unchanged
 
-Tenmina never holds client money. Money goes only to verified payees, never as cash to a relative. The client approves first, then two Tenmina staff. Silence is never approval. Every piece of evidence is sealed.
+Haily never holds client money. Money goes only to verified payees, never as cash to a relative. The client approves first, then two Haily staff. Silence is never approval. Every piece of evidence is sealed.
 
 ## Consequences
 
 - Specs: `docs/specs/03` v0.17, new section 6.1f, which wins over 6.1a to 6.1e; the client app map (2.3a) and the navigation model (2.4) take the new tab names; new screens SCR-PTL-58 New commitment and SCR-PTL-59 Statements.
-- Code: step 1, the shared values and components, is done (3 December 2026): `packages/tokens` design version 4, `packages/ui` and `packages/web-ui/src/tenmina.css` (was `bloc.css`). The phone apps are light only; only the camera keeps a dark ground. Step 2, the client app screens, is done (4 December 2026): the five tabs, Approve a payment, Statement and the detail screens (case, report, build, bills, receipt, care, house, event, cover, errands, pay in, notifications, help), with `GET /v1/account/activity` added for bank-confirmed activity (FR-ESC-014). New commitment and the statement PDFs wait for their API. Step 3, Tenmina Field, is done (4 December 2026): jobs, inspection, check-in, capture review, queue, pay, account, errands and visits. Money is written with each currency's sign from the same day (`GH₵ 4,500`, DA-03 amended). Step 4, the portal and the back office, is done (4 December 2026): both are light, with a white side bar on a laptop; the portal has a tab bar on a phone, and its Money home and Approve a payment follow the prototype (p-home, p-approve), with press and hold first and then the code; the back office Approvals queue follows o-approvals. Amounts on the web use the same currency sign (`GH₵ 25,800`). The colour audits in `scripts/ui-audit/` are rerun.
+- Code: step 1, the shared values and components, is done (3 December 2026): `packages/tokens` design version 4, `packages/ui` and `packages/web-ui/src/tenmina.css` (was `bloc.css`). The phone apps are light only; only the camera keeps a dark ground. Step 2, the client app screens, is done (4 December 2026): the five tabs, Approve a payment, Statement and the detail screens (case, report, build, bills, receipt, care, house, event, cover, errands, pay in, notifications, help), with `GET /v1/account/activity` added for bank-confirmed activity (FR-ESC-014). New commitment and the statement PDFs wait for their API. Step 3, Haily Field, is done (4 December 2026): jobs, inspection, check-in, capture review, queue, pay, account, errands and visits. Money is written with each currency's sign from the same day (`GH₵ 4,500`, DA-03 amended). Step 4, the portal and the back office, is done (4 December 2026): both are light, with a white side bar on a laptop; the portal has a tab bar on a phone, and its Money home and Approve a payment follow the prototype (p-home, p-approve), with press and hold first and then the code; the back office Approvals queue follows o-approvals. Amounts on the web use the same currency sign (`GH₵ 25,800`). The colour audits in `scripts/ui-audit/` are rerun.
 - The Bloc and Dusk mockups stay as a record and are not updated.
 
 All figures are working assumptions, not verified data. Names, amounts and banks in the prototype are samples.

@@ -25,9 +25,9 @@ const DONE: Record<string, string> = {
 };
 
 /**
- * The payment provider's checkout for Tenmina's fee, inside the app (SCR-APP-06).
+ * The payment provider's checkout for Haily's fee, inside the app (SCR-APP-06).
  * This is the development provider's form: the card is a test card and nothing
- * typed here leaves the phone; the provider's answer comes back to Tenmina by
+ * typed here leaves the phone; the provider's answer comes back to Haily by
  * its signed webhook. A real provider shows its own secure form.
  */
 export default function Checkout() {
@@ -117,7 +117,7 @@ export default function Checkout() {
           )}
           <View style={{ flexDirection: 'row', gap: space[3] }}>
             <Ionicons name="shield-checkmark-outline" size={18} color={brand.limeDeep} />
-            <T v="footnote" muted style={{ flex: 1 }}>{`${d.note} Tenmina never sees or keeps card numbers: only the brand and the last 4 digits come back.`}</T>
+            <T v="footnote" muted style={{ flex: 1 }}>{`${d.note} Haily never sees or keeps card numbers: only the brand and the last 4 digits come back.`}</T>
           </View>
           <ProblemBox problem={act.problem} />
         </>

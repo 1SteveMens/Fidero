@@ -1,4 +1,4 @@
-"""PAY Tenmina fee payments: the public interface other modules may call.
+"""PAY Haily fee payments: the public interface other modules may call.
 
 FR-PAY-001 card and mobile money through the provider's hosted checkout
 FR-PAY-002 no card numbers: brand and last four only, a DB trigger refuses card numbers
@@ -73,7 +73,7 @@ def next_number(series: str, country: Country) -> str:
     return f"{series}-{country.code}-{year}-{c.last:0{width}d}"
 
 
-def _staff(actor, country, roles=STAFF, message="Only Tenmina staff can do this."):
+def _staff(actor, country, roles=STAFF, message="Only Haily staff can do this."):
     if not (has_role(actor, *roles) and is_staff_for(actor, country, roles)):
         raise Forbidden(message)
 
@@ -125,7 +125,7 @@ def _close_stale_attempts(qs):
     return False
 
 
-APP_RETURN_SCHEME = "tenmina://"  # the client app's scheme (apps/client/app.json)
+APP_RETURN_SCHEME = "haily://"  # the client app's scheme (apps/client/app.json)
 
 
 def _start(*, payer, country, purpose, amount, currency, method, order=None, invoice=None, return_url="",
@@ -136,10 +136,10 @@ def _start(*, payer, country, purpose, amount, currency, method, order=None, inv
         flags.require("payments.mobile_money", country)
     if amount is None or Decimal(amount) <= 0:
         raise Invalid("This order has no price to pay.")
-    # A Tenmina page, or the Tenmina app's own link scheme (the client app returns from the provider's sheet to it).
+    # A Haily page, or the Haily app's own link scheme (the client app returns from the provider's sheet to it).
     if return_url and not (return_url.startswith("/") or return_url.startswith("https://")
                            or return_url.startswith("http://localhost") or return_url.startswith(APP_RETURN_SCHEME)):
-        raise Invalid("The return address must be a Tenmina page.")
+        raise Invalid("The return address must be a Haily page.")
     provider = adapters.provider()
     p = FeePayment.objects.create(country=country, purpose=purpose, payer=payer, order=order, invoice=invoice,
                                   amount=amount, currency=currency, method=method, provider=provider.name,
@@ -349,7 +349,7 @@ def _act_on_event(provider, ev) -> str:
                 status="active").order_by("activated_at").first()
             _issue("unlinked_payment", country, provider_ref=ev.provider_ref,
                    detail=f"The provider took {money_text(st.amount, st.currency)} under reference {ev.provider_ref}, which "
-                          f"is not linked to any Tenmina fee order or invoice. Review it for a refund.")
+                          f"is not linked to any Haily fee order or invoice. Review it for a refund.")
             return "unlinked"
         return "unknown_reference"
     before = p.status
@@ -559,7 +559,7 @@ def request_refund(actor, payment: FeePayment, *, amount=None, reason: str):
     """A refund has a reason and two approvers who did not prepare it. It takes no destination: the money
     goes back through the provider to the original card or wallet, or to the account an offline payment came from."""
     flags.read_only_guard()
-    _staff(actor, payment.country, STAFF, "Only Tenmina staff can prepare a refund.")
+    _staff(actor, payment.country, STAFF, "Only Haily staff can prepare a refund.")
     if not (reason or "").strip():
         raise Invalid("Give the reason for the refund.", extra={"errors": [{"pointer": "/reason",
                                                                              "message": "Required."}]})
@@ -794,7 +794,7 @@ def issue_invoice(inv: Invoice, actor=None):
                               "order_id": inv.order_id, "amount": inv.amount, "currency": inv.currency},
                      extra_fields=["issued_at", "due_on"])
     _notify(inv.bill_to_person, "seller_invoice_issued", f"Invoice {inv.number}",
-            f"Tenmina invoice {inv.number} for {money_text(inv.amount, inv.currency)}: {inv.description}. "
+            f"Haily invoice {inv.number} for {money_text(inv.amount, inv.currency)}: {inv.description}. "
             f"Due {inv.due_on:%d %B %Y}.", obj=inv, needs_action=True, link=f"/seller-invoices/{inv.pk}")
     return inv
 
@@ -931,7 +931,7 @@ def import_settlement(actor, *, country: Country, settlement_date: date, items=N
         issues += 1
         detail = {
             "unmatched": f"Settlement line {it.provider_ref} for {money_text(it.amount, it.currency)} matches no "
-                         "Tenmina payment.",
+                         "Haily payment.",
             "duplicate": f"Payment {it.provider_ref} was settled twice.",
             "amount_mismatch": f"Settlement of {money_text(it.amount, it.currency)} for {it.provider_ref} differs from the "
                                f"payment of {money_text(p.amount, p.currency)}." if p else "",

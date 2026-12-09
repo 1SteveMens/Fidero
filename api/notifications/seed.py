@@ -22,18 +22,18 @@ def run(ctx):
         services.save_template(code="case_status_changed", channel="email", by=admin,
                                subject="Case {{ case_ref }}: {{ status_label }}",
                                body="Hello {{ first_name }}. Case {{ case_ref }} is now: {{ status_label }}. "
-                                    "Open Tenmina to see what happens next.")
+                                    "Open Haily to see what happens next.")
         services.save_template(code="case_status_changed", channel="email", by=admin,
                                subject="Case {{ case_ref }}: {{ status_label }}",
                                body="Hello {{ first_name }}. Your case {{ case_ref }} moved to: {{ status_label }}. "
                                     "We will tell you when it moves again.")
         services.save_template(code="case_status_changed", channel="sms", by=admin,
-                               body="Tenmina: case {{ case_ref }} is now {{ status_label }}. Open the app.")
+                               body="Haily: case {{ case_ref }} is now {{ status_label }}. Open the app.")
         services.save_template(code="case_status_changed", channel="whatsapp", by=admin,
                                whatsapp_template_name="case_status_v1",
-                               body="Tenmina: case {{ case_ref }} is now {{ status_label }}. Open the app for details.")
-        services.save_template(code="approval_needed", channel="push", by=admin, subject="Tenmina",
-                               body="You have something to approve. Open Tenmina to see it.")
+                               body="Haily: case {{ case_ref }} is now {{ status_label }}. Open the app for details.")
+        services.save_template(code="approval_needed", channel="push", by=admin, subject="Haily",
+                               body="You have something to approve. Open Haily to see it.")
         services.save_template(code="case_status_changed", channel="email", language="tw", by=admin,
                                subject="Case {{ case_ref }}: {{ status_label }}",
                                body="Akwaaba {{ first_name }}. Case {{ case_ref }}: {{ status_label }}. [Twi text TO VERIFY]")
@@ -58,7 +58,7 @@ def run(ctx):
     if not Message.objects.filter(person=client, channel="in_app").exists():
         services.notify(client, "case_status_changed", channels=("in_app", "email"),
                         subject="Plot 12, East Legon: site visit done",
-                        context={"case_ref": "TMR-GH-2026-00042", "status_label": "site visit done"},
+                        context={"case_ref": "HLR-GH-2026-00042", "status_label": "site visit done"},
                         link="/cases/demo-42")
         services.notify(client, "approval_needed", channels=("in_app", "push"), needs_action=True,
                         category="approval",
@@ -74,7 +74,7 @@ def run(ctx):
                                 "amount": "3800.00", "currency": "GHS"}, "payee_name": "Achimota School"})[0]
         services.mark_read(client, m.pk)
         services.notify(client2, "case_status_changed", channels=("in_app", "email", "sms"),
-                        context={"case_ref": "TMR-GH-2026-00043", "status_label": "report ready"})
+                        context={"case_ref": "HLR-GH-2026-00043", "status_label": "report ready"})
 
     if not ConfirmationCode.objects.exists():
         services.send_confirmation_code(subject_type="care_visit", subject_id=DEMO_VISIT, country=gh,

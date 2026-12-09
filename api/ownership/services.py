@@ -121,10 +121,10 @@ def _place(asset) -> str:
 # =========================================================================== registration (RUL-39)
 
 REG_WORDS = {
-    "documents_held": "Your documents are with Tenmina's lawyer, ready to lodge.",
+    "documents_held": "Your documents are with Haily's lawyer, ready to lodge.",
     "lodged": "Lodged at the registry. Waiting for its acknowledgement.",
     "acknowledged": "The registry has your documents. Registration in progress.",
-    "query": "The registry asked a question. Tenmina's lawyer is answering it.",
+    "query": "The registry asked a question. Haily's lawyer is answering it.",
     "registered": "Registered. Your certificate will be handed to you.",
     "handed_over": "Registered and handed over.",
     "refused": "The registry refused. Your case manager will call you.",
@@ -206,7 +206,7 @@ def start_registration(escrow_id, *, instruction_id=None, released_at=None) -> R
     publish("registration.started", reg.pk, _payload(reg))
     place = _place(asset)
     _notify(e.client, "registration_started", subject=f"Next: registering {place} in your name",
-            body=f"The bank paid for {place}. Tenmina's lawyer holds your signed documents and will lodge them "
+            body=f"The bank paid for {place}. Haily's lawyer holds your signed documents and will lodge them "
                  f"for stamping and registration by {reg.lodge_by:%d %B %Y}. We will show you each step until "
                  f"your certificate is in your hands.", link=f"/registrations/{reg.pk}", obj=reg)
     _alert(country, ("CM", "LW"), subject=f"Lodge the documents for {reg.reference} by {reg.lodge_by:%d %b %Y}",
@@ -235,7 +235,7 @@ def _locked(reg) -> Registration:
 def record_originals(reg, actor, *, evidence_ids, note="") -> Registration:
     """The lawyer's receipt for the complete signed originals (RUL-39)."""
     reg = _locked(reg)
-    _require(actor, reg.country, LEGAL, "Only Tenmina's case manager or lawyer records the originals.")
+    _require(actor, reg.country, LEGAL, "Only Haily's case manager or lawyer records the originals.")
     if reg.status != "documents_held":
         raise StateConflict("The originals are already recorded for this registration.")
     evs = _evidence(evidence_ids, actor)
@@ -248,14 +248,14 @@ def record_originals(reg, actor, *, evidence_ids, note="") -> Registration:
 @transaction.atomic
 def record_lodgement(reg, actor, *, registry_reference, evidence_ids, note="") -> Registration:
     reg = _locked(reg)
-    _require(actor, reg.country, LEGAL, "Only Tenmina's case manager or lawyer records the lodgement.")
+    _require(actor, reg.country, LEGAL, "Only Haily's case manager or lawyer records the lodgement.")
     if reg.status != "documents_held":
         raise StateConflict(f"This registration is {reg.status.replace('_', ' ')}.")
     first = _step(reg, "originals_held")
     if first is not None and first.status != "done":
         raise RuleBlocked("Record the lawyer's receipt for the originals first.", code="originals-missing",
                           blocking_reasons=[{"rule": "RUL-39", "message": "The originals are not recorded as "
-                                                                          "held by Tenmina's lawyer."}])
+                                                                          "held by Haily's lawyer."}])
     if not (registry_reference or "").strip():
         raise Invalid("Enter the registry's reference for the lodgement.", code="validation-error")
     evs = _evidence(evidence_ids, actor)
@@ -268,7 +268,7 @@ def record_lodgement(reg, actor, *, registry_reference, evidence_ids, note="") -
 
 @transaction.atomic
 def record_acknowledgement(reg, actor, *, evidence_ids, note="") -> Registration:
-    """RUL-39, RUL-30: the acknowledgement comes through the registry's official channel, received by Tenmina
+    """RUL-39, RUL-30: the acknowledgement comes through the registry's official channel, received by Haily
     staff. It closes the escrow's held-back condition, so the held-back share can be released."""
     reg = _locked(reg)
     _require(actor, reg.country, STAFF, "Only a case manager or reviewer receives the registry's acknowledgement.")
@@ -300,7 +300,7 @@ def _close_held_back(reg, actor, evs):
 @transaction.atomic
 def record_query(reg, actor, *, text, evidence_ids=()) -> Registration:
     reg = _locked(reg)
-    _require(actor, reg.country, LEGAL, "Only Tenmina's case manager or lawyer records a registry query.")
+    _require(actor, reg.country, LEGAL, "Only Haily's case manager or lawyer records a registry query.")
     if reg.status != "acknowledged":
         raise StateConflict("A query is recorded after the registry acknowledged the lodgement.")
     if not (text or "").strip():
@@ -312,7 +312,7 @@ def record_query(reg, actor, *, text, evidence_ids=()) -> Registration:
     reg.query_text, reg.query_raised_at = text.strip(), _now()
     _move(reg, "query", actor, ["query_text", "query_raised_at"])
     _notify(reg.client, "registration_query", subject="The registry asked a question about your registration",
-            body="The registry asked a question about your documents. Tenmina's lawyer is answering it; you do "
+            body="The registry asked a question about your documents. Haily's lawyer is answering it; you do "
                  "not need to do anything unless we ask you.", link=f"/registrations/{reg.pk}", obj=reg)
     return reg
 
@@ -320,7 +320,7 @@ def record_query(reg, actor, *, text, evidence_ids=()) -> Registration:
 @transaction.atomic
 def answer_query(reg, actor, *, note, evidence_ids) -> Registration:
     reg = _locked(reg)
-    _require(actor, reg.country, LEGAL, "Only Tenmina's case manager or lawyer records the answer.")
+    _require(actor, reg.country, LEGAL, "Only Haily's case manager or lawyer records the answer.")
     if reg.status != "query":
         raise StateConflict("There is no open registry query.")
     evs = _evidence(evidence_ids, actor)
@@ -339,7 +339,7 @@ def answer_query(reg, actor, *, note, evidence_ids) -> Registration:
 @transaction.atomic
 def record_certificate(reg, actor, *, certificate_number, evidence_ids, note="") -> Registration:
     reg = _locked(reg)
-    _require(actor, reg.country, LEGAL, "Only Tenmina's case manager or lawyer records the certificate.")
+    _require(actor, reg.country, LEGAL, "Only Haily's case manager or lawyer records the certificate.")
     if reg.status != "acknowledged":
         raise StateConflict(f"This registration is {reg.status.replace('_', ' ')}.")
     evs = _evidence(evidence_ids, actor)
@@ -401,7 +401,7 @@ def record_refusal(reg, actor, *, reason, evidence_ids=()) -> Registration:
         cs.finish_module_case(reg.case, actor, outcome="not_verified", note=f"Refused: {reason.strip()}")
     _notify(reg.client, "registration_refused", subject="The registry refused your registration",
             body=f"The registry refused to register {_place(reg.asset)}: {reason.strip()} Your case manager and "
-                 f"Tenmina's lawyer will call you today about what happens next.",
+                 f"Haily's lawyer will call you today about what happens next.",
             link=f"/registrations/{reg.pk}", obj=reg, needs_action=True)
     _alert(reg.country, ("CM", "LW", "RV"), subject=f"Registration {reg.reference} refused: open an incident",
            body=f"The registry refused registration {reg.reference}: {reason.strip()} Call the client today.",
@@ -449,7 +449,7 @@ def watches_for(user):
 
 
 def eligibility(client, asset):
-    """FR-WCH-001: bought through Tenmina, or verified by a Tenmina report not older than the setting.
+    """FR-WCH-001: bought through Haily, or verified by a Haily report not older than the setting.
     Returns (kind, ref) or raises RuleBlocked naming what is missing."""
     from cases.models import Case
 
@@ -462,9 +462,9 @@ def eligibility(client, asset):
                                status="released", updated_at__gte=since).order_by("-updated_at").first()
     if case is not None:
         return "report", case.pk
-    raise RuleBlocked("This plot needs a Tenmina verification first.", code="watch-not-eligible",
+    raise RuleBlocked("This plot needs a Haily verification first.", code="watch-not-eligible",
                       blocking_reasons=[{"rule": "FR-WCH-001",
-                                         "message": f"No purchase through Tenmina and no Tenmina report from the "
+                                         "message": f"No purchase through Haily and no Haily report from the "
                                                     f"last {max_age} days for this plot."}])
 
 
@@ -635,7 +635,7 @@ def _end_satellite(w, why):
 @transaction.atomic
 def open_check(w: LandWatch, kind, *, actor=None, reason="") -> WatchCheck:
     """A scheduled (or asked-for) search or visit, as a CASE case. Visits go through the risk screen and
-    Tenmina Field like every site visit (RUL-17, RUL-08)."""
+    Haily Field like every site visit (RUL-17, RUL-08)."""
     from cases import services as cs
     from cases.templates import DEFAULT_TEMPLATES
 
@@ -821,7 +821,7 @@ def open_incident(a: WatchAlert, actor, *, note) -> WatchAlert:
                      payload={"alert_id": a.pk, "watch_id": a.watch_id},
                      extra_fields=["incident_note", "incident_opened_by", "incident_opened_at"])
     _notify(a.watch.client, "watch_incident", subject="Choose what to do about the change on your plot",
-            body=f"{note.strip()} Tell us what you want to do. Tenmina acts only on your instruction and with a "
+            body=f"{note.strip()} Tell us what you want to do. Haily acts only on your instruction and with a "
                  f"lawyer's advice.", link=f"/land-watch/{a.watch_id}/alerts/{a.pk}", obj=a, needs_action=True)
     return a
 

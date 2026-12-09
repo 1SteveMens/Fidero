@@ -48,7 +48,7 @@ def active_countries():
     return Country.objects.filter(status="active")
 
 
-CHOOSE_COUNTRY = "Choose the country. Tenmina works in more than one."
+CHOOSE_COUNTRY = "Choose the country. Haily works in more than one."
 
 
 def country_or_default(code: str | None = None, *, field: str = "country") -> Country | None:
@@ -63,7 +63,7 @@ def country_or_default(code: str | None = None, *, field: str = "country") -> Co
         return active[0]
     from core.errors import Invalid
 
-    message = CHOOSE_COUNTRY if active else "Tenmina does not work in any country yet."
+    message = CHOOSE_COUNTRY if active else "Haily does not work in any country yet."
     raise Invalid(message, extra={"errors": [{"pointer": f"/{field}", "message": message}]})
 
 

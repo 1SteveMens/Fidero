@@ -6,7 +6,7 @@ import { Button, Chip, Empty, ProblemBox, Skeleton, Tabs, When, useGet } from '@
 import { PageHead, list, useAction, type Any } from '@/components/kit';
 import { toPortal } from '@/lib/links';
 
-/** Messages from Tenmina (FR-NTF-001): all, unread, and what needs you ("Needs you · N", UX proposal 14). */
+/** Messages from Haily (FR-NTF-001): all, unread, and what needs you ("Needs you · N", UX proposal 14). */
 export default function Inbox() {
   const [tab, setTab] = useState('all');
   const q = useGet<Any>('/v1/me/notifications', tab === 'unread' ? { unread: true } : tab === 'action' ? { needs_action: true } : undefined);

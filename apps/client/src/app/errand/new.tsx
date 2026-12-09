@@ -16,7 +16,7 @@ interface CatalogueItem {
   target_days?: number;
 }
 
-/** Errand catalogue (SCR-PTL-49, FR-TSK-001): choose the paperwork, say who it is for, and Tenmina quotes. */
+/** Errand catalogue (SCR-PTL-49, FR-TSK-001): choose the paperwork, say who it is for, and Haily quotes. */
 export default function NewErrand() {
   const { me } = useSession();
   const cat = useGet<{ items: CatalogueItem[] } | CatalogueItem[]>(me?.home_country ? '/v1/errand-catalogue' : null, { country: me?.home_country });
@@ -57,7 +57,7 @@ export default function NewErrand() {
                 onPress={() => setCode(on ? undefined : k)}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: on }}
-                accessibilityLabel={`${c.name}. ${c.tenmina_charge ? `Tenmina charge ${money(c.tenmina_charge)}.` : ''}`}
+                accessibilityLabel={`${c.name}. ${c.tenmina_charge ? `Haily charge ${money(c.tenmina_charge)}.` : ''}`}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], paddingVertical: space[3], borderTopWidth: i ? 1 : 0, borderTopColor: pal.line }}
               >
                 <IconTile name={on ? 'checkmark' : 'document-text-outline'} tone={on ? 'lime' : 'surface'} />

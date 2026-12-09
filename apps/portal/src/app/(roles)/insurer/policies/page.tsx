@@ -1,5 +1,5 @@
 'use client';
-/* Policies you issued through Tenmina: renewals (US-INS-003). */
+/* Policies you issued through Haily: renewals (US-INS-003). */
 import { useState } from 'react';
 import { Button, Card, Field, Input, KV, Money, ProblemBox, Status, When, useGet } from '@tenmina/web-ui';
 import { EmptyText, EvidenceLink, Loaded, PageHead, items, useAct, useApi, words, type Page } from '@/components/roles/kit';

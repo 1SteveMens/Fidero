@@ -5,7 +5,7 @@ import { Chip, ProblemBox, Skeleton, Steps, When, useGet } from '@tenmina/web-ui
 import { PageHead, Section, type Any } from '@/components/kit';
 
 const WORDS: Record<string, string> = {
-  originals_held: 'Your signed documents are with Tenmina\'s lawyer',
+  originals_held: 'Your signed documents are with Haily\'s lawyer',
   lodged: 'Lodged at the registry for stamping and registration',
   acknowledged: 'The registry acknowledged your documents',
   certificate: 'Certificate issued in your name',
@@ -33,14 +33,14 @@ export default function RegistrationPage() {
         <div className="needs-you" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 4 }}>
           <strong>The registry asked a question</strong>
           <div>{r.query_text}</div>
-          <div className="muted">Tenmina&apos;s lawyer is answering it. You do not need to do anything unless we ask you.</div>
+          <div className="muted">Haily&apos;s lawyer is answering it. You do not need to do anything unless we ask you.</div>
         </div>
       ) : null}
       {refused ? (
         <div className="needs-you" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 4 }}>
           <strong>What the registry said</strong>
           <div>{r.refused_reason}</div>
-          <div className="muted">Your case manager and Tenmina&apos;s lawyer will call you about what happens next.</div>
+          <div className="muted">Your case manager and Haily&apos;s lawyer will call you about what happens next.</div>
         </div>
       ) : null}
       <Steps items={live.map((s: Any, i: number) => ({ label: WORDS[s.key] ?? s.title, state: s.status === 'done' ? 'done' : i === first ? 'now' : 'next', detail: s.completed_at ? new Date(s.completed_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : undefined }))} />
@@ -56,7 +56,7 @@ export default function RegistrationPage() {
         {r.held_back_open ? <p className="muted" style={{ margin: 0 }}>Part of the price stays at the bank until the registry acknowledges your documents. Then it is paid to the seller.</p> : null}
       </Section>
       <Section title="Why this matters">
-        <p className="muted" style={{ margin: 0 }}>Until the registry has your documents, someone could try to register a sale of the same plot. Tenmina&apos;s lawyer holds your originals and lodges them, and we follow the registration until your certificate is in your hands.</p>
+        <p className="muted" style={{ margin: 0 }}>Until the registry has your documents, someone could try to register a sale of the same plot. Haily&apos;s lawyer holds your originals and lodges them, and we follow the registration until your certificate is in your hands.</p>
       </Section>
       {r.status === 'handed_over' && r.asset ? <Link className="btn btn-primary" href={`/property/land-watch/new?asset=${r.asset}`}>Put this plot on watch</Link> : null}
     </div>

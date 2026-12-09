@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<title>Tenmina app demo</title>
+<title>Haily app demo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -41,7 +41,7 @@ body{overflow:hidden;background:#ffffff;font:16px/1.5 -apple-system,BlinkMacSyst
 
 <div id="demo-note" role="dialog" aria-modal="true" aria-labelledby="demo-title">
   <div class="card">
-    <h1 id="demo-title">Tenmina app, demo</h1>
+    <h1 id="demo-title">Haily app, demo</h1>
     <p>The real client app, running in your browser on sample data for a test client, Ama Mensah.</p>
     <ul>
       <li>Sign in with <b>ama@example.com</b> and any password.</li>
@@ -131,7 +131,7 @@ body{overflow:hidden;background:#ffffff;font:16px/1.5 -apple-system,BlinkMacSyst
     const me = JSON.parse(rec.body);
     let ask = {};
     try { ask = JSON.parse(body || '{}'); } catch (e) { /* nothing asked */ }
-    if (!('display_currency' in ask)) return problem(422, 'Demo only', 'This is a demo with sample data, so nothing is sent or saved. In the real app this step goes to Tenmina.', 'demo');
+    if (!('display_currency' in ask)) return problem(422, 'Demo only', 'This is a demo with sample data, so nothing is sent or saved. In the real app this step goes to Haily.', 'demo');
     const want = String(ask.display_currency || '').toUpperCase();
     const offered = me.guide_currencies || [];
     const home = (data['GET /v1/account'] && JSON.parse(data['GET /v1/account'].body).balances?.[0]?.currency) || '';
@@ -221,7 +221,7 @@ body{overflow:hidden;background:#ffffff;font:16px/1.5 -apple-system,BlinkMacSyst
       return json(204, null);
     }
     if (PLAY.some((re) => re.test(bare))) return json(200, { status: 'ok', demo: true });
-    return problem(422, 'Demo only', 'This is a demo with sample data, so nothing is sent or saved. In the real app this step goes to Tenmina.', 'demo');
+    return problem(422, 'Demo only', 'This is a demo with sample data, so nothing is sent or saved. In the real app this step goes to Haily.', 'demo');
   }
 
   window.fetch = async function (input, init) {

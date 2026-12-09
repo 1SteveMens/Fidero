@@ -60,12 +60,12 @@ MILESTONE_SCHEDULE = {"milestones": [  # standard schedule, shares are assumptio
 TIERS = {"tiers": [{"code": "basic", "name": "Basic check"}, {"code": "standard", "name": "Standard verification"},
                    {"code": "premium", "name": "Premium verification with survey"}]}
 
-SCOPE_TEXT = ("This report records what Tenmina's professionals found in the official records and on site on the "
+SCOPE_TEXT = ("This report records what Haily's professionals found in the official records and on site on the "
               "dates shown. It is not a guarantee of title. It covers only the plot and documents named. "
               "[Working text, TO VERIFY by the lawyer and insurer.]")
-TERMS_TEXT = ("Tenmina verifies, shows evidence and sends payment instructions to a licensed bank. Tenmina never "
+TERMS_TEXT = ("Haily verifies, shows evidence and sends payment instructions to a licensed bank. Haily never "
               "holds your money. [Working text, TO VERIFY by the lawyer.]")
-PRIVACY_TEXT = "How Tenmina uses and keeps your personal data. [Working text, TO VERIFY by the lawyer.]"
+PRIVACY_TEXT = "How Haily uses and keeps your personal data. [Working text, TO VERIFY by the lawyer.]"
 ESCROW_TEXT = ("The partner bank holds the money as escrow agent and pays only on the instructions approved under "
                "these terms. [Working text, TO VERIFY by the lawyer.]")
 
@@ -98,7 +98,7 @@ def _published_text(kind, gh, admin, admin2, text, title, insurer=False):
     from . import services
 
     ltv = services.propose_locked_text(kind=kind, country=gh, text=text, title=title, by=admin)
-    services.record_signoff(ltv, party="lawyer", approved_by_name="Counsel for Tenmina (sample)",
+    services.record_signoff(ltv, party="lawyer", approved_by_name="Counsel for Haily (sample)",
                             evidence=_evidence(gh, admin, f"lawyer-{kind}"), by=admin)
     if insurer or kind == "scope_statement":
         services.record_signoff(ltv, party="insurer", approved_by_name="Insurer partner (sample)",
@@ -162,7 +162,7 @@ def run(ctx):
 
     # Partner registry (FR-ADM-003)
     if not Partner.objects.filter(country=gh).exists():
-        bank, _ = services.create_partner(country=gh, kind="escrow_bank", name="Tenmina Partner Bank (sample)",
+        bank, _ = services.create_partner(country=gh, kind="escrow_bank", name="Haily Partner Bank (sample)",
                                           by=admin, contact_email="escrow@partnerbank.example",
                                           adapter_port="bank_instructions",
                                           details={"agreement": "three-party escrow [TO VERIFY]"})
@@ -170,9 +170,9 @@ def run(ctx):
                                           bank_branch="Head office", account_name="Partner Bank Escrow Programme",
                                           account_number="9040001234567", reason="Programme escrow account")
         _approve(cr.approval_request, admin2)
-        op, _ = services.create_partner(country=gh, kind="operating_bank", name="Tenmina operating account",
+        op, _ = services.create_partner(country=gh, kind="operating_bank", name="Haily operating account",
                                         by=admin, details={"file_format": "bank CSV [TO VERIFY]"})
-        services.request_bank_change(op, by=admin, bank_name="Operating Bank (sample)", account_name="Tenmina Ltd",
+        services.request_bank_change(op, by=admin, bank_name="Operating Bank (sample)", account_name="Haily Ltd",
                                      account_number="1020009876543", reason="Pays professionals (ADR-23)")
         services.create_partner(country=gh, kind="payment_provider", name="Card and mobile money provider (sample)",
                                 by=admin, adapter_port="payments")
@@ -205,7 +205,7 @@ def run(ctx):
         _published_text("escrow_terms", gh, admin, admin2, ESCROW_TEXT, "Escrow terms")
         v2 = services.propose_locked_text(kind="scope_statement", country=gh, by=admin, title="Scope and limitations",
                                           text=SCOPE_TEXT + " It does not cover customary claims not on record.")
-        services.record_signoff(v2, party="lawyer", approved_by_name="Counsel for Tenmina (sample)",
+        services.record_signoff(v2, party="lawyer", approved_by_name="Counsel for Haily (sample)",
                                 evidence=_evidence(gh, admin, "lawyer-scope-v2"), by=admin)
     if not LockedTextVersion.objects.filter(country=gh, kind="insurance_statement").exists():
         # Texts INS and PRJ show word for word (RUL-25, FR-PRJ-005); the modules' constants are the fallback.

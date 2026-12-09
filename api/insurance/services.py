@@ -1,8 +1,8 @@
 """INS Insurer partner lines: the public interface other modules may call.
 
-Behind the `lines.ins` flag (06 2.6), and shown only where a licensed insurer is contracted and Tenmina holds
+Behind the `lines.ins` flag (06 2.6), and shown only where a licensed insurer is contracted and Haily holds
 any intermediary licence the country requires (C-11, US-INS-001 AC2). RUL-25: insurance is the named insurer's
-policy; Tenmina collects no premium into its own account and pays or decides no claim.
+policy; Haily collects no premium into its own account and pays or decides no claim.
 
     line_open(country) -> (bool, reasons)
     create_insurer(by, *, country, partner, ...) / set_insurer_payee(insurer, by, payee)
@@ -36,9 +36,9 @@ from .common import (add_period, alert_staff, audit, cfg, days, fmt, is_staff, l
 from .models import (PREMIUM_ROUTES, Application, Claim, ClaimUpdate, Insurer, IntermediaryLicence, Policy, Premium,
                      Product)
 
-DEFAULT_STATEMENT = ("This policy is issued by {insurer}, a licensed insurer. Tenmina is not the insurer: it passes "
+DEFAULT_STATEMENT = ("This policy is issued by {insurer}, a licensed insurer. Haily is not the insurer: it passes "
                      "your application to {insurer} and keeps your documents. {insurer} decides claims and pays them. "
-                     "Premiums go only to {insurer}'s own account, never to Tenmina.")
+                     "Premiums go only to {insurer}'s own account, never to Haily.")
 
 
 def _on(country):
@@ -68,7 +68,7 @@ def line_open(country) -> tuple[bool, list[dict]]:
     if not flags.enabled("lines.ins", country):
         reasons.append({"rule": "06-2.6", "message": "Insurance is not open in this country."})
     if cfg(country, "insurance.intermediary_licence_required", True) and intermediary_licence(country) is None:
-        reasons.append({"rule": "C-11", "message": "Tenmina holds no intermediary licence for this country."})
+        reasons.append({"rule": "C-11", "message": "Haily holds no intermediary licence for this country."})
     if not any(insurer_licensed(i) for i in Insurer.objects.filter(country=country, status="active")):
         reasons.append({"rule": "RUL-25", "message": "No licensed insurer partner is contracted for this country."})
     return not reasons, reasons
@@ -162,7 +162,7 @@ def record_intermediary_licence(by, *, country, body, reference, valid_until, ev
 # ----------------------------------------------------------------- products (FR-INS-001)
 
 def statement_for(product: Product) -> str:
-    """TC-RUL-25-04: the insurer's name and that Tenmina is not the insurer, from a locked text when published."""
+    """TC-RUL-25-04: the insurer's name and that Haily is not the insurer, from a locked text when published."""
     text = None
     try:
         from administration.selectors import current_locked_text
@@ -179,7 +179,7 @@ def create_product(by, *, insurer, kind, name, terms_evidence, premium_amount, p
                    premium_period="month", summary="", application_questions=None) -> Product:
     _on(insurer.country)
     if not has_role(by, "CM", "AD", country=insurer.country):
-        raise Forbidden("Only Tenmina staff enter an insurer's product.")
+        raise Forbidden("Only Haily staff enter an insurer's product.")
     if kind not in Product.KINDS:
         raise Invalid("Kind must be health or funeral.", code="validation-error")
     if terms_evidence is None:
@@ -207,7 +207,7 @@ def publish_product(p: Product, by) -> Product:
     if not insurer_licensed(p.insurer):
         reasons.append({"rule": "C-11", "message": f"{p.insurer.name} has no valid insurer licence on record."})
     if cfg(p.country, "insurance.intermediary_licence_required", True) and intermediary_licence(p.country) is None:
-        reasons.append({"rule": "C-11", "message": "Tenmina holds no intermediary licence for this country."})
+        reasons.append({"rule": "C-11", "message": "Haily holds no intermediary licence for this country."})
     reasons.extend(payee_reasons(p.insurer))
     if reasons:
         raise RuleBlocked("This product cannot be published.", code="insurer-not-licensed",
@@ -295,7 +295,7 @@ def submit_application(app: Application, client, *, consent=True) -> Application
     if app.status != "draft":
         raise StateConflict("This application was already sent.")
     if not consent:
-        raise Invalid("Agree that Tenmina passes your application to the insurer.", code="consent-required")
+        raise Invalid("Agree that Haily passes your application to the insurer.", code="consent-required")
     res = adapters.insurer_port(app.insurer).submit_application(app)
     app.consent_at = app.submitted_to_insurer_at = now()
     app.insurer_reference, app.sent_via = res.get("reference", ""), res.get("channel", "")
@@ -383,7 +383,7 @@ def _due_premium(pol: Policy, due_on) -> Premium:
         if pm.route == "client_direct_to_insurer":
             notify(pol.client, "ins_premium_due",
                    f"A premium of {fmt(pm.amount, pm.currency)} for policy {pol.policy_number} is due on "
-                   f"{due_on:%d %B %Y}. Pay {pol.insurer.name}'s own account; never Tenmina.", obj=pm,
+                   f"{due_on:%d %B %Y}. Pay {pol.insurer.name}'s own account; never Haily.", obj=pm,
                    needs_action=True, link=f"/insurance/premiums/{pm.pk}", channels=("in_app", "email"),
                    category="money")
     return pm
@@ -401,7 +401,7 @@ def pay_to(pm: Premium) -> dict:
             "account_number": p.account_number,
             "amount": {"amount": f"{pm.amount:.2f}", "currency": pm.currency},
             "reference": pol.policy_number,
-            "note": f"Pay {pol.insurer.name} directly. Tenmina never receives premiums."}
+            "note": f"Pay {pol.insurer.name} directly. Haily never receives premiums."}
 
 
 @transaction.atomic
@@ -417,7 +417,7 @@ def instruct_premium(pm: Premium, by):
     pm = Premium.objects.select_for_update().get(pk=pm.pk)
     pol = pm.policy
     if pm.route != "held_funds_to_insurer":
-        raise StateConflict("The client pays this premium to the insurer directly. Tenmina sends no instruction.",
+        raise StateConflict("The client pays this premium to the insurer directly. Haily sends no instruction.",
                             code="route-client-direct")
     if pm.status not in ("due", "overdue"):
         raise StateConflict(f"This premium is {pm.status}.")
@@ -572,7 +572,7 @@ def renewal_reminders(on=None) -> dict:
         if pol.renews_on < t:
             with transaction.atomic():
                 pol.status_note = ("The renewal date passed and the insurer has not confirmed a renewal. Ask "
-                                   f"{pol.insurer.name}; Tenmina cannot say whether you are covered.")
+                                   f"{pol.insurer.name}; Haily cannot say whether you are covered.")
                 state.transition(pol, "ins_policy", "lapsed", reason="renewal date passed",
                                  extra_fields=["status_note"])
                 notify(pol.client, "ins_policy_lapsed", f"Policy {pol.policy_number}: {pol.status_note}", obj=pol,
@@ -623,7 +623,7 @@ def premium_due(on=None) -> dict:
 
 @transaction.atomic
 def start_claim(pol: Policy, client, *, description, event_date=None, documents=()) -> Claim:
-    """US-INS-004 AC1: passed to the insurer; the client sees Sent. Tenmina decides nothing."""
+    """US-INS-004 AC1: passed to the insurer; the client sees Sent. Haily decides nothing."""
     _on(pol.country)
     if pol.client_id != client.pk:
         raise NotFound()
@@ -654,12 +654,12 @@ def start_claim(pol: Policy, client, *, description, event_date=None, documents=
 
 @transaction.atomic
 def record_claim_update(c: Claim, by, *, insurer_status, note="", evidence=None, source="insurer_portal") -> Claim:
-    """US-INS-004 AC2, TC-RUL-25-03: only the insurer's response is recorded; no Tenmina user can decide a claim."""
+    """US-INS-004 AC2, TC-RUL-25-03: only the insurer's response is recorded; no Haily user can decide a claim."""
     _on(c.country)
     if by is not None and is_staff(by, c.country, ("CM", "RV", "AD")) and c.policy.insurer_id not in \
             insurer_ids_for(by):
         audit(by, "ins_claim.decision_refused", c, {"attempted": insurer_status})
-        raise Forbidden("Tenmina does not decide claims. Only the insurer's own response is recorded.")
+        raise Forbidden("Haily does not decide claims. Only the insurer's own response is recorded.")
     if by is not None:
         _require_insurer_user(by, c.policy.insurer)
     elif source != "insurer_adapter":

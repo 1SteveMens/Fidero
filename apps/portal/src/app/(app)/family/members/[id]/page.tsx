@@ -36,9 +36,9 @@ export default function Member() {
       {tab === 'statement' ? (st.isLoading ? <Skeleton /> : s ? (
         <div className="stack">
           {(s.held_at_bank ?? []).length ? (
-            <Section title="Your Tenmina account">
+            <Section title="Your Haily account">
               {s.held_at_bank.map((h: Any) => <AcctCard key={h.escrow_id} href="/money" title="Free balance" reference={h.escrow_reference} amount={h.held_at_bank} holder={me?.full_name ?? ''} note={`Ready to pay out: ${formatMoney(h.available_to_instruct)}`} />)}
-              <p className="muted" style={{ margin: 0, fontSize: 14 }}>{s.note} Bills for this family member are paid from your one Tenmina account.</p>
+              <p className="muted" style={{ margin: 0, fontSize: 14 }}>{s.note} Bills for this family member are paid from your one Haily account.</p>
               <Link className="btn btn-ghost" href="/money/pay-in">How to pay in</Link>
             </Section>
           ) : null}

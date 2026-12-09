@@ -45,10 +45,10 @@ export default function Statements() {
   const months = q.data?.months ?? [];
   return (
     <div className="stack" style={{ gap: 18 }}>
-      <PageHead back={{ href: '/', label: 'Home' }} label="Your Tenmina account" title="Statement"
+      <PageHead back={{ href: '/', label: 'Home' }} label="Your Haily account" title="Statement"
         sub="One PDF for each month, with only what the bank has confirmed. Open a month to read or save it." />
       {q.isLoading ? <Skeleton /> : null}
-      {missing ? <div className="card"><strong>No account yet</strong><p className="muted" style={{ margin: '4px 0 0' }}>Your statement starts when the bank opens your Tenmina account.</p></div> : <ProblemBox error={q.error} />}
+      {missing ? <div className="card"><strong>No account yet</strong><p className="muted" style={{ margin: '4px 0 0' }}>Your statement starts when the bank opens your Haily account.</p></div> : <ProblemBox error={q.error} />}
       {q.data && !months.length ? <p className="muted">Nothing yet. Your first statement shows here once the bank confirms money in.</p> : null}
       <ProblemBox error={error} />
       {months.length ? (

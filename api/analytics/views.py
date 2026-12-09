@@ -112,6 +112,6 @@ class ExportView(generics.ListAPIView):
         f = _filters(request, {k: (v.isoformat() if hasattr(v, "isoformat") else v) for k, v in d.items()})
         data, log = services.export_csv(request.user, name, f, purpose=d.get("purpose", ""))
         resp = HttpResponse(data, content_type="text/csv; charset=utf-8")
-        resp["Content-Disposition"] = f'attachment; filename="tenmina-{name}-{f.date_from}-{f.date_to}.csv"'
+        resp["Content-Disposition"] = f'attachment; filename="haily-{name}-{f.date_from}-{f.date_to}.csv"'
         resp["Tenmina-Export-Id"] = str(log.pk)
         return resp

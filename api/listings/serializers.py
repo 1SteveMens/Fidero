@@ -188,7 +188,7 @@ class ListingSerializer(serializers.ModelSerializer):
     def get_badge(self, x):
         if not services.badge_valid(x):
             return None
-        return {"label": "Tenmina Verified", "checks_date": x.checks_date, "expires_at": x.badge_expires_at,
+        return {"label": "Haily Verified", "checks_date": x.checks_date, "expires_at": x.badge_expires_at,
                 "report_link": f"/v1/listings/{x.pk}/report", "report_reference": x.report.reference}
 
     @extend_schema_field(serializers.DictField())

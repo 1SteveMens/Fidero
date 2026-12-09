@@ -99,11 +99,11 @@ export default function SignUp() {
       <Pressable onPress={() => setAgree((a) => !a)} accessibilityRole="checkbox" accessibilityState={{ checked: agree }} style={{ flexDirection: 'row', gap: space[3], alignItems: 'flex-start', minHeight: 44 }}>
         {agree ? <Tick size={26} /> : <View style={{ width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: '#8B8EA0' }} />}
         <View style={{ flex: 1 }}>
-          <T v="callout">{`I have read "${notice.data?.title ?? 'How Tenmina uses your data'}"${notice.data ? ` (version ${notice.data.version})` : ''}.`}</T>
+          <T v="callout">{`I have read "${notice.data?.title ?? 'How Haily uses your data'}"${notice.data ? ` (version ${notice.data.version})` : ''}.`}</T>
           {notice.data ? <T v="footnote" muted>{notice.data.summary}</T> : null}
         </View>
       </Pressable>
-      <T v="footnote" color={brand.limeDeep}>Tenmina never holds your money. A licensed bank does.</T>
+      <T v="footnote" color={brand.limeDeep}>Haily never holds your money. A licensed bank does.</T>
       <ProblemBox problem={problem} />
     </Screen>
   );

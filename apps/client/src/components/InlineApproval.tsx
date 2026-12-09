@@ -34,7 +34,7 @@ export function InlineApproval({ title, amount, payee, note, onApprove, onDone }
       <Label color={brand.goldText}>Needs you · you approve first</Label>
       <T v="headline">{title}</T>
       <T v="amount" style={{ fontSize: 30, lineHeight: 36 }}>{money(amount)}</T>
-      <T v="footnote" muted>{`To ${payee}, a verified payee. Then two Tenmina staff approve and the bank pays.${note ? ` ${note}` : ''}`}</T>
+      <T v="footnote" muted>{`To ${payee}, a verified payee. Then two Haily staff approve and the bank pays.${note ? ` ${note}` : ''}`}</T>
       {factor.mode === 'none' ? (
         <Button title="Confirm your mobile number first" onPress={() => router.push('/account/phone')} />
       ) : (

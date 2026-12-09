@@ -21,8 +21,8 @@ GRACE_DAYS = 30  # [TO VERIFY], document 06 section 3.5
 HEADER = "Tenmina-App"
 APPS = ("client", "field")
 PLATFORMS = ("ios", "android")
-DEFAULT_STORE_URLS = {"android": "https://play.google.com/store/apps/details?id=com.tenmina.{app} [TO VERIFY]",
-                      "ios": "https://apps.apple.com/app/tenmina-{app} [TO VERIFY]"}
+DEFAULT_STORE_URLS = {"android": "https://play.google.com/store/apps/details?id=com.haily.{app} [TO VERIFY]",
+                      "ios": "https://apps.apple.com/app/haily-{app} [TO VERIFY]"}
 
 
 class AppVersionUnsupported(DomainError):

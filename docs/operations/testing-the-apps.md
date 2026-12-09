@@ -1,6 +1,6 @@
 # Testing the apps on your phone
 
-How the founder runs the Tenmina apps on an iPhone from a laptop, while the apps are being built. No developer account is needed for this. Commands work the same on a Mac (Terminal) and on Windows (PowerShell).
+How the founder runs the Haily apps on an iPhone from a laptop, while the apps are being built. No developer account is needed for this. Commands work the same on a Mac (Terminal) and on Windows (PowerShell).
 
 ## Easiest: the test server
 
@@ -35,7 +35,7 @@ Before setting up the laptop, the client app can be tried in any phone browser a
 
    Check it with `pnpm -v`, which should print `10.28.0`. (Older guides use `corepack enable` instead; newer Node versions no longer include corepack.)
 
-4. Get the code. Either install GitHub Desktop and clone the `Tenmina` repository, or run:
+4. Get the code. Either install GitHub Desktop and clone the `Haily` repository, or run:
 
    ```bash
    git clone https://github.com/1SteveMens/Fidero.git
@@ -112,16 +112,16 @@ The app now uses the development API and its seeded data. Nothing moves real mon
 
 - Sign in as `ama@example.com`, password `tenmina-dev-123`.
 - Account, Authenticator app: set one up (Google Authenticator or 1Password). Every approval needs its code.
-- Home: the one Tenmina account card with its commitments; open a commitment and "Set aside from my balance"; open "Needs you".
+- Home: the one Haily account card with its commitments; open a commitment and "Set aside from my balance"; open "Needs you".
 - Family: open the hospital bill, enter the code, then press and hold the button until it fills.
 - Projects: open "Boys' quarters at Kasoa" and approve the Foundation payment the same way.
-- Property, then "Check a plot": go through the four steps with a photo of any site plan; the fee opens the Tenmina website.
+- Property, then "Check a plot": go through the four steps with a photo of any site plan; the fee opens the Haily website.
 - Account, Delete my account: read it, but do not confirm on your own account.
 - Turn on Dark Mode, Reduce Motion and VoiceOver in the iPhone's Settings and try again. With VoiceOver, a double tap approves instead of holding.
 
 ### Face ID for approvals (FR-ACC-014)
 
-In Expo Go, the Face ID permission question names Expo Go, not Tenmina. That is expected; the store build shows Tenmina's own text.
+In Expo Go, the Face ID permission question names Expo Go, not Haily. That is expected; the store build shows Haily's own text.
 
 1. Set up the authenticator first (Account, Authenticator app). Sign out and sign in again with the code.
 2. After sign-in the app offers "Use Face ID for approvals". Tap it, allow Face ID for Expo Go, and look at the phone. If it asks for the code, enter it once.
@@ -132,9 +132,9 @@ In Expo Go, the Face ID permission question names Expo Go, not Tenmina. That is 
 7. Cover the camera or turn Face ID off for Expo Go in the iPhone's Settings, then approve: the app falls back to the code.
 8. Optional: reset your password on the website and sign in again. The next approval says Face ID was turned off for this phone and asks for the code; Account shows no phones until you turn it on again.
 
-## If the app stays on "Connecting to Tenmina…" or a sign-in fails
+## If the app stays on "Connecting to Haily…" or a sign-in fails
 
-The app shows "Connecting to Tenmina…" and the address it is trying when it cannot reach the API. Check the connection from the phone itself:
+The app shows "Connecting to Haily…" and the address it is trying when it cannot reach the API. Check the connection from the phone itself:
 
 1. On the iPhone, open Safari and go to `http://<laptop address>:8000/health`, for example `http://192.168.1.20:8000/health`.
 2. If it shows `{"status":"ok"}`, the connection works. Stop Expo with Ctrl+C and start it again with `npx expo start -c` (keep `EXPO_PUBLIC_API_URL=...` in front).
@@ -148,7 +148,7 @@ The app shows "Connecting to Tenmina…" and the address it is trying when it ca
 
 Take a screenshot and write down what you tapped just before. Paste both into the session. Say which phone and which iOS or Android version.
 
-## Tenmina Field
+## Haily Field
 
 Start it the same way, from its own folder:
 
@@ -160,7 +160,7 @@ cd apps/field
 npx expo start
 ```
 
-Start it with the same `EXPO_PUBLIC_API_URL=...` in front. Stop the client app first with Ctrl+C, or run Tenmina Field in a second Terminal window. Sign in as a seeded field user (password `tenmina-dev-123`); the phone then registers its own signing key:
+Start it with the same `EXPO_PUBLIC_API_URL=...` in front. Stop the client app first with Ctrl+C, or run Haily Field in a second Terminal window. Sign in as a seeded field user (password `tenmina-dev-123`); the phone then registers its own signing key:
 
 - **Inspector** `inspector@example.com`: open "Inspect Foundation, House at Millennium City, Kasoa", check in, answer each check, mark one "No" as a defect with a photo and a value, then choose a result.
 - **Contractor** `builder@example.com`: open a milestone, take the evidence photos (and the video), then submit. Try it with "Test: pretend there is no signal" switched on in Account, and watch the Queue tab.

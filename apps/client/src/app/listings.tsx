@@ -33,7 +33,7 @@ export function photoUrl(l: Listing): string | null {
 
 /**
  * Verified listings in the app (SCR-PTL-20, FR-LST-004): only live listings
- * whose Tenmina check is current. Each shows the badge with its check date.
+ * whose Haily check is current. Each shows the badge with its check date.
  */
 export default function Listings() {
   const { me } = useSession();
@@ -42,7 +42,7 @@ export default function Listings() {
   const rows = itemsOf(list.data);
   return (
     <Screen ground="paper" back eyebrow="Property" title="Verified listings">
-      <T v="callout" muted>Plots and homes Tenmina has checked. Buy only through the bank escrow: the seller is paid after the conditions are met.</T>
+      <T v="callout" muted>Plots and homes Haily has checked. Buy only through the bank escrow: the seller is paid after the conditions are met.</T>
       <LoadState loading={list.loading} problem={list.problem} onRetry={list.reload} hasData={!!list.data} />
       {list.data && !rows.length ? <Empty icon="map-outline" title="No listings right now" detail="New checked listings appear here." /> : null}
       {rows.map((l) => {
@@ -61,7 +61,7 @@ export default function Listings() {
             {img ? <Image source={{ uri: img }} style={{ width: '100%', aspectRatio: 4 / 3, backgroundColor: p.line }} accessibilityLabel={`Photo of ${l.title}`} /> : null}
             <View style={{ padding: space[4], gap: space[1] }}>
               <View style={{ flexDirection: 'row', gap: space[2], alignItems: 'center' }}>
-                {l.badge ? <Chip label="Tenmina Verified" tone="ok" icon="checkmark" /> : null}
+                {l.badge ? <Chip label="Haily Verified" tone="ok" icon="checkmark" /> : null}
                 {l.reserved ? <Chip label="Reserved" tone="surface" /> : null}
               </View>
               <T v="headline">{l.title}</T>

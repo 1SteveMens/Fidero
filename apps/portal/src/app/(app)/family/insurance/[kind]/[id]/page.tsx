@@ -6,7 +6,7 @@ import { Button, Field, Input, KV, Money, ProblemBox, Select, Skeleton, Textarea
 import { Copy, EvidenceLink, FilePick, Ink, PageHead, Proof, RadioCard, Section, fileFields, list, useAction, uploadEvidence, words, type Any } from '@/components/kit';
 
 const API: Record<string, string> = { products: 'products', applications: 'applications', policies: 'policies', premiums: 'premiums', claims: 'claims' };
-const STATEMENT = 'A policy from the insurer named here. Tenmina does not hold the risk.';
+const STATEMENT = 'A policy from the insurer named here. Haily does not hold the risk.';
 
 /** SCR-PTL-51 (product and apply), SCR-PTL-52 (policy wallet, premiums, claims). Insurance is the insurer's product (RUL-25). */
 export default function Insurance() {
@@ -41,7 +41,7 @@ function Product({ p }: { p: Any }) {
         {(p.premium_routes ?? []).length > 1 ? (p.premium_routes as string[]).map((r) => (
           <RadioCard key={r} name="route" checked={route === r} onChange={() => setRoute(r)}><strong>{r === 'client_direct_to_insurer' ? 'I pay the insurer myself' : 'The bank pays from money it holds for me'}</strong></RadioCard>
         )) : null}
-        <label className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ width: 22, height: 22, flex: 'none' }} /> <span>I agree that Tenmina sends this application and these details to {p.insurer_name}.</span></label>
+        <label className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ width: 22, height: 22, flex: 'none' }} /> <span>I agree that Haily sends this application and these details to {p.insurer_name}.</span></label>
         <ProblemBox error={a.error} />
         <Button variant="primary" type="submit" busy={!!a.busy} disabled={!fm || !consent}>Send the application</Button>
       </form>
@@ -83,7 +83,7 @@ function Policy({ p }: { p: Any }) {
         {list(claims.data).filter((x: Any) => x.policy === p.id).map((x: Any) => <Link key={x.id} href={`/family/insurance/claims/${x.id}`} className="card card-link"><strong>{x.description}</strong><div className="muted">{x.status_text}</div></Link>)}
         <form className="card stack" onSubmit={(e) => { e.preventDefault(); a.run('c', () => a.post<Any>(`/v1/insurance/policies/${p.id}/claims`, { description: c.description, event_date: c.event_date || null, document_ids: docs.map((d) => d.id) }), undefined, (r) => router.push(`/family/insurance/claims/${r.id}`)); }}>
           <h3 style={{ margin: 0 }}>Start a claim</h3>
-          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Tenmina sends it to {p.insurer_name}. The insurer decides and pays.</p>
+          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Haily sends it to {p.insurer_name}. The insurer decides and pays.</p>
           <Field label="What happened"><Textarea value={c.description} onChange={(e) => setC({ ...c, description: e.target.value })} required /></Field>
           <Field label="When"><Input type="date" value={c.event_date} onChange={(e) => setC({ ...c, event_date: e.target.value })} /></Field>
           <FilePick label="Add a document" onFile={async (f) => { const ev = await a.run('up', () => uploadEvidence(a.client, f, { type: 'ins_policy', id: p.id, role: 'claim_document' })); if (ev) setDocs([...docs, ev]); }} busy={a.busy === 'up'} />
@@ -117,7 +117,7 @@ function Premium({ p, refresh }: { p: Any; refresh: () => void }) {
             <h3 style={{ margin: 0 }}>I have paid the insurer</h3>
             <Field label="Transfer reference"><Input value={ref} onChange={(e) => setRef(e.target.value)} /></Field>
             <FilePick label={file ? `Proof: ${file.name}` : 'Add proof (optional)'} onFile={setFile} />
-            <Button variant="action" type="submit" busy={!!a.busy}>Tell Tenmina I have paid</Button>
+            <Button variant="action" type="submit" busy={!!a.busy}>Tell Haily I have paid</Button>
           </form>
         </>
       ) : null}
@@ -140,7 +140,7 @@ function Claim({ c }: { c: Any }) {
         {(c.updates ?? []).map((u: Any) => <div key={u.id} className="card"><div className="label"><When value={u.created_at} withTime /> · {words(u.insurer_status)}</div>{u.note}{u.evidence ? <div><EvidenceLink id={u.evidence} label="Document" /></div> : null}</div>)}
       </Section>
       {c.outcome_evidence ? <EvidenceLink id={c.outcome_evidence} label="The insurer's decision" /> : null}
-      <p className="muted" style={{ margin: 0, fontSize: 14 }}>The insurer decides and pays claims. Tenmina passes on what you send and what the insurer answers.</p>
+      <p className="muted" style={{ margin: 0, fontSize: 14 }}>The insurer decides and pays claims. Haily passes on what you send and what the insurer answers.</p>
     </div>
   );
 }

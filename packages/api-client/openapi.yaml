@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Tenmina API
+  title: Haily API
   version: 1.0.0
   description: One API for the portal, back office and the two apps (document 02,
     section 7).
@@ -24,7 +24,7 @@ paths:
     get:
       operationId: v1_account_retrieve
       description: |-
-        GET /v1/account: the client's one Tenmina account in a country (`?country=GH`; default their home
+        GET /v1/account: the client's one Haily account in a country (`?country=GH`; default their home
         country): pay-in details, a balance per currency, the free balance and every commitment inside it.
       parameters:
       - in: query
@@ -241,7 +241,7 @@ paths:
     post:
       operationId: v1_account_statements_pdf_create
       description: |-
-        POST /v1/account/statements/{yyyy-mm}/pdf: the month's statement as a PDF in Tenmina's design, stored
+        POST /v1/account/statements/{yyyy-mm}/pdf: the month's statement as a PDF in Haily's design, stored
         write-once with its SHA-256 and registered as an issued document. A finished month's is made once and the same
         file comes back after; this month's is made fresh, marked "so far". Open it with `/v1/evidence/{id}/link`.
       parameters:
@@ -5541,7 +5541,7 @@ paths:
         FR-ACC-014: register this phone's approval key (Face ID or fingerprint
         for approvals). Needs the authenticator code, or for a client without one
         the code sent by POST /v1/auth/mfa/sms (FR-ACC-015), in `code` or as a
-        code step-up in the last 5 minutes. Only the public key reaches Tenmina.
+        code step-up in the last 5 minutes. Only the public key reaches Haily.
       tags:
       - v1
       requestBody:
@@ -8516,7 +8516,7 @@ paths:
   /v1/cases/{id}/search-requests:
     get:
       operationId: v1_cases_search_requests_list
-      description: 'FR-CASE-016, RUL-30: searches lodged from Tenmina''s own registry
+      description: 'FR-CASE-016, RUL-30: searches lodged from Haily''s own registry
         account, by staff only.'
       parameters:
       - in: query
@@ -8608,7 +8608,7 @@ paths:
           description: ''
     post:
       operationId: v1_cases_search_requests_create
-      description: 'FR-CASE-016, RUL-30: searches lodged from Tenmina''s own registry
+      description: 'FR-CASE-016, RUL-30: searches lodged from Haily''s own registry
         account, by staff only.'
       parameters:
       - in: path
@@ -8668,7 +8668,7 @@ paths:
   /v1/catalogue/products:
     get:
       operationId: v1_catalogue_products_list
-      description: Every product Tenmina sells in a country, and whether it is open
+      description: Every product Haily sells in a country, and whether it is open
         there.
       parameters:
       - in: query
@@ -10690,7 +10690,7 @@ paths:
           description: ''
     post:
       operationId: v1_enquiries_create
-      summary: Ask about a listing, or tell Tenmina what land you are looking for
+      summary: Ask about a listing, or tell Haily what land you are looking for
       tags:
       - v1
       requestBody:
@@ -11022,7 +11022,7 @@ paths:
     get:
       operationId: v1_errand_catalogue_retrieve
       description: |-
-        The errand catalogue for a country (Pub): checklist, official fees, Tenmina's charge, target time
+        The errand catalogue for a country (Pub): checklist, official fees, Haily's charge, target time
         (FR-TSK-001). Incomplete items are shown only to staff, with what is missing.
       parameters:
       - in: query
@@ -11516,7 +11516,7 @@ paths:
     post:
       operationId: v1_errands_submit_create
       description: |-
-        Submit with every checklist document; Tenmina's charge becomes an order to pay through the provider and
+        Submit with every checklist document; Haily's charge becomes an order to pay through the provider and
         the official fees are paid into held funds at the partner bank (FR-TSK-002).
       parameters:
       - in: path
@@ -13769,7 +13769,7 @@ paths:
   /v1/fee-plans:
     post:
       operationId: v1_fee_plans_create
-      description: 'The monthly family payments plan: one Tenmina fee for every payment
+      description: 'The monthly family payments plan: one Haily fee for every payment
         in that month [TO VERIFY].'
       tags:
       - v1
@@ -14030,7 +14030,7 @@ paths:
   /v1/fingerprint-checks:
     post:
       operationId: v1_fingerprint_checks_create
-      description: 'Public: does this SHA-256 match a document Tenmina issued? Answers
+      description: 'Public: does this SHA-256 match a document Haily issued? Answers
         only yes or no and the release date.'
       tags:
       - v1
@@ -14861,7 +14861,7 @@ paths:
   /v1/institutions/{id}/beneficiaries:
     get:
       operationId: v1_institutions_beneficiaries_list
-      description: The client's family member at this institution, with the Tenmina
+      description: The client's family member at this institution, with the Haily
         reference the institution quotes.
       parameters:
       - name: cursor
@@ -14902,7 +14902,7 @@ paths:
           description: ''
     post:
       operationId: v1_institutions_beneficiaries_create
-      description: The client's family member at this institution, with the Tenmina
+      description: The client's family member at this institution, with the Haily
         reference the institution quotes.
       parameters:
       - name: cursor
@@ -15479,7 +15479,7 @@ paths:
   /v1/insurance/claims/{id}/updates:
     post:
       operationId: v1_insurance_claims_updates_create
-      description: The insurer's response (IS). No Tenmina user can enter a decision
+      description: The insurer's response (IS). No Haily user can enter a decision
         (RUL-25).
       parameters:
       - in: path
@@ -16310,7 +16310,7 @@ paths:
       operationId: v1_invoices_create
       description: |-
         Submit a bill or fee note with its reference and document (FR-FEE-002). The client names the family
-        member; the institution's contact quotes the Tenmina reference.
+        member; the institution's contact quotes the Haily reference.
       tags:
       - v1
       requestBody:
@@ -18335,7 +18335,7 @@ paths:
   /v1/me/confirmations/{id}/disputes:
     post:
       operationId: v1_me_confirmations_disputes_create
-      description: The named confirmer says it did not happen. Tenmina calls them;
+      description: The named confirmer says it did not happen. Haily calls them;
         nobody is paid for it.
       parameters:
       - in: path
@@ -19964,7 +19964,7 @@ paths:
   /v1/mobile/errands:
     get:
       operationId: v1_mobile_errands_list
-      description: The agent's own errands in Tenmina Field (FR-TSK-003).
+      description: The agent's own errands in Haily Field (FR-TSK-003).
       parameters:
       - name: cursor
         required: false
@@ -19993,7 +19993,7 @@ paths:
   /v1/mobile/errands/{id}:
     get:
       operationId: v1_mobile_errands_retrieve
-      description: The agent's own errands in Tenmina Field (FR-TSK-003).
+      description: The agent's own errands in Haily Field (FR-TSK-003).
       parameters:
       - in: path
         name: id
@@ -20046,7 +20046,7 @@ paths:
   /v1/mobile/errands/{id}/handovers:
     post:
       operationId: v1_mobile_errands_handovers_create
-      description: The agent's own errands in Tenmina Field (FR-TSK-003).
+      description: The agent's own errands in Haily Field (FR-TSK-003).
       parameters:
       - in: path
         name: id
@@ -20078,7 +20078,7 @@ paths:
   /v1/mobile/errands/{id}/results:
     post:
       operationId: v1_mobile_errands_results_create
-      description: Upload the resulting document (FR-TSK-004); Tenmina checks it before
+      description: Upload the resulting document (FR-TSK-004); Haily checks it before
         the errand completes.
       parameters:
       - in: path
@@ -20180,7 +20180,7 @@ paths:
   /v1/mobile/errands/{id}/steps/{seq}/start:
     post:
       operationId: v1_mobile_errands_steps_start_create
-      description: The agent's own errands in Tenmina Field (FR-TSK-003).
+      description: The agent's own errands in Haily Field (FR-TSK-003).
       parameters:
       - in: path
         name: id
@@ -20705,7 +20705,7 @@ paths:
   /v1/mobile/visits:
     get:
       operationId: v1_mobile_visits_list
-      description: The carer's own visits in Tenmina Field (FR-CARE-003). The family's
+      description: The carer's own visits in Haily Field (FR-CARE-003). The family's
         code is never here (ADR-20).
       parameters:
       - name: cursor
@@ -20761,7 +20761,7 @@ paths:
   /v1/mobile/visits/{id}:
     get:
       operationId: v1_mobile_visits_retrieve
-      description: The carer's own visits in Tenmina Field (FR-CARE-003). The family's
+      description: The carer's own visits in Haily Field (FR-CARE-003). The family's
         code is never here (ADR-20).
       parameters:
       - in: path
@@ -21509,7 +21509,7 @@ paths:
     get:
       operationId: v1_orders_payments_list
       description: |-
-        Start paying Tenmina's fee for an order (card or mobile money, hosted by the provider), or list the
+        Start paying Haily's fee for an order (card or mobile money, hosted by the provider), or list the
         attempts. The amount and purpose come from the order, never from the request.
       parameters:
       - in: path
@@ -21535,7 +21535,7 @@ paths:
     post:
       operationId: v1_orders_payments_create
       description: |-
-        Start paying Tenmina's fee for an order (card or mobile money, hosted by the provider), or list the
+        Start paying Haily's fee for an order (card or mobile money, hosted by the provider), or list the
         attempts. The amount and purpose come from the order, never from the request.
       parameters:
       - in: path
@@ -23029,7 +23029,7 @@ paths:
     post:
       operationId: v1_partner_orders_create
       description: Order a verification for a consenting client (FR-PTR-003); the
-        client confirms in Tenmina.
+        client confirms in Haily.
       tags:
       - partner
       requestBody:
@@ -24092,7 +24092,7 @@ paths:
     post:
       operationId: v1_pmg_inspections_results_create
       description: 'Record the visit: outcome, condition, rooms with photos taken
-        in Tenmina Field.'
+        in Haily Field.'
       parameters:
       - in: path
         name: id
@@ -26039,7 +26039,7 @@ paths:
   /v1/projects/{id}/handover:
     post:
       operationId: v1_projects_handover_create
-      description: 'RUL-09: Tenmina staff confirm site handover; mobilisation is then
+      description: 'RUL-09: Haily staff confirm site handover; mobilisation is then
         prepared for payment.'
       parameters:
       - in: path
@@ -30467,7 +30467,7 @@ paths:
       description: |-
         The client's own satisfaction questions (I-07). Only the client sees their answers; staff see the score
         in analytics, as counts.
-      summary: Answer how likely you are to recommend Tenmina, 0 to 10, once
+      summary: Answer how likely you are to recommend Haily, 0 to 10, once
       parameters:
       - in: path
         name: id
@@ -30871,7 +30871,7 @@ paths:
   /v1/seller-invoices/{id}/payments:
     post:
       operationId: v1_seller_invoices_payments_create
-      description: The seller pays a Tenmina invoice by card or mobile money through
+      description: The seller pays a Haily invoice by card or mobile money through
         the provider.
       parameters:
       - in: path
@@ -32856,7 +32856,7 @@ components:
       type: object
       description: |-
         One set of pay-in details for the whole account: the bank's programme account per currency and the
-        client's one reference. Never a Tenmina account (RUL-01).
+        client's one reference. Never a Haily account (RUL-01).
       properties:
         available:
           type: boolean
@@ -39435,7 +39435,7 @@ components:
         app_id:
           type: string
           minLength: 1
-          description: Package name or bundle ID of Tenmina Field.
+          description: Package name or bundle ID of Haily Field.
         public_key:
           type: string
           minLength: 1
@@ -39494,7 +39494,7 @@ components:
         reference:
           type: string
           minLength: 1
-          description: A reference such as TMR-NG-2027-00042.
+          description: A reference such as HLR-NG-2027-00042.
     Dispute:
       type: object
       properties:
@@ -53731,7 +53731,7 @@ components:
           - string
           - 'null'
           format: uuid
-          description: An upheld Tenmina Field flag.
+          description: An upheld Haily Field flag.
       required:
       - finding
     PartEnum:
@@ -62316,7 +62316,7 @@ components:
         home_country:
           type: string
           default: ''
-          description: Required when Tenmina works in more than one country
+          description: Required when Haily works in more than one country
           maxLength: 2
         preferred_language:
           type: string
@@ -64350,7 +64350,7 @@ components:
           type: integer
           maximum: 10
           minimum: 0
-          description: '0: not at all likely to recommend Tenmina; 10: certainly.'
+          description: '0: not at all likely to recommend Haily; 10: certainly.'
         comment:
           type: string
           maxLength: 1000
@@ -65473,7 +65473,7 @@ components:
         home_country:
           type: string
           default: ''
-          description: Required when Tenmina works in more than one country
+          description: Required when Haily works in more than one country
           maxLength: 2
         preferred_language:
           type: string

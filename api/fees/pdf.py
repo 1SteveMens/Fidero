@@ -19,7 +19,7 @@ def render_statement(data: dict, *, client_name: str) -> bytes:
     pdf.set_creation_date(datetime.now(dt_tz.utc).replace(microsecond=0))
     fm = data["family_member"]
     pdf.set_title(_latin(f"Statement for {fm['full_name']}"))
-    pdf.set_author("Tenmina")
+    pdf.set_author("Haily")
     pdf.add_page()
     pdf.set_font("Helvetica", "B", 16)
     pdf.cell(0, 10, _latin(f"Statement for {fm['full_name']} ({fm['relationship']})"), new_x="LMARGIN",

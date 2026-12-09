@@ -57,7 +57,7 @@ def test_whatsapp_preference_and_fallback_on_failure(seeded, people):
     assert "whatsapp" in chans and "sms" not in chans
     ConsoleMessaging.fail_channels = {"whatsapp"}
     out = services.notify(ama, "case_status_changed", channels=("whatsapp",),
-                          context={"case_ref": "TMR-GH-2026-00050", "status_label": "in review"})
+                          context={"case_ref": "HLR-GH-2026-00050", "status_label": "in review"})
     wa = out[0]
     assert wa.status == "failed" and "unavailable" in wa.error
     fb = Message.objects.get(fallback_of=wa)
@@ -130,7 +130,7 @@ def test_preview_and_catalogue(seeded, api, people):
     r = c.post("/v1/admin/notification-templates/preview", {
         "code": "case_status_changed", "channel": "sms", "context": {"case_ref": "R9", "status_label": "ready"}},
         format="json")
-    assert r.json()["body"] == "Tenmina: case R9 is now ready. Open the app."
+    assert r.json()["body"] == "Haily: case R9 is now ready. Open the app."
 
 
 # --- Content policy (FR-NTF-004) ------------------------------------------------------
@@ -177,8 +177,8 @@ def test_push_text_is_generic(seeded, people):
     ama = people["client"]
     services.notify(ama, "approval_needed", channels=("push",), needs_action=True,
                     context={"subject_label": "Fees for Kwame", "amount": {"amount": "9000", "currency": "GHS"}})
-    assert ConsolePush.sent[-1]["body"] in ("You have something to approve. Open Tenmina to see it.",
-                                            "Tenmina: you have a request to review. Open the app to see it.")
+    assert ConsolePush.sent[-1]["body"] in ("You have something to approve. Open Haily to see it.",
+                                            "Haily: you have a request to review. Open the app to see it.")
     assert "Kwame" not in ConsolePush.sent[-1]["body"]
 
 
@@ -287,11 +287,11 @@ def test_reminder_two_working_days_before_and_overdue_once(seeded, people, gh):
     """FR-NTF-003, TC-NTF-003-01 and 02: due Tuesday, run Friday: reminded; overdue: one alert on two runs."""
     friday = date(2026, 11, 13)
     due = reminders.DueItem("case_task", "t-1", "Collect site plan", date(2026, 11, 17), owner=people["runner"],
-                            manager=people["cm"], country=gh, case_ref="TMR-GH-2026-00042")
+                            manager=people["cm"], country=gh, case_ref="HLR-GH-2026-00042")
     later = reminders.DueItem("case_task", "t-2", "Survey", date(2026, 11, 20), owner=people["runner"],
                               manager=people["cm"], country=gh)
     late = reminders.DueItem("case_task", "t-3", "Legal review", date(2026, 11, 10), owner=people["lawyer"],
-                             manager=people["cm"], country=gh, case_ref="TMR-GH-2026-00041")
+                             manager=people["cm"], country=gh, case_ref="HLR-GH-2026-00041")
     assert reminders.run(friday, [due, later, late]) == {"due_soon": 1, "overdue": 1}
     assert reminders.run(friday, [due, later, late]) == {"due_soon": 0, "overdue": 0}
     alert = Message.objects.filter(person=people["cm"], template="task_overdue", channel="email").get()
@@ -303,7 +303,7 @@ def test_task_assigned_event_emails_the_assignee(seeded, people):
     """US-NTF-001a criterion 2: a task assignment emails the assignee."""
     before = set(Message.objects.filter(person=people["surveyor"], template="task_assigned").values_list("pk", flat=True))
     publish("task.assigned", None, {"assignee_id": people["surveyor"].pk, "title": "Check the boundary",
-                                    "case_ref": "TMR-GH-2026-00042", "due_date": "20 November 2026"})
+                                    "case_ref": "HLR-GH-2026-00042", "due_date": "20 November 2026"})
     new = Message.objects.filter(person=people["surveyor"], template="task_assigned").exclude(pk__in=before)
     m = new.get(channel="email")
     assert "Check the boundary" in m.body
@@ -313,7 +313,7 @@ def test_producer_that_already_notified_is_not_repeated(seeded, people):
     """A producer that told the person itself sets "notified"; NTF sends nothing more."""
     before = Message.objects.filter(person=people["surveyor"], template="task_assigned").count()
     publish("task.assigned", None, {"assignee_id": people["surveyor"].pk, "title": "Walk the plot",
-                                    "case_ref": "TMR-GH-2026-00043", "notified": True})
+                                    "case_ref": "HLR-GH-2026-00043", "notified": True})
     assert Message.objects.filter(person=people["surveyor"], template="task_assigned").count() == before
 
 

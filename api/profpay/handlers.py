@@ -188,7 +188,7 @@ def _register():
         if not n:
             return []
         return [{"kind": "professional_pay", "id": str(person.pk), "title": f"{n} payments due to you",
-                 "reason": "Tenmina still owes you pay for accepted work."}]
+                 "reason": "Haily still owes you pay for accepted work."}]
 
 
 _register()

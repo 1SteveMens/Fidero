@@ -1,4 +1,4 @@
-// Shared code for the two apps, Tenmina and Tenmina Field (02 ADR-22): the API
+// Shared code for the two apps, Haily and Haily Field (02 ADR-22): the API
 // connection with bearer tokens, sign-in, data hooks and the screens both apps show.
 export * from './api';
 export * from './storage';

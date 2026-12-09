@@ -15,7 +15,7 @@ function Row({ k, v, copy, note }: { k: string; v?: string | null; copy?: boolea
   );
 }
 
-/** W-10 · SCR-PTL-18: the bank's details for the client's one Tenmina account (FR-ESC-025). Never Tenmina's own account (RUL-01). */
+/** W-10 · SCR-PTL-18: the bank's details for the client's one Haily account (FR-ESC-025). Never Haily's own account (RUL-01). */
 function Details() {
   const { id } = useParams<{ id: string }>();
   const quoteId = useSearchParams().get('quote');
@@ -33,7 +33,7 @@ function Details() {
       <PageHead back={{ href: `/property/escrows/${id}`, label: `Escrow ${esc.reference}` }} label="Bank payment instructions" title="Pay the bank" />
       <div className="card" style={{ display: 'flex', gap: 10 }}>
         <span aria-hidden style={{ fontSize: 22 }}>🛡</span>
-        <div>These are the bank&apos;s details, not Tenmina&apos;s. Tenmina never asks you to pay land or family money to Tenmina.</div>
+        <div>These are the bank&apos;s details, not Haily&apos;s. Haily never asks you to pay land or family money to Haily.</div>
       </div>
       {esc.status === 'proposed' ? <p>The bank will open the escrow once everyone has accepted the terms.</p> : !pi.available ? <p>{pi.note || 'The partner bank is opening this escrow’s own account number. We will tell you when you can pay.'}</p> : (
         <section className="card" style={{ paddingTop: 4, paddingBottom: 4 }}>
@@ -54,7 +54,7 @@ function Details() {
         </section>
       )}
       <p style={{ margin: 0 }}>If anyone sends you different details, do not pay. Call us first.</p>
-      <p className="muted" style={{ margin: 0 }}>These are your Tenmina account&apos;s pay-in details: the same for everything you pay for at home. {pi.bank_name ?? 'The partner bank'} holds the money as escrow agent, not Tenmina.</p>
+      <p className="muted" style={{ margin: 0 }}>These are your Haily account&apos;s pay-in details: the same for everything you pay for at home. {pi.bank_name ?? 'The partner bank'} holds the money as escrow agent, not Haily.</p>
       <div className="row">
         <Link href={`/property/escrows/${id}/pay-in`} className="btn btn-ghost">Change the route</Link>
         <button className="btn btn-ghost" onClick={() => window.print()}>Save as PDF</button>

@@ -64,7 +64,7 @@ def record_delivery(o: MaterialsOrder, by, *, evidence_ids, note="") -> Material
     evidence = evidence_objects(evidence_ids, by, p.country, what="delivery photos")
     weak = [e for e in evidence if not Evidence.objects.get(pk=e.pk).is_release_grade]
     if weak:
-        raise Invalid("Delivery photos must be taken in Tenmina Field.", code="evidence-rejected",
+        raise Invalid("Delivery photos must be taken in Haily Field.", code="evidence-rejected",
                       blocking_reasons=[{"rule": "RUL-08", "message": "Not app-captured."}])
     link_all(evidence, "bld_materials_order", o.pk, "delivery_photo", by)
     o.delivered_at, o.delivery_evidence_ids = now(), [str(e.pk) for e in evidence]

@@ -1,11 +1,11 @@
 # 01 — Requirements and Product Specification
 
-Business requirements (BRD), product requirements (PRD) and software requirements (SRS) for the Tenmina platform.
+Business requirements (BRD), product requirements (PRD) and software requirements (SRS) for the Haily platform.
 
 | Item | Value |
 |---|---|
 | Document | 01 of 6 in `docs/specs/` |
-| Version | 0.31, working draft |
+| Version | 0.32, working draft |
 | Date | 9 December 2026 |
 | Owner | Founder, acting as product owner |
 | Status | For review. Not yet baselined |
@@ -18,7 +18,8 @@ Every figure in this document is a working assumption, not verified data. Unknow
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 31 October 2026 | First draft |
-| 0.31 | 9 December 2026 | Founder request: once a payment is approved with Face ID or a fingerprint, no code is needed. The client app in a browser (the phone-first web app, the test server and the demo) now has Face ID too, through a passkey (WebAuthn) on that device. FR-ACC-014 restated: an approval key may be a passkey made in the browser, platform authenticator only and user verification required; the browser signs the same kind of one-time challenge, checked against the origins Tenmina serves the app from, and the step-up is recorded as `device_biometric`. A passkey may be synced by the device's own keychain to the client's other devices; each still needs Face ID, a fingerprint or the device passcode. FR-APP-003 is unchanged. RUL-05, RUL-11 and RUL-28 are unchanged: every approval still needs a fresh step-up. |
+| 0.32 | 9 December 2026 | Founder decision `docs/decisions/2026-12-09-name-haily.md`: the company and product name is Haily, replacing Tenmina. The apps are Haily and Haily Field. Case and escrow references start HLY- and order, deposit and job references HLR- (were TMN- and TMR-). No requirement changes. |
+| 0.31 | 9 December 2026 | Founder request: once a payment is approved with Face ID or a fingerprint, no code is needed. The client app in a browser (the phone-first web app, the test server and the demo) now has Face ID too, through a passkey (WebAuthn) on that device. FR-ACC-014 restated: an approval key may be a passkey made in the browser, platform authenticator only and user verification required; the browser signs the same kind of one-time challenge, checked against the origins Haily serves the app from, and the step-up is recorded as `device_biometric`. A passkey may be synced by the device's own keychain to the client's other devices; each still needs Face ID, a fingerprint or the device passcode. FR-APP-003 is unchanged. RUL-05, RUL-11 and RUL-28 are unchanged: every approval still needs a fresh step-up. |
 | 0.30 | 9 December 2026 | Founder decision `docs/decisions/2026-12-09-your-currency-from-configuration.md`. Adds FR-ACC-016: a client chooses the currency amounts are shown in as a guide beside the home currency: by default the one configured for their country of residence, another with a published guide rate, or none. FR-ADM-005 adds the currency for each country of residence. No money rule changes: a guide is never a quote or a conversion (RUL-35). |
 | 0.29 | 8 December 2026 | Founder request, after reviewing how a verified plot could still be sold twice. A plot sold to a client can be sold again before the client's registration is done, granted again by a family or stool, transferred with forged papers, or occupied while nobody visits. Adds BR-24 and BR-25; F-39 Registration after purchase and F-40 Land watch; RUL-39 (a purchase is complete only when the buyer's documents are lodged and the registry acknowledges them) and RUL-40 (what happens when a watched plot changes); step 7 of J-02 and a new journey J-13; FR-CASE-017, FR-CASE-018 and FR-ESC-030; a new module C4.30 Land watch (FR-WCH-001 to FR-WCH-008); Q-38 (a caveat for the buyer), Q-39 (registry alerts) and Q-40 (how often to search and visit, and the price). Q-30 is now needed before R1 escrow go-live, because RUL-39 uses its answer. Adds the Registration and Land watch entities, a Registration state model, IF-09 lodgement and three glossary terms. Built the same day (02 v0.16, 03 v0.20): FR-CASE-017 and the Registration state model now say the registration starts on the main release, not the final one, because the held-back share waits for the registry's acknowledgement. Documents 04 to 06 and the business plan are not yet updated. |
 | 0.28 | 3 December 2026 | Founder request: Ga and Ewe in the task chat check. FR-CHT-003 now matches the Ewe letters ɖ, ƒ, ɣ, ʋ and ŋ as people type them and ignores tone marks. Q-37 notes the Ga and Ewe lists are empty until native speakers write them. |
@@ -27,31 +28,31 @@ Every figure in this document is a working assumption, not verified data. Unknow
 | 0.25 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-travel-allowance.md`: travel by trotro and shared taxi has no receipt, so it is paid as a fixed allowance per job from a fare table in the country configuration, measured from the professional's last check-in that day (or their registered base for the first job), and due only when the job has a check-in at the site. Adds RUL-38, FR-PRO-011 to FR-PRO-013 and Q-36; amends FR-PRO-004 (receipts for ride-hailing and other costs; a hired taxi approved before the trip), F-37, FR-CTY-001 and the entities in C5.1. |
 | 0.24 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-task-chat.md`: a chat between the client and the errand agent or carer, open only while the step or visit is under way. Adds F-38, RUL-37, module CHT (FR-CHT-001 to FR-CHT-006) and Q-35 on calls with hidden numbers. FR-CTY-001 adds the chat lists to country configuration. B8 now names the task chat as the only direct chat. |
 | 0.23 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-own-set-aside-pots.md`: a client can create a commitment of their own inside their account, with a name, a purpose, and an optional target and date. Adds FR-ESC-029. RUL-34 and FR-ESC-027 now name client-made commitments. |
-| 0.22 | 18 November 2026 | Clarification, no new IDs: FR-MOB-001 also names lawyers and quantity surveyors. A lawyer's assigned case steps and a quantity surveyor's site measurement for a bill of quantities (FR-BLD-002) are field work in Tenmina Field; a paper document is photographed with the app's camera (RUL-08). |
-| 0.21 | 17 November 2026 | Founder decision `docs/decisions/2026-11-17-one-client-account.md`: one Tenmina account per client per country at the licensed bank, with one set of pay-in details and one balance (a line per currency where the client pays in more than one). Everything is paid from it. Money committed to a purchase, a building contract, an event or a repair is set aside inside the account as a commitment tied to that deal; the bank still keeps each commitment apart. RUL-34 restated. FR-ESC-003, FR-ESC-014, FR-ESC-019 and FR-ESC-021 updated. Adds FR-ESC-025 (the account and its pay-in details), FR-ESC-026 (commitments inside the account), FR-ESC-027 (setting money aside: an instruction to the bank the client approves with their second factor; no staff approvals because nobody is paid; counts only when the bank confirms it) and FR-ESC-028 (a cancelled commitment goes back to source under RUL-29, or stays in the account only if the client chooses). Q-29, the data entities and the glossary updated. RUL-05, RUL-11, RUL-22, RUL-28 and RUL-29 are unchanged. |
+| 0.22 | 18 November 2026 | Clarification, no new IDs: FR-MOB-001 also names lawyers and quantity surveyors. A lawyer's assigned case steps and a quantity surveyor's site measurement for a bill of quantities (FR-BLD-002) are field work in Haily Field; a paper document is photographed with the app's camera (RUL-08). |
+| 0.21 | 17 November 2026 | Founder decision `docs/decisions/2026-11-17-one-client-account.md`: one Haily account per client per country at the licensed bank, with one set of pay-in details and one balance (a line per currency where the client pays in more than one). Everything is paid from it. Money committed to a purchase, a building contract, an event or a repair is set aside inside the account as a commitment tied to that deal; the bank still keeps each commitment apart. RUL-34 restated. FR-ESC-003, FR-ESC-014, FR-ESC-019 and FR-ESC-021 updated. Adds FR-ESC-025 (the account and its pay-in details), FR-ESC-026 (commitments inside the account), FR-ESC-027 (setting money aside: an instruction to the bank the client approves with their second factor; no staff approvals because nobody is paid; counts only when the bank confirms it) and FR-ESC-028 (a cancelled commitment goes back to source under RUL-29, or stays in the account only if the client chooses). Q-29, the data entities and the glossary updated. RUL-05, RUL-11, RUL-22, RUL-28 and RUL-29 are unchanged. |
 | 0.20 | 17 November 2026 | Founder decision `docs/decisions/2026-11-17-sms-codes-for-clients.md`: clients sign in, and approve on the website, with a 6-digit code sent by SMS instead of an authenticator app; staff keep the authenticator. Adds FR-ACC-015 (SMS codes: 6 digits, 5 minutes, single use, 5 tries, sends limited to 3 in 10 minutes and 10 a day `[TO VERIFY]`, stored hashed, audited, content policy; recorded as `sms_code`; refused for staff and anyone holding RR or PY; SMS approvals pause for 72 hours after a number change or a reported SIM swap; a new number is confirmed by a code sent to it with the password; a password reset of an SMS client needs the email code and an SMS code). FR-ACC-003 restated: the second factor is the authenticator app or an approval key for staff, professionals and rights holders, and for clients also an SMS code. FR-ACC-014 restated: a client may register an approval key with an SMS code; an account lock no longer revokes approval keys (anyone who knows an email address could cause one), a new mobile number does. FR-ACC-002 and FR-APP-003 updated. RUL-05, RUL-11 and RUL-28 are unchanged. |
 | 0.19 | 17 November 2026 | Founder decision `docs/decisions/2026-11-17-biometric-approvals.md`: in the two phone apps, Face ID or a fingerprint replaces typing the authenticator code at each approval. Adds FR-ACC-014 (approval keys per person and phone; a signed one-time challenge is a fresh step-up, recorded as `device_biometric` on every approval; enrolment needs the authenticator code; revocation; fallback to the code). FR-APP-003 updated: besides biometric unlock, the second factor for an approval may be the authenticator code or the phone's approval key after Face ID or a fingerprint; unlocking the app alone still never counts. FR-ACC-003, RUL-05 and RUL-11 are unchanged. The web portal and back office keep the authenticator code; WebAuthn passkeys are the later web equivalent. |
-| 0.18 | 17 November 2026 | Founder decision `docs/decisions/2026-11-17-in-app-everything.md`: the client app does everything itself and never sends the person to the website to finish a task. FR-APP-005 now takes Tenmina's fees through the payment provider inside the app (card or mobile money), never as an in-app purchase and never on the web. AS-14 and Q-23 restated: the fee pays for real-world services (App Store Review Guideline 3.1.3(e)), to be confirmed by the lawyer. |
+| 0.18 | 17 November 2026 | Founder decision `docs/decisions/2026-11-17-in-app-everything.md`: the client app does everything itself and never sends the person to the website to finish a task. FR-APP-005 now takes Haily's fees through the payment provider inside the app (card or mobile money), never as an in-app purchase and never on the web. AS-14 and Q-23 restated: the fee pays for real-world services (App Store Review Guideline 3.1.3(e)), to be confirmed by the lawyer. |
 | 0.17 | 12 November 2026 | Founder decision `docs/decisions/2026-11-12-two-front-doors.md`: the launch has two front doors, family payments against proof and property checks on land and houses, with a test of building in stages. A1 updated. R0 family payments use a verify-and-confirm model (the client pays the verified institution directly) until a licensed partner can pay on the client's behalf. No requirement IDs change; release scope is unchanged. |
 | 0.16 | 12 November 2026 | Adds Q-34 on candidate lines from diaspora habits (household bills, family pot, home watch, funeral package, trip home bundle, repeat prescriptions and NHIS renewal, inheritance and family property, religious giving against proof, farm watch), informed by the R0 survey. No requirement changes. |
-| 0.15 | 12 November 2026 | Exchange rates and deposit routes. Adds RUL-35 (no Tenmina margin on currency exchange, full rate disclosure, prices and payments to payees in the local currency) and RUL-36 (the client chooses to convert on deposit or at release; holding foreign currency needs a buffer). Adds FR-ESC-021 to FR-ESC-024 (deposit routes with the cedis delivered by each, conversion choice and buffer, the accepted quote recorded, a daily rate comparison), IF-14 (reference rate and rate comparison sources), IF-15 (licensed money transfer partners), Q-32 (foreign currency pricing for non-resident buyers under the Foreign Exchange Act 2006, Act 723) and Q-33 (the bank's programme rate and partners' limits). FR-ADM-005 and the glossary updated. Review fixes: local currency, not cedis, in FR-ESC-021 and IF-15; buffer measured against the amount due, with held amounts converted per payment; quote checks cover transfer partners, and the client's own bank is shown as an estimate; "best rate" ranked by amount delivered on a complete day; converted refunds to foreign accounts; a second administrator for comparison providers; quote validity; escrows in more than one currency; refunds of transfer partner deposits; a shortfall found at sending. |
+| 0.15 | 12 November 2026 | Exchange rates and deposit routes. Adds RUL-35 (no Haily margin on currency exchange, full rate disclosure, prices and payments to payees in the local currency) and RUL-36 (the client chooses to convert on deposit or at release; holding foreign currency needs a buffer). Adds FR-ESC-021 to FR-ESC-024 (deposit routes with the cedis delivered by each, conversion choice and buffer, the accepted quote recorded, a daily rate comparison), IF-14 (reference rate and rate comparison sources), IF-15 (licensed money transfer partners), Q-32 (foreign currency pricing for non-resident buyers under the Foreign Exchange Act 2006, Act 723) and Q-33 (the bank's programme rate and partners' limits). FR-ADM-005 and the glossary updated. Review fixes: local currency, not cedis, in FR-ESC-021 and IF-15; buffer measured against the amount due, with held amounts converted per payment; quote checks cover transfer partners, and the client's own bank is shown as an estimate; "best rate" ranked by amount delivered on a complete day; converted refunds to foreign accounts; a second administrator for comparison providers; quote validity; escrows in more than one currency; refunds of transfer partner deposits; a shortfall found at sending. |
 | 0.14 | 12 November 2026 | Founder decision `docs/decisions/2026-11-12-checked-plots-and-established-sellers.md`: an R0 test of checked plots from screened established sellers, done by hand, decides whether F-19 moves from R2 into R1; the escrow pilot mixes screened established sellers with ordinary sales. Adds Q-31 on seller success fees. No requirement changes. |
 | 0.13 | 12 November 2026 | Release timing and escrow account structure. RUL-07 sets the fresh-search window to `[14 days, TO VERIFY]`. Adds RUL-33 (no waiting period after the last approval on a purchase; a held-back share only where the escrow terms set one) and RUL-34 (one escrow account per currency and country held by the bank as escrow agent, with a virtual account and its own balance for each escrow and held amount). Adds NFR-PERF-06 (release timing), FR-ESC-018 (release clock and alerts), FR-ESC-019 (per-escrow balance check), FR-ESC-020 (held-back share released on a later condition), Q-29 (bank account structure, interest, deposit insurance) and Q-30 (holding back part of a land price until registration is lodged). FR-ADM-005, J-02 and the glossary updated. Review fixes: RUL-06 and FR-ESC-006 apply to the conditions of the release being sent; RUL-07 counts from the result and site check dates, at approval and at sending; NFR-PERF-06 says the clock runs on every release and sets a staff approval target, so the client can be told the seller is paid within `[3 working days, TO VERIFY]` of their own approval; RUL-34 covers deposits credited to the wrong reference and money above the price; RUL-07 counts day 14. |
-| 0.12 | 12 November 2026 | Fund and evidence protection, from the founder's review of fraud and money risks. Adds RUL-28 (payee lock with a cooling-off period), RUL-29 (refund to source), RUL-30 (official records obtained by Tenmina from the official channel, never handed over by a runner or seller), RUL-31 (identity verified against the national identity system, never by photocopy) and RUL-32 (random re-checks by a different professional). Adds FR-ESC-016, FR-ESC-017, FR-PAY-008, FR-CASE-016, FR-ACC-013 and FR-RPT-012, and Q-28 on the legal basis for escrow. IF-03 and IF-09 updated. J-02 and the escrow state model note the payee lock. Review fixes from aligning 02 to 06: AS-05, AS-07, P-07, the field runner row and FR-ACC-004 brought in line with RUL-30 and RUL-31; signatories of organisations covered; each affected client approves an institution's account change; a failed identity check is reported, not hidden; deposits with no source account refunded through the exception path; FR-ADM-003 and FR-ADM-005 aligned; fee refunds and unverifiable parties given a route; handed-in search copies compared with the official result; C-01 no longer cites Bank of Ghana guidance; cooling-off start, covered payees and sampling defined; FR-PAY-008 covers fees paid offline; a failed re-check freezes an escrow from R1. |
+| 0.12 | 12 November 2026 | Fund and evidence protection, from the founder's review of fraud and money risks. Adds RUL-28 (payee lock with a cooling-off period), RUL-29 (refund to source), RUL-30 (official records obtained by Haily from the official channel, never handed over by a runner or seller), RUL-31 (identity verified against the national identity system, never by photocopy) and RUL-32 (random re-checks by a different professional). Adds FR-ESC-016, FR-ESC-017, FR-PAY-008, FR-CASE-016, FR-ACC-013 and FR-RPT-012, and Q-28 on the legal basis for escrow. IF-03 and IF-09 updated. J-02 and the escrow state model note the payee lock. Review fixes from aligning 02 to 06: AS-05, AS-07, P-07, the field runner row and FR-ACC-004 brought in line with RUL-30 and RUL-31; signatories of organisations covered; each affected client approves an institution's account change; a failed identity check is reported, not hidden; deposits with no source account refunded through the exception path; FR-ADM-003 and FR-ADM-005 aligned; fee refunds and unverifiable parties given a route; handed-in search copies compared with the official result; C-01 no longer cites Bank of Ghana guidance; cooling-off start, covered payees and sampling defined; FR-PAY-008 covers fees paid offline; a failed re-check freezes an escrow from R1. |
 | 0.11 | 12 November 2026 | Q-27 added: compete or partner with Tulix-style spending apps in Kenya. Founder decision `docs/decisions/2026-11-12-build-with-claude.md`: until revenue allows hiring, Claude writes the code and the founder tests on real phones. C-07 updated; the hired team it described is deferred. Requirements, rules and gates are unchanged. |
 | 0.10 | 11 November 2026 | Founder decisions recorded in C-07: contract developer kept to S14 for professional payments, and Option R2-A for the R2 team. |
-| 0.9 | 11 November 2026 | Clarifies professional payments: payment rights defined; every contracted role sees its own pay; who closes a runner's month and what a part month pays; pay may be held only during a recorded fraud or misconduct review; withholding does not apply to reimbursed expenses unless the law says so; IF-13 for Tenmina's operating bank. No new requirement IDs. |
-| 0.8 | 11 November 2026 | Adds module PRO, professional payments (FR-PRO-001 to FR-PRO-010): rate cards, payables only for accepted work, expenses, two-person payment runs from Tenmina's operating account, tax per country, reconciliation and statements. Adds BR-23, F-37, RUL-26, RUL-27, Q-25, Q-26 and a payables data class. FR-TSK-002 now takes Tenmina's errand charge through the payment provider; FR-TSK-003 says errand agents are paid by Tenmina. |
+| 0.9 | 11 November 2026 | Clarifies professional payments: payment rights defined; every contracted role sees its own pay; who closes a runner's month and what a part month pays; pay may be held only during a recorded fraud or misconduct review; withholding does not apply to reimbursed expenses unless the law says so; IF-13 for Haily's operating bank. No new requirement IDs. |
+| 0.8 | 11 November 2026 | Adds module PRO, professional payments (FR-PRO-001 to FR-PRO-010): rate cards, payables only for accepted work, expenses, two-person payment runs from Haily's operating account, tax per country, reconciliation and statements. Adds BR-23, F-37, RUL-26, RUL-27, Q-25, Q-26 and a payables data class. FR-TSK-002 now takes Haily's errand charge through the payment provider; FR-TSK-003 says errand agents are paid by Haily. |
 | 0.7 | 7 November 2026 | Push is a notification channel (FR-NTF-001); store approval of both apps added to the R2 finish gate (B4). |
-| 0.6 | 7 November 2026 | Founder decision: the mobile apps are published on the Apple App Store and Google Play. Two apps from R2: Tenmina (clients and families) and Tenmina Field (field roles), both on iOS and Android. Adds module APP (FR-APP-001 to FR-APP-006), feature F-36, NFR-STORE-01 and NFR-STORE-02, C-14, AS-14, IF-12, Q-23 and Q-24; FR-MOB-001 and FR-MOB-004 cover iOS; AS-08 retired; Q-09 answered. |
+| 0.6 | 7 November 2026 | Founder decision: the mobile apps are published on the Apple App Store and Google Play. Two apps from R2: Haily (clients and families) and Haily Field (field roles), both on iOS and Android. Adds module APP (FR-APP-001 to FR-APP-006), feature F-36, NFR-STORE-01 and NFR-STORE-02, C-14, AS-14, IF-12, Q-23 and Q-24; FR-MOB-001 and FR-MOB-004 cover iOS; AS-08 retired; Q-09 answered. |
 | 0.5 | 1 November 2026 | Founder decisions: country 2 is Nigeria and country 3 is Kenya (Q-15 answered); the R1 team includes one contract developer from S3 to S13 (C-07). |
 | 0.4 | 1 November 2026 | Review fixes raised while updating documents 02 to 06 to v0.3. No new requirement IDs. Removes the runner cash route (FR-FEE-006 now marks such institutions not eligible); adds sellers and developers to RUL-22 payees; defines held amounts as amounts held at the bank; names the account-name source for FR-ESC-015; adds the owner's mandate for rent statements; states the premium route; ends unconfirmed visits with a reviewer decision; scopes the fresh search to purchases; adds standing approvals for visits and errand steps; extends RUL-08 and FR-MOB-001 to carers and agents; adds a Withdrawn dispute state; adds sensitive data classes; states how Must works inside Should features; Q-21 and Q-22. |
-| 0.3 | 1 November 2026 | Redefinition per `docs/decisions/2026-11-01-diaspora-platform.md`: Tenmina is the diaspora's trusted agent at home. Adds product families and lines (fees to institutions, care visits, property management, paperwork and errands, insurer partner lines, events), personas P-15 to P-17, features F-29 to F-35, journeys J-09 to J-12, rules RUL-22 to RUL-25, modules FEE, CARE, PMG, TSK, INS and EVT, moves country configuration to R1, and opens a second country from month 6. |
+| 0.3 | 1 November 2026 | Redefinition per `docs/decisions/2026-11-01-diaspora-platform.md`: Haily is the diaspora's trusted agent at home. Adds product families and lines (fees to institutions, care visits, property management, paperwork and errands, insurer partner lines, events), personas P-15 to P-17, features F-29 to F-35, journeys J-09 to J-12, rules RUL-22 to RUL-25, modules FEE, CARE, PMG, TSK, INS and EVT, moves country configuration to R1, and opens a second country from month 6. |
 | 0.2 | 31 October 2026 | Review fixes raised while writing documents 02, 05 and 06: release rights and missing roles defined; client approval added to escrow; partial release, freeze and cancel paths added to the state models; mobilisation exception to RUL-09; second-person checks on manual bank entries, bank details and release-affecting settings; thresholds made configurable; NFR targets made measurable; questions Q-11 to Q-14 added. Each later document's "Issues found in document 01" section lists what it raised. Items not yet resolved stay open there. |
 
 ## How to read this document
 
-- **Part A, the BRD**, says why Tenmina builds software and what the business needs from it.
+- **Part A, the BRD**, says why Haily builds software and what the business needs from it.
 - **Part B, the PRD**, says what the product does, for whom, and in which release.
 - **Part C, the SRS**, says exactly what the system shall do. Developers build from it and testers test against it.
 
@@ -103,7 +104,7 @@ Releases follow the roadmap phases in `docs/proposal.md`. Each release opens onl
 
 ## A1. Purpose
 
-Tenmina is the trusted agent at home for people abroad. Anyone in the diaspora who needs something done in their home country, from buying land to paying a parent's hospital bill, can have it checked, paid against proof and shown to them. Ghana is the launch market. The launch has two front doors: family payments against proof (school fees, hospital and household bills) for frequent use, and property checks on land and houses for the largest sums, with a test of building in stages (`docs/decisions/2026-11-12-two-front-doors.md`). The redefinition from a land platform to a diaspora platform is recorded in `docs/decisions/2026-11-01-diaspora-platform.md`.
+Haily is the trusted agent at home for people abroad. Anyone in the diaspora who needs something done in their home country, from buying land to paying a parent's hospital bill, can have it checked, paid against proof and shown to them. Ghana is the launch market. The launch has two front doors: family payments against proof (school fees, hospital and household bills) for frequent use, and property checks on land and houses for the largest sums, with a test of building in stages (`docs/decisions/2026-11-12-two-front-doors.md`). The redefinition from a land platform to a diaspora platform is recorded in `docs/decisions/2026-11-01-diaspora-platform.md`.
 
 The 90-day manual service (R0) proves demand and the report process with no software. This BRD covers the software that lets the service grow past what a small team can run with spreadsheets, and that turns one-off reports into an escrow, construction and listings business.
 
@@ -126,7 +127,7 @@ The full problem statement is in `docs/proposal.md` section 2.
 | BO-04 | Launch construction management with zero diverted money | Active builds; payments released without an inspector's pass | 40 active builds by month 18; zero |
 | BO-05 | Earn revenue from sellers as well as buyers | Verified listings live; seller fees as share of revenue | `[TO VERIFY]` |
 | BO-06 | Sell checks to banks and developers | Signed partner contracts | One bank contract by month 18 |
-| BO-07 | Keep client data and money safe | Data breaches; money held by Tenmina | Zero reportable breaches; zero client money held by Tenmina |
+| BO-07 | Keep client data and money safe | Data breaches; money held by Haily | Zero reportable breaches; zero client money held by Haily |
 | BO-08 | Run in more than one country | Country 2 manual phase from month 6; country 2 live on the platform by month 18; country 3 by month 36 | `[TO VERIFY]` |
 | BO-09 | Create monthly contact with clients through recurring family lines | Share of clients with a recurring payment; payments to institutions per month | 40% of clients by month 18 `[TO VERIFY]` |
 | BO-10 | Put money into institutions and suppliers, never into relatives' hands | Share of released money paid to a verified institution, supplier or professional | 100% |
@@ -137,9 +138,9 @@ The full problem statement is in `docs/proposal.md` section 2.
 |---|---|---|---|
 | BR-01 | Clients abroad and in Ghana must be able to order and pay for a verification report online, without visiting an office. | BO-01 | R1 |
 | BR-02 | Every report must follow the standard template, pass two-person review and carry the locked scope statement. | BO-01, BO-07 | R1 |
-| BR-03 | Tenmina staff and contracted professionals must run each case through a tracked workflow with owners, due dates and required evidence. | BO-02 | R1 |
+| BR-03 | Haily staff and contracted professionals must run each case through a tracked workflow with owners, due dates and required evidence. | BO-02 | R1 |
 | BR-04 | Overlay checks against acquisitions, road reserves, wetlands and flood zones must run automatically from plot coordinates. | BO-02 | R1 |
-| BR-05 | Tenmina must show clients the state of each escrow and its release conditions, while the money stays with a licensed bank or escrow agent. | BO-03, BO-07 | R1 |
+| BR-05 | Haily must show clients the state of each escrow and its release conditions, while the money stays with a licensed bank or escrow agent. | BO-03, BO-07 | R1 |
 | BR-06 | Every piece of evidence must be tamper-evident and kept in a store where nothing is overwritten. | BO-01, BO-04 | R1 |
 | BR-07 | Existing buildings must be verifiable with the land checks plus building-specific checks. | BO-01 | R1 |
 | BR-08 | Construction payments must be released only against app-captured evidence and an independent inspector's pass. | BO-04 | R2 |
@@ -153,11 +154,11 @@ The full problem statement is in `docs/proposal.md` section 2.
 | BR-18 | Clients must be able to arrange and pay for care visits to a relative, with each visit proven by check-in, photos and the family's confirmation. | BO-09 | R2 |
 | BR-19 | Clients who own property at home must be able to have it managed, with rent collected into their own account and repairs paid against quotes and inspection. | BO-09, BO-10 | R2 |
 | BR-20 | Clients must be able to have paperwork and errands done at home by a vetted agent, with fees paid to the agency and completion proven by the resulting document. | BO-09 | R2 |
-| BR-21 | Clients must be able to buy health and funeral cover for relatives from licensed insurer partners through Tenmina, with Tenmina holding no risk. | BO-09 | R2 |
+| BR-21 | Clients must be able to buy health and funeral cover for relatives from licensed insurer partners through Haily, with Haily holding no risk. | BO-09 | R2 |
 | BR-22 | Clients must be able to fund events and ceremonies at home with vendors paid against invoices and delivery evidence. | BO-10 | R3 |
-| BR-24 | A land, building, off-plan or listing purchase through Tenmina must end with the buyer's documents lodged for registration and the registry's acknowledgement in hand, so that the seller cannot sell the same plot again and have it registered first. | BO-01, BO-03, BO-07 | R1 |
+| BR-24 | A land, building, off-plan or listing purchase through Haily must end with the buyer's documents lodged for registration and the registry's acknowledgement in hand, so that the seller cannot sell the same plot again and have it registered first. | BO-01, BO-03, BO-07 | R1 |
 | BR-25 | Owners abroad must be able to have their land watched after purchase, so that a second sale, a new dealing at the registry or someone building on it is found early and they can act. | BO-01, BO-09 | R2 |
-| BR-23 | Tenmina must pay the professionals it contracts (lawyers, surveyors, runners, inspectors, quantity surveyors, errand agents) accurately and on time, from its own funds, with tax handled as each country requires. | BO-01, BO-02, BO-07 | R1 |
+| BR-23 | Haily must pay the professionals it contracts (lawyers, surveyors, runners, inspectors, quantity surveyors, errand agents) accurately and on time, from its own funds, with tax handled as each country requires. | BO-01, BO-02, BO-07 | R1 |
 | BR-15 | The platform must meet the Data Protection Act 2012 (Act 843) and keep a full audit trail of every action. | BO-07 | R1 |
 | BR-16 | Management must see the operating metrics from the validation plan without building spreadsheets by hand. | BO-01, BO-02 | R1 |
 
@@ -168,11 +169,11 @@ The full problem statement is in `docs/proposal.md` section 2.
 | Founder and product owner | Product direction, priorities, gates | Approves this document and every release |
 | Diaspora buyers | Safe purchase and build from abroad | Primary users; usability tests |
 | Local buyers | Affordable checks before paying | Users |
-| Tenmina operations staff | Running cases on time | Daily users of the back office |
-| Tenmina reviewers | Report quality | Approve reports and releases |
+| Haily operations staff | Running cases on time | Daily users of the back office |
+| Haily reviewers | Report quality | Approve reports and releases |
 | Contracted lawyers | Clear scope, fair fees, low admin | Sign the legal section |
 | Licensed surveyors | Clear scope, safe visits | Sign the surveyor's section |
-| Field runners | Simple task lists on a phone | Follow up searches Tenmina submitted, attend visits |
+| Field runners | Simple task lists on a phone | Follow up searches Haily submitted, attend visits |
 | Escrow partner bank or licensed escrow agent | Compliance, fee share, clean process | Holds money; integration partner |
 | Contractors | Prompt payment for work done | Submit milestone evidence |
 | Independent inspectors | Clear checklists, safety | Pass or fail milestones |
@@ -189,8 +190,8 @@ The full problem statement is in `docs/proposal.md` section 2.
 
 - Client portal (web, phone first) for ordering, paying, tracking and reading reports, escrows, builds and projects.
 - Back office for case management, reviews, escrow conditions, inspections, listings, disputes and configuration.
-- Two mobile apps published on the Apple App Store and Google Play from R2: **Tenmina**, the client app for clients, family members and tenants, and **Tenmina Field**, the field app for contractors, inspectors, surveyors, runners, carers and errand agents. Both run on iOS and Android. The phone-first web portal serves clients in R1 and stays for laptops and public listings.
-- Evidence store, audit log, notifications, payments for Tenmina's own fees.
+- Two mobile apps published on the Apple App Store and Google Play from R2: **Haily**, the client app for clients, family members and tenants, and **Haily Field**, the field app for contractors, inspectors, surveyors, runners, carers and errand agents. Both run on iOS and Android. The phone-first web portal serves clients in R1 and stays for laptops and public listings.
+- Evidence store, audit log, notifications, payments for Haily's own fees.
 - Integrations with the escrow bank, a payment provider, an identity check provider, map and satellite data, and messaging channels.
 - Verified listings marketplace and partner API.
 - Family lines: payments to institutions, care visits, insurer partner lines.
@@ -203,15 +204,15 @@ The full problem statement is in `docs/proposal.md` section 2.
 - Holding, pooling or moving client purchase money. A licensed bank or escrow agent does this. See C-01.
 - Giving investment advice or guaranteeing returns.
 - Replacing the Lands Commission register or issuing title.
-- Mortgage lending, insurance underwriting or money transfer. Tenmina partners with licensed providers for these.
-- Paying cash to a relative. Tenmina pays institutions, suppliers, vendors and professionals only.
+- Mortgage lending, insurance underwriting or money transfer. Haily partners with licensed providers for these.
+- Paying cash to a relative. Haily pays institutions, suppliers, vendors and professionals only.
 - Vehicles, relocation and shipping, equipment, buying a business and investing (R3 or later candidates, not specified here).
 
 ## A7. Constraints
 
 | ID | Constraint |
 |---|---|
-| C-01 | Tenmina never holds client money. A licensed bank holds it, as escrow agent under a three-party agreement; the legal basis is open question Q-28. Tenmina only records conditions and sends release instructions. |
+| C-01 | Haily never holds client money. A licensed bank holds it, as escrow agent under a three-party agreement; the legal basis is open question Q-28. Haily only records conditions and sends release instructions. |
 | C-02 | The Data Protection Act 2012 (Act 843) applies to all personal data in Ghana, including video of sellers, family heads and witnesses. Each further country's data protection law applies to its data (Q-21). |
 | C-03 | The Land Act 2020 (Act 1036) sets the land framework and allows electronic conveyancing. |
 | C-04 | Listing or brokering property may need a licence under the Real Estate Agency Act 2020 (Act 1047) `[TO VERIFY]`. Listings do not go live until this is resolved. |
@@ -220,9 +221,9 @@ The full problem statement is in `docs/proposal.md` section 2.
 | C-07 | Budget: $400,000 pre-seed for 18 months `[TO VERIFY]`, shared with operations and marketing. **From 12 November 2026, until revenue allows hiring, Claude writes the code and the founder tests on real phones** (`docs/decisions/2026-11-12-build-with-claude.md`). The hired team that follows is deferred, not cancelled. R1 team: one product and engineering lead, two developers, a part-time designer, and one contract developer from sprint S3 to S14. R2 team: the R1 team plus one mobile developer for both apps on iOS and Android and a QA engineer `[TO VERIFY]`, with the contract developer kept from S14 to S31 (Option R2-A). Decided 1 and 11 November 2026. Engineering is about 55.6% of the pre-seed (assumption, `docs/specs/04` section 11). |
 | C-08 | Many users in Ghana are on slow mobile connections and low-end Android phones. Many people abroad use iPhones. |
 | C-09 | Data hosting must be where each country's data protection authority accepts. For Ghana, in Ghana or a jurisdiction the Data Protection Commission accepts `[TO VERIFY]`. |
-| C-10 | The word "guard" must not appear in any product, feature or brand name. Land guards are the threat Tenmina protects against. |
-| C-11 | Insurance is sold only as the licensed insurer's product. Tenmina holds no insurance risk and needs an intermediary licence `[TO VERIFY]` per country. |
-| C-12 | Tenmina does not transfer money across borders. Clients pay the partner bank or a licensed payment provider. |
+| C-10 | The word "guard" must not appear in any product, feature or brand name. Land guards are the threat Haily protects against. |
+| C-11 | Insurance is sold only as the licensed insurer's product. Haily holds no insurance risk and needs an intermediary licence `[TO VERIFY]` per country. |
+| C-12 | Haily does not transfer money across borders. Clients pay the partner bank or a licensed payment provider. |
 | C-13 | Each country opens only after its own manual phase and 90-day validation. |
 | C-14 | Both mobile apps must pass Apple App Store review and Google Play review at every release, and meet their rules on payments, account deletion, privacy disclosures and financial apps. A release date depends on store review time `[TO VERIFY]`. |
 
@@ -236,13 +237,13 @@ The full problem statement is in `docs/proposal.md` section 2.
 | AS-04 | A payment provider supports international cards and Ghana mobile money `[TO VERIFY]`. | Bank transfer with manual reconciliation. |
 | AS-05 | An identity check provider supports the Ghana Card and foreign passports `[TO VERIFY]`. | Manual document check by staff, for the client's own identity only. Sellers, grantors, consenting parties and payees are never checked from a document (RUL-31); their checks wait for the national identity system. |
 | AS-06 | Map layers for acquisitions, road reserves, wetlands and flood zones can be obtained in digital form `[TO VERIFY]`. | Staff digitise from paper maps; overlay checks are partly manual. |
-| AS-07 | Lands Commission searches are submitted and received by Tenmina staff from a Tenmina account through the Commission's online portal or client service unit, with no API `[TO VERIFY]` (RUL-30). | If the portal is down, staff submit at the client service unit and confirm the result with the Commission before it is used. |
+| AS-07 | Lands Commission searches are submitted and received by Haily staff from a Haily account through the Commission's online portal or client service unit, with no API `[TO VERIFY]` (RUL-30). | If the portal is down, staff submit at the client service unit and confirm the result with the Commission before it is used. |
 | AS-08 | Retired in v0.6: both apps ship on iOS and Android, so the share of contractors on Android no longer decides the platform. | |
 | AS-09 | Professional indemnity cover extends to building inspections and project funds `[TO VERIFY]`. | Those lines do not open. |
-| AS-10 | Schools, hospitals and government agencies accept direct payment with an invoice or student reference `[TO VERIFY]`. | That institution is not eligible for direct payment. Tenmina does not pay cash on the client's behalf. |
-| AS-11 | At least one licensed insurer per country will sell health and funeral cover through Tenmina `[TO VERIFY]`. | The insurer lines do not open in that country. |
+| AS-10 | Schools, hospitals and government agencies accept direct payment with an invoice or student reference `[TO VERIFY]`. | That institution is not eligible for direct payment. Haily does not pay cash on the client's behalf. |
+| AS-11 | At least one licensed insurer per country will sell health and funeral cover through Haily `[TO VERIFY]`. | The insurer lines do not open in that country. |
 | AS-12 | Vetted carers and errand agents can be recruited and retained at a fee clients will pay `[TO VERIFY]`. | Care visits and errands stay small or close. |
-| AS-14 | Apple and Google accept that Tenmina's fees pay for real-world services (verification by lawyers and surveyors, errands, inspections), so they are paid through the payment provider inside the app rather than by in-app purchase (Apple guideline 3.1.3(e)) `[TO VERIFY]`. | The provider's hosted checkout opens in a sheet inside the app; the report PDF is described to reviewers as the record of the real-world work. |
+| AS-14 | Apple and Google accept that Haily's fees pay for real-world services (verification by lawyers and surveyors, errands, inspections), so they are paid through the payment provider inside the app rather than by in-app purchase (Apple guideline 3.1.3(e)) `[TO VERIFY]`. | The provider's hosted checkout opens in a sheet inside the app; the report PDF is described to reviewers as the record of the real-world work. |
 | AS-13 | Nigeria (country 2) passes its day-90 gate by month 9 `[TO VERIFY]`. | Country 2 software waits; Ghana continues. |
 
 ## A9. Success metrics
@@ -279,18 +280,18 @@ The platform must report these metrics from its own data (see FR-ANL).
 
 Anyone abroad can get anything done at home, from buying land to paying a parent's hospital bill, and know with evidence that it was done and the money went where it should.
 
-**Positioning.** For people abroad who need things done at home, Tenmina is the trusted agent that checks the asset or the people, has the money held by a licensed partner, pays institutions and suppliers directly against proof, and shows the client every step. Unlike relatives, agents or a single lawyer, Tenmina gives one standard of evidence across every need. Unlike single-purpose services for health cover, funeral cover or school fees, Tenmina covers all of them with one field team and one account.
+**Positioning.** For people abroad who need things done at home, Haily is the trusted agent that checks the asset or the people, has the money held by a licensed partner, pays institutions and suppliers directly against proof, and shows the client every step. Unlike relatives, agents or a single lawyer, Haily gives one standard of evidence across every need. Unlike single-purpose services for health cover, funeral cover or school fees, Haily covers all of them with one field team and one account.
 
 ## B2. Product principles
 
 1. **Evidence before money.** No release without recorded evidence that closes every condition.
-2. **Tenmina never holds the money.** The product shows and instructs. The bank holds and pays.
+2. **Haily never holds the money.** The product shows and instructs. The bank holds and pays.
 3. **Plain status, always.** Every screen says what happened, when, and what comes next, in one sentence.
 4. **Built for a slow phone.** Small pages, resized images, offline capture.
 5. **One engine.** A new product line is a new template, condition set and milestone schedule, not new software.
 6. **People stay in the loop.** Software automates checks and paperwork. Licensed people sign, and two people approve every release.
 7. **Safety first.** No product feature may push field staff into a disputed site without a risk screen.
-8. **Pay the institution, not the relative.** Money goes to a verified school, hospital, supplier, vendor or professional. Tenmina confirms it was spent as agreed; it does not judge whether the plan will succeed.
+8. **Pay the institution, not the relative.** Money goes to a verified school, hospital, supplier, vendor or professional. Haily confirms it was spent as agreed; it does not judge whether the plan will succeed.
 9. **Country is configuration.** Nothing about Ghana is hard-coded.
 
 ## B3. Personas
@@ -299,18 +300,18 @@ Anyone abroad can get anything done at home, from buying land to paying a parent
 |---|---|---|---|---|
 | P-01 | Ama, diaspora buyer | Nurse in London, 38. Buying a plot near Kasoa to build a family house. Uses her phone for everything. | Know the plot is real and the seller can sell. Pay safely. Watch the build. | A cousin took her last building money. Cannot leave work to fly home. |
 | P-02 | Kwame, local buyer | Accountant in Accra, 31. Buying his first plot. Pays in cedis by mobile money. | An affordable check before he pays the family. | Does not know which lawyer or surveyor to trust. |
-| P-03 | Esi, Tenmina case manager | Runs 30 cases at once from the Accra office. | See what is late and who owns it. Chase without spreadsheets. | Status is spread across WhatsApp, email and paper. |
-| P-04 | Tenmina reviewer | Senior staff member who signs off reports and releases. | Catch errors before a report or a payment goes out. | Missing evidence found at the last minute. |
+| P-03 | Esi, Haily case manager | Runs 30 cases at once from the Accra office. | See what is late and who owns it. Chase without spreadsheets. | Status is spread across WhatsApp, email and paper. |
+| P-04 | Haily reviewer | Senior staff member who signs off reports and releases. | Catch errors before a report or a payment goes out. | Missing evidence found at the last minute. |
 | P-05 | Lawyer | Partner lawyer handling searches, consent meetings and the legal section. | Clear scope, documents in one place, quick sign-off. | Chasing clients for documents. |
 | P-06 | Surveyor | Licensed surveyor doing site visits. | A clear job sheet, safe visits, simple upload of coordinates and photos. | Unsafe sites; unpaid travel. |
-| P-07 | Runner | Field runner following up searches that Tenmina's office submits, and attending visits. Never hands over a search result as evidence (RUL-30). | A task list on a basic phone. | Lost receipts; unclear priorities. |
+| P-07 | Runner | Field runner following up searches that Haily's office submits, and attending visits. Never hands over a search result as evidence (RUL-30). | A task list on a basic phone. | Lost receipts; unclear priorities. |
 | P-08 | Contractor | Small building contractor, Android phone or iPhone, patchy signal. | Get paid fast for work done. | Slow payments; disputes about what was done. |
 | P-09 | Inspector | Independent building inspector. | A checklist per milestone, a fair fee, not chosen by the contractor. | Pressure from contractors. |
 | P-10 | Developer | Estate developer selling plots and off-plan homes. | Reach diaspora buyers who trust the listing. | Buyers who do not trust developers. |
 | P-11 | Family head or stool secretary | Represents the land-owning family or stool. | Sell legitimately, keep records straight, earn from the records programme. | Rogue family members selling family land. |
 | P-12 | Bank credit officer | Checks land offered as loan collateral. | A fast status check on a plot. | Slow manual collateral checks. |
 | P-13 | Project fund owner | Teacher in Toronto funding her brother's poultry farm. | Pay suppliers directly and see each stage done. | Money sent for projects disappears. |
-| P-14 | Tenmina administrator | Configures templates, prices, users, partners and countries. | Change settings without a developer. | Hard-coded rules. |
+| P-14 | Haily administrator | Configures templates, prices, users, partners and countries. | Change settings without a developer. | Hard-coded rules. |
 | P-15 | Kwabena, family supporter | Bus driver in New Jersey, 45. Pays his mother's hospital bills and two nephews' school fees in Kumasi. | Pay the hospital and the school directly. Know his mother was visited this week. | A 2am WhatsApp asking for money with no bill. Fees that never reached the school. |
 | P-16 | Akosua, property owner abroad | Pharmacist in Toronto, 52. Owns a four-bedroom house in Tema rented out through an uncle. | Rent paid into her account. Repairs done and shown. | Uncle's family lives in it rent-free. No repair ever finished. |
 | P-17 | Carer or errand agent | Vetted local worker who visits an elderly parent or queues at an agency for a passport. | Clear task, fair pay, proof of work accepted. | Being accused of not showing up. |
@@ -342,7 +343,7 @@ Anyone abroad can get anything done at home, from buying land to paying a parent
 | F-12 | Audit log | P-04, P-14 | R1 | Must | AUD |
 | F-13 | Operating dashboard and exports | P-03, P-14 | R1 | Should | ANL |
 | F-14 | Data subject requests and retention | P-14 | R1 | Must | DPR |
-| F-15 | Field app (Tenmina Field, iOS and Android) with offline, tamper-evident capture for contractors, inspectors, carers and errand agents | P-08, P-09, P-17 | R2 | Must | MOB |
+| F-15 | Field app (Haily Field, iOS and Android) with offline, tamper-evident capture for contractors, inspectors, carers and errand agents | P-08, P-09, P-17 | R2 | Must | MOB |
 | F-16 | Construction projects: bill of quantities, milestones, inspections, build dashboard | P-01, P-08, P-09 | R2 | Must | BLD |
 | F-17 | Off-plan purchase escrow with stage releases | P-01, P-10 | R2 | Should | BLD, ESC |
 | F-18 | Project funds: budgets, suppliers, direct payment against invoices | P-13 | R2 | Should | PRJ |
@@ -373,7 +374,7 @@ Anyone abroad can get anything done at home, from buying land to paying a parent
 
 ### J-01 Order a land verification report (R1)
 
-1. Ama finds Tenmina through a diaspora association webinar and opens the portal on her phone.
+1. Ama finds Haily through a diaspora association webinar and opens the portal on her phone.
 2. She signs up with email and phone, and passes an identity check.
 3. She enters the plot details, uploads the site plan and the seller's contact, and picks a tier.
 4. She pays by card. She gets a receipt and a case reference.
@@ -385,12 +386,12 @@ Anyone abroad can get anything done at home, from buying land to paying a parent
 ### J-02 Buy through escrow (R1)
 
 1. Ama chooses escrow on a green or amber report.
-2. The release conditions are copied from the report's section 11. The seller's identity and account name are verified, and the seller's account is fixed as the payee (RUL-28, RUL-31). Ama, the seller and Tenmina accept the escrow terms. The bank opens the escrow.
-3. Ama pays the purchase price to the bank, not to Tenmina. The tracker shows the deposit when the bank confirms it.
+2. The release conditions are copied from the report's section 11. The seller's identity and account name are verified, and the seller's account is fixed as the payee (RUL-28, RUL-31). Ama, the seller and Haily accept the escrow terms. The bank opens the escrow.
+3. Ama pays the purchase price to the bank, not to Haily. The tracker shows the deposit when the bank confirms it.
 4. A fresh search and site check run before release.
 5. Each condition is closed with evidence, such as the signed indenture and recorded family consent.
-6. Ama approves the release. Then two Tenmina staff approve. Tenmina sends the release instruction the same working day, with no waiting period (RUL-33). The bank pays the seller from this escrow's own balance and confirms. Ama sees each step.
-7. Tenmina's lawyer, who has held the signed originals since before the release, lodges them for stamping and registration. Tenmina receives the registry's acknowledgement through its official channel, and follows the registration until Ama's certificate is issued and handed over. Where the escrow terms hold back part of the price, it is paid to the seller when the lodgement is acknowledged (RUL-39). Ama is offered land watch (J-13).
+6. Ama approves the release. Then two Haily staff approve. Haily sends the release instruction the same working day, with no waiting period (RUL-33). The bank pays the seller from this escrow's own balance and confirms. Ama sees each step.
+7. Haily's lawyer, who has held the signed originals since before the release, lodges them for stamping and registration. Haily receives the registry's acknowledgement through its official channel, and follows the registration until Ama's certificate is issued and handed over. Where the escrow terms hold back part of the price, it is paid to the seller when the lodgement is acknowledged (RUL-39). Ama is offered land watch (J-13).
 
 ### J-03 Build with milestone payments (R2)
 
@@ -398,20 +399,20 @@ Anyone abroad can get anything done at home, from buying land to paying a parent
 2. A quantity surveyor uploads the bill of quantities. The milestone split is set. Ama picks a vetted contractor and approves the budget.
 3. Construction money is held at the bank against the milestone schedule.
 4. The contractor captures evidence in the app on site and submits each milestone.
-5. Tenmina checks the evidence. Fraud flags go to a reviewer.
+5. Haily checks the evidence. Fraud flags go to a reviewer.
 6. An independent inspector visits and records pass, pass with defects, or fail.
-7. On a pass, two Tenmina staff approve and the bank pays the contractor. Ama sees photos, the inspector's result and budget against actual.
+7. On a pass, two Haily staff approve and the bank pays the contractor. Ama sees photos, the inspector's result and budget against actual.
 
 ### J-04 Buy a verified listing (R2)
 
-1. A developer lists an estate. Tenmina verifies each plot. Only plots that pass are published with a "Tenmina Verified" badge and the date of the checks.
+1. A developer lists an estate. Haily verifies each plot. Only plots that pass are published with a "Haily Verified" badge and the date of the checks.
 2. Ama browses listings, opens the full report, and reserves a plot.
 3. A fresh search and site check run. The purchase follows J-02. The developer pays a success fee when the escrow releases.
 
 ### J-05 Fund a project at home (R2)
 
 1. A project fund owner sets up a project with a budget, the person running it and the suppliers.
-2. Tenmina checks the person and the suppliers.
+2. Haily checks the person and the suppliers.
 3. Money is held at the bank. Suppliers are paid directly against invoices once each stage is confirmed by receipts, photos and visits.
 
 ### J-06 Bank collateral check (R2)
@@ -421,9 +422,9 @@ Anyone abroad can get anything done at home, from buying land to paying a parent
 
 ### J-07 Raise and resolve a dispute (R2)
 
-1. A buyer, seller, contractor or Tenmina opens a dispute against a pending release.
+1. A buyer, seller, contractor or Haily opens a dispute against a pending release.
 2. The release is frozen. Each party submits a statement and evidence by a set deadline.
-3. A Tenmina reviewer decides, or refers to mediation. The outcome and reasons are recorded.
+3. A Haily reviewer decides, or refers to mediation. The outcome and reasons are recorded.
 
 ### J-08 Verify an existing building (R1)
 
@@ -431,40 +432,40 @@ As J-01, with extra checks: building permit, structural inspection, occupants an
 
 ### J-09 Pay a school or hospital directly (R1)
 
-1. Kwabena adds his mother as a family member and Komfo Anokye Teaching Hospital as an institution. Tenmina verifies the institution: registration, bank account in the institution's name, a named contact.
-2. The hospital sends a bill. Kwabena uploads it, or the hospital sends it to Tenmina's reference.
-3. Tenmina checks the bill against the institution and the patient. Kwabena approves and pays into the partner bank.
+1. Kwabena adds his mother as a family member and Komfo Anokye Teaching Hospital as an institution. Haily verifies the institution: registration, bank account in the institution's name, a named contact.
+2. The hospital sends a bill. Kwabena uploads it, or the hospital sends it to Haily's reference.
+3. Haily checks the bill against the institution and the patient. Kwabena approves and pays into the partner bank.
 4. The bank pays the hospital. The receipt and, where allowed, the discharge note are returned to Kwabena's dashboard.
 5. For school fees, the same flow runs each term with a reminder and the school's confirmation of enrolment.
 
 ### J-10 Arrange care visits (R2)
 
 1. Kwabena sets up a care plan for his mother: two visits a week, medicine pick-up, a blood pressure reading.
-2. Tenmina assigns a vetted carer. The family is told who to expect.
+2. Haily assigns a vetted carer. The family is told who to expect.
 3. The carer checks in at the house in the app, completes the plan items, takes photos agreed with the family, and checks out.
 4. The mother or a family member confirms the visit with a one-tap code or a call. The carer is paid for confirmed visits only.
 
 ### J-11 Manage a property (R2)
 
-1. Akosua registers her house in Tema. Tenmina inspects it and records its condition with photos.
-2. Tenmina finds or verifies a tenant, checks the agreement, and sets rent to be paid into Akosua's own account at the partner bank. Tenmina never receives the rent.
-3. A repair is requested. Tenmina gets two quotes, Akosua approves one, the money is held, the work is inspected and the contractor is paid.
+1. Akosua registers her house in Tema. Haily inspects it and records its condition with photos.
+2. Haily finds or verifies a tenant, checks the agreement, and sets rent to be paid into Akosua's own account at the partner bank. Haily never receives the rent.
+3. A repair is requested. Haily gets two quotes, Akosua approves one, the money is held, the work is inspected and the contractor is paid.
 4. Akosua sees rent received, repairs, inspections and the photo timeline on her dashboard.
 
 ### J-12 Get paperwork done (R2)
 
 1. Ama needs her Ghana Card renewed and a land title application lodged. She orders both as errands.
-2. Tenmina shows the document checklist and the official fees. Ama uploads her documents and pays the fees and Tenmina's charge into the partner bank.
+2. Haily shows the document checklist and the official fees. Ama uploads her documents and pays the fees and Haily's charge into the partner bank.
 3. A vetted agent lodges the applications. Official fees are paid to the agency and the receipts uploaded. Each step shows in plain language.
 4. The finished document is handed to Ama's representative or couriered. Completion is confirmed by the uploaded document.
 
 ### J-13 Watch my land (R2)
 
-1. Ama owns a plot she bought through Tenmina, or one Tenmina has verified. She cannot visit it, and she knows plots are sold twice and built on while owners are away.
-2. She puts it on watch. Tenmina records the starting point: the last official search, the boundary, and photos of each pillar and of the land.
-3. On a schedule, Tenmina searches the plot again at the Lands Commission, a field professional visits it with Tenmina Field, and satellite images are compared.
+1. Ama owns a plot she bought through Haily, or one Haily has verified. She cannot visit it, and she knows plots are sold twice and built on while owners are away.
+2. She puts it on watch. Haily records the starting point: the last official search, the boundary, and photos of each pillar and of the land.
+3. On a schedule, Haily searches the plot again at the Lands Commission, a field professional visits it with Haily Field, and satellite images are compared.
 4. Each time, Ama sees the date, the photos and "No change found", and when the next check is due.
-5. If anything changes, such as a new application at the registry, a missing pillar or a foundation dug on her land, Ama and the case manager are told the same day. Tenmina shows her the evidence and her options, and puts her in touch with a lawyer (RUL-40).
+5. If anything changes, such as a new application at the registry, a missing pillar or a foundation dug on her land, Ama and the case manager are told the same day. Haily shows her the evidence and her options, and puts her in touch with a lawyer (RUL-40).
 
 ## B7. Business rules
 
@@ -472,17 +473,17 @@ The system must enforce these rules. Each is tested in document 05.
 
 | ID | Rule |
 |---|---|
-| RUL-01 | Tenmina never receives or holds purchase, construction or project money. The system has no function to receive such money into a Tenmina account. |
+| RUL-01 | Haily never receives or holds purchase, construction or project money. The system has no function to receive such money into a Haily account. |
 | RUL-02 | A report's overall verdict cannot be green if any section from 4 to 10 is red. |
-| RUL-03 | A report is released only after review by two different people: the lawyer who signed the legal section and one Tenmina reviewer. |
+| RUL-03 | A report is released only after review by two different people: the lawyer who signed the legal section and one Haily reviewer. |
 | RUL-04 | The scope and limitation statement is inserted from a locked text block. Users cannot edit it in a report. |
-| RUL-05 | Every release instruction needs approval by two different Tenmina staff with release rights. Their names are recorded. |
+| RUL-05 | Every release instruction needs approval by two different Haily staff with release rights. Their names are recorded. |
 | RUL-06 | A release instruction cannot be sent while any condition of that release is open. A held-back share's own condition (RUL-33) does not block the main release. |
 | RUL-07 | Before any release on a land, building, off-plan or listing purchase, a fresh search and site check must be recorded no more than `[14 days, TO VERIFY]` before the release (day 14 counts), counted from the date on the registry's result and the date of the site check. Both must be within the window when the last approval is recorded and again when the instruction is sent. |
-| RUL-08 | Milestone, inspection, care visit and errand evidence must be captured in the Tenmina app from R2. Gallery and file uploads are not accepted as evidence. |
-| RUL-09 | A milestone payment cannot be released without an inspector's pass or pass with defects. A pass with defects holds back the defect value. The only exception is milestone 0, mobilisation, which is released when the contract is signed and a Tenmina staff member confirms site handover. |
+| RUL-08 | Milestone, inspection, care visit and errand evidence must be captured in the Haily app from R2. Gallery and file uploads are not accepted as evidence. |
+| RUL-09 | A milestone payment cannot be released without an inspector's pass or pass with defects. A pass with defects holds back the defect value. The only exception is milestone 0, mobilisation, which is released when the contract is signed and a Haily staff member confirms site handover. |
 | RUL-10 | The inspector on a project cannot be chosen, paid or employed by the contractor on that project. |
-| RUL-11 | A client cannot release a payment alone. The client approves; two Tenmina staff approve; the bank pays. A client's silence is never treated as approval. For care visits and errand steps the client may give a standing approval up to a stated amount per month; each payment still needs its evidence and two staff approvals. |
+| RUL-11 | A client cannot release a payment alone. The client approves; two Haily staff approve; the bank pays. A client's silence is never treated as approval. For care visits and errand steps the client may give a standing approval up to a stated amount per month; each payment still needs its evidence and two staff approvals. |
 | RUL-12 | A listing is published only if its verification report is green and less than `[TO VERIFY]` days old. A failed check means no listing. |
 | RUL-13 | A listing badge expires after `[TO VERIFY]` days or when monitoring raises an unresolved alert. |
 | RUL-14 | Buyers always see the full report behind a listing. |
@@ -493,29 +494,29 @@ The system must enforce these rules. Each is tested in document 05.
 | RUL-19 | Every scope variation on a build is agreed in writing in the app before work starts. |
 | RUL-20 | Only licensed professionals with a verified licence on file can sign their report section. |
 | RUL-21 | Project fund money goes only to named, checked suppliers against invoices, never as cash to a person running the project. |
-| RUL-22 | On every line, money is released only to a verified payee with a bank account in that payee's name: an institution, supplier, vendor, professional, or the seller or developer named in a purchase escrow. Tenmina never releases cash to a relative or to the client's representative. |
+| RUL-22 | On every line, money is released only to a verified payee with a bank account in that payee's name: an institution, supplier, vendor, professional, or the seller or developer named in a purchase escrow. Haily never releases cash to a relative or to the client's representative. |
 | RUL-23 | A carer or errand agent is paid only for visits or tasks confirmed by check-in evidence and by the family or the resulting document. |
-| RUL-24 | Rent on a managed property is paid by the tenant to the owner's own account at the partner bank, never to Tenmina. |
-| RUL-25 | Insurance is sold as the named licensed insurer's policy. Tenmina collects no premium into its own account and pays no claim. |
+| RUL-24 | Rent on a managed property is paid by the tenant to the owner's own account at the partner bank, never to Haily. |
+| RUL-25 | Insurance is sold as the named licensed insurer's policy. Haily collects no premium into its own account and pays no claim. |
 | RUL-26 | A professional's pay never depends on the verdict or outcome of their work. A red report pays the same as a green one; a failed inspection pays the same as a pass. |
-| RUL-27 | Tenmina pays the professionals it contracts from its own operating account, out of its fee income. Client money held at the bank pays only the client's own payees: sellers, institutions, contractors, carers, suppliers, vendors and agencies. No path moves money between the two. |
-| RUL-28 | The payee and the payee's account on an escrow or a held amount are fixed when its terms are agreed. A change needs the client's approval, approval by two Tenmina staff with release rights, a fresh identity check and account-name check of the new payee, and a cooling-off period of `[72 hours, TO VERIFY]` before any release to the new account. The cooling-off counts clock hours from the moment the last approval of the change is recorded. The rule applies to every payee, including a verified institution or supplier changing its own account, and to every escrow and held amount that pays it; each client whose escrow or held amount pays that payee approves the change for their own money, and releases to the new account wait until they do. Payee and bank details are never taken from a message, email or call; only through the payee verification flow. |
+| RUL-27 | Haily pays the professionals it contracts from its own operating account, out of its fee income. Client money held at the bank pays only the client's own payees: sellers, institutions, contractors, carers, suppliers, vendors and agencies. No path moves money between the two. |
+| RUL-28 | The payee and the payee's account on an escrow or a held amount are fixed when its terms are agreed. A change needs the client's approval, approval by two Haily staff with release rights, a fresh identity check and account-name check of the new payee, and a cooling-off period of `[72 hours, TO VERIFY]` before any release to the new account. The cooling-off counts clock hours from the moment the last approval of the change is recorded. The rule applies to every payee, including a verified institution or supplier changing its own account, and to every escrow and held amount that pays it; each client whose escrow or held amount pays that payee approves the change for their own money, and releases to the new account wait until they do. Payee and bank details are never taken from a message, email or call; only through the payee verification flow. |
 | RUL-29 | Money held at the bank is refunded only to the account it came from. If that account can no longer receive it, the refund to another account in the client's own name needs a fresh identity check of the client, the client's approval, two staff approvals and the cooling-off period of RUL-28. Fee refunds go back through the payment provider to the original payment method. |
-| RUL-30 | Official searches and other registry results are requested through the registry's official channel from a Tenmina account, and the result is received by Tenmina directly from that channel (in Ghana, the Lands Commission online portal or its client service unit). A result handed over by a runner, seller, agent, client or anyone else is not evidence until Tenmina obtains the same result from the official channel. Where a registry has no remote channel, a Tenmina staff member confirms the result with the registry before it is used. |
-| RUL-31 | The identity of every seller, grantor, consenting party and individual payee (every person who receives money from an escrow or held amount, and every carer, errand agent and contracted professional Tenmina pays) is verified, as is every person who signs for an organisation that sells or is paid, against the national identity system through an approved channel (in Ghana, the National Identification Authority's verification platform, directly or through a licensed provider). A photocopy, scan or photo of an identity card is never proof of identity. A party with no record in the national identity system is reported as unverified in the report, and no money is paid to them until they are verified. |
+| RUL-30 | Official searches and other registry results are requested through the registry's official channel from a Haily account, and the result is received by Haily directly from that channel (in Ghana, the Lands Commission online portal or its client service unit). A result handed over by a runner, seller, agent, client or anyone else is not evidence until Haily obtains the same result from the official channel. Where a registry has no remote channel, a Haily staff member confirms the result with the registry before it is used. |
+| RUL-31 | The identity of every seller, grantor, consenting party and individual payee (every person who receives money from an escrow or held amount, and every carer, errand agent and contracted professional Haily pays) is verified, as is every person who signs for an organisation that sells or is paid, against the national identity system through an approved channel (in Ghana, the National Identification Authority's verification platform, directly or through a licensed provider). A photocopy, scan or photo of an identity card is never proof of identity. A party with no record in the national identity system is reported as unverified in the report, and no money is paid to them until they are verified. |
 | RUL-32 | Each month a random sample of `[5%, TO VERIFY]` of released reports and of closed release conditions is re-checked, without notice, by a licensed professional who did not work on the case and has no link to it. The sample is drawn per country, with at least one item in any month that has items to sample. Until FR-RPT-012 is built, the sample is drawn and tracked by hand. |
 | RUL-33 | Once the last approval of a release is recorded, the release instruction goes to the bank without a waiting period. Money is not held after approval to give a dispute window, because every check on a purchase happens before release. A share of the price is held back after release only where the escrow terms set one, with its own release condition (FR-ESC-020). |
-| RUL-34 | Escrow money sits only in the partner bank's escrow account for the programme, one per currency and country, held by the bank as escrow agent and never in an account of Tenmina's. Each client has one Tenmina account per country inside it, with one pay-in reference and one balance per currency (FR-ESC-025). Inside the account, the bank keeps the free balance and each commitment (money set aside for one purchase, build, off-plan plan, project fund, event or repair, or for a purpose the client names, FR-ESC-029) apart, each with its own sub-ledger reference and its own confirmed balance (FR-ESC-026). A release or refund draws only on the confirmed balance of the line it is made from: a commitment's money pays only that commitment's payee, and never another commitment's. Money moves between the free balance and a commitment only by an instruction the bank confirms (FR-ESC-027). A seller's three-party agreement covers the commitment for that purchase, so the agreed price stays held for it. A line that accepts more than one currency has a reference and balance in each; a release is checked against the local-currency balance after any conversion for that release. A pilot may use one bank account per escrow instead, if the bank prefers. A deposit the bank credits to the wrong reference, and any money above an escrow's price, cannot be released from any escrow: only the bank's correcting entry changes a balance, Tenmina never moves money between escrows or between clients (a move inside one client's account between the free balance and a commitment is the only exception, FR-ESC-027), and money above the price is refunded to its source (RUL-29). |
-| RUL-35 | Tenmina takes no margin on currency exchange. Before a client deposits, and again before a release or refund converts money, the client sees the reference rate and its source, the rate offered, the margin as a percentage, every fee, and the amount in local currency the payee will receive. Prices and payments to payees in each country follow its currency law: in Ghana, cedis (Foreign Exchange Act 2006, Act 723; Q-32). Any payment Tenmina receives from an exchange or transfer partner is disclosed to the client. Tenmina says "best rate" only when the day's comparison (FR-ESC-024) shows it: providers are ranked by the amount the payee receives after all fees, and only on a day when every provider in the comparison was collected. |
+| RUL-34 | Escrow money sits only in the partner bank's escrow account for the programme, one per currency and country, held by the bank as escrow agent and never in an account of Haily's. Each client has one Haily account per country inside it, with one pay-in reference and one balance per currency (FR-ESC-025). Inside the account, the bank keeps the free balance and each commitment (money set aside for one purchase, build, off-plan plan, project fund, event or repair, or for a purpose the client names, FR-ESC-029) apart, each with its own sub-ledger reference and its own confirmed balance (FR-ESC-026). A release or refund draws only on the confirmed balance of the line it is made from: a commitment's money pays only that commitment's payee, and never another commitment's. Money moves between the free balance and a commitment only by an instruction the bank confirms (FR-ESC-027). A seller's three-party agreement covers the commitment for that purchase, so the agreed price stays held for it. A line that accepts more than one currency has a reference and balance in each; a release is checked against the local-currency balance after any conversion for that release. A pilot may use one bank account per escrow instead, if the bank prefers. A deposit the bank credits to the wrong reference, and any money above an escrow's price, cannot be released from any escrow: only the bank's correcting entry changes a balance, Haily never moves money between escrows or between clients (a move inside one client's account between the free balance and a commitment is the only exception, FR-ESC-027), and money above the price is refunded to its source (RUL-29). |
+| RUL-35 | Haily takes no margin on currency exchange. Before a client deposits, and again before a release or refund converts money, the client sees the reference rate and its source, the rate offered, the margin as a percentage, every fee, and the amount in local currency the payee will receive. Prices and payments to payees in each country follow its currency law: in Ghana, cedis (Foreign Exchange Act 2006, Act 723; Q-32). Any payment Haily receives from an exchange or transfer partner is disclosed to the client. Haily says "best rate" only when the day's comparison (FR-ESC-024) shows it: providers are ranked by the amount the payee receives after all fees, and only on a day when every provider in the comparison was collected. |
 | RUL-36 | The client chooses when foreign currency is converted: on deposit, which is the default and fixes the local-currency amount, or at release. Holding foreign currency until release needs a buffer of `[TO VERIFY]`% above the local-currency amount due. A held amount with no price converts each payment when it is made, with no buffer. A shortfall at release blocks the release until the client tops up; if it is found when the instruction is due, the instruction is not sent, the release clock pauses and shows the shortfall, and the approvals stand for `[5 working days, TO VERIFY]`, after which the release needs approving again; anything unused is refunded to its source (RUL-29). Money converted on deposit and refunded to a foreign account is converted back at a quote the client accepts (RUL-35), or, if the client asks, paid in local currency to an account in their own name through the RUL-29 exception path. |
-| RUL-37 | A client and an errand agent or carer contact each other through Tenmina only: in the task chat while a step or visit is under way (FR-CHT-001), otherwise through the case manager. A message carrying a phone number, bank or mobile money account details, a request to pay anyone directly, or offensive words is not sent. Tenmina never asks a client to pay an agent or carer directly. |
-| RUL-39 | A land, building, off-plan or listing purchase is complete only when the buyer's documents are lodged for stamping and registration at the registry, and Tenmina has received the registry's acknowledgement through its official channel (RUL-30). Before the release, every party and consenting party has signed the indenture, and Tenmina's lawyer holds the original documents, never the seller or an agent. The lawyer lodges them within `[5 working days, TO VERIFY]` of the bank's confirmation of the release. Tenmina follows the registration until the registry issues the certificate or refuses it, and shows the client each step. Where the lawyer confirms it is allowed (Q-30), the escrow terms hold back `[TO VERIFY]`% of the price, released when the lodgement is acknowledged (RUL-33, FR-ESC-020). Stamp duty and registration fees are paid only to the official body that charges them (RUL-22). Where the law allows a caveat for the buyer (Q-38), it is lodged before the release. |
-| RUL-40 | On a watched plot, any change found by a search, a site visit or a satellite comparison is shown to the client and the case manager on the day it is found, and the case manager opens an incident within `[1 working day, TO VERIFY]`. A change is a new application, registration, caveat or dealing at the registry, or, on the land, a missing or moved pillar, new building, clearing, digging, materials or people. Tenmina explains what it found and what the client can do. It does not act against anyone on the land without the client's instruction and a lawyer's advice, and every visit after such an alert follows RUL-17. |
+| RUL-37 | A client and an errand agent or carer contact each other through Haily only: in the task chat while a step or visit is under way (FR-CHT-001), otherwise through the case manager. A message carrying a phone number, bank or mobile money account details, a request to pay anyone directly, or offensive words is not sent. Haily never asks a client to pay an agent or carer directly. |
+| RUL-39 | A land, building, off-plan or listing purchase is complete only when the buyer's documents are lodged for stamping and registration at the registry, and Haily has received the registry's acknowledgement through its official channel (RUL-30). Before the release, every party and consenting party has signed the indenture, and Haily's lawyer holds the original documents, never the seller or an agent. The lawyer lodges them within `[5 working days, TO VERIFY]` of the bank's confirmation of the release. Haily follows the registration until the registry issues the certificate or refuses it, and shows the client each step. Where the lawyer confirms it is allowed (Q-30), the escrow terms hold back `[TO VERIFY]`% of the price, released when the lodgement is acknowledged (RUL-33, FR-ESC-020). Stamp duty and registration fees are paid only to the official body that charges them (RUL-22). Where the law allows a caveat for the buyer (Q-38), it is lodged before the release. |
+| RUL-40 | On a watched plot, any change found by a search, a site visit or a satellite comparison is shown to the client and the case manager on the day it is found, and the case manager opens an incident within `[1 working day, TO VERIFY]`. A change is a new application, registration, caveat or dealing at the registry, or, on the land, a missing or moved pillar, new building, clearing, digging, materials or people. Haily explains what it found and what the client can do. It does not act against anyone on the land without the client's instruction and a lawyer's advice, and every visit after such an alert follows RUL-17. |
 | RUL-38 | Travel by public transport and shared taxi, which has no receipt, is paid as a fixed allowance from the country's fare table for the distance from the professional's last check-in that day to the job's site, never as an amount the professional states. A job with no check-in at its site earns no travel allowance. A ride-hailing trip or a hired taxi is paid at cost only under FR-PRO-012. |
 
 ## B8. Out of scope for this specification
 
-- In-app chat between buyers and sellers in listings. Enquiries go through Tenmina. The only direct chat is the task chat with an errand agent or carer (FR-CHT-001).
+- In-app chat between buyers and sellers in listings. Enquiries go through Haily. The only direct chat is the task chat with an errand agent or carer (FR-CHT-001).
 - Automated legal advice or valuation.
 - Lending or credit scoring.
 - Phase 4 lines: vehicles, equipment, buying a business.
@@ -540,23 +541,23 @@ The system must enforce these rules. Each is tested in document 05.
 | Q-14 | What content goes in the field risk screen, and who may flag a plot as disputed? | Operations, lawyer | R1 |
 | Q-15 | Which second and third countries, and when? **Answered 1 November 2026:** Nigeria from month 6, then Kenya from month 15 | Founder | Closed |
 | Q-16 | Which institutions accept direct payment with an invoice or student reference? | Operations | R0 |
-| Q-17 | Which insurer partners for health and funeral cover in each country, and what intermediary licence Tenmina needs? | Founder, lawyer | R2 |
+| Q-17 | Which insurer partners for health and funeral cover in each country, and what intermediary licence Haily needs? | Founder, lawyer | R2 |
 | Q-18 | Does property management or errand work need a licence in each country? | Lawyer | R2 |
 | Q-19 | How is a carer vetted and what does a care plan contain? | Operations | R2 |
 | Q-20 | Pricing for each new line | Founder | R1, R2 |
 | Q-21 | What data protection law and regulator apply in each new country, and what notification duties follow? | Lawyer per country | Each country's manual phase |
-| Q-22 | What duty of care does Tenmina owe during care visits, how is a carer's own safety protected, and what insurance covers both? | Founder, lawyer, insurer | R2 |
-| Q-23 | Do Apple and Google accept payment of Tenmina's fees through the payment provider inside the apps, as payment for real-world services? Working answer (17 November 2026): yes under Apple guideline 3.1.3(e) and Google Play's rule for physical services; the lawyer confirms `[TO VERIFY]`. | Product lead | Before R2 app submission |
-| Q-24 | Does Google Play's financial features declaration, or Apple's rules for financial apps, require any licence or proof from Tenmina or its bank in each country? | Lawyer | Before R2 app submission |
-| Q-25 | What withholding tax, registration and reporting apply when Tenmina pays contracted professionals in Ghana, Nigeria and Kenya? | Accountant, lawyer | R1 start; each country's manual phase |
-| Q-26 | Which bank account and mobile money provider does Tenmina use to pay professionals, and do they accept a bulk payment file? | Founder | R1 start |
-| Q-27 | In Kenya, does Tenmina compete with everyday diaspora spending apps such as Tulix (wallet and merchant vouchers, Nairobi) for family payments, or partner with one for day-to-day spending and keep to verified, high-value payments with proof? | Founder | Kenya manual phase |
-| Q-28 | What is the legal basis for escrow in each country? In Ghana no Bank of Ghana directive licensing escrow agents was found (12 November 2026): must the partner bank act as escrow agent under a three-party agreement with the client and Tenmina, and does Tenmina's role as condition monitor need any payments licence? | Lawyer, partner bank | Before R1 escrow go-live |
+| Q-22 | What duty of care does Haily owe during care visits, how is a carer's own safety protected, and what insurance covers both? | Founder, lawyer, insurer | R2 |
+| Q-23 | Do Apple and Google accept payment of Haily's fees through the payment provider inside the apps, as payment for real-world services? Working answer (17 November 2026): yes under Apple guideline 3.1.3(e) and Google Play's rule for physical services; the lawyer confirms `[TO VERIFY]`. | Product lead | Before R2 app submission |
+| Q-24 | Does Google Play's financial features declaration, or Apple's rules for financial apps, require any licence or proof from Haily or its bank in each country? | Lawyer | Before R2 app submission |
+| Q-25 | What withholding tax, registration and reporting apply when Haily pays contracted professionals in Ghana, Nigeria and Kenya? | Accountant, lawyer | R1 start; each country's manual phase |
+| Q-26 | Which bank account and mobile money provider does Haily use to pay professionals, and do they accept a bulk payment file? | Founder | R1 start |
+| Q-27 | In Kenya, does Haily compete with everyday diaspora spending apps such as Tulix (wallet and merchant vouchers, Nairobi) for family payments, or partner with one for day-to-day spending and keep to verified, high-value payments with proof? | Founder | Kenya manual phase |
+| Q-28 | What is the legal basis for escrow in each country? In Ghana no Bank of Ghana directive licensing escrow agents was found (12 November 2026): must the partner bank act as escrow agent under a three-party agreement with the client and Haily, and does Haily's role as condition monitor need any payments licence? | Lawyer, partner bank | Before R1 escrow go-live |
 | Q-29 | Can the partner bank give each client one account reference, keep each commitment inside it on its own sub-ledger, confirm moves between the free balance and a commitment, within one escrow account per currency, report each one's balance daily, and hold dollars or pounds until release? Who receives any interest on held money, and how does deposit insurance apply to each client's money in a shared escrow account? | Founder with partner bank | Before R1 escrow go-live |
 | Q-30 | May part of a land price be held back after release until the buyer's registration is lodged at the Lands Commission, and if so what share and for how long? RUL-39 uses the answer. | Lawyer | Before R1 escrow go-live |
-| Q-31 | Should sellers pay a success fee when a listed or checked plot sells? A success fee gives Tenmina a reason to push sales, against acting only for the buyer. The R0 test uses a fixed fee per plot checked and no success fee. If FR-PAY-007 keeps success fees, they must be flat and disclosed to buyers. | Founder, lawyer | Before F-19 starts |
+| Q-31 | Should sellers pay a success fee when a listed or checked plot sells? A success fee gives Haily a reason to push sales, against acting only for the buyer. The R0 test uses a fixed fee per plot checked and no success fee. If FR-PAY-007 keeps success fees, they must be flat and disclosed to buyers. | Founder, lawyer | Before F-19 starts |
 | Q-32 | Under the Foreign Exchange Act 2006 (Act 723) and the Bank of Ghana's 2025 notice on foreign currency invoicing, may a seller price a plot in foreign currency for a non-resident buyer and receive it into a foreign currency account? Until answered, prices and payments to sellers are in cedis. | Lawyer | Before R1 escrow go-live |
-| Q-33 | What written programme rate will the partner bank give Tenmina deals (margin over the reference rate, per currency and amount band)? Which licensed money transfer services can deliver into the escrow's cedi account, with what limits per transfer and what source-of-funds checks? | Founder with partner bank and transfer partners | Before R1 escrow go-live |
+| Q-33 | What written programme rate will the partner bank give Haily deals (margin over the reference rate, per currency and amount band)? Which licensed money transfer services can deliver into the escrow's cedi account, with what limits per transfer and what source-of-funds checks? | Founder with partner bank and transfer partners | Before R1 escrow go-live |
 | Q-34 | Which candidate lines from diaspora habits come next: household bills paid directly, a family pot (several relatives paying into one held amount, each refund to its own source), home watch, a funeral package, a trip home bundle, repeat prescriptions and NHIS renewal, inheritance and family property, religious giving against proof, or farm watch? The last three also suit diasporas from other countries. The R0 survey (validation plan section 4b) informs the choice; each line then follows the gates. Land watch for plots is drafted as F-40 (v0.29); home watch for houses could extend it. | Founder | Day-90 review |
 | Q-35 | Should the task chat add calls through the app with hidden numbers, and which provider in each country, at what cost per minute `[TO VERIFY]`? Left out of R2 by the founder on 3 December 2026. | Founder | After R2 launch |
 | Q-36 | What trotro and shared taxi fares apply to each distance band in Greater Accra and the first districts outside it, how many bands, and who reviews the table and how often (proposed: each quarter and whenever official fares change)? Every amount is `[TO VERIFY]` until checked on the routes. | Operations lead | Before R2 launch |
@@ -571,12 +572,12 @@ The system must enforce these rules. Each is tested in document 05.
 
 ## C1. System overview
 
-Tenmina is one platform with four front ends over one core API:
+Haily is one platform with four front ends over one core API:
 
 1. **Client portal** (web, phone first) for clients abroad and at home: buyers, owners, family supporters, sellers, developers and project fund owners.
 2. **Back office** (web) for operations, reviewers, professionals and administrators.
-3. **Field app, Tenmina Field** (iOS and Android, from R2) for contractors, inspectors, runners, surveyors, carers and errand agents.
-5. **Client app, Tenmina** (iOS and Android, from R2) for clients, family members and tenants, on the same API as the portal.
+3. **Field app, Haily Field** (iOS and Android, from R2) for contractors, inspectors, runners, surveyors, carers and errand agents.
+5. **Client app, Haily** (iOS and Android, from R2) for clients, family members and tenants, on the same API as the portal.
 4. **Partner API** for banks and developers.
 
 It integrates with an escrow bank, a payment provider, an identity check provider, map and satellite data sources, insurer partners, and messaging channels. Country is configuration throughout. Architecture is in document 02.
@@ -585,11 +586,11 @@ It integrates with an escrow bank, a payment provider, an identity check provide
 
 | Role | Can do | Cannot do |
 |---|---|---|
-| Client | Order, pay Tenmina fees, track own cases, escrows, projects; approve conditions and milestones; open disputes | See other clients' data; release money |
+| Client | Order, pay Haily fees, track own cases, escrows, projects; approve conditions and milestones; open disputes | See other clients' data; release money |
 | Seller | Accept escrow terms; supply documents; list verified assets (R2); respond to disputes | See the buyer's personal data beyond what the deal needs |
 | Developer | As seller, for many units; manage estates and off-plan stages | Choose the inspector |
-| Case manager (Tenmina operations) | Run cases, assign tasks, chase, enter bank confirmations, prepare release instructions | Approve a release; confirm their own manual bank entry; edit locked text |
-| Reviewer (Tenmina) | Review and approve reports, releases, fraud flags, disputes. Holds release rights | Approve a release they prepared, or be both approvers |
+| Case manager (Haily operations) | Run cases, assign tasks, chase, enter bank confirmations, prepare release instructions | Approve a release; confirm their own manual bank entry; edit locked text |
+| Reviewer (Haily) | Review and approve reports, releases, fraud flags, disputes. Holds release rights | Approve a release they prepared, or be both approvers |
 | Lawyer | Work assigned cases; sign the legal section; see their own payables, expenses and statements | See unassigned cases or other professionals' pay |
 | Surveyor | Work assigned site visits; sign the surveyor's section; see their own payables, expenses and statements | See unassigned cases or other professionals' pay |
 | Runner | Work assigned tasks; capture evidence; claim expenses with receipts | Sign sections; carry client money |
@@ -610,7 +611,7 @@ It integrates with an escrow bank, a payment provider, an identity check provide
 
 Release rights are a permission, not a role. Reviewers and senior staff named by the founder hold it. The two approvers of a release must be different people, and neither may be the person who prepared the instruction.
 
-Payment rights are a separate permission for Tenmina's own payment runs to contracted professionals (FR-PRO-005). Senior staff named by the founder hold it. The approver of a run must be a different person from its preparer. Nobody who holds a contracted professional role may hold payment rights, and payment rights never allow a release of client money.
+Payment rights are a separate permission for Haily's own payment runs to contracted professionals (FR-PRO-005). Senior staff named by the founder hold it. The approver of a run must be a different person from its preparer. Nobody who holds a contracted professional role may hold payment rights, and payment rights never allow a release of client money.
 
 Every contracted professional, including quantity surveyors, sees only their own agreement, payables, expenses and statements. A case manager closes a runner's month on the last working day; a part month pays by working days at the agreed monthly fee. Pay for accepted work may be held only while a fraud or misconduct review is recorded against that work, with the reason shown to the professional, and is released or cancelled when the review closes. Withholding tax applies to fees, not to reimbursed expenses, unless a country's law says otherwise (Q-25).
 
@@ -633,7 +634,7 @@ Each requirement uses "shall". Priority and release follow the conventions above
 |---|---|---|---|---|
 | FR-ACC-001 | The system shall let a person sign up with an email address and a mobile number, both verified by one-time code. | Must | R1 | BR-01 |
 | FR-ACC-002 | The system shall let users sign in with email or phone and a password, or with a one-time code, then the second factor where FR-ACC-003 or FR-ACC-015 applies. A one-time code sent to the phone never signs in a client whose second factor is that phone: they use the password. A forgotten password is reset inside the apps and the portal. | Must | R1 | BR-01 |
-| FR-ACC-003 | The system shall require multi-factor authentication for all Tenmina staff, professionals, administrators and any user who approves a release. Staff, professionals and anyone holding release or payment rights use an authenticator app (or an approval key, FR-ACC-014), never an SMS code. Clients use a code sent by SMS (FR-ACC-015), an approval key in the phone apps, or an authenticator app if they set one up. | Must | R1 | BR-15 |
+| FR-ACC-003 | The system shall require multi-factor authentication for all Haily staff, professionals, administrators and any user who approves a release. Staff, professionals and anyone holding release or payment rights use an authenticator app (or an approval key, FR-ACC-014), never an SMS code. Clients use a code sent by SMS (FR-ACC-015), an approval key in the phone apps, or an authenticator app if they set one up. | Must | R1 | BR-15 |
 | FR-ACC-004 | The system shall run an identity check on a client before a report is released or an escrow is opened, using the identity check provider or a manual document check. A manual check never replaces the national identity check of a seller, grantor, consenting party or payee (FR-ACC-013). | Must | R1 | BR-05 |
 | FR-ACC-005 | The system shall store each professional's licence number, licence body and expiry date, and block signing when the licence is expired or unverified. | Must | R1 | RUL-20 |
 | FR-ACC-006 | The system shall let an administrator invite staff, professionals, contractors and inspectors and assign roles, and let a case manager invite a seller to accept escrow terms and supply documents for a named case. | Must | R1 | BR-03 |
@@ -644,8 +645,8 @@ Each requirement uses "shall". Priority and release follow the conventions above
 | FR-ACC-010 | The system shall let users manage notification preferences and their preferred channel. | Should | R1 | BR-01 |
 | FR-ACC-011 | The system shall let a developer, seller, institution or insurer create an organisation account with several users. | Should | R2 | BR-10, BR-17 |
 | FR-ACC-013 | The system shall verify the identity of each seller, grantor, consenting party and individual payee against the national identity system through IF-03, store the result, its reference and time but never biometric data, block payee verification while a check is missing or failed, and block report release while a check is missing or pending. A failed check is not hidden: it is reported as a finding in the report. | Must | R1 | RUL-31, BR-05 |
-| FR-ACC-014 | The system shall let a person with an authenticator, or a client whose second factor is an SMS code (FR-ACC-015), register an approval key for each phone, so the phone apps can use Face ID or a fingerprint instead of typing a code for an approval's step-up. The phone keeps the private key, readable only after the biometric where the platform allows it; Tenmina stores only the public key and never biometric data. Registering a key needs the authenticator code or an SMS code, entered then or in the last 5 minutes, and never an SMS code while SMS approvals are paused. A step-up with the key signs a random one-time challenge that expires after 2 minutes; it counts exactly as a code step-up (5 minutes, every approval) and is recorded on the approval as the method `device_biometric`. The system shall refuse a wrong signature, a used or expired challenge, a revoked key and another person's key; let the person list and revoke their phones; revoke every key on a password reset, a suspension, an account closure, a new mobile number or the authenticator switched off, but not on an account lock (anyone who knows the email address could cause one); and audit each registration, revocation and step-up. When the biometric is unavailable, not set up, or cancelled three times, the app falls back to the code: the authenticator's if the person has one, else an SMS code. In a browser (the client app on the web, v0.31) the approval key is a passkey (WebAuthn) on that device: platform authenticator only, user verification required, made and used only on an origin Tenmina serves the app from; the browser signs the challenge and the step-up counts and is recorded exactly as above. Once an approval is confirmed with the key, no code is asked for. | Should | R2 | FR-ACC-003, BR-15 |
-| FR-ACC-015 | The system shall let a client (role CL and the client side: family members, tenants, representatives) whose mobile number is confirmed use a 6-digit code sent by SMS as the second factor, at sign-in and for an approval's step-up on the website or where no approval key is available. A code is random, works for 5 minutes and once, allows 5 tries before a new code is needed, and is stored only as a hash; at most 3 codes are sent in 10 minutes and 10 a day `[TO VERIFY]`. The text follows the content policy (no amounts, no account numbers) and says "Do not share this code. Tenmina will never call you for it." A step-up with an SMS code counts as any other (5 minutes, every approval) and is recorded as the method `sms_code`. The system shall refuse SMS codes for staff (CM, RV, AD, AN, DPO, SUP) and anyone holding RR or PY, in the service and in the database; pause SMS approvals for 72 hours after the mobile number changes and when the SIM-swap check of the mobile network reports a recent swap `[TO VERIFY provider]`, telling the client why and until when (Face ID or an authenticator still work); confirm a new number with the password and a code sent to it; require both the email code and an SMS code to reset the password of a client whose second factor is SMS; and audit every send, step-up and refusal. The authenticator app stays available to any client who prefers it. | Must | R1 | BR-15, FR-ACC-003 |
+| FR-ACC-014 | The system shall let a person with an authenticator, or a client whose second factor is an SMS code (FR-ACC-015), register an approval key for each phone, so the phone apps can use Face ID or a fingerprint instead of typing a code for an approval's step-up. The phone keeps the private key, readable only after the biometric where the platform allows it; Haily stores only the public key and never biometric data. Registering a key needs the authenticator code or an SMS code, entered then or in the last 5 minutes, and never an SMS code while SMS approvals are paused. A step-up with the key signs a random one-time challenge that expires after 2 minutes; it counts exactly as a code step-up (5 minutes, every approval) and is recorded on the approval as the method `device_biometric`. The system shall refuse a wrong signature, a used or expired challenge, a revoked key and another person's key; let the person list and revoke their phones; revoke every key on a password reset, a suspension, an account closure, a new mobile number or the authenticator switched off, but not on an account lock (anyone who knows the email address could cause one); and audit each registration, revocation and step-up. When the biometric is unavailable, not set up, or cancelled three times, the app falls back to the code: the authenticator's if the person has one, else an SMS code. In a browser (the client app on the web, v0.31) the approval key is a passkey (WebAuthn) on that device: platform authenticator only, user verification required, made and used only on an origin Haily serves the app from; the browser signs the challenge and the step-up counts and is recorded exactly as above. Once an approval is confirmed with the key, no code is asked for. | Should | R2 | FR-ACC-003, BR-15 |
+| FR-ACC-015 | The system shall let a client (role CL and the client side: family members, tenants, representatives) whose mobile number is confirmed use a 6-digit code sent by SMS as the second factor, at sign-in and for an approval's step-up on the website or where no approval key is available. A code is random, works for 5 minutes and once, allows 5 tries before a new code is needed, and is stored only as a hash; at most 3 codes are sent in 10 minutes and 10 a day `[TO VERIFY]`. The text follows the content policy (no amounts, no account numbers) and says "Do not share this code. Haily will never call you for it." A step-up with an SMS code counts as any other (5 minutes, every approval) and is recorded as the method `sms_code`. The system shall refuse SMS codes for staff (CM, RV, AD, AN, DPO, SUP) and anyone holding RR or PY, in the service and in the database; pause SMS approvals for 72 hours after the mobile number changes and when the SIM-swap check of the mobile network reports a recent swap `[TO VERIFY provider]`, telling the client why and until when (Face ID or an authenticator still work); confirm a new number with the password and a code sent to it; require both the email code and an SMS code to reset the password of a client whose second factor is SMS; and audit every send, step-up and refusal. The authenticator app stays available to any client who prefers it. | Must | R1 | BR-15, FR-ACC-003 |
 | FR-ACC-016 | The system shall let a client choose the currency in which amounts are shown as a guide beside the home currency: by default the currency configured for their country of residence (FR-ADM-005), or another currency with a published guide rate (FR-ADM-002), or none. A currency with no published guide rate is not offered. A guide is never a quote or a conversion (RUL-35): payees are paid, and approvals are shown first, in the home currency. | Should | R1 | BR-01, RUL-35 |
 
 ### C4.2 Orders and leads (ORD)
@@ -660,11 +661,11 @@ Each requirement uses "shall". Priority and release follow the conventions above
 | FR-ORD-006 | The system shall apply referral codes and record the referral reward owed. | Could | R1 | BR-16 |
 | FR-ORD-007 | The system shall let a client order an extra inspection on a project at the configured price. | Should | R2 | BR-08 |
 
-### C4.3 Payments for Tenmina fees (PAY)
+### C4.3 Payments for Haily fees (PAY)
 
 | ID | Requirement | Priority | Release | Source |
 |---|---|---|---|---|
-| FR-PAY-001 | The system shall take payment of Tenmina's own fees by international card and Ghana mobile money through the payment provider. | Must | R1 | BR-01 |
+| FR-PAY-001 | The system shall take payment of Haily's own fees by international card and Ghana mobile money through the payment provider. | Must | R1 | BR-01 |
 | FR-PAY-002 | The system shall never store full card numbers. | Must | R1 | BR-15 |
 | FR-PAY-003 | The system shall issue a receipt for every fee payment, by email and in the portal. | Must | R1 | BR-01 |
 | FR-PAY-004 | The system shall record refunds with a reason and an approver. | Should | R1 | BR-01 |
@@ -691,10 +692,10 @@ Each requirement uses "shall". Priority and release follow the conventions above
 | FR-CASE-012 | The system shall support case pause, cancellation and refund with reasons. | Should | R1 | BR-03 |
 | FR-CASE-013 | The system shall support a building case template with extra steps: building permit check, structural inspection, occupancy and tenancy check, property rates and utility bills check. | Should | R1 | BR-07 |
 | FR-CASE-014 | The system shall support a fresh-search case type that repeats the Lands Commission search and a site check on a previously verified asset. | Must | R1 | RUL-07 |
-| FR-CASE-015 | The system shall let a client message Tenmina inside a case and keep the thread with the case. | Should | R1 | BR-01 |
-| FR-CASE-017 | The system shall open a registration case when the bank confirms the main release of a land, building or listing purchase (the price paid to the seller; a held-back share follows the registry's acknowledgement), or the last stage release of an off-plan purchase. Its steps are: originals complete and held by Tenmina's lawyer, lodged for stamping and registration, registry acknowledgement, registry queries answered, certificate issued, and certificate handed over. Each registry result follows FR-CASE-016. | Must | R1 | RUL-39, BR-24 |
+| FR-CASE-015 | The system shall let a client message Haily inside a case and keep the thread with the case. | Should | R1 | BR-01 |
+| FR-CASE-017 | The system shall open a registration case when the bank confirms the main release of a land, building or listing purchase (the price paid to the seller; a held-back share follows the registry's acknowledgement), or the last stage release of an off-plan purchase. Its steps are: originals complete and held by Haily's lawyer, lodged for stamping and registration, registry acknowledgement, registry queries answered, certificate issued, and certificate handed over. Each registry result follows FR-CASE-016. | Must | R1 | RUL-39, BR-24 |
 | FR-CASE-018 | The system shall alert the case manager when the lodgement is not acknowledged within `[5 working days, TO VERIFY]` of the release confirmation, or a registration step passes its target duration, and shall tell the client about the delay in plain language. | Must | R1 | RUL-39, BR-24 |
-| FR-CASE-016 | The system shall record for each official search the registry channel, the Tenmina account and staff member that submitted it, the registry's reference, and the result as received from that channel; and shall not accept a result uploaded by a runner, seller, agent or client as the evidence for a search task. A copy handed in by anyone is kept marked unverified and compared with the official result; any difference opens an incident. | Must | R1 | RUL-30, BR-06 |
+| FR-CASE-016 | The system shall record for each official search the registry channel, the Haily account and staff member that submitted it, the registry's reference, and the result as received from that channel; and shall not accept a result uploaded by a runner, seller, agent or client as the evidence for a search task. A copy handed in by anyone is kept marked unverified and compared with the official result; any difference opens an incident. | Must | R1 | RUL-30, BR-06 |
 
 ### C4.5 Report builder (RPT)
 
@@ -705,7 +706,7 @@ Each requirement uses "shall". Priority and release follow the conventions above
 | FR-RPT-003 | The system shall compute the allowed overall verdict and block green if any section from 4 to 10 is red. | Must | R1 | RUL-02 |
 | FR-RPT-004 | The system shall insert the scope and limitation statement from a locked, versioned text block. | Must | R1 | RUL-04 |
 | FR-RPT-005 | The system shall let the lawyer sign the legal section and the surveyor sign the surveyor's section, each with name, licence number and time. | Must | R1 | RUL-20 |
-| FR-RPT-006 | The system shall require approval by the signing lawyer and by a second Tenmina reviewer who is a different person before release. | Must | R1 | RUL-03 |
+| FR-RPT-006 | The system shall require approval by the signing lawyer and by a second Haily reviewer who is a different person before release. | Must | R1 | RUL-03 |
 | FR-RPT-007 | The system shall generate a PDF of the released report, compute its SHA-256 hash and store both. | Must | R1 | BR-06 |
 | FR-RPT-008 | The system shall let anyone with a report reference and PDF check that the PDF matches the stored hash. | Should | R1 | BR-06 |
 | FR-RPT-009 | The system shall record release conditions in section 11 as structured items that can be copied into an escrow. | Must | R1 | BR-05 |
@@ -732,7 +733,7 @@ Each requirement uses "shall". Priority and release follow the conventions above
 |---|---|---|---|---|
 | FR-ESC-001 | The system shall create an escrow record with parties, asset, agreed price, currency, bank reference and the release conditions copied from the report. | Must | R1 | BR-05 |
 | FR-ESC-002 | The system shall record each party's acceptance of the escrow terms with time and terms version. | Must | R1 | BR-05 |
-| FR-ESC-003 | The system shall show the client the bank's payment instructions for their one Tenmina account (FR-ESC-025) and never Tenmina's own account details. A commitment has no pay-in details of its own. | Must | R1 | RUL-01 |
+| FR-ESC-003 | The system shall show the client the bank's payment instructions for their one Haily account (FR-ESC-025) and never Haily's own account details. A commitment has no pay-in details of its own. | Must | R1 | RUL-01 |
 | FR-ESC-004 | The system shall record deposit and release confirmation from the bank's API, statement file or a manual entry. A manual entry needs the bank's confirmation attached and a check by a second staff member. | Must | R1 | BR-05 |
 | FR-ESC-005 | The system shall let a case manager close each condition by attaching the evidence that satisfies it. | Must | R1 | BR-05 |
 | FR-ESC-006 | The system shall block a release instruction while any condition of that release is open, the client has not approved, the fresh search is missing or out of date (purchases only, RUL-07), or (from R2) a dispute is open. | Must | R1 | RUL-06, RUL-07, RUL-15 |
@@ -750,15 +751,15 @@ Each requirement uses "shall". Priority and release follow the conventions above
 | FR-ESC-018 | The system shall start a release clock when the last condition of a release closes, show it to case managers, send the release instruction on the working day the last approval is recorded, and alert when the instruction is not sent that day or the bank has not confirmed payment within the target in NFR-PERF-06. | Must | R1 | RUL-33, NFR-PERF-06 |
 | FR-ESC-019 | The system shall keep the balance of each line of a client's account (the free balance and each commitment) from bank-confirmed events only, under its reference at the bank, and shall block any release, refund or move larger than that line's confirmed balance. The account's balance is the sum of its lines. | Must | R1 | RUL-34, RUL-01 |
 | FR-ESC-020 | The system shall support a held-back share of a release, set in the escrow terms, released on its own later condition with the same approvals as any release. | Could | R1 | RUL-33, Q-30 |
-| FR-ESC-021 | The system shall show the client the deposit routes into their Tenmina account (its foreign currency and local-currency accounts at the bank, and approved transfer partners into the local-currency account; in Ghana, cedis), each with its rate, margin, fees, limits and the estimated local-currency amount delivered for the client's amount. For a transfer from the client's own bank, whose rate Tenmina cannot know, the figures are shown as an estimate and marked as not checked by Tenmina. | Must | R1 | RUL-35, IF-15 |
+| FR-ESC-021 | The system shall show the client the deposit routes into their Haily account (its foreign currency and local-currency accounts at the bank, and approved transfer partners into the local-currency account; in Ghana, cedis), each with its rate, margin, fees, limits and the estimated local-currency amount delivered for the client's amount. For a transfer from the client's own bank, whose rate Haily cannot know, the figures are shown as an estimate and marked as not checked by Haily. | Must | R1 | RUL-35, IF-15 |
 | FR-ESC-022 | The system shall record the client's conversion choice (on deposit or at release) and, for conversion at release, the buffer required; block a release while the converted amount is short of the amount due; and refund any unused amount to its source. | Must | R1 | RUL-36, RUL-29 |
 | FR-ESC-023 | The system shall record each quote the client accepts, with the reference rate and its source, the rate, the margin, the fees, the time and the expected amount, and compare it with the bank's confirmed conversion, or, on a transfer partner route, the amount delivered with the partner's quote; a conversion outside the agreed programme margin, or a delivery short of the quote, raises an alert. A quote holds for `[15 minutes, TO VERIFY]` and uses a reference rate published that working day. Reference rates for quotes are separate from the exchange-rate guides used for prices and milestone costs (FR-ADM-002, RUL-18). | Must | R1 | RUL-35 |
-| FR-ESC-025 | The system shall keep one Tenmina account per client per country at the partner bank, with one set of pay-in details (the bank's programme account for each currency and the client's one reference) and one balance shown as "Held at the bank for you", with a line per currency where the client pays in more than one. Every deposit lands in the account's free balance. The balance is a mirror of what the bank reports and is never edited. | Must | R1 | RUL-34, RUL-01, decision 2026-11-17 |
+| FR-ESC-025 | The system shall keep one Haily account per client per country at the partner bank, with one set of pay-in details (the bank's programme account for each currency and the client's one reference) and one balance shown as "Held at the bank for you", with a line per currency where the client pays in more than one. Every deposit lands in the account's free balance. The balance is a mirror of what the bank reports and is never edited. | Must | R1 | RUL-34, RUL-01, decision 2026-11-17 |
 | FR-ESC-026 | The system shall hold every purchase, construction, off-plan, project fund, event and repair escrow as a commitment inside the client's account, keeping its parties, terms, acceptances, conditions, locked payees, freezes and releases, and showing the client what is set aside for it, what is paid out and what is still to set aside. | Must | R1 | RUL-34, RUL-28, decision 2026-11-17 |
 | FR-ESC-027 | The system shall let the client set money aside for a commitment from the free balance by an instruction to the bank. The client approves it with their second factor (RUL-11); no staff approve it because nobody is paid. It may not exceed the free balance's confirmed money or what the commitment still needs, where it has a price or a target. The commitment counts it only when the bank confirms the move. | Must | R1 | RUL-34, RUL-11, decision 2026-11-17 |
 | FR-ESC-028 | The system shall refund a cancelled commitment's money to the source account of the client's deposits (RUL-29) with two staff approvals, unless the client chooses, with their second factor, to keep it in their account's free balance. Nobody else can make that choice. | Must | R1 | RUL-29, decision 2026-11-17 |
 | FR-ESC-029 | The system shall let the client create a commitment of their own inside their account, with a name they choose, a purpose from the country's list (for example household bills, school fees, medical, event, building, emergencies) and an optional target amount and date. It starts with no payee. Its money pays only payees the client adds to it, each verified (RUL-22) and locked once added (RUL-28), and every release needs the client's approval and two staff approvals (RUL-11). The client may move its money back to the free balance with their second factor while no release from it is waiting; no staff approve the move because nobody is paid. Closing it follows FR-ESC-028. | Should | R2 | RUL-34, RUL-22, decision 2026-12-03 |
-| FR-ESC-030 | The system shall add these release conditions to every land, building, off-plan or listing purchase escrow: the indenture is signed by every party and consenting party, and Tenmina's lawyer holds the original documents. Once Q-38 confirms a caveat is allowed, a further condition is that the buyer's caveat is on record. Where the escrow terms set a held-back share under RUL-39, its release condition is the registry's acknowledgement of the lodgement. | Must | R1 | RUL-39, RUL-06, BR-24 |
+| FR-ESC-030 | The system shall add these release conditions to every land, building, off-plan or listing purchase escrow: the indenture is signed by every party and consenting party, and Haily's lawyer holds the original documents. Once Q-38 confirms a caveat is allowed, a further condition is that the buyer's caveat is on record. Where the escrow terms set a held-back share under RUL-39, its release condition is the registry's acknowledgement of the lodgement. | Must | R1 | RUL-39, RUL-06, BR-24 |
 | FR-ESC-024 | The system shall collect each working day the rates of the bank's programme rate and at least `[3, TO VERIFY]` other providers for the client's corridors, store them, and show the comparison to clients and staff. | Should | R1 | RUL-35, IF-14 |
 
 ### C4.8 Evidence store (EVD)
@@ -797,7 +798,7 @@ Each requirement uses "shall". Priority and release follow the conventions above
 | FR-APP-002 | The client app shall send push notifications for status changes, requests and approvals, following the user's channel preferences and FR-NTF-004's limits on content. | Should | R2 | BR-01, FR-NTF-004 |
 | FR-APP-003 | The client app shall allow biometric unlock, and Face ID or a fingerprint as the second factor for approvals through this phone's approval key (FR-ACC-014). Unlocking the app alone is never the second factor: every approval still needs a fresh step-up, with the approval key after the biometric, or with an SMS code (FR-ACC-015) or the authenticator code. | Should | R2 | FR-ACC-003, FR-ACC-014, FR-ACC-015 |
 | FR-APP-004 | Both apps shall let a user delete their account from inside the app, subject to legal holds and the retention rules in C5.2, and say plainly what is kept and why. | Must | R2 | C-14, FR-DPR-004 |
-| FR-APP-005 | The client app shall take Tenmina's fees through the payment provider inside the app (card or mobile money), as payment for real-world services. It shall never offer an in-app purchase for them, never send the user to the web to pay, and never take purchase, construction or project money. | Must | R2 | AS-14, RUL-01, `docs/decisions/2026-11-17-in-app-everything.md` |
+| FR-APP-005 | The client app shall take Haily's fees through the payment provider inside the app (card or mobile money), as payment for real-world services. It shall never offer an in-app purchase for them, never send the user to the web to pay, and never take purchase, construction or project money. | Must | R2 | AS-14, RUL-01, `docs/decisions/2026-11-17-in-app-everything.md` |
 | FR-APP-006 | Both apps shall check for a minimum supported version at start and ask the user to update when theirs is too old, without losing queued evidence. | Must | R2 | C-14, FR-MOB-005 |
 
 ### C4.10 Construction, off-plan and buildings (BLD)
@@ -816,7 +817,7 @@ Each requirement uses "shall". Priority and release follow the conventions above
 | FR-BLD-010 | The system shall remove a contractor from the panel and freeze their releases when they submit evidence for work not done, after a reviewer confirms. | Must | R2 | BR-12 |
 | FR-BLD-011 | The system shall support off-plan purchases: verify the developer's title, permits and company; hold stage payments; release each stage against app evidence and an inspector. | Should | R2 | BR-09 |
 | FR-BLD-012 | The system shall hold the retention for the defects period and release it when the inspector confirms all defects closed. | Must | R2 | BR-08 |
-| FR-BLD-013 | The system shall let Tenmina order bulk materials for a build, pay suppliers from the held funds through the bank, and show deliveries on the dashboard. | Could | R3 | BR-08 |
+| FR-BLD-013 | The system shall let Haily order bulk materials for a build, pay suppliers from the held funds through the bank, and show deliveries on the dashboard. | Could | R3 | BR-08 |
 
 ### C4.11 Project funds (PRJ)
 
@@ -826,7 +827,7 @@ Each requirement uses "shall". Priority and release follow the conventions above
 | FR-PRJ-002 | The system shall run identity and background checks on the person running the project and on each supplier before money is accepted at the bank. | Should | R2 | BR-09 |
 | FR-PRJ-003 | The system shall release money only to checked suppliers against an invoice, with the stage confirmed by receipts, photos and, where configured, a visit. | Should | R2 | RUL-21 |
 | FR-PRJ-004 | The system shall apply enhanced anti-money-laundering checks to project funds above a configurable amount. | Should | R2 | BR-09 |
-| FR-PRJ-005 | The system shall show in every project agreement that Tenmina gives no investment advice and guarantees no returns. | Must | R2 | BR-09 |
+| FR-PRJ-005 | The system shall show in every project agreement that Haily gives no investment advice and guarantees no returns. | Must | R2 | BR-09 |
 
 ### C4.12 Verified listings (LST)
 
@@ -834,7 +835,7 @@ Each requirement uses "shall". Priority and release follow the conventions above
 |---|---|---|---|---|
 | FR-LST-001 | The system shall let a seller or developer submit a plot, building, estate or off-plan unit for listing and pay the listing fee. | Should | R2 | BR-10 |
 | FR-LST-002 | The system shall publish a listing only when its verification report is green and within the validity period. | Must | R2 | RUL-12 |
-| FR-LST-003 | The system shall show on each listing the "Tenmina Verified" badge, the date of the checks and a link to the full report. | Must | R2 | RUL-14 |
+| FR-LST-003 | The system shall show on each listing the "Haily Verified" badge, the date of the checks and a link to the full report. | Must | R2 | RUL-14 |
 | FR-LST-004 | The system shall let buyers search and filter listings by region, locality, price, size, type and verification date, and view them on a map. | Should | R2 | BR-10 |
 | FR-LST-005 | The system shall let a buyer enquire about or reserve a listing, which starts a fresh search and an escrow. | Should | R2 | BR-10 |
 | FR-LST-006 | The system shall expire the badge after the validity period and suspend the listing on an unresolved monitoring alert. | Must | R2 | RUL-13 |
@@ -920,16 +921,16 @@ Each requirement uses "shall". Priority and release follow the conventions above
 
 ### C4.20a Professional payments (PRO)
 
-Tenmina's own contracted professionals are paid by Tenmina, from its fee income, through this module. It never touches client money held at the bank (RUL-27).
+Haily's own contracted professionals are paid by Haily, from its fee income, through this module. It never touches client money held at the bank (RUL-27).
 
 | ID | Requirement | Priority | Release | Source |
 |---|---|---|---|---|
 | FR-PRO-001 | The system shall hold a signed agreement and a rate card for each contracted professional, by country and role: per report, per site visit, per inspection, per bill of quantities, per errand, or a monthly fee. Rate cards are versioned with a start date, and a change needs a second administrator. | Must | R1 | BR-23 |
 | FR-PRO-002 | The system shall create a payable only when the work is accepted: a legal or surveyor's section signed and passed second review, an inspection checklist submitted, a bill of quantities accepted, an errand document checked, or a runner's month closed. | Must | R1 | BR-23, RUL-26 |
 | FR-PRO-003 | The system shall not allow a rate that varies by verdict, inspection outcome or any other result of the professional's work. | Must | R1 | RUL-26 |
-| FR-PRO-004 | The system shall let professionals claim expenses (official search fees, ride-hailing trips under FR-PRO-012, approved costs) with a receipt photo or the provider's trip receipt, within limits set per country and role. A claim above the limit or without a receipt needs a second staff approval. Travel by public transport and shared taxi is paid as an allowance under FR-PRO-011, not claimed; until Tenmina Field records check-ins (R2), it is claimed here within the limit. | Should | R1 | BR-23 |
-| FR-PRO-005 | The system shall group approved payables and expenses into a payment run, prepared by one staff member and approved by a different one with payment rights, and produce a bulk payment file for Tenmina's bank or mobile money provider. | Must | R1 | BR-23, RUL-27 |
-| FR-PRO-006 | The system shall pay professionals only from Tenmina's operating account, to an account verified in the professional's own name. Professional payables and client escrow are kept in separate records with no transfer between them. | Must | R1 | RUL-27, RUL-22 |
+| FR-PRO-004 | The system shall let professionals claim expenses (official search fees, ride-hailing trips under FR-PRO-012, approved costs) with a receipt photo or the provider's trip receipt, within limits set per country and role. A claim above the limit or without a receipt needs a second staff approval. Travel by public transport and shared taxi is paid as an allowance under FR-PRO-011, not claimed; until Haily Field records check-ins (R2), it is claimed here within the limit. | Should | R1 | BR-23 |
+| FR-PRO-005 | The system shall group approved payables and expenses into a payment run, prepared by one staff member and approved by a different one with payment rights, and produce a bulk payment file for Haily's bank or mobile money provider. | Must | R1 | BR-23, RUL-27 |
+| FR-PRO-006 | The system shall pay professionals only from Haily's operating account, to an account verified in the professional's own name. Professional payables and client escrow are kept in separate records with no transfer between them. | Must | R1 | RUL-27, RUL-22 |
 | FR-PRO-007 | The system shall apply withholding tax and other deductions set in each country's configuration, and produce a remittance advice per payment and a yearly statement per professional. | Must | R1 | BR-23, Q-25 |
 | FR-PRO-008 | The system shall pay accepted work within a configurable period (10 working days, assumption) and alert operations when a payable is overdue. | Should | R1 | BR-23 |
 | FR-PRO-009 | The system shall reconcile each payment run against the bank's or provider's confirmation and list failed or unconfirmed lines for a staff member to resolve. | Should | R1 | BR-23 |
@@ -958,8 +959,8 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 | FR-CARE-002 | The system shall keep a panel of vetted carers with identity, references, background check, training and track record, and shall assign only vetted carers. | Must | R2 | BR-18 |
 | FR-CARE-003 | The carer shall check in at the registered address, complete the plan items, attach the agreed photos or readings, and check out, all in the field app. | Must | R2 | RUL-23 |
 | FR-CARE-004 | The system shall ask the family member to confirm each visit by a one-tap code, a call or the app, and shall pay the carer only for confirmed visits. A visit unconfirmed after 72 hours goes to a reviewer, who decides from the check-in evidence and a call to the family. Confirmation by call is recorded by the staff member and checked by a second. Codes lock after 5 wrong attempts. | Must | R2 | RUL-23 |
-| FR-CARE-005 | The system shall alert the client and Tenmina when a visit is missed, late or unconfirmed within 24 hours. | Must | R2 | BR-18 |
-| FR-CARE-006 | The system shall let the carer raise a concern (health, safety, welfare) that goes to the client and a Tenmina reviewer the same day. | Must | R2 | BR-18 |
+| FR-CARE-005 | The system shall alert the client and Haily when a visit is missed, late or unconfirmed within 24 hours. | Must | R2 | BR-18 |
+| FR-CARE-006 | The system shall let the carer raise a concern (health, safety, welfare) that goes to the client and a Haily reviewer the same day. | Must | R2 | BR-18 |
 
 ### C4.23 Property management (PMG)
 
@@ -967,7 +968,7 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 |---|---|---|---|---|
 | FR-PMG-001 | The system shall let an owner register a property and shall record an inspection of its condition with photos before management starts. | Should | R2 | BR-19 |
 | FR-PMG-002 | The system shall record the tenant, the tenancy agreement, the rent and the owner's own account at the partner bank to which rent is paid. | Must | R2 | RUL-24 |
-| FR-PMG-003 | The system shall track rent due and received from the bank's statement lines for that account only, under the owner's written mandate allowing the bank to share them, and shall alert the owner and Tenmina when rent is late. | Must | R2 | BR-19 |
+| FR-PMG-003 | The system shall track rent due and received from the bank's statement lines for that account only, under the owner's written mandate allowing the bank to share them, and shall alert the owner and Haily when rent is late. | Must | R2 | BR-19 |
 | FR-PMG-004 | The system shall let a tenant or inspector report a repair, shall collect at least two quotes from vetted contractors, and shall let the owner approve one. | Should | R2 | BR-19 |
 | FR-PMG-005 | The system shall hold the repair money at the bank and release it to the contractor only after inspection with photos. | Must | R2 | RUL-22 |
 | FR-PMG-006 | The system shall schedule periodic inspections and show the owner a timeline of rent, repairs and inspections. | Should | R2 | BR-19 |
@@ -976,10 +977,10 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 
 | ID | Requirement | Priority | Release | Source |
 |---|---|---|---|---|
-| FR-TSK-001 | The system shall offer a catalogue of errands per country (identity documents, passports, land title steps, probate, company registration, tax filings, utility connections), each with a document checklist, official fees, Tenmina's charge and a target time. | Should | R2 | BR-20 |
-| FR-TSK-002 | The system shall let the client upload the checklist documents and pay the official fees into the partner bank and Tenmina's charge through the payment provider. | Must | R2 | BR-20 |
-| FR-TSK-003 | The system shall assign a vetted agent, paid by Tenmina under FR-PRO for completed errands, shall pay official fees to the agency's account only, and shall record each step with the receipt or acknowledgement uploaded. | Must | R2 | RUL-22, RUL-23 |
-| FR-TSK-004 | The system shall confirm completion only when the resulting document or official confirmation is uploaded and checked by Tenmina. | Must | R2 | RUL-23 |
+| FR-TSK-001 | The system shall offer a catalogue of errands per country (identity documents, passports, land title steps, probate, company registration, tax filings, utility connections), each with a document checklist, official fees, Haily's charge and a target time. | Should | R2 | BR-20 |
+| FR-TSK-002 | The system shall let the client upload the checklist documents and pay the official fees into the partner bank and Haily's charge through the payment provider. | Must | R2 | BR-20 |
+| FR-TSK-003 | The system shall assign a vetted agent, paid by Haily under FR-PRO for completed errands, shall pay official fees to the agency's account only, and shall record each step with the receipt or acknowledgement uploaded. | Must | R2 | RUL-22, RUL-23 |
+| FR-TSK-004 | The system shall confirm completion only when the resulting document or official confirmation is uploaded and checked by Haily. | Must | R2 | RUL-23 |
 | FR-TSK-005 | The system shall record handover of the document to the client's representative or courier, with a signature or photo. | Should | R2 | BR-20 |
 
 ### C4.25 Insurer partner lines (INS)
@@ -987,9 +988,9 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 | ID | Requirement | Priority | Release | Source |
 |---|---|---|---|---|
 | FR-INS-001 | The system shall present health and funeral cover products from licensed insurer partners, showing the insurer's name, the policy terms and that the policy is the insurer's. | Could | R2 | BR-21, RUL-25 |
-| FR-INS-002 | The system shall collect the application and pass it to the insurer, and shall direct premium payment to the insurer's account, never to Tenmina: either the client pays the insurer directly, or the bank pays the insurer from money held for that purpose. | Must | R2 | RUL-25 |
+| FR-INS-002 | The system shall collect the application and pass it to the insurer, and shall direct premium payment to the insurer's account, never to Haily: either the client pays the insurer directly, or the bank pays the insurer from money held for that purpose. | Must | R2 | RUL-25 |
 | FR-INS-003 | The system shall store the policy document, renewal dates and the insurer's claim contact, and shall remind the client before renewal. | Should | R2 | BR-21 |
-| FR-INS-004 | The system shall let a client start a claim and shall track the insurer's response, without Tenmina deciding the claim. | Could | R2 | RUL-25 |
+| FR-INS-004 | The system shall let a client start a claim and shall track the insurer's response, without Haily deciding the claim. | Could | R2 | RUL-25 |
 
 ### C4.26 Events and ceremonies (EVT)
 
@@ -1023,7 +1024,7 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 |---|---|---|---|---|
 | FR-CHT-001 | The system shall open a chat for an errand step or a care visit when the errand agent or carer checks in, between that worker and the client and the family members named on the care plan, and close it to new messages when the step or visit is checked out or done. A closed chat stays readable with the case. Chat is offered only to errand agents and carers. | Should | R2 | F-38, RUL-37 |
 | FR-CHT-002 | The system shall let either side start the chat while it is open, with no request to accept. A worker cannot send a message outside the open window; outside it, the client's messages go to the case manager (FR-CASE-015). | Should | R2 | F-38, RUL-37 |
-| FR-CHT-003 | The system shall check each message before it is sent against the country's lists: phone numbers, bank and mobile money account details, requests to pay anyone directly, and offensive words in each supported language. Offensive words are matched through common disguises (spaced or dotted letters, symbols or digits for letters, repeated letters); strong words are blocked anywhere in a word, mild words only when aimed at a person ("you are useless", not "the old form is useless"); an allow list keeps real words that contain a listed one. Every message is checked against all of the country's language lists, since people mix languages in one message, and Ghanaian letters match how people type them, without tone marks: ɛ as e or 3, ɔ as o, and in Ewe ɖ as d, ƒ as f, ɣ as g or gh, ʋ as v, ŋ as n or ng. A matching message is not sent; the sender is told why, and a client is told that Tenmina never asks them to pay an agent directly. Attempts are kept with the thread. | Must | R2 | RUL-37, RUL-22, FR-CTY-001 |
+| FR-CHT-003 | The system shall check each message before it is sent against the country's lists: phone numbers, bank and mobile money account details, requests to pay anyone directly, and offensive words in each supported language. Offensive words are matched through common disguises (spaced or dotted letters, symbols or digits for letters, repeated letters); strong words are blocked anywhere in a word, mild words only when aimed at a person ("you are useless", not "the old form is useless"); an allow list keeps real words that contain a listed one. Every message is checked against all of the country's language lists, since people mix languages in one message, and Ghanaian letters match how people type them, without tone marks: ɛ as e or 3, ɔ as o, and in Ewe ɖ as d, ƒ as f, ɣ as g or gh, ʋ as v, ŋ as n or ng. A matching message is not sent; the sender is told why, and a client is told that Haily never asks them to pay an agent directly. Attempts are kept with the thread. | Must | R2 | RUL-37, RUL-22, FR-CTY-001 |
 | FR-CHT-004 | The system shall let anyone in the chat report a message, with a reason, and let the client mute the chat. A report reaches the case manager the same day. | Must | R2 | RUL-37 |
 | FR-CHT-005 | The system shall let the case manager and reviewers read every chat on their cases and write in it, and shall alert the case manager when one worker has `[3, TO VERIFY]` messages blocked in a month. | Should | R2 | RUL-37 |
 | FR-CHT-006 | The system shall keep every message and blocked attempt with the case, with sender, time and delivery status, sealed so that a change can be detected, under the case's retention rules (C5.2). | Must | R2 | RUL-08, F-38 |
@@ -1032,9 +1033,9 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 
 | ID | Requirement | Priority | Release | Source |
 |---|---|---|---|---|
-| FR-WCH-001 | The system shall let a client put on watch a plot or building they own that was bought through Tenmina or verified by a Tenmina report not older than `[TO VERIFY]` days; any other plot needs a verification case first. It shall record the starting point: the last official search, the boundary polygon, and photos of each pillar and of the land. | Should | R2 | BR-25 |
+| FR-WCH-001 | The system shall let a client put on watch a plot or building they own that was bought through Haily or verified by a Haily report not older than `[TO VERIFY]` days; any other plot needs a verification case first. It shall record the starting point: the last official search, the boundary polygon, and photos of each pillar and of the land. | Should | R2 | BR-25 |
 | FR-WCH-002 | The system shall run an official search on each watched plot on its schedule, through the registry's official channel (RUL-30), and compare it with the last one. Any new application, registration, caveat or dealing raises an alert. | Must | R2 | RUL-40, RUL-30 |
-| FR-WCH-003 | The system shall schedule a site visit to each watched plot by a field professional, after the risk screen of FR-CASE-009, captured in Tenmina Field (RUL-08): photos at each pillar and from fixed points, whether each pillar is present and in place, and any new building, clearing, digging, materials or people on the land. Each visit is compared with the starting point and the last visit. | Must | R2 | RUL-40, RUL-08, RUL-17 |
+| FR-WCH-003 | The system shall schedule a site visit to each watched plot by a field professional, after the risk screen of FR-CASE-009, captured in Haily Field (RUL-08): photos at each pillar and from fixed points, whether each pillar is present and in place, and any new building, clearing, digging, materials or people on the land. Each visit is compared with the starting point and the last visit. | Must | R2 | RUL-40, RUL-08, RUL-17 |
 | FR-WCH-004 | The system shall include watched plots in the satellite comparison of FR-GEO-007 and raise an alert when new structures or clearing appear. | Could | R2 | RUL-40 |
 | FR-WCH-005 | The system shall, on an alert, notify the client and the case manager the same day and open an incident with the evidence. It shall show the client in plain language what was found and what they can do (a lawyer's letter, a police report, a caveat, court action, a visit with their representative), with a way to engage a lawyer. | Must | R2 | RUL-40 |
 | FR-WCH-006 | The system shall show the client a timeline of the plot's searches, visits and photos, each with its date, the next check due, and a plain status: "No change found" or "Change found". | Should | R2 | BR-25 |
@@ -1104,7 +1105,7 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 | Safety | Incident and threat logs | `[TO VERIFY]`; restricted access |
 | Health and care | Hospital invoices, care plans, visit records, readings, carer concerns | `[TO VERIFY]`; restricted access, own encryption key |
 | Tenancy | Tenant identity, agreements, rent records | Tenancy plus `[TO VERIFY]` |
-| Identity documents | Passports, ID cards and certificates handled in errands | Deleted from Tenmina storage `[TO VERIFY]` days after handover |
+| Identity documents | Passports, ID cards and certificates handled in errands | Deleted from Haily storage `[TO VERIFY]` days after handover |
 | Insurance | Applications and policy documents | Policy life plus `[TO VERIFY]` |
 | Audit | Audit log | At least as long as the longest class it covers |
 | Marketing | Leads | 24 months from last contact (assumption) |
@@ -1114,18 +1115,18 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 | ID | Interface | Purpose | Release | Notes |
 |---|---|---|---|---|
 | IF-01 | Escrow bank or agent | Deposit confirmation, release instructions and confirmation | R1 manual; R2 file or API | Format agreed with the bank `[TO VERIFY]` |
-| IF-02 | Payment provider | Card and mobile money for Tenmina fees | R1 | Provider `[TO VERIFY]` |
+| IF-02 | Payment provider | Card and mobile money for Haily fees | R1 | Provider `[TO VERIFY]` |
 | IF-03 | Identity check provider | Client passport and identity card checks; national identity system checks for sellers, grantors, consenting parties and payees (RUL-31). In Ghana, the National Identification Authority's verification platform, directly or through a licensed provider | R1 | Provider and access terms `[TO VERIFY]` |
 | IF-04 | Map layers | Acquisitions, road reserves, wetlands, flood zones, zoning | R1 | Sources `[TO VERIFY]` |
 | IF-05 | Satellite imagery | Images for reports; change detection | R1 images; R2 monitoring | Provider `[TO VERIFY]` |
 | IF-06 | Ghana Post GPS | Address to coordinates | R1 | Availability `[TO VERIFY]` |
 | IF-07 | Email, SMS, WhatsApp | Notifications | R1 | Providers `[TO VERIFY]` |
 | IF-08 | Partner API consumers | Banks and developers | R2 | Defined in document 02 |
-| IF-09 | Lands Commission | Searches, submitted and received by Tenmina through the official online portal or client service unit (RUL-30); lodgement and registration of the buyer's documents and the registry's acknowledgement (RUL-39); scheduled searches on watched plots (FR-WCH-002) | Manual through the portal in all releases; no API known `[TO VERIFY]` | A Tenmina account, never a runner's |
+| IF-09 | Lands Commission | Searches, submitted and received by Haily through the official online portal or client service unit (RUL-30); lodgement and registration of the buyer's documents and the registry's acknowledgement (RUL-39); scheduled searches on watched plots (FR-WCH-002) | Manual through the portal in all releases; no API known `[TO VERIFY]` | A Haily account, never a runner's |
 | IF-10 | Institutions: schools, hospitals, agencies | Invoice references and receipts | R1 manual upload; R2 portal or file | Per institution `[TO VERIFY]` |
 | IF-11 | Insurer partners | Applications, premiums, policies, claims | R2 | Per insurer `[TO VERIFY]` |
-| IF-13 | Tenmina's operating bank or mobile money provider | Bulk payment files for professional pay and their confirmations | R1 | Tenmina's own account, separate from the escrow bank relationship (Q-26) |
-| IF-12 | Apple App Store and Google Play | App distribution and review, push notification services, device attestation | R2 | Store accounts held by Tenmina |
+| IF-13 | Haily's operating bank or mobile money provider | Bulk payment files for professional pay and their confirmations | R1 | Haily's own account, separate from the escrow bank relationship (Q-26) |
+| IF-12 | Apple App Store and Google Play | App distribution and review, push notification services, device attestation | R2 | Store accounts held by Haily |
 | IF-14 | Reference rate and rate comparison | A published reference rate and providers' rates for the comparison (FR-ESC-024) | R1 | Sources `[TO VERIFY]` |
 | IF-15 | Licensed money transfer partners | Deliver clients' money into an escrow's local-currency account (in Ghana, cedis) with its reference | R1 | Partners and limits `[TO VERIFY]` (Q-33) |
 
@@ -1138,7 +1139,7 @@ Tenmina's own contracted professionals are paid by Tenmina, from its fee income,
 | NFR-PERF-03 | API reads shall respond within 500 ms and writes within 1 second at the 95th percentile, at 10 times the expected R1 load. Expected R1 load (assumption): 2,000 client accounts, 150 open cases and 50 users at once. | R1 |
 | NFR-PERF-04 | Overlay checks shall complete within 30 seconds of saving a plot polygon. | R1 |
 | NFR-PERF-05 | Both apps shall cold-start in under 3 seconds on a 2 GB RAM Android device and on the oldest supported iPhone, and its download size shall be under 30 MB. | R2 |
-| NFR-PERF-06 | On a purchase escrow, both Tenmina staff approvals shall be recorded within `[1 working day, TO VERIFY]` of the client's approval, the release instruction shall be sent on the working day the last approval is recorded, the bank shall pay within `[2 working days, TO VERIFY]` of the instruction, and the time from the last condition closed to the seller paid shall be `[5 working days, TO VERIFY]` or less at the median. The release clock and its alerts (FR-ESC-018) run on every release; the median target applies to purchase escrows. | R1 |
+| NFR-PERF-06 | On a purchase escrow, both Haily staff approvals shall be recorded within `[1 working day, TO VERIFY]` of the client's approval, the release instruction shall be sent on the working day the last approval is recorded, the bank shall pay within `[2 working days, TO VERIFY]` of the instruction, and the time from the last condition closed to the seller paid shall be `[5 working days, TO VERIFY]` or less at the median. The release clock and its alerts (FR-ESC-018) run on every release; the median target applies to purchase escrows. | R1 |
 | NFR-AVL-01 | The portal and API shall be available 99.5% of each month, excluding maintenance announced 48 hours ahead and limited to 4 hours a month. | R1 |
 | NFR-AVL-02 | Recovery point objective: no more than 1 hour of data loss. Recovery time objective: 4 hours. | R1 |
 | NFR-AVL-03 | Evidence shall be stored with at least two copies in separate data centres, both within the data locations allowed under NFR-PRIV-01. | R1 |
@@ -1203,7 +1204,7 @@ A registration starts when the bank confirms the main release of a land, buildin
 
 | From | To | Trigger |
 |---|---|---|
-| Documents held | Lodged | Tenmina's lawyer lodges the originals for stamping and registration; the registry's reference is recorded |
+| Documents held | Lodged | Haily's lawyer lodges the originals for stamping and registration; the registry's reference is recorded |
 | Lodged | Acknowledged | The registry's acknowledgement is received through its official channel (RUL-30). A held-back share's condition closes (RUL-39) |
 | Acknowledged | Query | The registry raises a query |
 | Query | Acknowledged | The query is answered and the registry accepts the answer |
@@ -1218,7 +1219,7 @@ A registration starts when the bank confirms the main release of a land, buildin
 | Not started | Submitted | Contractor submits evidence |
 | Submitted | Returned | Evidence incomplete, or flagged and rejected by a reviewer |
 | Returned | Submitted | Contractor resubmits |
-| Submitted | Evidence checked | Tenmina accepts evidence (flags cleared by a reviewer) |
+| Submitted | Evidence checked | Haily accepts evidence (flags cleared by a reviewer) |
 | Evidence checked | Inspection scheduled | Inspector assigned with a visit date |
 | Inspection scheduled | Inspected | Inspector records outcome |
 | Inspected (fail) | Returned | Contractor must fix and resubmit |
@@ -1279,19 +1280,19 @@ Each functional requirement and business rule has acceptance criteria and test c
 | Land watch | Scheduled official searches, site visits and satellite checks on a plot the client owns, to find a second sale or someone building on it early (F-40) |
 | Bill of quantities | The quantity surveyor's list of materials, labour and costs for a build |
 | Retention | Part of the build value held back until the defects period ends |
-| Release instruction | Tenmina's signed instruction to the bank to pay out escrowed money |
+| Release instruction | Haily's signed instruction to the bank to pay out escrowed money |
 | Payee lock | The rule that an escrow's payee and account cannot change without the client, two staff, fresh checks and a cooling-off period (RUL-28) |
 | Cooling-off period | The wait after a payee change before any money can go to the new account |
-| Tenmina account | The client's one account per country at the partner bank, with one set of pay-in details; everything at home is paid from it (FR-ESC-025) |
-| Free balance | Money in the client's Tenmina account that is not set aside for a deal |
-| Commitment | Money set aside inside the client's Tenmina account for one deal; released only to that deal's verified payee on its conditions (FR-ESC-026) |
+| Haily account | The client's one account per country at the partner bank, with one set of pay-in details; everything at home is paid from it (FR-ESC-025) |
+| Free balance | Money in the client's Haily account that is not set aside for a deal |
+| Commitment | Money set aside inside the client's Haily account for one deal; released only to that deal's verified payee on its conditions (FR-ESC-026) |
 | Virtual account | A number or reference the bank gives inside its shared escrow account: the client's pay-in reference for their account, and a sub-ledger for each commitment, so each line's money and balance stay separate (RUL-34) |
 | Held-back share | Part of a price kept in escrow after the main release, paid on a later condition set in the escrow terms |
 | Source account | The account a deposit came from; refunds go only there (RUL-29) |
 | Reference rate | The published market exchange rate a quote is measured against (RUL-35) |
 | Margin | The difference between the reference rate and the rate offered, shown as a percentage |
-| Programme rate | The rate the partner bank agrees in writing for all Tenmina deals: a fixed margin over the reference rate (Q-33) |
-| Badge | The "Tenmina Verified" mark on a listing, valid for a set period |
-| Institution | A school, hospital, clinic, pharmacy, agency or utility that Tenmina has verified and pays directly |
+| Programme rate | The rate the partner bank agrees in writing for all Haily deals: a fixed margin over the reference rate (Q-33) |
+| Badge | The "Haily Verified" mark on a listing, valid for a set period |
+| Institution | A school, hospital, clinic, pharmacy, agency or utility that Haily has verified and pays directly |
 | Care plan | The agreed schedule and tasks for visits to a family member |
 | Errand | A paperwork or in-person task done at home by a vetted agent |

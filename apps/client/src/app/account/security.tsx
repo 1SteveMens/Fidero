@@ -44,7 +44,7 @@ export default function Security() {
           <Tick size={28} />
           <T v="headline" style={{ flex: 1 }}>Your authenticator is set up.</T>
         </Panel>
-        <T v="callout" muted>Sign-in and each approval on the website ask for its 6-digit code instead of a text message. In this app, Face ID or a fingerprint still works. If you lose the phone with the authenticator, contact Tenmina: we check who you are before resetting it.</T>
+        <T v="callout" muted>Sign-in and each approval on the website ask for its 6-digit code instead of a text message. In this app, Face ID or a fingerprint still works. If you lose the phone with the authenticator, contact Haily: we check who you are before resetting it.</T>
         <Panel>
           <Label>Face ID or fingerprint for approvals</Label>
           {biometricOn ? (
@@ -78,7 +78,7 @@ export default function Security() {
       {setup ? (
         <>
           <Panel>
-            <Label>1 · Add Tenmina to the authenticator</Label>
+            <Label>1 · Add Haily to the authenticator</Label>
             <Button title="Open the authenticator app" variant="dark" icon="open-outline" onPress={() => void Linking.openURL(setup.otpauth_uri)} />
             <T v="footnote" muted>Or type this key into it:</T>
             <View style={{ backgroundColor: paper.surface, borderRadius: 12, padding: space[3] }}>

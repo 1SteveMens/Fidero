@@ -1,9 +1,9 @@
 """INS Insurer partner lines (document 02 section 6.12, FR-INS-001 to FR-INS-004, RUL-25).
 
-Insurance is sold only as a licensed insurer's product. Tenmina passes the
+Insurance is sold only as a licensed insurer's product. Haily passes the
 application to the insurer, keeps the policy document, schedules premiums with
 instructions only to the insurer's verified payee record, reminds the client
-before renewal and tracks claims. Tenmina collects no premium into its own
+before renewal and tracks claims. Haily collects no premium into its own
 account and decides no claim: there is no decision column anywhere here.
 """
 from django.conf import settings
@@ -47,7 +47,7 @@ class Insurer(CountryScopedModel):
 
 
 class IntermediaryLicence(CountryScopedModel):
-    """C-11: the licence Tenmina needs, if any, to present insurers' products in a country."""
+    """C-11: the licence Haily needs, if any, to present insurers' products in a country."""
 
     body = models.TextField()
     reference = models.TextField()
@@ -62,7 +62,7 @@ class IntermediaryLicence(CountryScopedModel):
 
 class Product(CountryScopedModel):
     """FR-INS-001: health or funeral cover, shown with the insurer's name, its terms and the statement that the
-    policy is the insurer's, not Tenmina's."""
+    policy is the insurer's, not Haily's."""
 
     KINDS = ["health", "funeral"]
     STATUSES = ["draft", "published", "withdrawn"]
@@ -93,7 +93,7 @@ PRODUCT = state.register("ins_product", "ins_product", {
 
 
 class Application(CountryScopedModel):
-    """FR-INS-002: collected by Tenmina, passed to the insurer, decided by the insurer."""
+    """FR-INS-002: collected by Haily, passed to the insurer, decided by the insurer."""
 
     STATUSES = ["draft", "submitted", "accepted", "declined", "withdrawn"]
     client = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
@@ -125,7 +125,7 @@ APPLICATION = state.register("ins_application", "ins_application", {
 
 
 class Policy(CountryScopedModel):
-    """FR-INS-003. The insurer's policy; Tenmina keeps the document, the renewal date and the insurer's claim
+    """FR-INS-003. The insurer's policy; Haily keeps the document, the renewal date and the insurer's claim
     contact. `insurer_payee` is the insurer's verified payee record (RUL-25)."""
 
     STATUSES = ["active", "lapsed", "cancelled", "renewed"]
@@ -209,8 +209,8 @@ PREMIUM = state.register("ins_premium", "ins_premium", {
 
 
 class Claim(CountryScopedModel):
-    """FR-INS-004: the client starts a claim; Tenmina passes it to the insurer and shows the insurer's responses.
-    `insurer_status` is only ever set from the insurer (RUL-25). There is no Tenmina decision column."""
+    """FR-INS-004: the client starts a claim; Haily passes it to the insurer and shows the insurer's responses.
+    `insurer_status` is only ever set from the insurer (RUL-25). There is no Haily decision column."""
 
     INSURER_STATUSES = ["received", "assessing", "more_information", "paid", "declined"]
     policy = models.ForeignKey(Policy, on_delete=models.PROTECT, related_name="claims")

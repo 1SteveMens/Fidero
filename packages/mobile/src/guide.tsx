@@ -8,7 +8,7 @@ import { moneyOf, type ApiMoney } from './format';
 /**
  * Your currency, one tap away (UX proposal 7, 8 December 2026). The account holds the home country's currency; a
  * client abroad thinks in theirs. A switch on the card shows every amount as "≈ £116", from the published guide
- * rate (`GET /v1/fx-guides`, US-ADM-002): never a quote, never a conversion, and Tenmina moves no money across
+ * rate (`GET /v1/fx-guides`, US-ADM-002): never a quote, never a conversion, and Haily moves no money across
  * borders. On an approval the home currency stays large (the school is paid in cedis) and the guide is small
  * beneath it. Pay in turns what you send into what arrives, "about". Your bank or transfer service sets the rate.
  */

@@ -1,7 +1,7 @@
-"""Monthly statements of the client's Tenmina account (FR-ESC-014, FR-ESC-025; 03 SCR-PTL-59, 02 7.4).
+"""Monthly statements of the client's Haily account (FR-ESC-014, FR-ESC-025; 03 SCR-PTL-59, 02 7.4).
 
 One statement per calendar month, in the account country's own time, from the month the account opened to this
-one. Built only from what the bank has confirmed (`esc_bank_event` with status confirmed), never from Tenmina's
+one. Built only from what the bank has confirmed (`esc_bank_event` with status confirmed), never from Haily's
 own records. Money the bank credited by mistake, and the bank's correction of it, are left out (RUL-34).
 
 For each currency: the opening balance, money in (pay ins and money converted into it), money out (payments to
@@ -102,7 +102,7 @@ def month_summary(acc, y: int, m: int) -> dict:
 
 
 def _name(y, m) -> str:
-    return f"tenmina-statement-{y:04d}-{m:02d}.pdf"
+    return f"haily-statement-{y:04d}-{m:02d}.pdf"
 
 
 def _issued(acc, y, m) -> dict | None:
@@ -136,7 +136,7 @@ def statement_pdf(acc, y: int, m: int, *, by) -> dict:
     raw = render(summary, lines, account=statements_header(acc), period_end=None if summary["complete"] else _today(acc))
     ev = store(data=raw, country=acc.country, uploaded_by=by, content_type="application/pdf",
                original_name=_name(y, m), source="generated", owner_type=SUBJECT, owner_id=acc.pk,
-               description=f"Tenmina account statement, {summary['label']}", data_class="family_payment")
+               description=f"Haily account statement, {summary['label']}", data_class="family_payment")
     link(ev, SUBJECT, acc.pk, role="statement_pdf", by=by)
     doc = register_issued(ev, SUBJECT, acc.pk, kind="account_statement", by=by)
     return {"month": summary["month"], "evidence_id": str(ev.pk), "sha256": ev.sha256,

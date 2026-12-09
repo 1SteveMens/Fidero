@@ -1,6 +1,6 @@
 'use client';
 /* A milestone inspection (US-MOB-007, RUL-10): confirm you have no link to the contractor, answer every
-   checklist item, then pass or fail. Defects need photos taken in Tenmina Field. */
+   checklist item, then pass or fail. Defects need photos taken in Haily Field. */
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { Blocked, Button, Card, Field, KV, Money, ProblemBox, Skeleton, Status, Textarea, When, useGet } from '@tenmina/web-ui';
@@ -70,7 +70,7 @@ export default function InspectionPage() {
               </div>
             </Field>
             {outcome === 'fail' ? <Field label="Why it failed"><Textarea value={reason} onChange={(e) => setReason(e.target.value)} /></Field> : null}
-            <Blocked title="Pass with defects">Each defect needs a photo taken with Tenmina Field's camera. Record that result in the app.</Blocked>
+            <Blocked title="Pass with defects">Each defect needs a photo taken with Haily Field's camera. Record that result in the app.</Blocked>
             <Button variant="primary" block disabled={!complete || !outcome || (outcome === 'fail' && !reason.trim())} busy={act.busy === 'submit'} onClick={() => act.run('submit', async () => {
               await api('POST', '/v1/mobile/inspections', {
                 client_submission_id: `web-${id}-${Date.now()}`, subject_type: 'milestone_inspection', subject_id: id, outcome,

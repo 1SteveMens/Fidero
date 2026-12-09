@@ -293,7 +293,7 @@ class InspectionViewSet(Base, mixins.ListModelMixin, mixins.RetrieveModelMixin):
     @action(detail=True, methods=["post"])
     @idempotent
     def results(self, request, pk=None):
-        """Record the visit: outcome, condition, rooms with photos taken in Tenmina Field."""
+        """Record the visit: outcome, condition, rooms with photos taken in Haily Field."""
         insp = self.get_object()
         if services.is_owner(request.user, insp.property) and not services.is_staff(request.user, insp.country):
             raise NotFound()

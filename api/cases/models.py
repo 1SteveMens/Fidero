@@ -234,7 +234,7 @@ class CostItem(CountryScopedModel):
 
 
 class Message(CountryScopedModel):
-    """FR-CASE-015: the case thread between the client and Tenmina. Append-only."""
+    """FR-CASE-015: the case thread between the client and Haily. Append-only."""
 
     SIDES = ["client", "tenmina"]
     case = models.ForeignKey(Case, on_delete=models.PROTECT, related_name="messages")

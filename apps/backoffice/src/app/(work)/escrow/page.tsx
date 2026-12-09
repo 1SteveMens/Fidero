@@ -15,7 +15,7 @@ type StatementFile = { id: string; country: string; account_kind: string; sha256
 type Line = { id: string; line_no: number; booked_on: string; kind: string; amount: string; currency: string; virtual_account_ref: string; bank_reference: string; counterparty_name: string; narrative: string; match_status: string; note: string };
 type Position = { id: string; escrow: string; virtual_account_ref: string; as_of: string; reported_held_amount: string; currency: string; source: string; derived_held_at_bank: string; status: string; resolution_note: string; created_at: string };
 
-/** SCR-BO-10, Accounts tab: clients' Tenmina accounts (FR-ESC-025). One per client per country; commitments inside it. */
+/** SCR-BO-10, Accounts tab: clients' Haily accounts (FR-ESC-025). One per client per country; commitments inside it. */
 function Accounts() {
   const [q, setQ] = useState('');
   const list = useGet<Page<AccountRow>>('/v1/accounts', { limit: 100, ...(q.trim().length >= 2 ? { search: q.trim() } : {}) });
@@ -229,7 +229,7 @@ function EscrowHome() {
   const country = useWorkCountry();
   return (
     <div className="stack" style={{ gap: 18 }}>
-      <Head title="Escrow" sub="Tenmina never holds client money. The partner bank holds one account per client, with commitments inside it; money moves only on two staff approvals after the client." actions={<>
+      <Head title="Escrow" sub="Haily never holds client money. The partner bank holds one account per client, with commitments inside it; money moves only on two staff approvals after the client." actions={<>
         <Link className="btn btn-ghost btn-sm" href="/escrow/fx">Rates and accounts</Link>
         {hasRole('CM', 'RV') ? (
           <ActionForm label="+ New escrow" variant="dark" path="/v1/escrows" fields={[

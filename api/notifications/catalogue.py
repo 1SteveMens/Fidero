@@ -30,13 +30,13 @@ VARIABLES = {
 CATEGORIES = ("status", "task", "request", "approval", "reminder", "money", "safety", "account", "marketing")
 MANDATORY_IN_APP = {"money", "safety"}
 
-GENERIC_PHONE = "Tenmina: there is an update for you. Open the app to see it."
-GENERIC_ACTION = "Tenmina: you have a request to review. Open the app to see it."
+GENERIC_PHONE = "Haily: there is an update for you. Open the app to see it."
+GENERIC_ACTION = "Haily: you have a request to review. Open the app to see it."
 
 CATALOGUE = {
     "generic": {
         "category": "status", "variables": ["body", "link", "first_name"], "required": [],
-        "defaults": {"subject": "An update from Tenmina", "body": "{{ body }}"},
+        "defaults": {"subject": "An update from Haily", "body": "{{ body }}"},
         "phone": GENERIC_PHONE,
     },
     "case_status_changed": {
@@ -44,7 +44,7 @@ CATALOGUE = {
         "required": ["case_ref", "status_label"],
         "defaults": {"subject": "Your case: {{ status_label }}",
                      "body": "Hello {{ first_name }}. Case {{ case_ref }} is now: {{ status_label }}."},
-        "phone": "Tenmina: case {{ case_ref }} is now {{ status_label }}. Open the app for details.",
+        "phone": "Haily: case {{ case_ref }} is now {{ status_label }}. Open the app for details.",
     },
     "task_assigned": {
         "category": "task", "variables": ["first_name", "task_title", "case_ref", "due_date", "link"],
@@ -52,14 +52,14 @@ CATALOGUE = {
         "defaults": {"subject": "New task: {{ task_title }}",
                      "body": "Hello {{ first_name }}. You have a new task on case {{ case_ref }}: {{ task_title }}. "
                              "It is due on {{ due_date }}."},
-        "phone": "Tenmina: you have a new task, due {{ due_date }}. Open the app.",
+        "phone": "Haily: you have a new task, due {{ due_date }}. Open the app.",
     },
     "task_due_soon": {
         "category": "reminder", "variables": ["first_name", "task_title", "case_ref", "due_date", "link"],
         "required": ["task_title", "due_date"],
         "defaults": {"subject": "Due on {{ due_date }}: {{ task_title }}",
                      "body": "Hello {{ first_name }}. {{ task_title }} on case {{ case_ref }} is due on {{ due_date }}."},
-        "phone": "Tenmina: a task is due on {{ due_date }}. Open the app.",
+        "phone": "Haily: a task is due on {{ due_date }}. Open the app.",
     },
     "task_overdue": {
         "category": "task", "variables": ["first_name", "task_title", "case_ref", "due_date", "assignee_name", "link"],
@@ -67,7 +67,7 @@ CATALOGUE = {
         "defaults": {"subject": "Overdue: {{ task_title }}",
                      "body": "{{ task_title }} on case {{ case_ref }} was due on {{ due_date }} and is not done. "
                              "It is assigned to {{ assignee_name }}."},
-        "phone": "Tenmina: a task is overdue. Open the back office.",
+        "phone": "Haily: a task is overdue. Open the back office.",
     },
     "approval_needed": {
         "category": "approval", "variables": ["first_name", "subject_label", "amount", "link"],
@@ -87,38 +87,38 @@ CATALOGUE = {
         "required": ["subject_label"],
         "defaults": {"subject": "{{ subject_label }}",
                      "body": "Hello {{ first_name }}. {{ subject_label }}: {{ amount }} to {{ payee_name }}."},
-        "phone": "Tenmina: {{ subject_label }} ({{ amount }}). Open the app for details.",
+        "phone": "Haily: {{ subject_label }} ({{ amount }}). Open the app for details.",
     },
     "report_released": {
         "category": "status", "variables": ["first_name", "case_ref", "verdict", "link"], "required": ["case_ref"],
         "defaults": {"subject": "Your report for {{ case_ref }} is ready",
                      "body": "Hello {{ first_name }}. The report for case {{ case_ref }} is ready. "
                              "Verdict: {{ verdict }}."},
-        "phone": "Tenmina: your report for case {{ case_ref }} is ready. Open the app to read it.",
+        "phone": "Haily: your report for case {{ case_ref }} is ready. Open the app to read it.",
     },
     "family_confirmation_code": {
         "category": "safety", "variables": ["recipient_name", "otp_code", "summary", "link", "expires_in"],
         "required": ["otp_code"], "allows_code": True,
         "defaults": {"subject": "Please confirm: {{ summary }}",
-                     "body": "Hello {{ recipient_name }}. Tenmina asks you to confirm: {{ summary }}. "
+                     "body": "Hello {{ recipient_name }}. Haily asks you to confirm: {{ summary }}. "
                              "Your code is {{ otp_code }}. Reply with the code or open {{ link }}. "
                              "It works for {{ expires_in }}. Never share it with the carer or agent."},
-        "phone": "Tenmina: please confirm {{ summary }}. Code {{ otp_code }}. Or open {{ link }}. "
+        "phone": "Haily: please confirm {{ summary }}. Code {{ otp_code }}. Or open {{ link }}. "
                  "Valid {{ expires_in }}. Do not share this code.",
     },
     "security_code": {
         "category": "safety", "variables": ["otp_code", "request_label", "expires_in"],
         "required": ["otp_code"], "allows_code": True,
-        "defaults": {"subject": "Your Tenmina code",
-                     "body": "Your Tenmina code {{ request_label }} is {{ otp_code }}. It expires in {{ expires_in }}. "
-                             "Do not share this code. Tenmina will never call you for it."},
-        "phone": "Tenmina: your code {{ request_label }} is {{ otp_code }}. It expires in {{ expires_in }}. "
-                 "Do not share this code. Tenmina will never call you for it.",
+        "defaults": {"subject": "Your Haily code",
+                     "body": "Your Haily code {{ request_label }} is {{ otp_code }}. It expires in {{ expires_in }}. "
+                             "Do not share this code. Haily will never call you for it."},
+        "phone": "Haily: your code {{ request_label }} is {{ otp_code }}. It expires in {{ expires_in }}. "
+                 "Do not share this code. Haily will never call you for it.",
     },
     "security_alert": {
         "category": "safety", "variables": ["summary", "link"], "required": ["summary"],
         "defaults": {"subject": "Security alert", "body": "Security alert: {{ summary }}."},
-        "phone": "Tenmina: a security alert needs attention. Open the back office.",
+        "phone": "Haily: a security alert needs attention. Open the back office.",
     },
 }
 

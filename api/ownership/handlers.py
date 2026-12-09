@@ -142,7 +142,7 @@ def _register():
     @registry.open_matters
     def open_ownership(person):
         out = [{"kind": "registration", "id": str(r.pk), "title": r.reference,
-                "reason": "Tenmina is following this registration at the registry."}
+                "reason": "Haily is following this registration at the registry."}
                for r in Registration.objects.filter(client=person).exclude(status__in=["handed_over", "refused"])]
         out += [{"kind": "land_watch", "id": str(w.pk), "title": w.reference, "reason": "This plot is on watch."}
                 for w in LandWatch.objects.filter(client=person, status="active")]

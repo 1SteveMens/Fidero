@@ -4,7 +4,7 @@
   a plot reserved by Ama with a fresh search and a proposed purchase escrow; a plot suspended by a case
   manager; a plot sold through its escrow; a plot rejected on an amber report.
 - Sunrise Homes (developer, screening in progress): an off-plan unit in verification and a draft.
-- An enquiry about A-12 and a 'looking for land' enquiry answered by Tenmina.
+- An enquiry about A-12 and a 'looking for land' enquiry answered by Haily.
 Every price is a synthetic figure [TO VERIFY], not market data.
 """
 import logging
@@ -83,7 +83,7 @@ def release_report(case, gh, people, verdict="green"):
         if not report.conditions.exists():
             rs.add_condition(report, people["lawyer"], key="fresh_search",
                              text="Fresh official search within the window before release", responsible="tenmina",
-                             closing_evidence="Official search result from Tenmina's registry account")
+                             closing_evidence="Official search result from Haily's registry account")
         rs.sign_sections(report, people["surveyor"])
         rs.sign_sections(report, people["lawyer"])
         report = rs.submit_review(report, people["cm"])

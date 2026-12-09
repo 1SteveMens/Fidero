@@ -9,9 +9,9 @@ verified yet: pending), Sunrise Homes (developer).
 
 Projects for Ama:
 - A. House at Millennium City, Kasoa: the launch route (client_direct). Mobilisation paid directly and
-  confirmed by the builder; the foundation inspection is scheduled with Kwesi (open in his Tenmina Field).
+  confirmed by the builder; the foundation inspection is scheduled with Kwesi (open in his Haily Field).
 - B. Boys' quarters at Kasoa: the escrow route. The bank holds the money; mobilisation paid by the bank; Kwesi
-  passed the foundation with a defect held back (his photo in Tenmina Field), which waits for Ama's approval;
+  passed the foundation with a defect held back (his photo in Haily Field), which waits for Ama's approval;
   a variation waits for her agreement.
 - C. Off-plan house at Sunrise Estate: the developer's off-plan check is in progress.
 - D. Boundary wall at Millennium City, Kasoa: being set up; Adjoa measures the site for the bill of quantities.
@@ -253,7 +253,7 @@ def _staff_approve(pay, people):
 
 
 def _project_a(ctx, gh, people, panel_, asset):
-    """The launch route: Tenmina checks the stage, Ama pays the builder's verified account herself."""
+    """The launch route: Haily checks the stage, Ama pays the builder's verified account herself."""
     from . import payments, projects
     from .models import Milestone, Payment
 
@@ -273,7 +273,7 @@ def _project_a(ctx, gh, people, panel_, asset):
         payments.confirm_receipt(pay, people["contractor"], note="Received in full [demo]")
     found = Milestone.objects.get(project=p, key="foundation")
     if found.status == "not_started":
-        # The builder's evidence is captured in Tenmina Field.
+        # The builder's evidence is captured in Haily Field.
         _field_submit(gh, found, people["contractor"], "kobby-a")
         found.refresh_from_db()
         from . import milestones
@@ -284,7 +284,7 @@ def _project_a(ctx, gh, people, panel_, asset):
 
 
 def _field_submit(gh, m, person, key):
-    """Capture the required evidence with a Tenmina Field phone and submit it."""
+    """Capture the required evidence with a Haily Field phone and submit it."""
     from core import samples
     from mobile.devtools import mp4
     from mobile.seed import _item, _phone
@@ -406,7 +406,7 @@ def _project_c(ctx, gh, people, panel_):
 
 def _project_d(ctx, gh, people, panel_, asset):
     """D. A boundary wall on the same plot, being set up: the case manager has assigned Adjoa, the quantity
-    surveyor, who measures the site for her bill of quantities (FR-BLD-002). It is in her Tenmina Field jobs
+    surveyor, who measures the site for her bill of quantities (FR-BLD-002). It is in her Haily Field jobs
     until the bill is uploaded."""
     from . import projects
     from .models import Project

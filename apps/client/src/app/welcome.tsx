@@ -7,7 +7,7 @@ import { useSession } from '@tenmina/mobile';
 
 /**
  * First screen. The lime block with the seal stands in for the photograph in the
- * mockup until Tenmina has a licensed image for the app and the store pages (DQ-22).
+ * mockup until Haily has a licensed image for the app and the store pages (DQ-22).
  */
 export default function Welcome() {
   const { status } = useSession();
@@ -22,7 +22,7 @@ export default function Welcome() {
       <ScrollView style={{ flex: 1, backgroundColor: paper.ground }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + space[3], paddingBottom: insets.bottom + space[4], paddingHorizontal: space[6] }}>
         <Rise style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
           <Mark />
-          <T v="title" color={brand.ink} style={{ fontFamily: font.heavy, letterSpacing: -1 }}>tenmina</T>
+          <T v="title" color={brand.ink} style={{ fontFamily: font.heavy, letterSpacing: -1 }}>haily</T>
         </Rise>
 
         <Rise delay={120} style={{ flex: 1, justifyContent: 'center', paddingVertical: space[4] }}>

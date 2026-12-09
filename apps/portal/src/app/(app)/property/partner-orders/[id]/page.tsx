@@ -4,7 +4,7 @@ import { useParams } from 'next/navigation';
 import { Button, KV, ProblemBox, Skeleton, When, useGet } from '@tenmina/web-ui';
 import { PageHead, useAction, words, type Any } from '@/components/kit';
 
-/** J-06: a partner (for example a bank checking collateral) asked Tenmina to check a plot; the client confirms or declines. */
+/** J-06: a partner (for example a bank checking collateral) asked Haily to check a plot; the client confirms or declines. */
 export default function PartnerOrder() {
   const { id } = useParams<{ id: string }>();
   const q = useGet<Any>(`/v1/partner-orders/${id}`);

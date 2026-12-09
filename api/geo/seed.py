@@ -93,7 +93,7 @@ def _layer(gh, admin, code, name, kind, feature, ring):
         ev = _evidence(data, gh, by=admin, content_type="application/geo+json", name=f"{code}.geojson",
                        source="upload", description=f"Overlay layer {code} (sample)")
         v = OverlayLayerVersion.objects.create(
-            layer=layer, country=gh, version=1, source="Tenmina sample data, drawn for demonstration [not a real map]",
+            layer=layer, country=gh, version=1, source="Haily sample data, drawn for demonstration [not a real map]",
             input_srid=srid, valid_from=date(2026, 1, 1), feature_count=len(features),
             sha256=hashlib.sha256(data).hexdigest(), evidence=ev, note=SAMPLE, loaded_by=admin)
         OverlayFeature.objects.bulk_create([OverlayFeature(layer_version=v, name=n, properties=p, geom=g)

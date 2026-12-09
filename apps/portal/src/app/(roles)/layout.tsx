@@ -37,8 +37,8 @@ export default function RolesLayout({ children }: { children: React.ReactNode })
     <>
       <header className="pt-top">
         <div className="pt-top-inner">
-          <Link href={section?.prefix ?? '/'} aria-label="Tenmina" className="row" style={{ textDecoration: 'none', gap: 8 }}>
-            <span className="pt-wordmark">tenmina</span>
+          <Link href={section?.prefix ?? '/'} aria-label="Haily" className="row" style={{ textDecoration: 'none', gap: 8 }}>
+            <span className="pt-wordmark">haily</span>
           </Link>
           <nav className="pt-tabs" aria-label="Sections">
             {tabs.map((t) => <Link key={t.href} href={t.href} aria-current={active(t.href) ? 'page' : undefined}>{t.label}</Link>)}

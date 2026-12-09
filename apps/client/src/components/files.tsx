@@ -13,7 +13,7 @@ import { typeFromName } from '../lib';
 /**
  * Files in the client app: pick a document or a photo, hash it, send it through
  * an evidence upload slot, and open any file inside the app (FR-EVD-001,
- * FR-EVD-003). The client may choose files or photos from the library; Tenmina
+ * FR-EVD-003). The client may choose files or photos from the library; Haily
  * Field stays camera only (RUL-08).
  */
 
@@ -63,7 +63,7 @@ export async function pickFile(source: 'files' | 'photos'): Promise<Picked | nul
   if (source === 'photos') {
     if (Platform.OS !== 'web') {
       const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!perm.granted) throw new Error('Allow Tenmina to see your photos in Settings, or choose a file instead.');
+      if (!perm.granted) throw new Error('Allow Haily to see your photos in Settings, or choose a file instead.');
     }
     const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, exif: false, allowsMultipleSelection: false });
     if (r.canceled || !r.assets.length) return null;
@@ -248,7 +248,7 @@ export function EvidenceFiles({ subjectType, subjectId, empty = 'No files yet.',
   return (
     <View>
       {rows.map((e, i) => (
-        <FileRow key={e.id} id={e.id} name={e.original_name || e.description} type={e.content_type} detail={`${e.uploaded_by_name || 'Tenmina'} · ${day(e.created_at)}`} last={i === rows.length - 1} />
+        <FileRow key={e.id} id={e.id} name={e.original_name || e.description} type={e.content_type} detail={`${e.uploaded_by_name || 'Haily'} · ${day(e.created_at)}`} last={i === rows.length - 1} />
       ))}
     </View>
   );

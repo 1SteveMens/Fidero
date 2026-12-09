@@ -18,7 +18,7 @@ export default function Listings() {
   const rows = list(q.data);
   return (
     <div className="stack" style={{ gap: 16 }}>
-      <PageHead back={{ href: '/property', label: 'Property' }} label="Checked plots" title="Find a checked plot" sub="Every plot here has a released Tenmina report. If you reserve one, we run a fresh search for you first." />
+      <PageHead back={{ href: '/property', label: 'Property' }} label="Checked plots" title="Find a checked plot" sub="Every plot here has a released Haily report. If you reserve one, we run a fresh search for you first." />
       <form className="card stack" onSubmit={(e) => { e.preventDefault(); setApplied(f); }}>
         <Field label="Area"><Input value={f.locality} onChange={(e) => setF({ ...f, locality: e.target.value })} placeholder="For example: Afienya" /></Field>
         <div className="row">

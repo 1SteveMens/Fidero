@@ -1,4 +1,4 @@
-# Tenmina API: how every module is built
+# Haily API: how every module is built
 
 Read this before writing code in `api/`. The architecture is document 02 (`docs/specs/02-architecture-and-technical-design.md`): a Django 5 + DRF modular monolith (ADR-01) on PostgreSQL 16 + PostGIS (ADR-02). Requirements are in document 01, stories in document 04, tests in document 05.
 
@@ -41,13 +41,13 @@ PostgreSQL runs locally (`tenmina`/`tenmina`). Use your own `TEST_DB_NAME` so pa
 
 ## Core design rules (from CLAUDE.md, never break them)
 
-- Tenmina never holds client money. A licensed bank or escrow agent does. The platform only mirrors what the bank reports (ADR-18) and sends instructions.
+- Haily never holds client money. A licensed bank or escrow agent does. The platform only mirrors what the bank reports (ADR-18) and sends instructions.
 - Money is released only to a verified institution, supplier, vendor or professional (a verified payee, ADR-17). Never as cash to a relative.
-- Two Tenmina staff approve every release. The client approves first. Silence is never approval: no timer ever approves anything.
+- Two Haily staff approve every release. The client approves first. Silence is never approval: no timer ever approves anything.
 - Every piece of evidence is tamper-evident.
 - Each product line or country opens only behind its flag.
 - Country is configuration.
-- Insurance is sold only as a licensed insurer's product. Tenmina does not transfer money across borders.
+- Insurance is sold only as a licensed insurer's product. Haily does not transfer money across borders.
 - Never use the word "guard" in names.
 
 ## Boundaries while building in parallel
@@ -61,7 +61,7 @@ PostgreSQL runs locally (`tenmina`/`tenmina`). Use your own `TEST_DB_NAME` so pa
 Register these in your `handlers.py` (imported at start-up), so the shared screens show your module's work:
 
 - **Client home** (`GET /v1/home`): `accounts.home.register(fn)` where `fn(person)` returns `[accounts.home.item(kind=, id=, title=, status=, status_text=, next_date=, needs_action=, link=, ...)]`. `needs_action=True` only for what needs the client.
-- **Field inbox** (Tenmina Field "My jobs"): `mobile.inbox.register(fn)`; see `mobile/inbox.py` for the item shape. React to `submission.received` and `flags.cleared` to move your records on; call `mobile.services.evidence_blockers(...)` before any release that depends on field evidence.
+- **Field inbox** (Haily Field "My jobs"): `mobile.inbox.register(fn)`; see `mobile/inbox.py` for the item shape. React to `submission.received` and `flags.cleared` to move your records on; call `mobile.services.evidence_blockers(...)` before any release that depends on field evidence.
 - **Evidence access**: `evidence.access.register("your_subject_type", can_view=, can_attach=, country=, owner=)`. Until you do, only staff can see or attach evidence to your subjects.
 - **Data protection**: `dataprotection.registry.open_matters(fn)` (open matters that block account deletion, such as open escrows), `dataprotection.registry.exporter(name)` (what a subject access export includes), `dataprotection.registry.retention(data_class)` (finders for the retention sweep).
 - **Owner checks**: `accounts.services.register_owner_check(subject_type, fn)` for subjects a representative may act on.

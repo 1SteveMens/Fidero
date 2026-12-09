@@ -8,7 +8,7 @@ import { Field, ProblemBox, useAction, useCountry } from '@tenmina/mobile';
 const RELATIONSHIPS = ['mother', 'father', 'sibling', 'child', 'nephew', 'niece', 'grandparent', 'spouse', 'other'];
 
 /**
- * Add a family member (SCR-PTL-38; FR-FEE-001): who Tenmina pays bills and
+ * Add a family member (SCR-PTL-38; FR-FEE-001): who Haily pays bills and
  * arranges care for. They never receive money: institutions, carers and vendors do.
  */
 export default function NewMember() {

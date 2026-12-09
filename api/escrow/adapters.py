@@ -48,7 +48,7 @@ class SendFailed(Exception):
 
 
 class ManualBankInstructions:
-    """The R1 path: Tenmina produces the signed instruction document and sends
+    """The R1 path: Haily produces the signed instruction document and sends
     it by the agreed secure email `[TO VERIFY]`; staff record the bank's
     confirmation with proof, checked by a second person (FR-ESC-004)."""
 

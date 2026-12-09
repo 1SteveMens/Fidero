@@ -9,9 +9,9 @@ import { ActionRow, Figures } from '../../components/rows';
 import { ESCROW_STATUS, commitmentState, type AccountCommitment, type Escrow, type Instruction } from '../../lib';
 
 /**
- * A commitment inside the client's Tenmina account (SCR-PTL-17, W-09; decision 2026-11-17) with its terms
+ * A commitment inside the client's Haily account (SCR-PTL-17, W-09; decision 2026-11-17) with its terms
  * (SCR-PTL-16) and the account's one set of pay-in details (SCR-PTL-18). The money is at the partner bank, never at
- * Tenmina (RUL-01). Money is set aside from the free balance; releases wait for the client, then two staff.
+ * Haily (RUL-01). Money is set aside from the free balance; releases wait for the client, then two staff.
  */
 export default function EscrowScreen() {
   const pal = usePalette();
@@ -69,14 +69,14 @@ export default function EscrowScreen() {
           <ProblemBox problem={accept.problem} />
 
           {c ? (
-            <Section title="Inside your Tenmina account">
+            <Section title="Inside your Haily account">
               <Figures items={[['Set aside', c.set_aside], ['Paid out', c.paid_out], ['Still to set aside', c.still_to_set_aside]]} />
               <T v="footnote" muted>{`${commitmentState(c)} The bank keeps it for this deal only and pays only ${c.payees.length ? c.payees.join(', ') : 'the verified payee'}, on proof.`}</T>
               {c.can_fund ? <Button title="Set aside from my balance" icon="arrow-down-circle-outline" onPress={() => router.push(`/set-aside/${id}`)} /> : null}
               {c.can_keep_in_account ? (
                 <Panel>
                   <T v="headline">This commitment is being cancelled</T>
-                  <T v="footnote" muted>{`${money(c.available_to_instruct)} goes back to the bank account it came from. You can keep it in your Tenmina account instead.`}</T>
+                  <T v="footnote" muted>{`${money(c.available_to_instruct)} goes back to the bank account it came from. You can keep it in your Haily account instead.`}</T>
                   <Button title="Keep it in my account" variant="quiet" onPress={() => router.push(`/set-aside/${id}?keep=1`)} />
                 </Panel>
               ) : null}
@@ -118,10 +118,10 @@ export default function EscrowScreen() {
           ) : null}
 
           {pi?.available ? (
-            <Section title="Pay into your Tenmina account">
+            <Section title="Pay into your Haily account">
               <KV rows={[['Bank', pi.bank_name], ['Account name', pi.account_name], ['Account number', pi.account_number], ['Your reference', pi.reference], ['Currency', pi.currency]]} />
               <Panel tone="raised">
-                <T v="footnote">{pi.note || 'Pay the bank, never Tenmina.'}</T>
+                <T v="footnote">{pi.note || 'Pay the bank, never Haily.'}</T>
               </Panel>
             </Section>
           ) : null}

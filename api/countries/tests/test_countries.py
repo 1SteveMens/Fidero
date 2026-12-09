@@ -175,8 +175,8 @@ def test_cells_and_directory_routing(seeded, admins, api):
     assert c.post("/v1/directory/lookups", {"signin": "Bola@example.com"}, format="json").json()["cell"] == "ng-1"
     assert c.post("/v1/directory/lookups", {"signin": "nobody@example.com"}, format="json").json()["cell"] == "gh-1"
     ng.refresh_from_db()
-    services.register_reference_prefix("TMR-NG-", ng)
-    assert c.post("/v1/directory/lookups", {"reference": "TMR-NG-2027-00042"}, format="json").json()["cell"] == "ng-1"
+    services.register_reference_prefix("HLR-NG-", ng)
+    assert c.post("/v1/directory/lookups", {"reference": "HLR-NG-2027-00042"}, format="json").json()["cell"] == "ng-1"
     assert SecurityAlert.objects.filter(kind="cell.deployed").exists()
 
 

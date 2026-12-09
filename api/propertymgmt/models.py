@@ -1,7 +1,7 @@
 """PMG Property management (document 02: 4.2, 5.9, 6.13, 9.3; FR-PMG-001 to FR-PMG-006, RUL-22, RUL-24).
 
-Tenmina never receives rent. Rent goes from the tenant to the owner's own
-verified account at the partner bank (RUL-24); Tenmina only reads that
+Haily never receives rent. Rent goes from the tenant to the owner's own
+verified account at the partner bank (RUL-24); Haily only reads that
 account's statement lines, under the owner's written mandate (FR-PMG-003),
 and mirrors what they show. Repair money is held at the bank in a repair
 escrow and released to the contractor's verified payee after an inspection
@@ -174,7 +174,7 @@ TENANCY = state.register("tenancy", "pmg_tenancy", {"active": {"ended", "termina
 
 class RentPeriod(BaseModel):
     """FR-PMG-003: rent due and received. The received figure is a bank fact
-    from a statement line of the owner's own account, never a Tenmina figure."""
+    from a statement line of the owner's own account, never a Haily figure."""
 
     tenancy = models.ForeignKey(Tenancy, on_delete=models.PROTECT, related_name="periods")
     period_start = models.DateField()
@@ -240,7 +240,7 @@ class Inspection(CountryScopedModel):
     submitted_at = models.DateTimeField(null=True, blank=True)
     submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT,
                                      related_name="+")
-    submission_id = models.UUIDField(null=True, blank=True)  # mob_submission, when sent from Tenmina Field
+    submission_id = models.UUIDField(null=True, blank=True)  # mob_submission, when sent from Haily Field
     cancel_reason = models.TextField(blank=True, default="")
 
     class Meta:

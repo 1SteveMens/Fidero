@@ -1,4 +1,4 @@
-"""Official searches from Tenmina's registry account (FR-CASE-016, RUL-30, ADR-25) and fresh searches
+"""Official searches from Haily's registry account (FR-CASE-016, RUL-30, ADR-25) and fresh searches
 (FR-CASE-014, RUL-07)."""
 from datetime import timedelta
 
@@ -97,10 +97,10 @@ def test_registry_without_remote_channel_needs_staff_confirmation(seeded, api, p
     from administration.services import create_partner
 
     p, _ = create_partner(country=gh, kind="registry", name="Testland Registry", by=people["admin"],
-                          details={"tenmina_accounts": ["TMN-TL-01"], "channels": ["office"]})
+                          details={"tenmina_accounts": ["HLY-TL-01"], "channels": ["office"]})
     case = accepted_case(api, people, gh)
     body = {"task_id": str(task(case, "searches_lodged").pk), "channel": "online_portal",
-            "tenmina_account_ref": "TMN-TL-01", "registry_reference": "TL/77", "registry_partner_id": str(p.pk)}
+            "tenmina_account_ref": "HLY-TL-01", "registry_reference": "TL/77", "registry_partner_id": str(p.pk)}
     cm = api(people["cm"])
     assert cm.post(f"/v1/cases/{case.pk}/search-requests", body, format="json").json()["code"] == \
         "registry-no-remote-channel"

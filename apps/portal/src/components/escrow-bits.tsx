@@ -5,32 +5,32 @@ import { list, money, words, type Any } from './kit';
 
 export const ESCROW_SENTENCE: Record<string, string> = {
   proposed: 'Waiting for everyone to accept the escrow terms.',
-  agreed: 'Agreed. Set the money aside from your Tenmina account. It counts once the bank confirms it.',
+  agreed: 'Agreed. Set the money aside from your Haily account. It counts once the bank confirms it.',
   funded: 'The bank holds the money. Conditions are being closed.',
-  ready_to_release: 'Every condition is closed. Your approval is needed. Tenmina staff approve after you.',
-  client_approved: 'You approved. Two Tenmina staff now check and approve.',
-  release_approved: 'Approved. Tenmina told the bank to pay.',
+  ready_to_release: 'Every condition is closed. Your approval is needed. Haily staff approve after you.',
+  client_approved: 'You approved. Two Haily staff now check and approve.',
+  release_approved: 'Approved. Haily told the bank to pay.',
   partly_released: 'Part paid. The rest stays at the bank.',
   released: 'The bank paid. This commitment is complete.',
   frozen: 'No money can move until the check or dispute is resolved.',
-  cancel_requested: 'Cancellation requested. Two Tenmina staff decide.',
+  cancel_requested: 'Cancellation requested. Two Haily staff decide.',
   cancelled: 'Cancelled. Any money goes back to the account it came from.',
   closed: 'Closed.',
 };
 
 export const RELEASE_SENTENCE: Record<string, string> = {
   awaiting_client: 'Waiting for your approval. Nothing is paid until you approve.',
-  pending_approval: 'You approved. Waiting for two Tenmina staff.',
+  pending_approval: 'You approved. Waiting for two Haily staff.',
   approved: 'Approved by two staff. Being sent to the bank.',
   sent: 'Sent to the bank. Waiting for the bank to confirm payment.',
   confirmed: 'The bank confirmed the payment.',
   declined: 'You declined this payment.',
-  withdrawn: 'Withdrawn by Tenmina.',
+  withdrawn: 'Withdrawn by Haily.',
   rejected: 'Rejected.',
-  bank_rejected: 'The bank could not pay it. Tenmina is fixing it.',
+  bank_rejected: 'The bank could not pay it. Haily is fixing it.',
 };
 
-/** The client's step first, then two Tenmina approvers (5.4, RUL-11; prototype approvals list). Approver names shown
+/** The client's step first, then two Haily approvers (5.4, RUL-11; prototype approvals list). Approver names shown
  * when given. A tick on lime when done, a cobalt dot for whoever acts now, grey for later. */
 export function ApprovalChain({ ins }: { ins: Any }) {
   const approvals: Any[] = ins.approvals ?? [];
@@ -43,8 +43,8 @@ export function ApprovalChain({ ins }: { ins: Any }) {
     const ap = approvals[i];
     const turn = !!ins.client_approved_at && !ap && (i === 0 || !!approvals[0]) && ins.status === 'pending_approval';
     items.push(ap
-      ? { label: `${ap.approver || `Tenmina approver ${i + 1}`} ${ap.decision === 'reject' ? 'rejected' : 'approved'}`, state: ap.decision === 'reject' ? 'next' : 'done', detail: when(ap.at) }
-      : { label: `Tenmina approver ${i + 1}`, state: turn ? 'now' : 'next', detail: ins.client_approved_at ? (i === 0 ? 'Checks the proof and the payee' : 'A different person releases it') : 'After you' });
+      ? { label: `${ap.approver || `Haily approver ${i + 1}`} ${ap.decision === 'reject' ? 'rejected' : 'approved'}`, state: ap.decision === 'reject' ? 'next' : 'done', detail: when(ap.at) }
+      : { label: `Haily approver ${i + 1}`, state: turn ? 'now' : 'next', detail: ins.client_approved_at ? (i === 0 ? 'Checks the proof and the payee' : 'A different person releases it') : 'After you' });
   });
   return <Steps items={items} />;
 }

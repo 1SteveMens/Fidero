@@ -53,12 +53,12 @@ export default function NewClaim() {
 
   return (
     <form className="stack" onSubmit={submit}>
-      <PageHead back={{ href: '/work/pay', label: 'My pay' }} label="My pay" title="Claim an expense">For money you spent on Tenmina&apos;s work. Tenmina pays it back with your next payment, within the limit for your role.</PageHead>
+      <PageHead back={{ href: '/work/pay', label: 'My pay' }} label="My pay" title="Claim an expense">For money you spent on Haily&apos;s work. Haily pays it back with your next payment, within the limit for your role.</PageHead>
       <Field label="What for">
         <Select value={kind} onChange={(e) => setKind(e.target.value)}>
           <option value="travel">Travel</option>
           <option value="official_search_fee">Official fee you paid</option>
-          <option value="approved_cost">A cost Tenmina approved</option>
+          <option value="approved_cost">A cost Haily approved</option>
         </Select>
       </Field>
       <Field label="Which work">

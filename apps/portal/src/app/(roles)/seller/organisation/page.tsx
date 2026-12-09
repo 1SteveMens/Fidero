@@ -12,7 +12,7 @@ export default function Organisation() {
   return (
     <div className="stack">
       <PageHead label="Selling" title="Your team">People who can work on your organisation&apos;s listings.</PageHead>
-      <Loaded q={q}>{(d) => items(d).length ? items(d).map((o) => <OrgCard key={o.id} o={o} />) : <EmptyText>You are not part of an organisation yet. Ask Tenmina to set one up.</EmptyText>}</Loaded>
+      <Loaded q={q}>{(d) => items(d).length ? items(d).map((o) => <OrgCard key={o.id} o={o} />) : <EmptyText>You are not part of an organisation yet. Ask Haily to set one up.</EmptyText>}</Loaded>
     </div>
   );
 }

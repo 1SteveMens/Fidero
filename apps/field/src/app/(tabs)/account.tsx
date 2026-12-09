@@ -33,7 +33,7 @@ export default function Account() {
           trailing={device ? <Chip tone="ok" label={words(device.status)} /> : undefined}
         />
         <ListRow icon="camera-outline" title="Evidence taken in this app" detail="Camera only. No gallery or files (RUL-08)" trailing={<T v="headline" style={{ fontSize: 15 }}>{String(captures.length)}</T>} />
-        <ListRow icon="cloud-upload-outline" title="Waiting to upload" detail={`${onPhone} ${onPhone === 1 ? 'capture' : 'captures'} kept on the phone until Tenmina has them`} trailing={waiting ? <Chip tone="gold" label={String(waiting)} /> : <T v="headline" style={{ fontSize: 15 }}>0</T>} />
+        <ListRow icon="cloud-upload-outline" title="Waiting to upload" detail={`${onPhone} ${onPhone === 1 ? 'capture' : 'captures'} kept on the phone until Haily has them`} trailing={waiting ? <Chip tone="gold" label={String(waiting)} /> : <T v="headline" style={{ fontSize: 15 }}>0</T>} />
         <ListRow icon="sync-outline" title="Last sync" detail={lastSyncAt ? when(lastSyncAt) : 'Not yet'} />
         <SwitchRow
           icon="cloud-offline-outline"
@@ -46,7 +46,7 @@ export default function Account() {
       </View>
       <View>
         <Label>Help</Label>
-        <ListRow icon="help-circle-outline" title="Help and talk to Tenmina" onPress={() => router.push('/help')} />
+        <ListRow icon="help-circle-outline" title="Help and talk to Haily" onPress={() => router.push('/help')} />
         <ListRow
           icon="log-out-outline"
           title="Sign out"
@@ -63,7 +63,7 @@ export default function Account() {
         />
         <ListRow icon="trash-outline" title="Delete my account" detail="What is deleted and what we must keep (FR-APP-004)" onPress={() => router.push('/delete')} last />
       </View>
-      <T v="footnote" muted style={{ textAlign: 'center' }}>{`Tenmina Field ${APP_VERSION} · ${api.header}`}</T>
+      <T v="footnote" muted style={{ textAlign: 'center' }}>{`Haily Field ${APP_VERSION} · ${api.header}`}</T>
     </Screen>
   );
 }

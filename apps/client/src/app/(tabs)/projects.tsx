@@ -9,7 +9,7 @@ import { Group, Lead, ServiceTile, TabTitle, WidePill, useHome } from '../../com
 /**
  * Errands and events, the projects-and-errands tab (03 2.3a; prototype c-errands; UX proposal 10): named for both and
  * split in two, with All, Errands and Events to choose. The errand in progress, "Start an errand", events (a funeral,
- * a naming ceremony), errands, then project funds and disputes, then everything Tenmina can do at home. Every line
+ * a naming ceremony), errands, then project funds and disputes, then everything Haily can do at home. Every line
  * pays only checked institutions, suppliers and professionals. Never cash to a person (RUL-22).
  */
 export default function Errands() {

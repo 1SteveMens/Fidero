@@ -4,7 +4,7 @@ import { Suspense, useState } from 'react';
 import { Button, Field, Input, ProblemBox, Select, Textarea, useGet } from '@tenmina/web-ui';
 import { FilePick, PageHead, fileFields, list, useAction, useCountry, type Any } from '@/components/kit';
 
-/** SCR-PTL-40, first half: upload a bill from a verified institution. Tenmina checks it with the institution. */
+/** SCR-PTL-40, first half: upload a bill from a verified institution. Haily checks it with the institution. */
 function NewInvoice() {
   const sp = useSearchParams();
   const router = useRouter();
@@ -24,7 +24,7 @@ function NewInvoice() {
   const institutions = list(inst.data).filter((i: Any) => i.status !== 'not_eligible');
   return (
     <form className="stack" style={{ gap: 16 }} onSubmit={(e) => { e.preventDefault(); submit(); }}>
-      <PageHead back={{ href: '/family', label: 'Family' }} label="Pay a bill" title="Add a bill" sub="Tenmina checks every bill with the institution before you approve it. Money goes only to the institution's verified account." />
+      <PageHead back={{ href: '/family', label: 'Family' }} label="Pay a bill" title="Add a bill" sub="Haily checks every bill with the institution before you approve it. Money goes only to the institution's verified account." />
       <Field label="Institution"><Select value={f.institution_id} onChange={set('institution_id')} required><option value="">Choose</option>{institutions.map((i: Any) => <option key={i.id} value={i.id}>{i.legal_name}{i.status === 'verified' ? '' : ' (being checked)'}</option>)}</Select></Field>
       <Field label="For"><Select value={f.family_member_id} onChange={set('family_member_id')}><option value="">Choose</option>{list(fams.data).map((m: Any) => <option key={m.id} value={m.id}>{m.full_name}</option>)}</Select></Field>
       <Field label="Bill number on the invoice"><Input value={f.institution_reference} onChange={set('institution_reference')} required /></Field>

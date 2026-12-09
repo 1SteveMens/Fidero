@@ -30,7 +30,7 @@ function DefectCard({ d, onDone }: { d: Defect; onDone: () => void }) {
       {d.status === 'fixed' ? <span className="muted">Sent <When value={d.fixed_at} />. The inspector confirms next.</span> : null}
       {d.status === 'open' ? (
         <>
-          <FilePick label="Photo of the fix" file={file} onFile={setFile} accept="image/*" hint="If the photo must be sealed, send it from Tenmina Field." />
+          <FilePick label="Photo of the fix" file={file} onFile={setFile} accept="image/*" hint="If the photo must be sealed, send it from Haily Field." />
           <Field label="Note"><Input value={note} onChange={(e) => setNote(e.target.value)} /></Field>
           <Button variant="action" disabled={!file} busy={act.busy === 'c'} onClick={() => act.run('c', async () => {
             const ev = await uploadEvidence(file!, { type: 'defect', id: d.id, role: 'defect_fixed' });

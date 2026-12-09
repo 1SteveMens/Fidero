@@ -1,6 +1,6 @@
 'use client';
-/* Seller invoices for listing and success fees (US-PAY-007). Paid to Tenmina through the payment
-   provider: these are Tenmina's own fees, never purchase money (RUL-01). */
+/* Seller invoices for listing and success fees (US-PAY-007). Paid to Haily through the payment
+   provider: these are Haily's own fees, never purchase money (RUL-01). */
 import { useState } from 'react';
 import { Button, Card, Chip, Field, Money, ProblemBox, Select, Status, When, useGet } from '@tenmina/web-ui';
 import type { Money as MoneyT } from '@tenmina/api-client';
@@ -13,7 +13,7 @@ export default function SellerInvoices() {
   const q = useGet<Page<Invoice>>('/v1/seller-invoices');
   return (
     <div className="stack">
-      <PageHead label="Selling" title="Invoices">Tenmina&apos;s fees for checking and listing your plots. The fee is the same whatever the verdict.</PageHead>
+      <PageHead label="Selling" title="Invoices">Haily&apos;s fees for checking and listing your plots. The fee is the same whatever the verdict.</PageHead>
       <Loaded q={q}>{(d) => items(d).length ? items(d).map((i) => <InvoiceCard key={i.id} i={i} />) : <EmptyText>No invoices yet.</EmptyText>}</Loaded>
     </div>
   );
@@ -38,7 +38,7 @@ function InvoiceCard({ i }: { i: Invoice }) {
           <Button variant="action" busy={act.busy === 'pay'} onClick={() => act.run('pay', async () => {
             const p = await api<PaymentStarted>('POST', `/v1/seller-invoices/${i.id}/payments`, { method, return_url: '/seller/invoices' });
             goToCheckout(p, '/seller/invoices');
-          })}>Pay Tenmina&apos;s fee</Button>
+          })}>Pay Haily&apos;s fee</Button>
         </div>
       ) : null}
       <ProblemBox error={act.error} />

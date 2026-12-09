@@ -84,7 +84,7 @@ DEFS = [
       source="FR-ESC-023"),
     S("fx_delivery_tolerance", "decimal", "1.00", "Rounding allowed between quoted and delivered amount",
       "local currency", "0", "100", to_verify=True, source="IF-15"),
-    S("app_fee_payment_mode", "choice", "web", "How the apps take Tenmina's fees (per country)", "",
+    S("app_fee_payment_mode", "choice", "web", "How the apps take Haily's fees (per country)", "",
       choices=("web", "in_app_provider"), second_admin=True, source="FR-APP-005"),
     # Keys the line modules read from the country configuration (countries.selectors.config). A value in the
     # published country configuration wins; else an administrator's setting row; else the module's default,
@@ -92,7 +92,7 @@ DEFS = [
     S("fees.payment_route", "choice", "client_direct", "How family payments to institutions are paid: the client "
       "pays the verified account directly, or the bank pays from money held for the client", "",
       choices=("client_direct", "held_funds"), affects_release=True, to_verify=True, source="FR-FEE-003"),
-    S("fees.service_fee", "choice", "per_payment", "Tenmina's own fee on a family payment: per payment, or none",
+    S("fees.service_fee", "choice", "per_payment", "Haily's own fee on a family payment: per payment, or none",
       "", choices=("per_payment", "none"), second_admin=True, to_verify=True, source="FR-FEE-003"),
     S("fees.term_months", "int", 4, "Length of a school term for recurring fee schedules", "months", 1, 12,
       to_verify=True, source="FR-FEE-005"),
@@ -122,7 +122,7 @@ DEFS = [
       to_verify=True, source="Q-40, FR-WCH-003"),
     S("watch.incident_working_days", "int", 1, "Working days for the case manager to open an incident after a "
       "change is found on a watched plot", "working days", 1, 10, to_verify=True, source="RUL-40"),
-    S("watch.report_max_age_days", "int", 365, "Oldest Tenmina report that lets a client put a plot on watch "
+    S("watch.report_max_age_days", "int", 365, "Oldest Haily report that lets a client put a plot on watch "
       "without a new verification", "days", 30, 1825, to_verify=True, source="FR-WCH-001"),
     S("watch.period_months", "int", 12, "Months one land watch fee covers", "months", 1, 24, to_verify=True,
       source="Q-40"),
@@ -135,7 +135,7 @@ DEFS = [
       "The currency a client living in each country thinks in (country code to currency code). Picks which guide "
       "rate the apps offer next to the home currency; a currency with no published guide is never offered, and a "
       "client may choose another one in their profile", "", source="US-ADM-002, UX proposal 7"),
-    S("insurance.intermediary_licence_required", "bool", True, "Tenmina must hold an intermediary licence before "
+    S("insurance.intermediary_licence_required", "bool", True, "Haily must hold an intermediary licence before "
       "insurance is offered in the country", "", second_admin=True, to_verify=True, source="C-11"),
 ]
 REGISTRY = {d.key: d for d in DEFS}

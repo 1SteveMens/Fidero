@@ -1,7 +1,7 @@
 'use client';
 /* Session for the two web apps: cookie sign-in with CSRF (02, 7.1). */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { createTenminaClient, type TenminaClient } from '@tenmina/api-client';
+import { createHailyClient, type HailyClient } from '@tenmina/api-client';
 import { ApiProvider, call } from './data';
 
 export type Me = {
@@ -15,7 +15,7 @@ export type Me = {
 type SessionCtx = {
   me: Me | null;
   loading: boolean;
-  client: TenminaClient;
+  client: HailyClient;
   signIn: (email: string, password: string, code?: string) => Promise<Me>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -26,7 +26,7 @@ type SessionCtx = {
 const Ctx = createContext<SessionCtx | null>(null);
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
-  const client = useMemo(() => createTenminaClient({ mode: 'cookie' }), []);
+  const client = useMemo(() => createHailyClient({ mode: 'cookie' }), []);
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
 

@@ -1,4 +1,4 @@
-# Tenmina Field
+# Haily Field
 
 The app for field roles: inspectors, contractors, carers, and later runners, surveyors and errand agents (`docs/specs/01` module MOB). Same code base and design as the client app: cobalt and lime (`docs/specs/03` section 6.1f). Step 3 of the rebuild laid the Field screens out as in the prototype (4 December 2026): Jobs with the next job first and a sync chip, the inspection checklist with sealed photo tiles and a three-way result, check-in at the address, Check this capture on white with its seal code, Queue, Pay with the month's total, and Account. The camera alone keeps a dark ground. The app also uses the same `@tenmina/mobile` connection to the `/v1` API with the `Tenmina-App: field/<platform>/<version>` header. Set the API's address with `EXPO_PUBLIC_API_URL`.
 

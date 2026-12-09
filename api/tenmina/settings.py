@@ -1,4 +1,4 @@
-"""Django settings for the Tenmina API (document 02, ADR-01).
+"""Django settings for the Haily API (document 02, ADR-01).
 
 Every value that differs between environments comes from an environment
 variable. Defaults are for local development and tests only.
@@ -175,7 +175,7 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Tenmina API",
+    "TITLE": "Haily API",
     "DESCRIPTION": "One API for the portal, back office and the two apps (document 02, section 7).",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,

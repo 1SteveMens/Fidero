@@ -1,4 +1,4 @@
-"""A software stand-in for Tenmina Field, for seeds, tests and front-end developers.
+"""A software stand-in for Haily Field, for seeds, tests and front-end developers.
 
 It makes a key pair, registers through the fake attestation adapter, and builds
 and signs manifests exactly as the app does (02 section 8.4). Never used in
@@ -76,7 +76,7 @@ class FakePhone:
 
         ch = issue_challenge(self.person)
         self.device, _ = register_device(
-            self.person, challenge=ch.nonce, platform=self.platform, app_id="com.tenmina.field",
+            self.person, challenge=ch.nonce, platform=self.platform, app_id="com.haily.field",
             public_key=self.public_key, attestation=self.attestation(ch.nonce, **attestation_overrides),
             model=self.model, os_version="14" if self.platform == "android" else "17.5", app_version="1.0.0")
         from .models import SignedManifest

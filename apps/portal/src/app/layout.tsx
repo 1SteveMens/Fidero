@@ -4,7 +4,7 @@ import './portal.css';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
-  title: 'Tenmina',
+  title: 'Haily',
   description: 'Your trusted agent at home: checked, paid against proof and shown to you.',
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#0B0B0B' };

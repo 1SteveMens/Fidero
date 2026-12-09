@@ -74,7 +74,7 @@ class FeeInstitutionSerializer(serializers.ModelSerializer):
         if obj.status == "not_eligible":
             return NOT_ELIGIBLE_TEXT
         if obj.status == "pending":
-            return obj.status_reason or ("Tenmina is checking its registration, its bank account in its own name "
+            return obj.status_reason or ("Haily is checking its registration, its bank account in its own name "
                                          "and a named contact. Nothing is paid until then.")
         return obj.status_reason or obj.status.replace("_", " ")
 
@@ -295,11 +295,11 @@ class FeeInvoiceSerializer(serializers.ModelSerializer):
         return {"id": str(o.pk), "reference": o.reference, "status": o.status}
 
     def get_status_text(self, obj) -> str:
-        return {"draft": "Waiting for the institution's bill.", "submitted": "Tenmina is checking the bill with the "
+        return {"draft": "Waiting for the institution's bill.", "submitted": "Haily is checking the bill with the "
                 "institution.", "checked": "Checked with the institution. Approve it to pay.",
                 "client_approved": "Approved." if obj.route == "held_funds" else
                 "Approved. Pay the institution's verified account, then tell us.",
-                "instructed": "Two Tenmina staff approve; then the bank pays the institution.",
+                "instructed": "Two Haily staff approve; then the bank pays the institution.",
                 "paid": "Paid. Waiting for the institution's receipt.", "receipted": "Paid. Receipt returned.",
                 "rejected": obj.status_reason or "Rejected.", "cancelled": obj.status_reason or "Cancelled."
                 }.get(obj.status, obj.status)

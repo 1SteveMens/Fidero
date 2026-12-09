@@ -22,7 +22,7 @@ class PrivacyNotice(BaseModel):
     country = models.ForeignKey("countries.Country", null=True, blank=True, on_delete=models.PROTECT,
                                 related_name="+")
     version = models.TextField()
-    title = models.TextField(default="How Tenmina uses your data")
+    title = models.TextField(default="How Haily uses your data")
     summary = models.TextField(blank=True, default="")
     text = models.TextField()
     status = models.TextField(default="draft", choices=[(s, s) for s in ("draft", "published", "retired")])

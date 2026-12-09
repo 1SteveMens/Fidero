@@ -3,11 +3,11 @@ import { useEffect, useState } from 'react';
 import { Button, Field, Input, ProblemBox, Skeleton, useGet } from '@tenmina/web-ui';
 import { Ink, PageHead, Section, useAction, words, type Any } from '@/components/kit';
 
-const CHANNEL: Record<string, string> = { in_app: 'In Tenmina', email: 'Email', sms: 'SMS', whatsapp: 'WhatsApp', push: 'Phone notifications' };
+const CHANNEL: Record<string, string> = { in_app: 'In Haily', email: 'Email', sms: 'SMS', whatsapp: 'WhatsApp', push: 'Phone notifications' };
 const CATS = ['status', 'task', 'request', 'approval', 'reminder', 'money', 'safety', 'account', 'marketing'];
 const MANDATORY = ['money', 'safety'];
 
-/** SCR-PTL-20: notification preferences per channel. Money and safety messages always reach you in Tenmina. */
+/** SCR-PTL-20: notification preferences per channel. Money and safety messages always reach you in Haily. */
 export default function Notifications() {
   const q = useGet<Any[]>('/v1/me/notification-preferences');
   const a = useAction();

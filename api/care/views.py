@@ -381,10 +381,10 @@ class ConcernViewSet(ETagMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin
         return self._out(services.close_concern(self.get_object(), request.user))
 
 
-# --------------------------------------------------------------------------- Tenmina Field: /v1/mobile/visits/*
+# --------------------------------------------------------------------------- Haily Field: /v1/mobile/visits/*
 
 class FieldVisitViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
-    """The carer's own visits in Tenmina Field (FR-CARE-003). The family's code is never here (ADR-20)."""
+    """The carer's own visits in Haily Field (FR-CARE-003). The family's code is never here (ADR-20)."""
 
     lookup_value_regex = UUID_RE
     serializer_class = S.FieldVisitSerializer

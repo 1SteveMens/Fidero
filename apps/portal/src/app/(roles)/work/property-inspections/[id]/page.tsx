@@ -1,6 +1,6 @@
 'use client';
 /* A property inspection for property management (FR-PMG-003, FR-PMG-005). Room photos are taken in
-   Tenmina Field; this page shows the job and records an outcome where no photo is needed. */
+   Haily Field; this page shows the job and records an outcome where no photo is needed. */
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { Button, Card, Field, KV, ProblemBox, Select, Skeleton, Status, Textarea, When, useGet } from '@tenmina/web-ui';
@@ -29,7 +29,7 @@ export default function PropertyInspection() {
         <Card className="stack"><strong>{words(i.outcome)}</strong><span>Condition: {words(i.condition_rating)}</span>{i.notes ? <p style={{ margin: 0 }}>{i.notes}</p> : null}</Card>
       ) : (
         <Section title="Record the visit">
-          <div className="banner-info">Take the room photos in Tenmina Field. They are sealed at capture so the owner can trust them.</div>
+          <div className="banner-info">Take the room photos in Haily Field. They are sealed at capture so the owner can trust them.</div>
           <Card className="stack">
             <Field label="Outcome"><Select value={outcome} onChange={(e) => setOutcome(e.target.value)}><option value="pass">Pass</option><option value="pass_with_defects">Pass with defects</option><option value="fail">Fail</option></Select></Field>
             <Field label="Condition"><Select value={cond} onChange={(e) => setCond(e.target.value)}><option value="good">Good</option><option value="fair">Fair</option><option value="poor">Poor</option></Select></Field>

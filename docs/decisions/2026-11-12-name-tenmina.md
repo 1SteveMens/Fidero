@@ -1,5 +1,7 @@
 # Decision: the company and product name is Tenmina
 
+Replaced on 9 December 2026: the name is now Haily (`2026-12-09-name-haily.md`). Kept as a record.
+
 Date: 12 November 2026. Decided by the founder. Replaces the working name Fidero.
 
 ## Why Tenmina

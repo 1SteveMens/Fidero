@@ -262,7 +262,7 @@ def _require_verified(asset):
     from reports.selectors import latest_released_for_asset
 
     if asset is None or (asset.verified_at is None and latest_released_for_asset(asset.pk) is None):
-        raise StateConflict("A fresh search runs only on a plot with a released Tenmina report.",
+        raise StateConflict("A fresh search runs only on a plot with a released Haily report.",
                             code="asset-not-verified")
 
 
@@ -455,7 +455,7 @@ def _check_assignee(task, person, *, second=False):
     case = task.case
     if second:
         if not person.has_tenmina_role(*FIELD_ROLES, country=case.country):
-            raise Invalid(f"{person.full_name} is not a Tenmina field professional.", code="wrong-role")
+            raise Invalid(f"{person.full_name} is not a Haily field professional.", code="wrong-role")
         role = task.owner_role if person.has_tenmina_role(task.owner_role, country=case.country) else None
     else:
         if not person.has_tenmina_role(task.owner_role, country=case.country):
@@ -470,8 +470,8 @@ def _check_assignee(task, person, *, second=False):
 
 
 def _require_pay_agreement(person, role, country):
-    """US-PRO-001 AC1: work is assigned only to a professional with a signed, active agreement with Tenmina and
-    a verified pay account (PRO), so every assignment can be paid from Tenmina's own account (RUL-27)."""
+    """US-PRO-001 AC1: work is assigned only to a professional with a signed, active agreement with Haily and
+    a verified pay account (PRO), so every assignment can be paid from Haily's own account (RUL-27)."""
     from profpay.models import CODE_FOR_ROLE
     from profpay.selectors import assignment_blockers
 
@@ -695,10 +695,10 @@ def attach_task_evidence(task: Task, actor, evidence, kind: str):
         raise NotFound("Task not found.")
     kind = (kind or "").strip()
     if kind in ("official_search_result", "search_result"):
-        raise Invalid("Search results come from Tenmina's office, not from the field. Keep a copy you were given "
+        raise Invalid("Search results come from Haily's office, not from the field. Keep a copy you were given "
                       "as 'search_copy_unverified'; it is not evidence.", code="evidence-rejected",
                       blocking_reasons=[{"rule": "RUL-30", "message": "Official search results are received only "
-                                                                      "from the registry's channel by Tenmina staff."}],
+                                                                      "from the registry's channel by Haily staff."}],
                       extra={"reason": "not_official_channel"})
     allowed = set(task.required_evidence) | {"supporting", "search_copy_unverified"}
     if kind not in allowed:
@@ -724,7 +724,7 @@ def task_blockers(task) -> list[dict]:
     for k in missing_evidence(task):
         out.append({"rule": "FR-CASE-004", "message": f"Missing evidence: {k.replace('_', ' ')}."})
     if task.search_kind == "lodge" and not task.case.search_requests.exclude(status="rejected").exists():
-        out.append({"rule": "RUL-30", "message": "Record the official search lodged from Tenmina's registry account."})
+        out.append({"rule": "RUL-30", "message": "Record the official search lodged from Haily's registry account."})
     if task.search_kind == "result" and not any(sr.usable for sr in _requests_for_result_task(task)):
         out.append({"rule": "RUL-30", "message": "No search result received from the registry's own channel yet."})
     return out
@@ -805,13 +805,13 @@ def start_task(task: Task, actor) -> Task:
 
 
 def try_complete_from_field(task_id, person):
-    """A Tenmina Field submission for a case task: close it when everything it needs is there."""
+    """A Haily Field submission for a case task: close it when everything it needs is there."""
     task = Task.objects.filter(pk=task_id).first()
     if task is None or task.status in ("done", "cancelled"):
         return None
     try:
         with transaction.atomic():
-            return complete_task(task, person, note="Submitted from Tenmina Field")
+            return complete_task(task, person, note="Submitted from Haily Field")
     except DomainError as exc:
         log.info("field submission did not close task %s: %s", task_id, exc.detail)
         return None
@@ -920,7 +920,7 @@ def log_safety_incident(*, actor, country, occurred_at, severity, narrative, cas
             raise NotFound("Case not found.")
         country = case.country
     elif not has_role(actor, *INCIDENT_ROLES, country=country):
-        raise Forbidden("Only Tenmina staff and field professionals log safety incidents.")
+        raise Forbidden("Only Haily staff and field professionals log safety incidents.")
     if severity not in SafetyIncident.SEVERITIES:
         raise Invalid(f"Severity must be one of {', '.join(SafetyIncident.SEVERITIES)}.")
     if not (narrative or "").strip():
@@ -1296,7 +1296,7 @@ def mark_in_review(case: Case, actor) -> Case:
 def return_to_progress(case: Case, actor, reason="") -> Case:
     if case.status != "in_review":
         return case
-    # Back from review to more work is Tenmina's own step: the client's status line already says what is next.
+    # Back from review to more work is Haily's own step: the client's status line already says what is next.
     state.transition(case, "case", "in_progress", actor=actor, reason=reason,
                      payload=case_payload(case, notified=True) | {"status": "in_progress"})
     return case
@@ -1433,7 +1433,7 @@ def is_search_staff(person, country) -> bool:
 
 def _require_search_staff(actor, case):
     if not is_search_staff(actor, case.country):
-        raise Forbidden("Only Tenmina case managers and reviewers submit or receive official searches (RUL-30).")
+        raise Forbidden("Only Haily case managers and reviewers submit or receive official searches (RUL-30).")
 
 
 def registry_partner(country, partner_id=None):
@@ -1448,7 +1448,7 @@ def registry_partner(country, partner_id=None):
 
 
 def tenmina_accounts(partner, country) -> list[str]:
-    """Tenmina's own accounts at the registry, from the partner record and the country configuration."""
+    """Haily's own accounts at the registry, from the partner record and the country configuration."""
     d = partner.details or {}
     out = list(d.get("tenmina_accounts") or [])
     if d.get("tenmina_account_ref"):
@@ -1466,7 +1466,7 @@ def has_remote_channel(partner) -> bool:
 @transaction.atomic
 def submit_search(case: Case, actor, *, task, channel, tenmina_account_ref, registry_reference, submitted_at=None,
                   search_on="", partner_id=None) -> SearchRequest:
-    """US-CASE-016 AC1: channel, Tenmina account, the staff member and the registry's reference are required."""
+    """US-CASE-016 AC1: channel, Haily account, the staff member and the registry's reference are required."""
     flags.read_only_guard()
     _require_search_staff(actor, case)
     _require_open(case)
@@ -1482,9 +1482,9 @@ def submit_search(case: Case, actor, *, task, channel, tenmina_account_ref, regi
     if (tenmina_account_ref or "").strip() not in accounts:
         record(actor=actor, action="search.account_refused", entity="case", entity_id=case.pk, country=case.country,
                data={"account": tenmina_account_ref})
-        raise Invalid("Searches are lodged only from Tenmina's own registry account. That account is not one of "
+        raise Invalid("Searches are lodged only from Haily's own registry account. That account is not one of "
                       "them.", code="registry-account-invalid",
-                      blocking_reasons=[{"rule": "RUL-30", "message": "Not a Tenmina registry account."}])
+                      blocking_reasons=[{"rule": "RUL-30", "message": "Not a Haily registry account."}])
     if not (registry_reference or "").strip():
         raise Invalid("Give the registry's search or application number.",
                       extra={"errors": [{"pointer": "/registry_reference", "message": "Required."}]})
@@ -1523,7 +1523,7 @@ def record_result(sr: SearchRequest, actor, *, evidence, registry_result_date, r
     if evidence.uploaded_by_id != actor.pk:
         raise Invalid("Upload the result you received from the registry's channel yourself.",
                       code="evidence-rejected",
-                      blocking_reasons=[{"rule": "RUL-30", "message": "The result must be received by Tenmina staff."}])
+                      blocking_reasons=[{"rule": "RUL-30", "message": "The result must be received by Haily staff."}])
     if registry_reference:
         sr.registry_reference = registry_reference.strip()
     link(evidence, "search_request", sr.pk, role="official_search_result", by=actor)

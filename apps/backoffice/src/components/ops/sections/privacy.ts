@@ -46,7 +46,7 @@ export const privacy: SectionSpec = {
     },
     {
       key: 'exports', roles: ['AD', 'DPO'], label: 'Bulk exports', list: '/v1/dpr/bulk-exports',
-      intro: 'Personal data leaves Tenmina in bulk only with a purpose and two approvals. Each download is logged.',
+      intro: 'Personal data leaves Haily in bulk only with a purpose and two approvals. Each download is logged.',
       columns: [
         { key: 'purpose', label: 'Purpose', kind: 'name' },
         { key: 'row_count', label: 'Rows', kind: 'mono' },

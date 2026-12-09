@@ -86,7 +86,7 @@ def decide(req: ApprovalRequest, approver, *, decision="approve", mfa_at=None, s
             raise ValueError(f"Unknown MFA method '{method}'.")
         if method == mfa_kernel.SMS_CODE and approver.has_tenmina_role(*mfa_kernel.NO_SMS_ROLES):
             # Decision of 17 November 2026: staff and rights holders never approve with an SMS code.
-            raise MfaRequired("Tenmina staff approve with the authenticator app, not a code by text message.")
+            raise MfaRequired("Haily staff approve with the authenticator app, not a code by text message.")
         Approval.objects.create(request=req, slot=slot or f"approver_{n + 1}", approver=approver,
                                 decision=decision, mfa_at=mfa_kernel.plain(mfa_at), mfa_method=method, note=note)
         record(actor=approver, action=f"approval.{decision}", entity="approval_request", entity_id=req.pk,

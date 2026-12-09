@@ -2,11 +2,11 @@
 
 A care plan names a registered family member, the visit schedule, the plan
 items and who in the family may confirm a visit. A vetted carer from the
-panel checks in and out at the registered address in Tenmina Field, records
+panel checks in and out at the registered address in Haily Field, records
 each plan item, and the family confirms the visit out of band (the code is
 held hashed by NTF and never reaches the carer's app). Only a confirmed visit
 is paid: from the client's held funds to the carer's or agency's verified
-payee, or by Tenmina under PRO for carers it contracts (RUL-27).
+payee, or by Haily under PRO for carers it contracts (RUL-27).
 """
 from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
@@ -82,7 +82,7 @@ class CarePlan(CountryScopedModel):
     case_manager = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT,
                                      related_name="+")
     escrow = models.ForeignKey("escrow.Escrow", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
-    fee_order_id = models.UUIDField(null=True, blank=True)  # ord_order for Tenmina's service fee
+    fee_order_id = models.UUIDField(null=True, blank=True)  # ord_order for Haily's service fee
     fee_paid_at = models.DateTimeField(null=True, blank=True)
     terms_accepted_at = models.DateTimeField(null=True, blank=True)
     carer_approved_at = models.DateTimeField(null=True, blank=True)  # the client agreed the carer as payee

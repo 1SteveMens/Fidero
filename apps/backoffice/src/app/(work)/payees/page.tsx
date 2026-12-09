@@ -28,8 +28,8 @@ function NewPayee({ onDone }: { onDone: () => void }) {
   return (
     <ActionForm label="+ New payee" variant="dark" path="/v1/payees" upload={{ subject_type: 'payee', subject_id: DRAFT_ID, country: country.code }} fields={[
       { name: 'kind', label: 'Kind', type: 'select', required: true, options: KINDS.filter((k) => k !== 'client_own_account').map((k) => ({ value: k, label: words(k) })) },
-      { name: 'subject_type', label: 'Who it is in Tenmina', type: 'select', required: true, options: ['institution', 'supplier', 'panel_member', 'organisation', 'person', 'partner'].map((k) => ({ value: k, label: words(k) })) },
-      { name: 'subject_id', label: 'Their record in Tenmina', required: true, pick: (v) => SUBJECT_PICK[String(v.subject_type)], placeholder: 'Choose who it is first, then search' },
+      { name: 'subject_type', label: 'Who it is in Haily', type: 'select', required: true, options: ['institution', 'supplier', 'panel_member', 'organisation', 'person', 'partner'].map((k) => ({ value: k, label: words(k) })) },
+      { name: 'subject_id', label: 'Their record in Haily', required: true, pick: (v) => SUBJECT_PICK[String(v.subject_type)], placeholder: 'Choose who it is first, then search' },
       { name: 'legal_name', label: 'Legal name', required: true }, { name: 'legal_name_evidence_id', label: 'Registration or ID record', type: 'file', required: true },
       { name: 'bank_name', label: 'Bank', required: true }, { name: 'account_number', label: 'Account number', required: true },
       { name: 'account_name_source', label: 'Account name from', type: 'select', required: true, options: [{ value: 'bank_name_check', label: "The bank's name check" }, { value: 'bank_letter', label: 'A bank letter' }] },

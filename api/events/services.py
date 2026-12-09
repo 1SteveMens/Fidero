@@ -184,7 +184,7 @@ def create_event(by, *, country, kind, name, event_date, budget, client=None, lo
     if by.pk != client.pk:
         _require_staff(by, country, ("CM",), "A case manager creates an event for a client.")
     if not client.has_tenmina_role("CL"):
-        raise Invalid("The event belongs to a Tenmina client.", code="validation-error")
+        raise Invalid("The event belongs to a Haily client.", code="validation-error")
     if kind not in EVENT_KINDS:
         raise Invalid(f"Kind must be one of {', '.join(EVENT_KINDS)}.", code="validation-error")
     if not (name or "").strip():
@@ -233,7 +233,7 @@ def set_confirmer(e: Event, by, family_member_id) -> Event:
         raise NotFound()
     fm = active_family_member(e.client, family_member_id)
     if not fm.phone and fm.person_id is None:
-        raise Invalid("The family member needs a phone number or a Tenmina account to confirm deliveries.",
+        raise Invalid("The family member needs a phone number or a Haily account to confirm deliveries.",
                       code="validation-error")
     e.confirmer_family_member = fm
     e.save(update_fields=["confirmer_family_member"])
@@ -508,7 +508,7 @@ def open_escrow(e: Event, by):
     e.save(update_fields=["escrow"])
     _audit(by, "event.escrow_opened", e, {"escrow_id": str(escrow.pk)})
     _alert_staff(e, "evt_escrow_opened",
-                 f"The escrow {escrow.reference} for '{e.name}' is proposed. Record Tenmina's acceptance and the bank's "
+                 f"The escrow {escrow.reference} for '{e.name}' is proposed. Record Haily's acceptance and the bank's "
                  "virtual account.", obj=e, link=f"/back-office/escrows/{escrow.pk}")
     return escrow
 
@@ -929,7 +929,7 @@ def receipt(p: VendorPayment) -> dict:
             "bank_reference": p.bank_reference, "instruction_id": str(p.release_instruction_id or ""),
             "evidence_ids": [str(x) for x in [p.quote_evidence_id, p.invoice_evidence_id,
                                               *p.delivery_evidence_ids] if x],
-            "note": "Paid by the partner bank from the event escrow, never by Tenmina and never in cash."}
+            "note": "Paid by the partner bank from the event escrow, never by Haily and never in cash."}
 
 
 def receipts(e: Event) -> list[dict]:

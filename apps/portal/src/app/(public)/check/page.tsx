@@ -1,5 +1,5 @@
 'use client';
-/* Check a report (SCR-PTL-15, FR-RPT-008): anyone checks a PDF against the fingerprint Tenmina stored.
+/* Check a report (SCR-PTL-15, FR-RPT-008): anyone checks a PDF against the fingerprint Haily stored.
    The PDF is hashed in this browser; only its SHA-256 is sent. The answer is match or no match, never
    the report's content or the client's name. */
 import { useState } from 'react';
@@ -38,7 +38,7 @@ export default function CheckReport() {
     <form className="stack" onSubmit={check} style={{ maxWidth: 640 }}>
       <div>
         <p className="label" style={{ margin: 0 }}>Check a report</p>
-        <h1>Is this Tenmina report genuine?</h1>
+        <h1>Is this Haily report genuine?</h1>
         <p className="muted">Drop the PDF you were given. Your browser works out its fingerprint (SHA-256); the file itself never leaves your device.</p>
       </div>
       <Field label="Report reference (on the cover, optional)"><Input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="TMC-GH-2026-00021-R1" /></Field>
@@ -54,13 +54,13 @@ export default function CheckReport() {
         result.match ? (
           <div className="result-yes" role="status">
             <div style={{ fontSize: 22, fontWeight: 800 }}>✓ It matches</div>
-            <div>This is the document Tenmina released{result.released_on ? ` on ${new Date(result.released_on).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}.</div>
+            <div>This is the document Haily released{result.released_on ? ` on ${new Date(result.released_on).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}.</div>
             {result.superseded ? <div><strong>A newer version replaces it.</strong> Ask the person who gave it to you for the latest one.</div> : null}
           </div>
         ) : (
           <div className="result-no" role="status">
             <div style={{ fontSize: 22, fontWeight: 800 }}>✕ No match</div>
-            <div>This file is not a report Tenmina released{reference.trim() ? ' under that reference' : ''}. It may have been changed. Do not rely on it, and contact Tenmina.</div>
+            <div>This file is not a report Haily released{reference.trim() ? ' under that reference' : ''}. It may have been changed. Do not rely on it, and contact Haily.</div>
           </div>
         )
       ) : null}

@@ -74,7 +74,7 @@ SQL = append_only("case_status_message") + append_only("case_message") + append_
          OR (NEW.result_received_by_id IS NOT NULL AND NOT case_is_search_staff(NEW.result_received_by_id,
                                                                                 NEW.country_id))
          OR (NEW.confirmed_by_id IS NOT NULL AND NOT case_is_search_staff(NEW.confirmed_by_id, NEW.country_id)) THEN
-        RAISE EXCEPTION 'RUL-30: only Tenmina case managers or reviewers handle official searches'
+        RAISE EXCEPTION 'RUL-30: only Haily case managers or reviewers handle official searches'
           USING ERRCODE = 'check_violation';
       END IF;
       RETURN NEW;

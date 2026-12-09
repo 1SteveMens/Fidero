@@ -111,5 +111,5 @@ class SatisfactionSerializer(serializers.ModelSerializer):
 
 class SatisfactionAnswerIn(serializers.Serializer):
     score = serializers.IntegerField(min_value=0, max_value=10,
-                                     help_text="0: not at all likely to recommend Tenmina; 10: certainly.")
+                                     help_text="0: not at all likely to recommend Haily; 10: certainly.")
     comment = serializers.CharField(required=False, allow_blank=True, max_length=1000)

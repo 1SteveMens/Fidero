@@ -14,7 +14,7 @@ from django.conf import settings
 
 from .crypto import b64decode_any
 
-FIELD_APP_IDS = {"android": "com.tenmina.field", "ios": "com.tenmina.field"}  # [TO VERIFY]
+FIELD_APP_IDS = {"android": "com.haily.field", "ios": "com.haily.field"}  # [TO VERIFY]
 STORE_BUILDS = {"store", "testflight", "play_internal"}
 GOOD_ANDROID_VERDICTS = {"MEETS_STRONG_INTEGRITY", "MEETS_DEVICE_INTEGRITY"}
 

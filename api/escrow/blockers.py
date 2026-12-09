@@ -94,7 +94,7 @@ def payee_reasons(ins, stage) -> list[dict]:
                       "The payee is a family member or representative of the client. Money never goes to a relative "
                       "or the client's representative."))
     if p.person_id and p.person.has_tenmina_role(*STAFF_ROLES_EXCLUDED):
-        out.append(_r("RUL-22", "payee-not-verified", "Tenmina staff and runners are never paid from client money."))
+        out.append(_r("RUL-22", "payee-not-verified", "Haily staff and runners are never paid from client money."))
     out.extend({**r, "code": "national-id-check-required"} for r in national_id_blockers(
         {f"Payee {p.legal_name}": p.national_id_check}))
     if ins.payee_account_version != p.account_version:
@@ -135,7 +135,7 @@ def refund_reasons(ins) -> list[dict]:
     if dep.misdirected:
         out.append(_r("RUL-34", "misdirected-deposit",
                       "This deposit was credited here by the bank's mistake. Only the bank's correcting entry moves "
-                      "it; Tenmina never instructs a move between escrows."))
+                      "it; Haily never instructs a move between escrows."))
     others = ReleaseInstruction.objects.filter(refund_source_event=dep, status__in=[
         "awaiting_client", "pending_approval", "approved", "sent", "confirmed"]).exclude(pk=ins.pk)
     used = sum((i.amount for i in others), Decimal("0"))

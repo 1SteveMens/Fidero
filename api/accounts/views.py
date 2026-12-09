@@ -370,7 +370,7 @@ def approval_key_enrol(request):
     """FR-ACC-014: register this phone's approval key (Face ID or fingerprint
     for approvals). Needs the authenticator code, or for a client without one
     the code sent by POST /v1/auth/mfa/sms (FR-ACC-015), in `code` or as a
-    code step-up in the last 5 minutes. Only the public key reaches Tenmina."""
+    code step-up in the last 5 minutes. Only the public key reaches Haily."""
     from core.views import mfa_at
 
     d = _valid(ApprovalKeyEnrolSerializer, request)

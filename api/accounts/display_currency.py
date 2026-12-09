@@ -3,7 +3,7 @@
 The client's account holds the home country's currency. A client abroad thinks in theirs. Which one that is comes
 from configuration (`display.residence_currencies`, country code to currency, set per country or for the platform),
 and the client may choose another one, or none, in their profile. A guide is offered only for a currency with a
-published guide rate against the home currency (US-ADM-002): never a quote, never a conversion, and Tenmina moves no
+published guide rate against the home currency (US-ADM-002): never a quote, never a conversion, and Haily moves no
 money across borders. Nothing here names a country.
 """
 from countries.selectors import config

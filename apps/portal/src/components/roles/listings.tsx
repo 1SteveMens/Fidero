@@ -37,15 +37,15 @@ type ReportView = { reference: string; version: number; verdict: string; release
 
 const STATUS_TEXT: Record<string, string> = {
   draft: 'Not yet sent for checking. Add photos, then submit.',
-  in_verification: 'Tenmina is checking the plot. The listing goes live only with a released report.',
+  in_verification: 'Haily is checking the plot. The listing goes live only with a released report.',
   rejected: 'Not listed: the checks did not support listing it.',
-  live: 'Live with the Tenmina Verified badge.',
-  suspended: 'Hidden while Tenmina reviews it.',
+  live: 'Live with the Haily Verified badge.',
+  suspended: 'Hidden while Haily reviews it.',
   expired: 'The badge has expired. Order a re-check to list it again.',
   reserved: 'Reserved by a buyer. A fresh search runs for them.',
   sold: 'Sold through escrow.',
   withdrawn: 'Withdrawn by you.',
-  removed: 'Removed by Tenmina.',
+  removed: 'Removed by Haily.',
 };
 
 export function ListingsList({ base, title, intro }: { base: string; title: string; intro: string }) {
@@ -85,7 +85,7 @@ export function NewListing({ base, origins }: { base: string; origins: string[] 
   }
   return (
     <form className="stack" onSubmit={submit}>
-      <PageHead back={{ href: base, label: 'Listings' }} label="New listing" title="List a property">Tenmina checks the plot before it goes live. You pay a fixed fee, the same whatever the verdict.</PageHead>
+      <PageHead back={{ href: base, label: 'Listings' }} label="New listing" title="List a property">Haily checks the plot before it goes live. You pay a fixed fee, the same whatever the verdict.</PageHead>
       {org ? <p className="muted" style={{ margin: 0 }}>Listed by {org.name}.</p> : null}
       <Field label="What it is"><Select value={f.kind} onChange={set('kind')}><option value="plot">Plot</option><option value="building">Building</option><option value="estate_plot">Plot in an estate</option><option value="offplan_unit">Off-plan unit</option></Select></Field>
       {origins.length > 1 ? <Field label="Whose land"><Select value={f.origin} onChange={set('origin')}>{origins.map((o) => <option key={o} value={o}>{words(o)}</option>)}</Select></Field> : null}
@@ -140,7 +140,7 @@ export function ManageListing({ id, base }: { id: string; base: string }) {
       {x.status === 'draft' ? (
         <div className="card-ink stack">
           <strong>Send for checking</strong>
-          <p style={{ margin: 0 }}>Tenmina orders a verification of the plot and sends you the listing fee invoice. The fee is the same whatever the verdict, and buyers see the report before you do.</p>
+          <p style={{ margin: 0 }}>Haily orders a verification of the plot and sends you the listing fee invoice. The fee is the same whatever the verdict, and buyers see the report before you do.</p>
           <TermsBox terms={terms.data} agree={agree} setAgree={setAgree} />
           <Button variant="primary" disabled={!agree || !terms.data} busy={act.busy === 'submit'} onClick={() => act.run('submit', async () => { await api('POST', `/v1/listings/${id}/submissions`, versions); await reload(); }, 'Sent for checking. Your fee invoice is under Invoices.')}>Submit for verification</Button>
         </div>
@@ -183,7 +183,7 @@ export function ManageListing({ id, base }: { id: string; base: string }) {
       ) : null}
 
       <Section title="Photos and documents">
-        {x.status === 'draft' ? <p className="muted" style={{ margin: 0 }}>Add the site plan before you submit. Tenmina checks the plot from it.</p> : null}
+        {x.status === 'draft' ? <p className="muted" style={{ margin: 0 }}>Add the site plan before you submit. Haily checks the plot from it.</p> : null}
         {x.media.length ? <div className="photo-strip">{x.media.filter((m) => m.kind === 'photo').map((m) => <Photo key={m.id} src={m.url} alt={m.caption || x.title} />)}</div> : <p className="muted">No photos yet.</p>}
         {x.media.filter((m) => m.kind !== 'photo').map((m) => <Card key={m.id}>{words(m.kind)}: {m.caption || 'File'}</Card>)}
         {canEdit ? (

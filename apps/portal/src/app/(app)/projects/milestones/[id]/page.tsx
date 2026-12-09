@@ -28,8 +28,8 @@ export default function Milestone() {
       {ms.fraud_flagged || ms.freeze_kind ? <Blocked title="Payment held">{ms.freeze_kind ? words(ms.freeze_kind) : 'A check on the evidence is open.'}</Blocked> : null}
       <Section title="Evidence from the site">
         <div className="card" style={{ paddingTop: 4, paddingBottom: 4 }}>
-          {(ms.required_evidence ?? []).map((r: Any) => <div key={r.key} className="check-row"><span className={`tick ${ms.evidence_checked_at ? 'done' : ''}`}>{ms.evidence_checked_at ? '✓' : ''}</span><div>{r.label}<div className="muted" style={{ fontSize: 13 }}>{words(r.media)}, taken in Tenmina Field</div></div><span /></div>)}
-          {ms.evidence_checked_at ? <div className="check-row"><span className="tick done">✓</span><div>Checked by Tenmina <When value={ms.evidence_checked_at} /></div><span /></div> : null}
+          {(ms.required_evidence ?? []).map((r: Any) => <div key={r.key} className="check-row"><span className={`tick ${ms.evidence_checked_at ? 'done' : ''}`}>{ms.evidence_checked_at ? '✓' : ''}</span><div>{r.label}<div className="muted" style={{ fontSize: 13 }}>{words(r.media)}, taken in Haily Field</div></div><span /></div>)}
+          {ms.evidence_checked_at ? <div className="check-row"><span className="tick done">✓</span><div>Checked by Haily <When value={ms.evidence_checked_at} /></div><span /></div> : null}
         </div>
         <div className="row">{list(ev.data).slice(0, 8).map((e: Any) => <EvidenceLink key={e.id} id={e.id} label={words(e.role) || 'Photo'} variant="preview" />)}</div>
       </Section>
@@ -59,10 +59,10 @@ export default function Milestone() {
         <ApproveMoney amount={pay.amount} payee={pay.payee?.account_name ?? pay.payee?.name}
           above={Number(pay.holdback?.amount) > 0 ? <div style={{ color: 'var(--color-text-muted)', fontSize: 14 }}>Less defects held back: <Money value={pay.holdback} /></div> : null}
           payeeLines={<div className="mono" style={{ fontSize: 14 }}>{pay.payee?.bank_name} · account ending {pay.payee?.account_last4}{pay.payee?.verified ? ' · verified' : ''}</div>}
-          onApprove={(code) => a.post(`/v1/project-payments/${pay.id}/client-approval`, { confirm_amount: reprice?.changed ? reprice.amount : undefined, code }).then(() => { refresh(); a.show('Approved. Two Tenmina staff approve next.'); })}
+          onApprove={(code) => a.post(`/v1/project-payments/${pay.id}/client-approval`, { confirm_amount: reprice?.changed ? reprice.amount : undefined, code }).then(() => { refresh(); a.show('Approved. Two Haily staff approve next.'); })}
           onDecline={(reason) => a.post(`/v1/project-payments/${pay.id}/client-decline`, { reason }).then(() => { refresh(); a.show('Declined. Nothing is paid.'); })}
           declineLabel="Do not pay this stage"
-          note={<p className="muted" style={{ margin: 0, fontSize: 14 }}>{pay.route === 'escrow' ? 'The bank pays from the project money it holds, after two Tenmina staff approve.' : 'After two Tenmina staff confirm, you pay the verified payee yourself.'}</p>} />
+          note={<p className="muted" style={{ margin: 0, fontSize: 14 }}>{pay.route === 'escrow' ? 'The bank pays from the project money it holds, after two Haily staff approve.' : 'After two Haily staff confirm, you pay the verified payee yourself.'}</p>} />
       ) : pay ? <Link href={`/projects/payments/${pay.id}`} className="btn btn-ghost">The payment · {words(pay.status)}</Link> : null}
       <ProblemBox error={a.error} />
       {a.toast}

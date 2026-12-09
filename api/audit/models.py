@@ -39,7 +39,7 @@ class AuditEvent(models.Model):
 
 
 class AuditAnchor(models.Model):
-    """Anchor of the chain head, copied to a store Tenmina cannot edit
+    """Anchor of the chain head, copied to a store Haily cannot edit
     (Object Lock in production, a write-once local file in development)."""
 
     seq = models.BigIntegerField()

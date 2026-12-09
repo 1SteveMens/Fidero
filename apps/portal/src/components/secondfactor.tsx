@@ -2,13 +2,13 @@
 import Link from 'next/link';
 import { useCallback, useState } from 'react';
 import { Button, CodeBoxes, ProblemBox, useClient, useSession } from '@tenmina/web-ui';
-import { ApiError, type TenminaClient } from '@tenmina/api-client';
+import { ApiError, type HailyClient } from '@tenmina/api-client';
 
 /**
  * Like web-ui's call(), but the thrown problem keeps every field the API sent
  * (RFC 9457 extension members such as `method`, `sent_to`, `paused_until`).
  */
-export async function callFull<T = unknown>(client: TenminaClient, method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
+export async function callFull<T = unknown>(client: HailyClient, method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const fn = (client as any)[method] as (p: string, o: unknown) => Promise<{ data?: T; error?: unknown; response: Response }>;
   const { data, error, response } = await fn(path, { body });
@@ -145,7 +145,7 @@ export function FactorField({ f, autoFocus }: { f: WebFactor; autoFocus?: boolea
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => void f.send()} disabled={f.sending} aria-busy={f.sending || undefined} style={{ alignSelf: 'flex-start' }}>
             Send a new code
           </button>
-          <span className="muted" style={{ fontSize: 13 }}>Do not share this code. Tenmina will never call you for it.</span>
+          <span className="muted" style={{ fontSize: 13 }}>Do not share this code. Haily will never call you for it.</span>
         </>
       ) : (
         <>

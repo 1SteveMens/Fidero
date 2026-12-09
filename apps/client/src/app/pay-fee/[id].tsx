@@ -29,7 +29,7 @@ interface Started {
 }
 
 /**
- * Pay Tenmina's fee in the app (SCR-APP-06; FR-APP-005, DA-12). Tenmina's fee
+ * Pay Haily's fee in the app (SCR-APP-06; FR-APP-005, DA-12). Haily's fee
  * only, never purchase, building or project money, which goes to the partner
  * bank. The licensed payment provider takes the card or mobile money: with the
  * development provider its checkout is a form in the app; a real provider's
@@ -55,7 +55,7 @@ export default function PayFee() {
       router.push({ pathname: '/checkout/[id]', params: { id: open.id, order: id } });
       return;
     }
-    await WebBrowser.openAuthSessionAsync(open.checkout_url, `tenmina://pay-fee/${id}`);
+    await WebBrowser.openAuthSessionAsync(open.checkout_url, `haily://pay-fee/${id}`);
     await act.run('POST', `/v1/payments/${open.id}/refresh`);
     order.reload();
   }
@@ -64,7 +64,7 @@ export default function PayFee() {
     const started = await act.run<Started>(
       'POST',
       `/v1/orders/${id}/payments`,
-      { method, return_url: `tenmina://pay-fee/${id}`, ...(method === 'mobile_money' ? { wallet_phone: phone.trim() } : {}) },
+      { method, return_url: `haily://pay-fee/${id}`, ...(method === 'mobile_money' ? { wallet_phone: phone.trim() } : {}) },
       { idempotencyKey: `fee-${id}-${method}-${key}` },
     );
     if (!started) return;
@@ -74,7 +74,7 @@ export default function PayFee() {
       return;
     }
     // A real provider hosts card and mobile money entry itself; it opens in a sheet inside the app.
-    await WebBrowser.openAuthSessionAsync(started.checkout_url, `tenmina://pay-fee/${id}`);
+    await WebBrowser.openAuthSessionAsync(started.checkout_url, `haily://pay-fee/${id}`);
     await act.run('POST', `/v1/payments/${started.payment.id}/refresh`);
     order.reload();
   }
@@ -85,7 +85,7 @@ export default function PayFee() {
     <Screen
      
       back
-      title="Pay Tenmina's fee"
+      title="Pay Haily's fee"
       footer={
         d && !d.paid_at && d.open_payment ? (
           <Button title="Continue the payment" icon="arrow-forward" loading={act.busy} onPress={() => void resume()} />
@@ -128,12 +128,12 @@ export default function PayFee() {
                 <Choice selected={method === 'mobile_money'} onPress={() => setMethod('mobile_money')} title="Mobile money" detail="You approve a prompt on your phone" />
               </View>
               {method === 'mobile_money' ? (
-                <Field label="Mobile money number" value={phone} onChange={setPhone} keyboardType="phone-pad" hint="The prompt goes to this number. Tenmina keeps only the last 4 digits." />
+                <Field label="Mobile money number" value={phone} onChange={setPhone} keyboardType="phone-pad" hint="The prompt goes to this number. Haily keeps only the last 4 digits." />
               ) : null}
               <Panel style={{ gap: space[2] }}>
                 <View style={{ flexDirection: 'row', gap: space[3] }}>
                   <Ionicons name="information-circle-outline" size={20} color={brand.cobalt} />
-                  <T v="callout" style={{ flex: 1 }}>This pays Tenmina for the work, through the licensed payment provider. It stays in the app.</T>
+                  <T v="callout" style={{ flex: 1 }}>This pays Haily for the work, through the licensed payment provider. It stays in the app.</T>
                 </View>
                 <T v="footnote" muted>Money for a purchase, a build or a family bill never goes through this screen. It goes to the partner bank.</T>
                 {d.missing.length ? <T v="footnote" muted>{`Before you can pay: ${d.missing.map((m) => m.message).join(' ')}`}</T> : null}

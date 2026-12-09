@@ -1,13 +1,13 @@
 """Passkeys as approval keys in a browser (FR-ACC-014, spec 01 v0.31).
 
-The client app on the web has no keychain Tenmina can reach, so Face ID or a
+The client app on the web has no keychain Haily can reach, so Face ID or a
 fingerprint there goes through WebAuthn: the browser makes a passkey on this
-device (platform authenticator only, user verification required) and Tenmina
+device (platform authenticator only, user verification required) and Haily
 keeps its public key, exactly like a phone's approval key. A step-up is the
 passkey's signature over the same one-time challenge (2 minutes, single use),
 checked here, and counts as `device_biometric`.
 
-Only origins Tenmina serves the app from may make or use a passkey: those in
+Only origins Haily serves the app from may make or use a passkey: those in
 TENMINA_WEBAUTHN_ORIGINS (default: the CORS list), or the API's own host over
 HTTPS when the API serves the app itself (the test server). The passkey is
 bound to that host (the relying party id), so a page on another host cannot
@@ -60,7 +60,7 @@ def _client_origin(response: dict) -> str:
         return ""
 
 
-def _bad(detail="The browser sent a passkey Tenmina cannot use. Try again, or use the code instead.",
+def _bad(detail="The browser sent a passkey Haily cannot use. Try again, or use the code instead.",
          code="passkey-invalid"):
     return Invalid(detail, code=code)
 
@@ -86,7 +86,7 @@ def verify_new_passkey(credential, challenge: str, host: str = "") -> NewPasskey
         raise _bad()
     origin = _client_origin(credential["response"])
     if not allowed_origin(origin, host):
-        raise _bad("Face ID in the browser works only on Tenmina's own site.", code="passkey-origin")
+        raise _bad("Face ID in the browser works only on Haily's own site.", code="passkey-origin")
     try:
         parsed = parse_registration_credential_json(json.dumps(credential))
         v = verify_registration_response(
@@ -120,7 +120,7 @@ def verify_passkey_assertion(key, assertion, challenge: str, host: str = "") -> 
                    code="passkey-unknown")
     origin = _client_origin(assertion["response"])
     if not allowed_origin(origin, host) or urlparse(origin).hostname != key.rp_id:
-        raise _bad("Face ID in the browser works only on Tenmina's own site.", code="passkey-origin")
+        raise _bad("Face ID in the browser works only on Haily's own site.", code="passkey-origin")
     try:
         parsed = parse_authentication_credential_json(json.dumps(assertion))
         v = verify_authentication_response(

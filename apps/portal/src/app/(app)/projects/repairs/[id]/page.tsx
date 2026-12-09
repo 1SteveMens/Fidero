@@ -35,7 +35,7 @@ export default function Repair() {
       {choosing && chosen ? (
         <ApproveMoney amount={chosen.amount} payee={chosen.payee?.name ?? chosen.contractor?.name} payeeLines={<div className="mono" style={{ fontSize: 14 }}>Account ending {chosen.payee?.account_last4}</div>}
           holdLabel="Hold to approve this quote"
-          note={<p className="muted" style={{ margin: 0, fontSize: 14 }}>After you approve, you pay the amount into the bank, which holds it. The contractor is paid only after the work is inspected, and after two Tenmina staff approve.</p>}
+          note={<p className="muted" style={{ margin: 0, fontSize: 14 }}>After you approve, you pay the amount into the bank, which holds it. The contractor is paid only after the work is inspected, and after two Haily staff approve.</p>}
           onApprove={async () => { await a.post(`/v1/repairs/${id}/quote-approvals`, { quote_id: chosen.id, confirm_amount: chosen.amount }); q.mutate(); a.show('Quote approved'); }} />
       ) : null}
       {r.owner_approved_at ? <Proof>You approved a quote <When value={r.owner_approved_at} /></Proof> : null}

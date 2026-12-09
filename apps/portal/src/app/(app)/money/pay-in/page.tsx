@@ -7,7 +7,7 @@ import { useAccount } from '@/components/account-card';
 import { useGuide } from '@/components/guide';
 import { CURRENCY_SIGN, moneyText } from '@tenmina/api-client';
 
-/** "You send £500, arrives as about GH₵ 9,800" (UX proposal 7): a guide at the published rate, never a quote. Tenmina
+/** "You send £500, arrives as about GH₵ 9,800" (UX proposal 7): a guide at the published rate, never a quote. Haily
  * moves no money across borders; the client's own bank or transfer service sends it and sets the rate. */
 function SendGuide() {
   const guide = useGuide();
@@ -35,7 +35,7 @@ function Row({ k, v, copy, note }: { k: string; v?: string | null; copy?: boolea
 }
 
 /** W-10 · SCR-PTL-18: how to pay in. One set of details for the whole account (FR-ESC-025), the bank's only.
- * Never Tenmina's account (RUL-01). A commitment has no pay-in details of its own. */
+ * Never Haily's account (RUL-01). A commitment has no pay-in details of its own. */
 export default function PayIn() {
   const acc = useAccount();
   if (acc.isLoading) return <Ink><Skeleton lines={6} /></Ink>;
@@ -43,7 +43,7 @@ export default function PayIn() {
     return (
       <Ink>
         <PageHead back={{ href: '/money', label: 'Your account' }} label="Pay into your account" title="Open your account first" />
-        <p>Your Tenmina account is opened at the partner bank. Then you see its pay-in details here.</p>
+        <p>Your Haily account is opened at the partner bank. Then you see its pay-in details here.</p>
         <Link className="btn btn-primary" href="/money">Open my account</Link>
       </Ink>
     );
@@ -53,10 +53,10 @@ export default function PayIn() {
   const free = acc.data.free_balance_lines?.[0];
   return (
     <Ink>
-      <PageHead back={{ href: '/money', label: 'Your account' }} label="Pay into your Tenmina account" title="Pay the bank" />
+      <PageHead back={{ href: '/money', label: 'Your account' }} label="Pay into your Haily account" title="Pay the bank" />
       <div className="card" style={{ display: 'flex', gap: 10 }}>
         <span aria-hidden style={{ fontSize: 22 }}>🛡</span>
-        <div>These are the bank&apos;s details, not Tenmina&apos;s. Tenmina never asks you to pay money to Tenmina.</div>
+        <div>These are the bank&apos;s details, not Haily&apos;s. Haily never asks you to pay money to Haily.</div>
       </div>
       <SendGuide />
       {!pi.available ? <p>{pi.message ?? 'The bank is opening your account. We will tell you when you can pay in.'}</p> : (

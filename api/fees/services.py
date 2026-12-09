@@ -1,6 +1,6 @@
 """FEE Payments to institutions: the public interface other modules may call.
 
-Everything here is behind the `lines.fee` flag (06 2.6). Tenmina never holds
+Everything here is behind the `lines.fee` flag (06 2.6). Haily never holds
 the money: on the `client_direct` route the client pays the institution's
 verified account directly; on the `held_funds` route the partner bank pays the
 institution's verified payee record after the client and two staff approve
@@ -57,7 +57,7 @@ from .common import (STAFF, add_period, alert_staff, audit, cfg, days, fmt, is_s
 from .models import (INSTITUTION_TYPES, ROUTES, Beneficiary, ClientInstitution, Institution, InstitutionContact,
                      Invoice, Payment, RunnerTask, Schedule, Statement)
 
-NOT_ELIGIBLE_TEXT = ("This institution cannot receive a bank transfer, so Tenmina cannot pay it. "
+NOT_ELIGIBLE_TEXT = ("This institution cannot receive a bank transfer, so Haily cannot pay it. "
                      "We never pay in cash.")
 LIVE_PAYMENT = ("awaiting_client_payment", "client_reported", "instructed", "paid", "receipted", "receipt_overdue")
 
@@ -69,7 +69,7 @@ def _on(country):
     flags.read_only_guard()
 
 
-def _staff(by, country, roles=STAFF, msg="Only Tenmina staff can do this."):
+def _staff(by, country, roles=STAFF, msg="Only Haily staff can do this."):
     if not is_staff(by, country, roles):
         raise Forbidden(msg)
 
@@ -105,7 +105,7 @@ def _reg_norm(number):
 
 
 def _person_label(p):
-    return getattr(p, "full_name", "") or "Tenmina"
+    return getattr(p, "full_name", "") or "Haily"
 
 
 def _evidence_ok(evidence, by, country):
@@ -197,7 +197,7 @@ def register_institution(by, *, country, type, legal_name, registration_number="
                          returns_confirmation=False, invoice_channel="manual_upload", proposed_bank_name="",
                          proposed_account_number="", proposed_account_name="", registration_evidence=None,
                          organisation=None, client=None) -> tuple[Institution, bool]:
-    """US-FEE-001 AC1: saved Unverified; no payment can be made until Tenmina verifies its registration, its
+    """US-FEE-001 AC1: saved Unverified; no payment can be made until Haily verifies its registration, its
     account in its own name and a named contact. A duplicate links to the existing record; a look-alike name is
     flagged for a reviewer (TC-FEE-001-04, TC-SEC-33)."""
     from cases.services import open_case
@@ -269,7 +269,7 @@ def _is_runner_or_staff(person):
 def add_contact(inst: Institution, by, *, full_name, phone="", email="", role_title="", person=None,
                 may_confirm_invoices=True, may_send_receipts=True, evidence=None) -> InstitutionContact:
     """FR-FEE-001: a named contact at the institution who confirms invoices and sends receipts. Never a
-    relative or representative of a client who pays this institution, never Tenmina staff (RUL-22, TC-RUL-22-03)."""
+    relative or representative of a client who pays this institution, never Haily staff (RUL-22, TC-RUL-22-03)."""
     from accounts.selectors import is_relative_or_representative
 
     _on(inst.country)
@@ -277,7 +277,7 @@ def add_contact(inst: Institution, by, *, full_name, phone="", email="", role_ti
     if not (full_name or "").strip():
         raise Invalid("Enter the contact's name.", code="validation-error")
     if _is_runner_or_staff(person):
-        raise RuleBlocked("Tenmina staff and runners cannot be an institution's contact.", code="contact-refused",
+        raise RuleBlocked("Haily staff and runners cannot be an institution's contact.", code="contact-refused",
                           blocking_reasons=[{"rule": "RUL-22", "message": "Staff or runner as contact"}])
     for client in _clients_of(inst):
         if is_relative_or_representative(client, person=person, name=full_name, phone=phone):
@@ -456,7 +456,7 @@ def on_case_status_changed(payload: dict):
                          extra_fields=["status_reason"])
         for client in _clients_of(inst):
             notify(client, "institution_not_verified",
-                   f"We could not verify {inst.legal_name}: {inst.status_reason} Tenmina cannot pay it.",
+                   f"We could not verify {inst.legal_name}: {inst.status_reason} Haily cannot pay it.",
                    obj=inst, link=f"/institutions/{inst.pk}", channels=("in_app", "email"))
 
 
@@ -571,7 +571,7 @@ def review_look_alike(inst: Institution, by, *, decision, note) -> Institution:
     inst.save(update_fields=["look_alike_status", "look_alike_reviewed_by"])
     audit(by, "institution.look_alike_" + decision, inst, {"note": note})
     if decision == "confirmed" and inst.status == "pending":
-        inst.status_reason = "This looks like an impersonation of another institution. Tenmina will not pay it."
+        inst.status_reason = "This looks like an impersonation of another institution. Haily will not pay it."
         state.transition(inst, "fee_institution", "not_verified", actor=by, reason=note,
                          extra_fields=["status_reason"])
     else:
@@ -671,7 +671,7 @@ def submit_invoice(by, *, institution, institution_reference, amount, currency=N
                    institution_name_on_invoice="", account_number_on_invoice="", evidence=None,
                    _runner_task=None) -> Invoice:
     """US-FEE-002: a bill with its reference, checked against the institution and the family member. The client,
-    the institution's named contact (quoting Tenmina's reference), a case manager or a runner submits it."""
+    the institution's named contact (quoting Haily's reference), a case manager or a runner submits it."""
     from accounts.selectors import active_family_member
 
     inst = institution
@@ -684,18 +684,18 @@ def submit_invoice(by, *, institution, institution_reference, amount, currency=N
         b = Beneficiary.objects.filter(tenmina_reference=tenmina_reference.strip().upper(), institution=inst,
                                        status="active").select_related("family_member", "client").first()
         if b is None:
-            raise Invalid("We do not know that Tenmina reference for this institution.", code="unknown-reference")
+            raise Invalid("We do not know that Haily reference for this institution.", code="unknown-reference")
         family_member, client = b.family_member, b.client
     elif family_member is not None:
         client = family_member.client
     else:
-        raise Invalid("Name the family member, or quote the Tenmina reference the client gave you.",
+        raise Invalid("Name the family member, or quote the Haily reference the client gave you.",
                       code="validation-error")
     submitter = _runner_task and "runner" or _resolve_submitter(by, inst, client)
     if submitter is None:
         raise NotFound()
     if submitter == "institution_contact" and not tenmina_reference:
-        raise Invalid("Quote the Tenmina reference the client gave you.", code="validation-error")
+        raise Invalid("Quote the Haily reference the client gave you.", code="validation-error")
     fm = active_family_member(client, family_member.pk)
     currency = (currency or inst.country.currency).upper()
     if currency not in _invoice_currencies(inst.country):
@@ -961,7 +961,7 @@ def approval_preview(inv: Invoice) -> dict:
 
 def pay_to(inv: Invoice) -> dict:
     """client_direct: the institution's verified account, shown only after the client approves. Never a
-    Tenmina account (RUL-01)."""
+    Haily account (RUL-01)."""
     p = inv.institution.payee
     b = Beneficiary.objects.filter(family_member=inv.family_member, institution=inv.institution,
                                    status="active").first()
@@ -970,7 +970,7 @@ def pay_to(inv: Invoice) -> dict:
             "amount": {"amount": f"{inv.amount:.2f}", "currency": inv.currency},
             "reference": inv.institution_reference + (f" / {b.tenmina_reference}" if b else ""),
             "note": f"Pay {inv.institution.legal_name} directly from your own bank or transfer service. Never pay "
-                    "Tenmina or a relative. Use the reference so the institution can match your payment."}
+                    "Haily or a relative. Use the reference so the institution can match your payment."}
 
 
 def _family_plan_covers(inv) -> bool:
@@ -983,7 +983,7 @@ def _family_plan_covers(inv) -> bool:
 
 
 def _service_order(inv: Invoice):
-    """Tenmina's own fee for this payment, through PAY (amount [TO VERIFY]); none when a monthly plan covers it."""
+    """Haily's own fee for this payment, through PAY (amount [TO VERIFY]); none when a monthly plan covers it."""
     from orders.services import create_line_order
 
     if cfg(inv.country, "fees.service_fee", "per_payment") == "none" or inv.service_order_id or _family_plan_covers(inv):
@@ -994,7 +994,7 @@ def _service_order(inv: Invoice):
                                       subject_type="fee_invoice", subject_id=inv.pk,
                                       details={"institution": inv.institution.legal_name,
                                                "invoice_reference": inv.institution_reference})
-    except DomainError as exc:  # Tenmina's fee never holds up a family payment
+    except DomainError as exc:  # Haily's fee never holds up a family payment
         log.warning("fee order for invoice %s not created: %s", inv.pk, exc.detail)
         return None
     inv.service_order = order
@@ -1110,7 +1110,7 @@ def _held_funds_after_approval(inv, client, *, mfa_at, code, out):
         _instruct(inv, preparer, client_mfa_at=mfa_at, client_code=code)
         out["status"] = "instructed"
         out["held_funds"] = held_funds_figures(client, inv.country, inv.currency)
-        out["next"] = (f"Two Tenmina staff now approve. The bank pays {inv.institution.legal_name}. You will see the "
+        out["next"] = (f"Two Haily staff now approve. The bank pays {inv.institution.legal_name}. You will see the "
                        "receipt here.")
         return out
     short = max(inv.amount - avail, Decimal("0.00"))
@@ -1121,7 +1121,7 @@ def _held_funds_after_approval(inv, client, *, mfa_at, code, out):
                    "we prepare the payment and ask you to approve it.")
     notify(client, "fee_top_up_needed",
            f"To pay {inv.institution.legal_name}, add {fmt(short, inv.currency)} to the amount held at the bank. Pay "
-           "the bank, never Tenmina.", obj=inv, needs_action=True, link=f"/invoices/{inv.pk}", category="money")
+           "the bank, never Haily.", obj=inv, needs_action=True, link=f"/invoices/{inv.pk}", category="money")
     return out
 
 
@@ -1172,7 +1172,7 @@ def prepare_instruction(inv: Invoice, by) -> Payment:
     _staff(by, inv.country, ("CM", "RV"), "Only a case manager prepares a payment instruction.")
     inv = Invoice.objects.select_for_update().get(pk=inv.pk)
     if inv.route != "held_funds":
-        raise StateConflict("This bill is paid by the client directly to the institution. Tenmina sends no "
+        raise StateConflict("This bill is paid by the client directly to the institution. Haily sends no "
                             "instruction for it.", code="route-client-direct")
     if inv.status != "client_approved" or inv.client_approved_at is None:
         raise RuleBlocked("The client has not approved this bill. Silence is never approval.",
@@ -1438,7 +1438,7 @@ def create_schedule(by, *, institution, family_member, period, expected_amount, 
     fm = active_family_member(client, family_member.pk)
     if inst.status in ("not_eligible", "not_verified"):
         raise RuleBlocked(NOT_ELIGIBLE_TEXT if inst.status == "not_eligible" else
-                          f"{inst.legal_name} is not verified. Tenmina cannot pay it.",
+                          f"{inst.legal_name} is not verified. Haily cannot pay it.",
                           code="institution-not-eligible")
     if period not in Schedule.PERIODS:
         raise Invalid(f"Period must be one of {', '.join(Schedule.PERIODS)}.", code="validation-error")
@@ -1504,7 +1504,7 @@ def _generate(s: Schedule, t):
                                        "due_on": due, "institution_id": s.institution_id})
     for c in active_contacts(s.institution, confirm=True).filter(person__isnull=False):
         notify(c.person, "fee_invoice_request",
-               f"Please send the bill for Tenmina reference {b.tenmina_reference}, due {due:%d %B %Y}.", obj=inv,
+               f"Please send the bill for Haily reference {b.tenmina_reference}, due {due:%d %B %Y}.", obj=inv,
                needs_action=True, link=f"/invoices/{inv.pk}", channels=("in_app", "email"))
     notify(s.client, "fee_schedule_reminder",
            f"{s.label} for {s.family_member.full_name} is due on {due:%d %B %Y} (about "
@@ -1652,7 +1652,7 @@ def cancel_runner_task(t: RunnerTask, by, reason) -> RunnerTask:
 
 
 def on_submission(payload: dict):
-    """A runner sent the task's evidence from Tenmina Field."""
+    """A runner sent the task's evidence from Haily Field."""
     if payload.get("subject_type") != "fee_runner_task":
         return
     from accounts.models import Person
@@ -1732,7 +1732,7 @@ def statement(client, family_member) -> dict:
             "totals": [{"currency": c, "invoiced": f"{v['invoiced']:.2f}", "paid": f"{v['paid']:.2f}",
                         "awaiting_payment": f"{v['awaiting']:.2f}"} for c, v in sorted(totals.items())],
             "held_at_bank": held,
-            "note": "Amounts held are what the bank has confirmed. Tenmina never holds your money."}
+            "note": "Amounts held are what the bank has confirmed. Haily never holds your money."}
 
 
 @transaction.atomic
@@ -1771,7 +1771,7 @@ def release_check(instruction) -> list[dict]:
         out.append({"rule": rule, "code": code, "message": msg})
 
     if inv.route != "held_funds":
-        r("FR-FEE-003", "route-client-direct", "This bill is paid by the client directly; Tenmina sends no "
+        r("FR-FEE-003", "route-client-direct", "This bill is paid by the client directly; Haily sends no "
                                                "instruction for it.")
     if inv.check_status != "checked":
         r("FR-FEE-002", "invoice-not-checked", "The bill has not been checked with the institution.")

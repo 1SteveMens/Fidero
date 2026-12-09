@@ -27,8 +27,8 @@ interface PayeeChange {
 }
 
 const SOURCE: Record<string, string> = {
-  payee_signed_in: 'The payee asked, signed in to Tenmina',
-  staff_on_call: 'The payee asked by phone; Tenmina called back on the number we hold',
+  payee_signed_in: 'The payee asked, signed in to Haily',
+  staff_on_call: 'The payee asked by phone; Haily called back on the number we hold',
   client: 'You asked',
 };
 
@@ -60,7 +60,7 @@ export default function PayeeChangeSheet() {
     <ApprovalSheet
       title="Approve a new bank account"
       source={escrow ? `For ${escrow.reference} · ${escrow.title}` : 'Payee change'}
-      from={escrow ? `Your account · ${escrow.title}` : 'Your Tenmina account'}
+      from={escrow ? `Your account · ${escrow.title}` : 'Your Haily account'}
       amount={escrow?.agreed_price ?? { amount: '0', currency: country.currency }}
       description="Future payments from this escrow go to the new account below."
       payee={{ name: ch.account_name, bank: ch.bank_name.replace(/\s*\[TO VERIFY\]/, ''), last4: ch.account_last4, matched: ch.account_name_source === 'bank_name_check' ? true : null }}
@@ -71,7 +71,7 @@ export default function PayeeChangeSheet() {
       ]}
       blockers={waiting ? [] : [ch.client_approved_at ? `You approved this on ${when(ch.client_approved_at)}. ${words(ch.status)}.` : `This change is ${words(ch.status).toLowerCase()}.`]}
       chain={['You', 'Staff 1', 'Staff 2', 'Cooling-off']}
-      approvedMessage="Two Tenmina staff approve it next. Then a cooling-off period starts before any payment goes to the new account."
+      approvedMessage="Two Haily staff approve it next. Then a cooling-off period starts before any payment goes to the new account."
       onApprove={async (code) => {
         try {
           await api.post(`/v1/payee-changes/${id}/client-approval`, { approve: true, code, gesture: 'press_and_hold' });

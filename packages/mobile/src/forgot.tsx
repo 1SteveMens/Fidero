@@ -7,7 +7,7 @@ import { useAction } from './hooks';
 
 /**
  * Forgotten password, inside the app (SCR-PTL-03, FR-ACC-002, FR-ACC-015).
- * Step 1: the email address. Tenmina sends a code to the email and, for a
+ * Step 1: the email address. Haily sends a code to the email and, for a
  * client who uses codes by text message, a second code to the phone: a reset
  * needs both, so a stolen SIM alone never takes over the account. Step 2: the
  * codes and a new password. A link from the email can open this screen with
@@ -72,13 +72,13 @@ export function ForgotPasswordScreen({ email: startEmail, code: startCode, onSig
       ) : (
         <Rise style={{ gap: space[4] }}>
           <Panel>
-            <T v="callout">{`If ${email.trim() || 'the address'} has a Tenmina account, we sent a code to it. If you sign in with codes by text message, we also texted a code to your phone. Each works for a few minutes.`}</T>
+            <T v="callout">{`If ${email.trim() || 'the address'} has a Haily account, we sent a code to it. If you sign in with codes by text message, we also texted a code to your phone. Each works for a few minutes.`}</T>
           </Panel>
           <CodeField label="Code from the email" value={emailCode} onChange={setEmailCode} />
           <CodeField label="Code from the text message (if you got one)" value={smsCode} onChange={setSmsCode} />
           <Field label="New password" value={password} onChange={setPassword} secure autoComplete="password" hint="At least 10 characters." />
           <Button title="Send the codes again" variant="quiet" icon="refresh" loading={act.busy} onPress={() => void send()} />
-          <T v="footnote" muted>Do not share these codes. Tenmina will never call you for them.</T>
+          <T v="footnote" muted>Do not share these codes. Haily will never call you for them.</T>
         </Rise>
       )}
       <ProblemBox problem={act.problem} />

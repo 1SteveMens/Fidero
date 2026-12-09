@@ -59,7 +59,7 @@ class DisputeStatementSerializer(serializers.ModelSerializer):
         fields = ["id", "kind", "party_id", "party_name", "text", "evidence_ids", "created_at"]
 
     def get_party_name(self, s) -> str:
-        return s.party.name if s.party_id else "Tenmina"
+        return s.party.name if s.party_id else "Haily"
 
 
 class LinkSerializer(serializers.ModelSerializer):

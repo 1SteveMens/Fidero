@@ -61,7 +61,7 @@ export default function Register() {
     <main className="ground-ink" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 16 }}>
       {step === 'form' ? (
         <form onSubmit={signup} className="stack" style={{ width: 'min(460px, 100%)' }}>
-          <div className="row"><span className="pt-wordmark">tenmina</span></div>
+          <div className="row"><span className="pt-wordmark">haily</span></div>
           <h1>Create your account</h1>
           <Field label="Full name"><Input value={f.full_name} onChange={set('full_name')} required autoComplete="name" /></Field>
           <Field label="Email" hint="We send a code to confirm it."><Input type="email" value={f.email} onChange={set('email')} required autoComplete="email" /></Field>
@@ -77,7 +77,7 @@ export default function Register() {
           ) : null}
           <label className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}>
             <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} style={{ width: 24, height: 24, flex: 'none', accentColor: '#a3ee5b' }} />
-            <span>I have read how Tenmina uses my data.</span>
+            <span>I have read how Haily uses my data.</span>
           </label>
           <ProblemBox error={error} />
           <Button variant="primary" busy={busy === 'signup'} disabled={!agree} type="submit" block>Create account</Button>
@@ -85,7 +85,7 @@ export default function Register() {
         </form>
       ) : (
         <div className="stack" style={{ width: 'min(460px, 100%)' }}>
-          <div className="row"><span className="pt-wordmark">tenmina</span></div>
+          <div className="row"><span className="pt-wordmark">haily</span></div>
           <h1>Confirm your email and phone</h1>
           <p className="muted" style={{ margin: 0 }}>We sent a six-digit code to each. Your account opens once both are confirmed.</p>
           {(['email', 'phone'] as const).map((ch) => (

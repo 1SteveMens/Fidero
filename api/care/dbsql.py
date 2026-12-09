@@ -9,7 +9,7 @@
 - care.confirmer_allowed() and care.staff_not_carer(): the confirmer is a named confirmer and never the
   carer; a call is recorded by staff who is not the carer (ADR-20).
 - esc.release_blockers() for care visits: an instruction for a visit that is not confirmed, for a carer
-  Tenmina pays itself, or to anyone but the visit's carer or agency is refused (RUL-23, RUL-27).
+  Haily pays itself, or to anyone but the visit's carer or agency is refused (RUL-23, RUL-27).
 """
 
 SQL = [
@@ -105,7 +105,7 @@ SQL = [
       IF NEW.recorded_by_staff_id IS NOT NULL AND (NEW.recorded_by_staff_id = carer_person OR NOT EXISTS (
           SELECT 1 FROM acc_role_grant g WHERE g.person_id = NEW.recorded_by_staff_id
              AND g.role IN ('CM','RV','AD') AND g.revoked_at IS NULL)) THEN
-        RAISE EXCEPTION 'ADR-20: a call is recorded by Tenmina staff who is not the carer'
+        RAISE EXCEPTION 'ADR-20: a call is recorded by Haily staff who is not the carer'
           USING ERRCODE = 'check_violation';
       END IF;
       IF NEW.call_checked_by_id = carer_person OR NEW.reviewer_id = carer_person THEN
@@ -134,7 +134,7 @@ SQL = [
       END IF;
       SELECT * INTO c FROM care_carer WHERE id = v.carer_id;
       IF c.pay_route <> 'held_funds' THEN
-        RAISE EXCEPTION 'RUL-27: a carer Tenmina contracts is never paid from client money'
+        RAISE EXCEPTION 'RUL-27: a carer Haily contracts is never paid from client money'
           USING ERRCODE = 'check_violation';
       END IF;
       IF NEW.payee_id IS DISTINCT FROM c.payee_id THEN

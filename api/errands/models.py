@@ -1,10 +1,10 @@
 """TSK Paperwork and errands (02 section 6.13; FR-TSK-001 to FR-TSK-005, RUL-22, RUL-23, RUL-27).
 
-The client orders an errand from the country's catalogue, uploads the checklist documents, pays Tenmina's
+The client orders an errand from the country's catalogue, uploads the checklist documents, pays Haily's
 charge through the payment provider and the official fees into held funds at the partner bank. A vetted agent
-records each step with its acknowledgement or receipt in Tenmina Field. Official fees go to the agency's
-verified account only, never to the agent. The errand is complete only when Tenmina checks the resulting
-document; then `work.accepted` creates the agent's payable in PRO, paid from Tenmina's own account.
+records each step with its acknowledgement or receipt in Haily Field. Official fees go to the agency's
+verified account only, never to the agent. The errand is complete only when Haily checks the resulting
+document; then `work.accepted` creates the agent's payable in PRO, paid from Haily's own account.
 """
 from django.conf import settings
 from django.db import models

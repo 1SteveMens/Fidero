@@ -37,7 +37,7 @@ export function EvidenceJobScreen({ job }: { job: Job }) {
   const needsCheckIn = job.subject_type === 'errand_step' && !!job.point;
 
   if (done) {
-    return <Submitted ground="paper" title="Sent." detail="It is saved on this phone and goes to Tenmina when you have signal. A reviewer checks it before anything is paid." />;
+    return <Submitted ground="paper" title="Sent." detail="It is saved on this phone and goes to Haily when you have signal. A reviewer checks it before anything is paid." />;
   }
 
   const counts = Object.fromEntries(job.required_evidence.map((r) => [r.key, capturesFor(job.subject_type, job.subject_id, r.key).length]));
@@ -101,7 +101,7 @@ export function EvidenceJobScreen({ job }: { job: Job }) {
       {!job.accepts_submissions ? (
         <Panel>
           <Label>Not open for submission</Label>
-          <T v="callout">{job.state_reason || 'Tenmina will tell you when to send it.'}</T>
+          <T v="callout">{job.state_reason || 'Haily will tell you when to send it.'}</T>
         </Panel>
       ) : null}
       {needsCheckIn ? (
@@ -151,7 +151,7 @@ export function EvidenceJobScreen({ job }: { job: Job }) {
         </Panel>
       )}
       <Input
-        label="Note for Tenmina (optional)"
+        label="Note for Haily (optional)"
         value={note}
         onChange={(v) => {
           setNote(v);

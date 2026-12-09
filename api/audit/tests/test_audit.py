@@ -34,7 +34,7 @@ def test_search_filters_and_is_logged(seeded, api, people, gh):
     from accounts.models import Person, RoleGrant
 
     # A fresh reviewer: the seeded one has already acted on demo cases.
-    rv = Person.objects.create_user("rv-audit@tenmina.test", "tenmina-dev-123", full_name="Audit Reviewer",
+    rv = Person.objects.create_user("rv-audit@haily.test", "tenmina-dev-123", full_name="Audit Reviewer",
                                     home_country=gh)
     RoleGrant.objects.create(person=rv, role="RV", country=gh)
     services.record(actor=rv, action="case.note_added", entity="case", entity_id="c-1", data={"x": 1})
@@ -54,7 +54,7 @@ def test_search_pages_with_next_cursor_and_before_seq(seeded, api, people, gh):
     has no next_cursor; before_seq is a documented parameter in the schema."""
     from accounts.models import Person, RoleGrant
 
-    rv = Person.objects.create_user("rv-paging@tenmina.test", "tenmina-dev-123", full_name="Paging Reviewer",
+    rv = Person.objects.create_user("rv-paging@haily.test", "tenmina-dev-123", full_name="Paging Reviewer",
                                     home_country=gh)
     RoleGrant.objects.create(person=rv, role="RV", country=gh)
     for i in range(5):

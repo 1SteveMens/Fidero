@@ -19,7 +19,7 @@ export const events: SectionSpec = {
       filters: ['status'],
       hide: ['vendors', 'row_version'],
       actions: [
-        { label: 'Open the escrow', path: '/v1/events/{id}/escrow', when: (r) => !r.escrow && r.status === 'planning', confirm: 'Asks the partner bank to open an escrow for this event. Tenmina never holds the money.' },
+        { label: 'Open the escrow', path: '/v1/events/{id}/escrow', when: (r) => !r.escrow && r.status === 'planning', confirm: 'Asks the partner bank to open an escrow for this event. Haily never holds the money.' },
         { label: 'Change budget', path: '/v1/events/{id}/budget', tone: 'ghost', when: (r) => !['closed', 'cancelled'].includes(r.status) },
         { label: 'Close event', path: '/v1/events/{id}/close', tone: 'ghost', when: (r) => r.status === 'in_progress' || r.status === 'funded' },
         { label: 'Cancel event', path: '/v1/events/{id}/cancel', tone: 'ghost', when: (r) => !['closed', 'cancelled'].includes(r.status) },

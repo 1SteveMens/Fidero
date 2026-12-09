@@ -2,7 +2,7 @@
 building or a shop, on the shared project and milestone engine of BLD (`bld_project` of type `funds`,
 `bld_milestone` as its stages). PRJ adds named suppliers with background checks, invoices accepted against a
 stage, the enhanced anti-money-laundering review above the country threshold and the project agreement with
-its no-advice statement. Tenmina does not judge the business, only the evidence."""
+its no-advice statement. Haily does not judge the business, only the evidence."""
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
@@ -12,7 +12,7 @@ from core.models import CountryScopedModel
 from core.money import amount_field, currency_field
 
 NO_ADVICE_STATEMENT = (
-    "Tenmina gives no investment advice and guarantees no returns. Tenmina does not judge the business or "
+    "Haily gives no investment advice and guarantees no returns. Haily does not judge the business or "
     "project, only the evidence: it checks the person running it and each supplier, and pays checked suppliers "
     "directly against invoices once each stage is confirmed.")
 

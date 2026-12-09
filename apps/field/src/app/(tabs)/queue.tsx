@@ -60,7 +60,7 @@ function Row({ op, last }: { op: Op; last: boolean }) {
 
 /**
  * Queue (SCR-MOB-08; FR-MOB-005, FR-MOB-008): everything sealed on the phone
- * until Tenmina confirms it, in the order it is sent. Nothing is lost if the
+ * until Haily confirms it, in the order it is sent. Nothing is lost if the
  * app closes or the phone restarts.
  */
 export default function Queue() {
@@ -77,7 +77,7 @@ export default function Queue() {
         open.length ? (
           <View style={{ gap: space[2] }}>
             <Button title={online ? 'Tap to sync now' : 'Waiting for signal'} disabled={!online} onPress={() => void syncNow()} />
-            <T v="footnote" muted style={{ textAlign: 'center' }}>Items stay on this phone, even if the app closes, until Tenmina confirms it has them.</T>
+            <T v="footnote" muted style={{ textAlign: 'center' }}>Items stay on this phone, even if the app closes, until Haily confirms it has them.</T>
           </View>
         ) : undefined
       }
@@ -103,13 +103,13 @@ export default function Queue() {
       )}
       {sent.length ? (
         <View>
-          <Label>Received by Tenmina</Label>
+          <Label>Received by Haily</Label>
           {sent.map((o, i) => (
             <Row key={o.id} op={o} last={i === sent.length - 1} />
           ))}
         </View>
       ) : null}
-      {!open.length ? <T v="footnote" muted>Photos are deleted from the phone once Tenmina has stored them.</T> : null}
+      {!open.length ? <T v="footnote" muted>Photos are deleted from the phone once Haily has stored them.</T> : null}
     </Screen>
   );
 }

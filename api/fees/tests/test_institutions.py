@@ -152,7 +152,7 @@ def test_not_eligible_two_people_and_no_cash_route(seeded, api, people, gh):
     inst.refresh_from_db()
     assert inst.status == "not_eligible" and inst.not_eligible_reason == "Cash only"
     r = api(people["client"]).get(f"/v1/institutions/{inst.pk}")
-    assert r.json()["status_text"] == ("This institution cannot receive a bank transfer, so Tenmina cannot pay it. "
+    assert r.json()["status_text"] == ("This institution cannot receive a bank transfer, so Haily cannot pay it. "
                                        "We never pay in cash.")
     fm = people["client"].family_members.filter(status="active").first()
     with pytest.raises(RuleBlocked) as e:

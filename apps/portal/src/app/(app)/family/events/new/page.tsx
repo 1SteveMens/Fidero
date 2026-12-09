@@ -14,7 +14,7 @@ export default function NewEvent() {
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <form className="stack" style={{ gap: 16 }} onSubmit={(e) => { e.preventDefault(); a.run('go', () => a.post<Any>('/v1/events', { country: country.code, kind: f.kind, name: f.name, event_date: f.event_date, locality: f.locality, budget: { amount: f.budget, currency: country.currency }, confirmer_family_member_id: f.confirmer || null }), undefined, (r) => router.push(`/family/events/${r.id}`)); }}>
-      <PageHead back={{ href: '/family', label: 'Family' }} label="Events" title="Plan an event" sub="Tenmina checks each vendor. The bank holds the budget and pays vendors only against their invoice and proof of delivery." />
+      <PageHead back={{ href: '/family', label: 'Family' }} label="Events" title="Plan an event" sub="Haily checks each vendor. The bank holds the budget and pays vendors only against their invoice and proof of delivery." />
       <Field label="Kind"><Select value={f.kind} onChange={set('kind')}>{['funeral', 'wedding', 'naming', 'anniversary', 'other'].map((k) => <option key={k} value={k}>{words(k)}</option>)}</Select></Field>
       <Field label="Name"><Input value={f.name} onChange={set('name')} required placeholder="For example: Funeral of Opanyin Kwame Mensah" /></Field>
       <Field label="Date"><Input type="date" value={f.event_date} onChange={set('event_date')} required /></Field>

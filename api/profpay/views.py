@@ -72,7 +72,7 @@ def _scope(qs, user, roles=STAFF):
 
 def _require_professional(user):
     if not getattr(user, "is_authenticated", False) or not has_role(user, *PROFESSIONAL_ROLES):
-        raise Forbidden("My pay is for professionals Tenmina contracts.")
+        raise Forbidden("My pay is for professionals Haily contracts.")
 
 
 # =========================================================================== My pay (PR own)

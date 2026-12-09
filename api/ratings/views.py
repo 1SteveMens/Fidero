@@ -167,7 +167,7 @@ class SatisfactionViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, view
         return super().list(request, *args, **kwargs)
 
     @extend_schema(request=SatisfactionAnswerIn, responses=SatisfactionSerializer,
-                   summary="Answer how likely you are to recommend Tenmina, 0 to 10, once")
+                   summary="Answer how likely you are to recommend Haily, 0 to 10, once")
     @action(detail=True, methods=["post"])
     @idempotent
     def answer(self, request, pk=None):

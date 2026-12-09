@@ -20,7 +20,7 @@ export function ReleaseApproval({ id, inDialog, onDone }: { id: string; inDialog
   const mine = ins.status === 'awaiting_client';
   // UX proposal 1: a plain name and one line; the references sit under Details.
   const name = splitTitle(ins.subject_label || ins.reason || ins.escrow_title || '');
-  const approve = (code: string) => a.post(`/v1/release-instructions/${id}/client-approval`, { approve: true, code, gesture: 'press_and_hold' }).then(() => { q.mutate(); onDone?.(); a.show('Approved. Two Tenmina staff now check and approve.'); });
+  const approve = (code: string) => a.post(`/v1/release-instructions/${id}/client-approval`, { approve: true, code, gesture: 'press_and_hold' }).then(() => { q.mutate(); onDone?.(); a.show('Approved. Two Haily staff now check and approve.'); });
   const decline = (reason: string) => a.post(`/v1/release-instructions/${id}/client-approval`, { approve: false, reason }).then(() => { q.mutate(); a.show('Declined. Nothing is paid.'); });
   return (
     <Ink>
@@ -43,7 +43,7 @@ export function ReleaseApproval({ id, inDialog, onDone }: { id: string; inDialog
           from={<>Your account · {splitTitle(ins.escrow_title || ins.escrow_reference).title}</>}
           bank={e?.payment_instructions?.bank_name}
           proof={blocked ? null : <span className="okt"><Icon name="tick" size={14} stroke={3} />{ins.subject_type === 'milestone' ? 'Stage checked' : 'Payee checked'}</span>}
-          note={f ? <div className="panel fill" style={{ fontSize: 14 }}>Held now for this deal: <Money value={money(f.held_at_bank, f.currency)} />. Two Tenmina staff approve after you. No waiting period after the last approval.</div> : null}
+          note={f ? <div className="panel fill" style={{ fontSize: 14 }}>Held now for this deal: <Money value={money(f.held_at_bank, f.currency)} />. Two Haily staff approve after you. No waiting period after the last approval.</div> : null}
           disabled={blocked}
           onApprove={approve}
           onDecline={decline}
@@ -60,7 +60,7 @@ export function ReleaseApproval({ id, inDialog, onDone }: { id: string; inDialog
       {inDialog ? null : (
         <Section title="Approvals">
           <div className="panel" style={{ paddingTop: 6, paddingBottom: 6 }}><ApprovalChain ins={ins} /></div>
-          <p className="muted" style={{ margin: 0, fontSize: 14 }}>You approve first. Then two different Tenmina staff approve. Silence is never approval: if you do nothing, nothing is paid.</p>
+          <p className="muted" style={{ margin: 0, fontSize: 14 }}>You approve first. Then two different Haily staff approve. Silence is never approval: if you do nothing, nothing is paid.</p>
         </Section>
       )}
       <ProblemBox error={a.error} />

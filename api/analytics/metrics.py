@@ -573,7 +573,7 @@ def escrows(f: Filters) -> list[dict]:
         values=("escrows", "held_at_bank", "released_in_period"), base="escrows", uses=("line",),
         source="Bank confirmations (esc_bank_event)",
         description="Bank-confirmed money in less bank-confirmed money out at the end of the period, and the "
-                    "releases confirmed in the period. Tenmina never holds this money.")
+                    "releases confirmed in the period. Haily never holds this money.")
 def held_at_bank(f: Filters) -> list[dict]:
     from escrow.models import BankEvent
     from escrow.selectors import IN_KINDS, OUT_KINDS
@@ -616,7 +616,7 @@ def disputes(f: Filters) -> list[dict]:
 
 @metric("payment_runs", "Professional payment runs", dims=("month", "country", "currency", "status"),
         values=("runs", "lines", "total_net"), base="runs", source="Professional payments (PRO)",
-        description="Payment runs from Tenmina's operating account to lawyers, surveyors, runners and other "
+        description="Payment runs from Haily's operating account to lawyers, surveyors, runners and other "
                     "professionals, by the month prepared.")
 def payment_runs(f: Filters) -> list[dict]:
     from profpay.models import PaymentRun
@@ -631,7 +631,7 @@ def payment_runs(f: Filters) -> list[dict]:
 
 @metric("field_submissions", "Field evidence and inspections", dims=("month", "country", "subject_type", "kind"),
         values=("submissions", "held_for_review", "passed", "passed_with_defects", "failed"), base="submissions",
-        source="Tenmina Field (MOB)", description="Evidence sets and inspection results received from the field app.")
+        source="Haily Field (MOB)", description="Evidence sets and inspection results received from the field app.")
 def field_submissions(f: Filters) -> list[dict]:
     from mobile.models import Submission
 
@@ -648,7 +648,7 @@ def field_submissions(f: Filters) -> list[dict]:
 
 
 @metric("field_flags", "Field evidence flags", dims=("month", "country", "kind"),
-        values=("flags", "open", "cleared", "upheld"), base="flags", source="Tenmina Field server checks (8.7)",
+        values=("flags", "open", "cleared", "upheld"), base="flags", source="Haily Field server checks (8.7)",
         description="Signature, location and device checks that held evidence for a reviewer.")
 def field_flags(f: Filters) -> list[dict]:
     from mobile.models import FraudFlag
@@ -664,7 +664,7 @@ def field_flags(f: Filters) -> list[dict]:
 
 @metric("milestones", "Building milestones", dims=("month", "country"),
         values=("submitted", "inspected", "passed_first_time", "failed", "flagged"), base="submitted",
-        line="property", source="Construction (BLD) and Tenmina Field",
+        line="property", source="Construction (BLD) and Haily Field",
         description="Milestones submitted by contractors, milestone inspections recorded, milestones whose first "
                     "inspection passed, failed inspections and field flags on milestones.")
 def milestones(f: Filters) -> list[dict]:
@@ -775,7 +775,7 @@ def errands(f: Filters) -> list[dict]:
 
 @metric("insurance", "Insurer partner cover", dims=("month", "country"), values=("policies_sold", "claims_paid"),
         base=None, line="family", source="Insurer lines (INS), statuses only",
-        description="Policies the licensed insurer issued through Tenmina and claims the insurer reports as paid. "
+        description="Policies the licensed insurer issued through Haily and claims the insurer reports as paid. "
                     "Applications are never read (TR-12).")
 def insurance(f: Filters) -> list[dict]:
     from insurance.models import Claim, Policy
@@ -811,7 +811,7 @@ def _promoter_class(score: int) -> str:
                 "average_score"),
         base="answers", uses=("line",), source="Satisfaction question (RAT), issue I-07",
         description="One question after a released report, a paid family bill or a completed project: how likely "
-                    "is the client to recommend Tenmina, 0 to 10. Net promoter score is the share of 9 and 10 "
+                    "is the client to recommend Haily, 0 to 10. Net promoter score is the share of 9 and 10 "
                     "less the share of 0 to 6. By the month the question was asked. Comments are never read here.")
 def client_satisfaction(f: Filters) -> list[dict]:
     from ratings.models import SatisfactionSurvey

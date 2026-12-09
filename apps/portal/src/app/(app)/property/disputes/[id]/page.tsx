@@ -31,7 +31,7 @@ export default function Dispute() {
       <Steps items={[
         { label: 'The other side answers', state: idx >= 2 ? 'done' : 'now', detail: `By ${d.response_due}` },
         { label: 'Both sides send evidence', state: d.status === 'evidence' ? 'now' : idx > 2 ? 'done' : 'next', detail: `By ${d.evidence_due}` },
-        { label: d.status === 'referred' ? `With the mediator ${d.mediator}` : 'Tenmina decides', state: ['decision', 'referred'].includes(d.status) ? 'now' : idx > 3 ? 'done' : 'next', detail: `By ${d.decision_due}` },
+        { label: d.status === 'referred' ? `With the mediator ${d.mediator}` : 'Haily decides', state: ['decision', 'referred'].includes(d.status) ? 'now' : idx > 3 ? 'done' : 'next', detail: `By ${d.decision_due}` },
       ]} />
       {d.decision ? <Section title="Decision"><div className="card"><strong>{words(d.decision_outcome)}</strong>{d.in_favour_of ? <> · in favour of {words(d.in_favour_of)}</> : null}<p style={{ margin: '6px 0 0' }}>{d.decision}</p>{d.decided_at ? <div className="mono muted" style={{ fontSize: 12 }}><When value={d.decided_at} withTime /></div> : null}</div></Section> : null}
       <Section title="Statements">

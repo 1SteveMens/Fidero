@@ -1,6 +1,6 @@
 'use client';
 /* Tenant view (SCR-PTL-54): the agreement, where rent goes, the rent record. Rent is paid to the owner's
-   own account, never to Tenmina (RUL-24). */
+   own account, never to Haily (RUL-24). */
 import Link from 'next/link';
 import { Card, Chip, KV, Money, Status, When, useGet } from '@tenmina/web-ui';
 import { EmptyText, EvidenceLink, Loaded, PageHead, Section, items, words, type Page } from '@/components/roles/kit';
@@ -11,7 +11,7 @@ export default function TenantHome() {
   const q = useGet<Page<Tenancy>>('/v1/tenancies');
   return (
     <div className="stack">
-      <PageHead label="My home" title="Your tenancy">Your agreement and rent record. Tenmina manages the property for the owner.</PageHead>
+      <PageHead label="My home" title="Your tenancy">Your agreement and rent record. Haily manages the property for the owner.</PageHead>
       <Loaded q={q}>{(d) => items(d).length ? items(d).map((t) => <TenancyView key={t.id} t={t} />) : <EmptyText>No tenancy on your account yet.</EmptyText>}</Loaded>
     </div>
   );
@@ -41,7 +41,7 @@ function TenancyView({ t }: { t: Tenancy }) {
           <div className="statline"><span>Account name</span><span className="v">{p.account_name}</span></div>
           <div className="statline"><span>Account number</span><span className="v mono">{p.account_number}</span></div>
           <div className="statline"><span>Reference</span><span className="v mono">{p.reference}</span></div>
-          <p style={{ margin: 0 }}>{p.note || 'Pay the owner\'s own account only. Tenmina never receives rent.'}</p>
+          <p style={{ margin: 0 }}>{p.note || 'Pay the owner\'s own account only. Haily never receives rent.'}</p>
         </div>
       ) : null}
       <Section title="Rent record" action={<Link href="/tenant/repairs" className="btn btn-ghost btn-sm">Report a repair</Link>}>

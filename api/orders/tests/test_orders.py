@@ -59,7 +59,7 @@ def test_order_journey_saves_details_documents_and_terms(seeded, api, people, gh
     c = api(people["client"])
     o = place_order(c, people["client"], gh)
     assert o["status"] == "awaiting_payment"
-    assert o["reference"].startswith("TMR-GH-")
+    assert o["reference"].startswith("HLR-GH-")
     assert o["price"] == {"amount": "350.00", "currency": "USD"}
     assert o["asset"]["locality"] == "Kasoa" and o["asset"]["ghana_post_gps"] == ""
     assert o["seller"]["name"] == "Kojo Owusu"

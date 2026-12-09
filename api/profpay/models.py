@@ -1,6 +1,6 @@
 """PRO Professional payments (document 02: 4.2, 5.11, 6.14; ADR-23; RUL-26, RUL-27).
 
-Tenmina pays the professionals it contracts (lawyers, surveyors, runners,
+Haily pays the professionals it contracts (lawyers, surveyors, runners,
 inspectors, quantity surveyors, carers and errand agents) from its own
 operating account, out of fee income. No table here references an escrow,
 held-funds, release-instruction, bank-event, standing-approval or statement
@@ -169,7 +169,7 @@ RATE_CARD = state.register("pro_rate_card", "pro_rate_card", {
 
 
 class PaymentRun(CountryScopedModel):
-    """FR-PRO-005, FR-PRO-006, FR-PRO-009: one run debits Tenmina's operating
+    """FR-PRO-005, FR-PRO-006, FR-PRO-009: one run debits Haily's operating
     account only. Prepared by one person, approved by a different one with
     payment rights (`pro_payment_run`, MFA)."""
 

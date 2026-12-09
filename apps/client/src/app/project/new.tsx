@@ -24,7 +24,7 @@ const blankSupplier = { name: '', what_they_supply: '', contact_phone: '', bank_
  * Start a project in the app: build in stages on a checked plot (SCR-PTL-25,
  * FR-BLD-001) or fund a project someone runs at home (SCR-PTL-30, FR-PRJ-001).
  * Money is held by the partner bank and paid only to checked payees, stage by
- * stage, after the client approves and two Tenmina staff approve.
+ * stage, after the client approves and two Haily staff approve.
  */
 export default function NewProject() {
   const params = useLocalSearchParams<{ type?: string }>();
@@ -90,7 +90,7 @@ export default function NewProject() {
                   selected={f.asset_id === a.id}
                   onPress={() => set('asset_id')(a.id)}
                   title={a.name || [a.plot_number && `Plot ${a.plot_number}`, a.locality].filter(Boolean).join(', ') || a.reference}
-                  detail={`${a.reference}${a.verified_at ? ' · checked by Tenmina' : ' · not checked yet'}`}
+                  detail={`${a.reference}${a.verified_at ? ' · checked by Haily' : ' · not checked yet'}`}
                 />
               ))}
             </View>
@@ -108,15 +108,15 @@ export default function NewProject() {
 
       <View>
         <Label>How payments go</Label>
-        <Choice selected={f.payment_route === 'escrow'} onPress={() => set('payment_route')('escrow')} title="The bank holds the money" detail="The partner bank pays each stage after you and two Tenmina staff approve." />
-        <Choice selected={f.payment_route === 'client_direct'} onPress={() => set('payment_route')('client_direct')} title="I pay each payee myself" detail="Only to the verified payee Tenmina names, after the stage is checked." />
+        <Choice selected={f.payment_route === 'escrow'} onPress={() => set('payment_route')('escrow')} title="The bank holds the money" detail="The partner bank pays each stage after you and two Haily staff approve." />
+        <Choice selected={f.payment_route === 'client_direct'} onPress={() => set('payment_route')('client_direct')} title="I pay each payee myself" detail="Only to the verified payee Haily names, after the stage is checked." />
       </View>
 
       {kind === 'funds' ? (
         <>
           <Label>Who runs it at home</Label>
           <Field label="Name" value={f.runner_name} onChange={set('runner_name')} />
-          <Field label="Phone" value={f.runner_phone} onChange={set('runner_phone')} keyboardType="phone-pad" hint="The person running it is never paid as a supplier. Tenmina runs a background check on them." />
+          <Field label="Phone" value={f.runner_phone} onChange={set('runner_phone')} keyboardType="phone-pad" hint="The person running it is never paid as a supplier. Haily runs a background check on them." />
 
           <Label>{`Stages · ${moneyOf(total, country.currency)} of ${moneyOf(budget, country.currency)}`}</Label>
           {stages.map((s, i) => (
@@ -142,7 +142,7 @@ export default function NewProject() {
             </Panel>
           ))}
           <Button title="Add a supplier" variant="quiet" icon="add" onPress={() => setSups((all) => [...all, { ...blankSupplier }])} />
-          <T v="footnote" muted>Tenmina checks each supplier and their bank account before any money goes to them.</T>
+          <T v="footnote" muted>Haily checks each supplier and their bank account before any money goes to them.</T>
         </>
       ) : null}
       <ProblemBox problem={act.problem} />

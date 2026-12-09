@@ -17,7 +17,7 @@ export default function PartnerUsage() {
   return (
     <div className="stack">
       <PartnerBar />
-      <PageHead label="Partner" title="Usage">Calls counted for billing. Figures come from Tenmina&apos;s meter.</PageHead>
+      <PageHead label="Partner" title="Usage">Calls counted for billing. Figures come from Haily&apos;s meter.</PageHead>
       <Field label="Month"><Input type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></Field>
       {act.busy ? <Skeleton /> : u ? (
         <Card>

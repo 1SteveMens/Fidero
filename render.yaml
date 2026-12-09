@@ -1,4 +1,4 @@
-# The Tenmina test server on Render (docs/operations/test-server.md).
+# The Haily test server on Render (docs/operations/test-server.md).
 # In Render: New, Blueprint, pick this repository. Render reads this file and creates three things in Frankfurt,
 # the region closest to Ghana:
 #   tenmina-test             the API, with the client app's web build at the same address, and a 1 GB disk for evidence
@@ -50,7 +50,7 @@ services:
       # Change this to any new value and push to start again from fresh sample data: the next start empties the
       # database and the evidence disk, then reloads the samples (core/management/commands/seed_once.py).
       - key: TENMINA_SEED_GENERATION
-        value: "2"
+        value: "3"
       # The back office calls the API through its own address on onrender.com.
       - key: TENMINA_CSRF_ORIGINS
         value: https://*.onrender.com

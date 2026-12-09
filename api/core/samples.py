@@ -12,7 +12,7 @@ with fpdf2's built-in fonts.
     data = samples.pdf("receipt", "receipt-KATH-0120", issuer="Riverside Teaching Hospital", amount="450.00")
     data, content_type, name = samples.file_for("site-plan-east-legon.pdf")
 
-Use only in seeds and tests. Real files come from people and from Tenmina Field.
+Use only in seeds and tests. Real files come from people and from Haily Field.
 """
 import hashlib
 import io
@@ -424,7 +424,7 @@ def _scene(kind, rng, img, d, caption, seed):
 
 def _light(img, rng):
     """Patchy light and cloud shadow, different for every seed. Besides looking more like a phone photo, it
-    keeps two sample photos of the same scene apart for Tenmina Field's near-duplicate check (average hash)."""
+    keeps two sample photos of the same scene apart for Haily Field's near-duplicate check (average hash)."""
     from PIL import Image, ImageChops, ImageEnhance
 
     small = Image.new("L", (6, 5))
@@ -450,7 +450,7 @@ def _banner(img, d, caption):
     d.text((22, H - BANNER + 14), "SAMPLE PHOTO", fill=INK, font=_font(18))
     d.text((182, H - BANNER + 14), _latin(caption)[:58], fill=(247, 246, 242), font=_font(17))
     d.rounded_rectangle([W - 158, 10, W - 10, 38], 6, fill=(17, 17, 17))
-    d.text((W - 148, 15), "Tenmina demo", fill=(247, 246, 242), font=_font(15))
+    d.text((W - 148, 15), "Haily demo", fill=(247, 246, 242), font=_font(15))
 
 
 @lru_cache(maxsize=512)
@@ -458,11 +458,11 @@ def photo(kind: str, seed: str = "", *, caption: str = "", model: str | None = N
           when: datetime | None = None) -> bytes:
     """A JPEG photo of a drawn scene, marked SAMPLE PHOTO with a caption, 720 x 540, under 150 KB.
 
-    `model`, `make` and `when` go into EXIF as a phone would write them (Tenmina Field checks them)."""
+    `model`, `make` and `when` go into EXIF as a phone would write them (Haily Field checks them)."""
     if kind not in PHOTO_KINDS:
         raise ValueError(f"Unknown sample photo kind: {kind}")
     caption = caption or DEFAULT_CAPTIONS[kind]
-    # Drawn scenes of one kind look alike to an 8 x 8 average hash. Tenmina Field flags a capture that is
+    # Drawn scenes of one kind look alike to an 8 x 8 average hash. Haily Field flags a capture that is
     # within a few bits of a photo on another project, so a photo too close to one made earlier in this run
     # is framed again (seed#1, seed#2, ...). The same run order always gives the same bytes.
     for n in range(24):
@@ -558,7 +558,7 @@ def _issuer_for(kind, rng):
         "survey": LAW[1], "legal_note": LAW[0], "agreement": LAW[0], "consent": LAW[0],
         "policy": INSURERS[0], "errand_result": rng.choice(AGENCIES), "site_plan": LAW[1],
         "id": "Sample identity authority", "approval": LAW[0],
-    }.get(kind, "Tenmina demo data")
+    }.get(kind, "Haily demo data")
 
 
 @lru_cache(maxsize=512)
@@ -570,9 +570,9 @@ def _pdf_cached(kind, seed, title, issuer, reference, to, lines, items, amount, 
     pdf.set_compression(True)
     pdf.set_creation_date(FIXED_DATE)
     pdf.set_title(_latin(f"SAMPLE {title}"))
-    pdf.set_author("Tenmina demo data")
-    pdf.set_creator("Tenmina samples")
-    pdf.set_producer("Tenmina")
+    pdf.set_author("Haily demo data")
+    pdf.set_creator("Haily samples")
+    pdf.set_producer("Haily")
     pdf.set_auto_page_break(True, margin=22)
     pdf.add_page()
     w = pdf.epw
@@ -670,7 +670,7 @@ def _pdf_cached(kind, seed, title, issuer, reference, to, lines, items, amount, 
     pdf.set_y(-26)
     pdf.set_font("Helvetica", "I", 8)
     pdf.set_text_color(110, 110, 110)
-    pdf.multi_cell(w, 4, "SAMPLE DOCUMENT for Tenmina demo data. The organisation, people and figures are "
+    pdf.multi_cell(w, 4, "SAMPLE DOCUMENT for Haily demo data. The organisation, people and figures are "
                          "fictional working assumptions. It is not a real record and has no legal effect.",
                    new_x="LMARGIN", new_y="NEXT")
     return bytes(pdf.output())
@@ -728,11 +728,11 @@ DEFAULT_LINES = {
     "legal_note": ["Summary of the documents reviewed and the findings.", "Recommendation: proceed with conditions."],
     "consent": ["The family heads named consent to the sale of the plot described.",
                 "Witnessed at the family meeting."],
-    "policy": ["Policy schedule and terms for the cover named.", "The insurer is licensed; Tenmina only introduces."],
+    "policy": ["Policy schedule and terms for the cover named.", "The insurer is licensed; Haily only introduces."],
     "statement": ["Statement of bills, payments and receipts for the period."],
     "approval": ["I have read the text and approve it for publication."],
     "letter": ["Please find the details below."],
-    "errand_result": ["Certified copy issued on request.", "Collected by Tenmina's agent and handed over."],
+    "errand_result": ["Certified copy issued on request.", "Collected by Haily's agent and handed over."],
     "report": ["Findings and evidence are set out below."],
     "site_plan": ["Site plan of the plot named, with pillar positions."],
 }

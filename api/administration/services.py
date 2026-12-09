@@ -278,7 +278,7 @@ def account_bidx(number: str) -> str:
 
 
 def _check_operating_not_escrow(kind, bidx, exclude_pk=None):
-    """ADR-23, RUL-27: Tenmina's operating account is never an escrow account."""
+    """ADR-23, RUL-27: Haily's operating account is never an escrow account."""
     if not bidx:
         return
     other = OPERATING_KINDS if kind in CLIENT_MONEY_KINDS else CLIENT_MONEY_KINDS if kind in OPERATING_KINDS else None

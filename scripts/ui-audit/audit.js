@@ -65,10 +65,10 @@ const ROLES = [
   { app: 'portal', key: 'tenant', email: 'tenant@example.com', sections: ['(roles)/tenant'] },
   { app: 'portal', key: 'authority', email: 'stool@example.com', sections: ['(roles)/authority'] },
   { app: 'backoffice', key: 'public', email: null, sections: ['login'] },
-  { app: 'backoffice', key: 'admin', email: 'admin@tenmina.test', sections: ['(work)'], mfa: true },
-  { app: 'backoffice', key: 'cm', email: 'cm@tenmina.test', sections: ['(work)'], mfa: true },
-  { app: 'backoffice', key: 'reviewer', email: 'rv1@tenmina.test', sections: ['(work)'], mfa: true },
-  { app: 'backoffice', key: 'dpo', email: 'admin3@tenmina.test', sections: ['(work)'], mfa: true },
+  { app: 'backoffice', key: 'admin', email: 'admin@haily.test', sections: ['(work)'], mfa: true },
+  { app: 'backoffice', key: 'cm', email: 'cm@haily.test', sections: ['(work)'], mfa: true },
+  { app: 'backoffice', key: 'reviewer', email: 'rv1@haily.test', sections: ['(work)'], mfa: true },
+  { app: 'backoffice', key: 'dpo', email: 'admin3@haily.test', sections: ['(work)'], mfa: true },
 ];
 
 function totp(secret, t = Date.now()) {

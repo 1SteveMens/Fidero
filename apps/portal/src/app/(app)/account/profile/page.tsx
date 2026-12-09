@@ -27,7 +27,7 @@ export default function Profile() {
       <PageHead back={{ href: '/account', label: 'Account' }} label="Account" title="Profile" />
       <form className="stack" onSubmit={(e) => { e.preventDefault(); a.run('save', () => a.post('/v1/me', f, 'PATCH'), 'Saved', () => { if (f.display_currency !== (me.display_currency ?? '')) guide.setShow(f.display_currency === home ? 'home' : 'away'); refresh(); }); }}>
         <Field label="Full name"><Input value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></Field>
-        <Field label="Email" hint="To change your email, contact Tenmina."><Input value={me.email} disabled /></Field>
+        <Field label="Email" hint="To change your email, contact Haily."><Input value={me.email} disabled /></Field>
         <Field label="Language"><Select value={f.preferred_language} onChange={(e) => setF({ ...f, preferred_language: e.target.value })}><option value="en">English</option><option value="tw">Twi</option></Select></Field>
         <Field label="Where you live (country code)"><Input value={f.residence_country} maxLength={2} onChange={(e) => setF({ ...f, residence_country: e.target.value.toUpperCase() })} /></Field>
         <Field label="Your currency" hint={`Amounts show beside ${sign(home)} as a guide, like "≈ £116". Your bank sets the real rate.`}>

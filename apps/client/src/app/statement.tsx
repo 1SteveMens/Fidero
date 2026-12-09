@@ -48,14 +48,14 @@ export default function Statement() {
 
   const months = q.data?.months ?? [];
   return (
-    <Screen ground="paper" back eyebrow="Your Tenmina account">
+    <Screen ground="paper" back eyebrow="Your Haily account">
       <T v="title" header>Statement</T>
       <T v="callout" muted>One PDF for each month, with only what the bank has confirmed. Tap a month to open it.</T>
       <LoadState loading={q.loading} problem={q.problem?.status === 404 ? undefined : q.problem} onRetry={q.reload} hasData={!!q.data} />
       {q.problem?.status === 404 ? (
         <Panel>
           <T v="headline">No account yet</T>
-          <T v="callout" muted>Your statement starts when the bank opens your Tenmina account.</T>
+          <T v="callout" muted>Your statement starts when the bank opens your Haily account.</T>
         </Panel>
       ) : null}
       {q.data && !months.length ? <T v="callout" muted>Nothing yet. Your first statement shows here once the bank confirms money in.</T> : null}

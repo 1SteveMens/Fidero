@@ -6,7 +6,7 @@ export const property: SectionSpec = {
   href: '/property',
   title: 'Property management',
   screens: 'SCR-BO-31',
-  intro: 'Rent goes to the owner\'s own account at the partner bank, never through Tenmina. Rent is matched from the bank\'s statement lines under the owner\'s written mandate. Repairs are paid only after an inspection with photos.',
+  intro: 'Rent goes to the owner\'s own account at the partner bank, never through Haily. Rent is matched from the bank\'s statement lines under the owner\'s written mandate. Repairs are paid only after an inspection with photos.',
   resources: [
     {
       key: 'properties', label: 'Managed properties', list: '/v1/managed-properties', subject: 'managed_property',

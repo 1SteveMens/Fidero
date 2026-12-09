@@ -7,13 +7,13 @@ Decided by: the founder
 
 ## Decision
 
-Tenmina's client app, Tenmina Field, the portal and the back office are redesigned to look and feel like **Dusk**, the founder's smart-home app (repository `1SteveMens/Dusk`, design system `design/DESIGN.md` there, approved 26 November 2026), translated from a home to money. This replaces **Bloc** (chosen 12 November 2026, `docs/specs/03` sections 6.1a to 6.1d). Bloc stays in the specification as a record.
+Haily's client app, Haily Field, the portal and the back office are redesigned to look and feel like **Dusk**, the founder's smart-home app (repository `1SteveMens/Dusk`, design system `design/DESIGN.md` there, approved 26 November 2026), translated from a home to money. This replaces **Bloc** (chosen 12 November 2026, `docs/specs/03` sections 6.1a to 6.1d). Bloc stays in the specification as a record.
 
 Information architecture, flows, wording, rules and accessibility requirements do not change. Only the visual design and its components change.
 
 ## The direction in one paragraph
 
-Tenmina is mostly black. Colour is kept for meaning and kept small. **Sand is money**: anything that is money held at the bank glows sand, and only money is sand. A small **pistachio** touch marks what is proven or on: sealed evidence, a passed check, a switch, the dot on the current tab. **White marks what is selected and what needs you** (black in light mode). A light mode is offered for daytime and for Field work in the sun.
+Haily is mostly black. Colour is kept for meaning and kept small. **Sand is money**: anything that is money held at the bank glows sand, and only money is sand. A small **pistachio** touch marks what is proven or on: sealed evidence, a passed check, a switch, the dot on the current tab. **White marks what is selected and what needs you** (black in light mode). A light mode is offered for daytime and for Field work in the sun.
 
 ## Principles
 
@@ -63,7 +63,7 @@ Cards 28; readouts inside a card 20; pills and segmented tabs fully round, 44 to
 
 ## Components, translated from Dusk
 
-| Dusk | Tenmina |
+| Dusk | Haily |
 |---|---|
 | Greeting header with round bell (pistachio dot) | Same: a line about the client's money or work ("All your money is at the bank") over "Good evening, Ama" |
 | Pill tabs (Tonight / Rooms) | Pill tabs for sections (Overview / Commitments, Open / Done) |
@@ -81,12 +81,12 @@ The ticket (tear line with notches) stays for the moment money moves, drawn in t
 
 ## Appearance setting
 
-Automatic, Dark or Light, in Account (apps) and the account menu (web). Defaults: **Dark** for the client app and the portal (as Dusk); **Automatic** for Tenmina Field (work in the sun) and the back office (long days at a desk).
+Automatic, Dark or Light, in Account (apps) and the account menu (web). Defaults: **Dark** for the client app and the portal (as Dusk); **Automatic** for Haily Field (work in the sun) and the back office (long days at a desk).
 
 ## Per front end
 
 - **Client app:** follows the Dusk app most closely: greeting, pill tabs, the account card with readouts, stat cards, tiles, floating tab bar, sheets.
-- **Tenmina Field:** the same, with larger controls (Yes and No stay separate 52 × 40 blocks; one main button per screen, 60 tall). Light mode by default in daylight. My pay uses no verdict or alert colours (RUL-26).
+- **Haily Field:** the same, with larger controls (Yes and No stay separate 52 × 40 blocks; one main button per screen, 60 tall). Light mode by default in daylight. My pay uses no verdict or alert colours (RUL-26).
 - **Portal:** the same cards, pills and type on the web. Phone width follows the app; from 900 px a two-column grid, the floating tab bar becomes a slim top bar with pill navigation.
 - **Back office:** dense but calm: a black side bar with pill navigation (the current section white with a pistachio dot), tables as rows in cards with tabular figures, the same approval pattern with the sand hold fill when money moves.
 

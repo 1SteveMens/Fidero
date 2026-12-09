@@ -23,7 +23,7 @@ interface Product {
 }
 
 /**
- * Start land watch (J-13, FR-WCH-001): only for a plot bought through Tenmina or verified by a recent Tenmina report.
+ * Start land watch (J-13, FR-WCH-001): only for a plot bought through Haily or verified by a recent Haily report.
  * The client picks the plot, reads what is included and the price, accepts the terms, then pays the fee.
  */
 export default function NewLandWatch() {
@@ -62,7 +62,7 @@ export default function NewLandWatch() {
           </T>
           <Panel style={{ gap: space[1] }}>
             <Label>What is included</Label>
-            <T v="callout">Regular official searches at the registry, from Tenmina&apos;s own account</T>
+            <T v="callout">Regular official searches at the registry, from Haily&apos;s own account</T>
             <T v="callout">Regular visits with photos of each pillar and of the land</T>
             <T v="callout">A satellite comparison each month where images allow</T>
             <T v="callout">If anything changes: a call from your case manager and your options, with a lawyer</T>
@@ -80,12 +80,12 @@ export default function NewLandWatch() {
                   selected={chosen === e.asset_id}
                   onPress={() => setPick(e.asset_id)}
                   title={e.name}
-                  detail={`${e.reference} · ${e.because === 'registration' ? 'Bought through Tenmina' : 'Checked by Tenmina'}`}
+                  detail={`${e.reference} · ${e.because === 'registration' ? 'Bought through Haily' : 'Checked by Haily'}`}
                 />
               ))
             ) : (
               <T v="callout" muted>
-                No plot can be watched yet. A plot needs a purchase through Tenmina or a recent Tenmina land check first.
+                No plot can be watched yet. A plot needs a purchase through Haily or a recent Haily land check first.
               </T>
             )}
           </View>

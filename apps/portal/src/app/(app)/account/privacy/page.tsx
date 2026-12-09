@@ -28,7 +28,7 @@ export default function Privacy() {
       </Section>
       <Section title="Ask about your data">
         <form className="card stack" onSubmit={(e) => { e.preventDefault(); a.run('req', () => a.post('/v1/me/data-requests', f), 'Request sent. We answer within the legal time limit.', () => { reqs.mutate(); setF({ type: 'access', details: '' }); }); }}>
-          <Field label="What you want"><Select value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}><option value="access">A copy of the data Tenmina holds about me</option><option value="correction">Correct something that is wrong</option><option value="erasure">Erase specific data</option></Select></Field>
+          <Field label="What you want"><Select value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}><option value="access">A copy of the data Haily holds about me</option><option value="correction">Correct something that is wrong</option><option value="erasure">Erase specific data</option></Select></Field>
           <Field label="Details"><Textarea value={f.details} onChange={(e) => setF({ ...f, details: e.target.value })} /></Field>
           <ProblemBox error={a.error} />
           <Button variant="primary" type="submit" busy={a.busy === 'req'}>Send the request</Button>

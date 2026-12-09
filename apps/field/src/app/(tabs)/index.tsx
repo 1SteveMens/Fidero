@@ -25,7 +25,7 @@ const KIND_ICON: Record<string, IconName> = {
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-/** The sync state at the top of Jobs: when the phone last heard from Tenmina, or that it has no signal. Tap to sync. */
+/** The sync state at the top of Jobs: when the phone last heard from Haily, or that it has no signal. Tap to sync. */
 function SyncChip() {
   const p = usePalette();
   const { online, lastSyncAt, syncNow } = useField();
@@ -95,7 +95,7 @@ export default function Jobs() {
       </View>
       {syncProblem && syncProblem.code !== 'offline' ? <ProblemBox problem={syncProblem} onRetry={() => void syncNow()} /> : null}
       {!lastSyncAt && !jobs.length ? <Empty icon="sync-outline" title="Getting your jobs" detail="The first sync needs signal. After that, your jobs stay on this phone." /> : null}
-      {lastSyncAt && !jobs.length && !errands.length ? <Empty title="No jobs right now" detail="Tenmina assigns work here. The app checks every minute, or tap the sync button." /> : null}
+      {lastSyncAt && !jobs.length && !errands.length ? <Empty title="No jobs right now" detail="Haily assigns work here. The app checks every minute, or tap the sync button." /> : null}
 
       {nextJob ? <NextJob job={nextJob} onPress={() => open(nextJob)} /> : null}
 

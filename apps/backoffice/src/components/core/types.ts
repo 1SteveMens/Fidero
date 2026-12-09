@@ -100,7 +100,7 @@ export type ReportDetail = Report & {
 
 export type Page<T> = { items: T[]; next_cursor: string | null };
 
-/** The client's one Tenmina account (FR-ESC-025): GET /v1/accounts and /v1/accounts/{id}. */
+/** The client's one Haily account (FR-ESC-025): GET /v1/accounts and /v1/accounts/{id}. */
 export type AccountMoney = { amount: string; currency: string };
 export type AccountBalance = { currency: string; held_at_bank: AccountMoney; free_balance: AccountMoney; set_aside: AccountMoney; instructed_awaiting_bank: AccountMoney; bank_position: { reported: AccountMoney; lines_reported: number; lines: number; complete: boolean; mismatch: boolean } };
 export type AccountCommitment = {

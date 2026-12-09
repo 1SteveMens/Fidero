@@ -42,7 +42,7 @@ def _country(code=None, user=None):
 
 def _require_staff(user, country, *roles):
     if not has_role(user, *(roles or READ_STAFF), country=country):
-        raise Forbidden("Only Tenmina staff for this country can do this.")
+        raise Forbidden("Only Haily staff for this country can do this.")
 
 
 def _evidence(evidence_id, country):

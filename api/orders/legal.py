@@ -10,8 +10,8 @@ DEFAULTS = {
         "version": "client-terms-2026-11-v1",
         "title": "Client terms",
         "text": (
-            "Tenmina checks and reports. It does not hold your money: a licensed bank does. "
-            "You pay Tenmina's fee for the work, whatever the verdict. A fee refund goes back only to the card "
+            "Haily checks and reports. It does not hold your money: a licensed bank does. "
+            "You pay Haily's fee for the work, whatever the verdict. A fee refund goes back only to the card "
             "or mobile money wallet you paid with. Full terms: [TO VERIFY, lawyer to finalise]."
         ),
     },

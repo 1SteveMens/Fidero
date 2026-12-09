@@ -15,7 +15,7 @@ import { createPasskey, passkeyChallenge, passkeySupported, signWithPasskey, web
  * half, once, with the authenticator code. At each approval the server sends a
  * one-time challenge, the phone asks for Face ID or a fingerprint to read the
  * private key, signs the challenge and steps up. The face or fingerprint never
- * leaves the phone and Tenmina never sees it.
+ * leaves the phone and Haily never sees it.
  *
  * Where the platform supports it (store builds), the key is kept with
  * `requireAuthentication`, so the keychain or keystore itself refuses to give
@@ -69,7 +69,7 @@ export async function biometricSupport(): Promise<BiometricSupport> {
     const label = webLabel();
     return (await passkeySupported())
       ? { available: true, label }
-      : { available: false, label, reason: `This browser cannot use ${label} for Tenmina. Use the code instead.` };
+      : { available: false, label, reason: `This browser cannot use ${label} for Haily. Use the code instead.` };
   }
   try {
     const [hardware, enrolled, types] = await Promise.all([
@@ -148,7 +148,7 @@ export async function enrolApprovalKey(api: MobileApi, personId: string, label: 
   if (Platform.OS === 'web') return enrolPasskey(api, personId, support.label, code);
   const gate: Stored['gate'] = storeGateAvailable() ? 'store' : 'app';
   const secret = Crypto.getRandomBytes(32);
-  const prompt = `Turn on ${label} for Tenmina approvals`;
+  const prompt = `Turn on ${label} for Haily approvals`;
   try {
     if (gate === 'app') {
       const r = await LocalAuthentication.authenticateAsync({ promptMessage: prompt, cancelLabel: 'Not now', disableDeviceFallback: true, biometricsSecurityLevel: 'strong' });

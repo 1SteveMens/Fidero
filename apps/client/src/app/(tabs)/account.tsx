@@ -74,11 +74,11 @@ export default function Account() {
       <Rise delay={140}>
         <Label style={{ marginBottom: space[1] }}>Money and settings</Label>
         <View>
-          <ListRow icon="business-outline" title="Where your money is held" detail="At the partner bank, in your own accounts. Tenmina never holds it." />
+          <ListRow icon="business-outline" title="Where your money is held" detail="At the partner bank, in your own accounts. Haily never holds it." />
           <ListRow
             icon="card-outline"
-            title="Paying Tenmina's fees"
-            detail={web ? 'On the Tenmina website, never inside the app' : 'With the payment provider in the app'}
+            title="Paying Haily's fees"
+            detail={web ? 'On the Haily website, never inside the app' : 'With the payment provider in the app'}
             trailing={<Chip label={web ? 'Website' : 'In app'} tone="surface" />}
           />
           <ListRow
@@ -120,7 +120,7 @@ export default function Account() {
           void signOut().then(() => router.replace('/welcome'));
         }}
       />
-      <Label style={{ textAlign: 'center' }}>{`Tenmina ${APP_VERSION} · ${api.header}`}</Label>
+      <Label style={{ textAlign: 'center' }}>{`Haily ${APP_VERSION} · ${api.header}`}</Label>
     </Screen>
   );
 }

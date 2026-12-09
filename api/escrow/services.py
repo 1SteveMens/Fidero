@@ -1,12 +1,12 @@
 """ESC Escrow and held funds: the public interface other modules may call.
 
-Tenmina never holds client money (ADR-03). An escrow is a mirror of what the
+Haily never holds client money (ADR-03). An escrow is a mirror of what the
 licensed bank reports; held funds are derived from bank-confirmed events and
 never edited (ADR-18, ADR-26). Everything here is behind the `escrow.enabled`
 flag, and no instruction is sent while `escrow.instructions_paused` is on.
 
 One account per client per country (decision 2026-11-17, accounts.py): the
-client has one Tenmina account at the bank with one set of pay-in details.
+client has one Haily account at the bank with one set of pay-in details.
 Its free balance is the `held_funds` escrow in each currency; every other
 escrow is a commitment of the account (money set aside for one deal). The
 bank keeps each commitment apart, so a release can only use the money of the
@@ -95,7 +95,7 @@ def _on(country):
 
 def _staff(by, country, *roles):
     if not has_role(by, *(roles or ("CM", "RV", "AD")), country=country):
-        raise Forbidden("Only Tenmina staff can do this.")
+        raise Forbidden("Only Haily staff can do this.")
 
 
 def _client_payload(ins: ReleaseInstruction, **extra):
@@ -181,12 +181,12 @@ def _programme_account(country, currency):
 
 
 # FR-ESC-030, RUL-39: every purchase is released only when the indenture is signed by every party and consenting
-# party and Tenmina's lawyer holds the originals; with a caveat on record once Q-38 allows it. A country may word
+# party and Haily's lawyer holds the originals; with a caveat on record once Q-38 allows it. A country may word
 # them its own way under `escrow.purchase_conditions` (same keys).
 PURCHASE_CONDITIONS = [
     {"key": "indenture_signed", "text": "The indenture is signed by every party and consenting party, and "
                                         "witnessed"},
-    {"key": "originals_with_lawyer", "text": "Tenmina's lawyer holds the signed original documents, not the "
+    {"key": "originals_with_lawyer", "text": "Haily's lawyer holds the signed original documents, not the "
                                              "seller or an agent"},
 ]
 CAVEAT_CONDITION = {"key": "buyer_caveat", "text": "The buyer's caveat on the plot is on record at the registry"}
@@ -266,7 +266,7 @@ def create_escrow(by, *, kind, client, country, agreed_amount, currency=None, ti
         bank_partner=bank, agreed_amount=agreed_amount, held_back_amount=held_back_amount,
         held_back_condition=held_back_condition or "", currency=currency, terms_version=terms, created_by=by)
     Party.objects.create(escrow=e, role="buyer", person=client, name=client.full_name)
-    Party.objects.create(escrow=e, role="tenmina", name="Tenmina", must_accept=kind != "held_funds")
+    Party.objects.create(escrow=e, role="tenmina", name="Haily", must_accept=kind != "held_funds")
     for pd in parties:
         add_party(e, by, **pd, _creating=True)
     for c in report_conditions:
@@ -351,7 +351,7 @@ def add_party(e: Escrow, by, *, role, name="", person=None, organisation=None, p
 @transaction.atomic
 def record_virtual_account(e: Escrow, by, *, virtual_account_ref, programme_account=None) -> Escrow:
     """RUL-34, FR-ESC-019: the bank's virtual account number or reference for
-    this escrow. Unique among open escrows; never a Tenmina account."""
+    this escrow. Unique among open escrows; never a Haily account."""
     from administration.models import Partner
     from administration.services import account_bidx
 
@@ -374,8 +374,8 @@ def record_virtual_account(e: Escrow, by, *, virtual_account_ref, programme_acco
     if Partner.objects.filter(kind__in=("operating_bank", "operating_mobile_money"), account_number_bidx=bidx).exists():
         audit(by, "escrow.tenmina_account_refused", e)
         alert_staff(e.country, ("RV",), "tenmina_account_refused",
-                    f"Someone tried to record a Tenmina account as escrow {e.reference}'s virtual account.", obj=e)
-        raise RuleBlocked("A Tenmina account can never receive escrow money.", code="tenmina-account-refused",
+                    f"Someone tried to record a Haily account as escrow {e.reference}'s virtual account.", obj=e)
+        raise RuleBlocked("A Haily account can never receive escrow money.", code="tenmina-account-refused",
                           blocking_reasons=[{"rule": "RUL-01", "message": "Operating account refused"}])
     from .models import FxAccount
 
@@ -431,7 +431,7 @@ def _party_for(e: Escrow, person):
 @transaction.atomic
 def accept_terms(e: Escrow, by, *, party=None, evidence=None) -> Acceptance:
     """FR-ESC-002: a party accepts the current terms version. Staff record the
-    Tenmina acceptance, or a signed paper acceptance with evidence."""
+    Haily acceptance, or a signed paper acceptance with evidence."""
     _on(e.country)
     if e.status != "proposed":
         raise StateConflict("The terms are already agreed.")
@@ -503,13 +503,13 @@ def try_agree(e: Escrow) -> bool:
     state.transition(e, "escrow", "agreed", event="escrow.agreed", payload=_escrow_payload(e))
     for person in _parties_to_tell(e):
         notify(person, "escrow_agreed", f"Escrow {e.reference} is agreed. Pay the bank only, using the bank's "
-                                        "payment instructions in the app. Never pay Tenmina.", obj=e,
+                                        "payment instructions in the app. Never pay Haily.", obj=e,
                link=f"/escrows/{e.pk}", category="money")
     return True
 
 
 def payment_instructions(e: Escrow) -> dict:
-    """FR-ESC-003, RUL-01: only the bank's details, never a Tenmina account. Since the decision of 17 November
+    """FR-ESC-003, RUL-01: only the bank's details, never a Haily account. Since the decision of 17 November
     2026 every line of an account shows the account's one set of pay-in details (FR-ESC-025): the client pays
     into the account and sets money aside for a commitment from its free balance (FR-ESC-027)."""
     from .accounts import pay_in_details, still_to_set_aside
@@ -522,7 +522,7 @@ def payment_instructions(e: Escrow) -> dict:
                                                         "currency": e.currency},
                                  "agreed": e.status != "proposed"}
             if out.get("available"):
-                out["note"] = ("Pay the bank, never Tenmina. Pay into your Tenmina account with your reference, then "
+                out["note"] = ("Pay the bank, never Haily. Pay into your Haily account with your reference, then "
                                f"set the money aside for {e.title} from your balance.")
         return out
     if e.status == "proposed" or not e.virtual_account_ref:
@@ -531,7 +531,7 @@ def payment_instructions(e: Escrow) -> dict:
     out = {"available": True, "bank_name": pa.bank_partner.bank_name or bank.name, "account_name": pa.account_name,
            "account_number": pa.account_number, "virtual_account_ref": e.virtual_account_ref,
            "reference": e.reference, "currency": e.currency,
-           "note": "Pay the bank, never Tenmina. Use this escrow's own reference so the bank credits it.",
+           "note": "Pay the bank, never Haily. Use this escrow's own reference so the bank credits it.",
            "foreign_currency_accounts": []}
     for fx in e.fx_accounts.select_related("programme_account").filter(closed_at__isnull=True):
         out["foreign_currency_accounts"].append({"currency": fx.currency, "account_name": fx.programme_account
@@ -867,7 +867,7 @@ def client_approve(ins: ReleaseInstruction, client, mfa_at=None, *, code=None) -
     promise = int(cfg(e.country, "release.client_promise_working_days", 3))
     paid_by = add_working_days(e.country, local_date(e.country, t), promise)
     notify(client, "release_client_approved",
-           f"Thank you. Two Tenmina staff now check and approve. The payee is paid within {promise} working days of "
+           f"Thank you. Two Haily staff now check and approve. The payee is paid within {promise} working days of "
            f"your approval, by {paid_by:%d %B %Y}.", obj=ins, link=f"/release-instructions/{ins.pk}",
            category="money")
     _alert_approvers(ins)
@@ -1317,7 +1317,7 @@ def _on_deposit(ev: BankEvent):
                          extra_fields=["funded_at"])
         for person in _parties_to_tell(e):
             notify(person, "escrow_funded", f"The bank confirmed a deposit of {fmt(ev.amount, ev.currency)} for "
-                                            f"{e.reference}. The money is held by the bank, not by Tenmina.",
+                                            f"{e.reference}. The money is held by the bank, not by Haily.",
                    obj=e, link=f"/escrows/{e.pk}", category="money")
         if e.kind != "held_funds" and ev.currency == e.currency and ev.amount != e.agreed_amount:
             alert_staff(e.country, ("RV",), "deposit_differs",
@@ -1537,7 +1537,7 @@ def request_cancellation(e: Escrow, by, *, reason) -> Escrow:
         if e.is_commitment and person == e.client and plan:
             notify(person, "escrow_cancelling", f"{e.title} is being cancelled. The money set aside for it goes back "
                                                 "to the account it came from, unless you choose to keep it in your "
-                                                "Tenmina account.", obj=e, needs_action=True,
+                                                "Haily account.", obj=e, needs_action=True,
                    link=f"/commitments/{e.pk}", category="money")
             continue
         notify(person, "escrow_cancelling", f"Escrow {e.reference} is being cancelled. Any money held goes back to "

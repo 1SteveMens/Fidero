@@ -26,7 +26,7 @@ export default function ProjectPayment() {
           onDecline={(reason) => a.post(`/v1/project-payments/${id}/client-decline`, { reason }).then(() => { refresh(); a.show('Declined.'); })} />
       ) : (
         <section className="card">
-          <KV items={[['Amount', <Money key="a" value={p.amount} />], ['To', `${p.payee?.account_name} · account ending ${p.payee?.account_last4}`], ['You approved', p.client_approved_at ? <When key="c" value={p.client_approved_at} withTime /> : '—'], ['Tenmina approved', p.release_approved_at ? <When key="r" value={p.release_approved_at} withTime /> : '—'], ['Paid', p.paid_at ? <When key="p" value={p.paid_at} withTime /> : '—']]} />
+          <KV items={[['Amount', <Money key="a" value={p.amount} />], ['To', `${p.payee?.account_name} · account ending ${p.payee?.account_last4}`], ['You approved', p.client_approved_at ? <When key="c" value={p.client_approved_at} withTime /> : '—'], ['Haily approved', p.release_approved_at ? <When key="r" value={p.release_approved_at} withTime /> : '—'], ['Paid', p.paid_at ? <When key="p" value={p.paid_at} withTime /> : '—']]} />
         </section>
       )}
       {pt && !p.client_paid_at && p.route === 'client_direct' && p.release_approved_at ? (
@@ -41,7 +41,7 @@ export default function ProjectPayment() {
             <h3 style={{ margin: 0 }}>I have paid</h3>
             <Field label="Transfer reference"><Input value={ref} onChange={(e) => setRef(e.target.value)} required /></Field>
             <FilePick label={file ? `Proof: ${file.name}` : 'Add proof (optional)'} onFile={setFile} />
-            <Button variant="action" type="submit" busy={!!a.busy}>Tell Tenmina I have paid</Button>
+            <Button variant="action" type="submit" busy={!!a.busy}>Tell Haily I have paid</Button>
           </form>
         </>
       ) : null}

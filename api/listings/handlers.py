@@ -110,7 +110,7 @@ def _home(person):
                         needs_action=needs, link=f"/reservations/{r.pk}", line="listings"))
     for e in Enquiry.objects.filter(buyer=person, status="answered"):
         out.append(item(kind="listing_enquiry", id=e.pk, title=f"Answer to enquiry {e.reference}", status=e.status,
-                        status_text="Tenmina answered your question.", link=f"/enquiries/{e.pk}", line="listings"))
+                        status_text="Haily answered your question.", link=f"/enquiries/{e.pk}", line="listings"))
     for x in Listing.objects.filter(submitted_by=person, status="draft", submitted_at__isnull=False):
         out.append(item(kind="listing", id=x.pk, title=f"Listing {x.reference}", status="draft",
                         status_text="Pay the listing fee to start the checks.", needs_action=True,

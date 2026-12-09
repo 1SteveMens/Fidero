@@ -56,7 +56,7 @@ function Overview({ e, reload }: { e: Escrow; reload: () => void }) {
             ...(pi?.available ? [['Bank', String(pi.bank_name ?? '')], ['Client pays in with', <span key="p" className="mono">{String(pi.reference ?? '')}</span>]] as [string, React.ReactNode][] : []),
           ]} />
           {!pi?.available ? <p className="muted" style={{ margin: 0 }}>{String(pi?.message ?? 'The account has no pay-in details at the bank yet.')}</p> : null}
-          <p className="muted" style={{ margin: 0, fontSize: 13 }}>{e.kind === 'held_funds' ? 'Deposits land here. Family bills are released from it.' : 'The client pays into their account and sets money aside here. The bank keeps it apart; a release uses only this commitment\'s money (RUL-34).'} Clients see only the bank&apos;s details, never a Tenmina account.</p>
+          <p className="muted" style={{ margin: 0, fontSize: 13 }}>{e.kind === 'held_funds' ? 'Deposits land here. Family bills are released from it.' : 'The client pays into their account and sets money aside here. The bank keeps it apart; a release uses only this commitment\'s money (RUL-34).'} Clients see only the bank&apos;s details, never a Haily account.</p>
           {isStaff ? (
             <div className="row">
               <ActionForm label={e.virtual_account_ref ? 'Change reference' : 'Record virtual account'} path={`/v1/escrows/${e.id}/virtual-account`} fields={[{ name: 'virtual_account_ref', label: "The bank's virtual account number or reference", required: true }, { name: 'programme_account_id', label: 'Programme account ID (if not the default)' }]}
@@ -263,7 +263,7 @@ function FxTab({ e }: { e: Escrow }) {
           { name: 'route', label: 'Route', type: 'select', required: true, options: [{ value: 'escrow_fx_account', label: "The escrow's foreign-currency account" }, { value: 'escrow_local_account', label: `The escrow's ${e.currency} account` }, { value: 'transfer_partner', label: 'A transfer service' }] },
           { name: 'amount', label: 'Amount', type: 'money', required: true }, { name: 'currency', label: 'From currency', initial: 'USD', required: true },
         ]} body={(v) => ({ purpose: v.purpose, route: v.route, amount: { amount: v.amount, currency: String(v.currency).toUpperCase() } })}
-          onDone={(q) => { const x = q as Quote; act.show(`Quote ${x.from_currency} ${x.from_amount} → ${x.to_currency} ${x.expected_to_amount} at ${x.offered_rate}. The client accepts it in the app.`); }} submitLabel="Get quote" intro="Tenmina takes no margin on the exchange. The client sees and accepts the quote." />
+          onDone={(q) => { const x = q as Quote; act.show(`Quote ${x.from_currency} ${x.from_amount} → ${x.to_currency} ${x.expected_to_amount} at ${x.offered_rate}. The client accepts it in the app.`); }} submitLabel="Get quote" intro="Haily takes no margin on the exchange. The client sees and accepts the quote." />
       ) : null}>
         <p className="muted" style={{ margin: 0, fontSize: 14 }}>Each conversion the bank makes is checked against the quote the client accepted. Outside the programme margin raises an alert (FR-ESC-023).</p>
         <ProblemBox error={conv.error ?? act.error} />

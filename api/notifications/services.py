@@ -209,7 +209,7 @@ def save_template(*, code, channel, language="en", country=None, subject="", bod
 
 
 def _context(person, context, body, link):
-    ctx = {"app_name": "Tenmina", "link": link or ""}
+    ctx = {"app_name": "Haily", "link": link or ""}
     if person is not None:
         ctx["first_name"] = (person.full_name or "").split(" ")[0] or "there"
         ctx["recipient_name"] = ctx["first_name"]
@@ -235,7 +235,7 @@ def compose(code, channel, *, person=None, body="", subject="", context=None, li
         subj = policy.render(t.subject, ctx, channel=channel, country=country, allows_code=allows_code)
         text = policy.render(t.body, ctx, channel=channel, country=country, allows_code=allows_code)
     elif channel == "push":
-        subj = "Tenmina"
+        subj = "Haily"
         text = catalogue.GENERIC_ACTION if needs_action else catalogue.GENERIC_PHONE
     elif phone:
         subj = ""
@@ -359,7 +359,7 @@ def _dispatch(m: Message, *, used=None, context=None, body="", subject="", prefs
             return m
         sent = False
         for d in devices:
-            res = adapter.send_push(d, m.subject or "Tenmina", m.body, {"link": m.link, "message_id": str(m.pk)})
+            res = adapter.send_push(d, m.subject or "Haily", m.body, {"link": m.link, "message_id": str(m.pk)})
             if res == "invalid_token":
                 revoke_device(d, reason="provider reported the token invalid")
             elif res == "ok":
@@ -689,8 +689,8 @@ def verify_code_or_raise(**kw) -> ConfirmationCode:
 
 def _failure_text(res) -> str:
     return {"wrong_code": f"That code is not right. {res['attempts_left']} tries left.",
-            "locked": "Too many wrong tries. Tenmina will call to confirm.",
-            "expired": "This code has expired. Ask Tenmina for a new one.",
+            "locked": "Too many wrong tries. Haily will call to confirm.",
+            "expired": "This code has expired. Ask Haily for a new one.",
             "none": "There is nothing to confirm with this code."}.get(
         res["status"], "This confirmation is already closed.")
 

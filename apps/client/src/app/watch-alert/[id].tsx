@@ -10,7 +10,7 @@ const SOURCE: Record<string, string> = { search: 'the registry search', visit: '
 
 /**
  * A change on a watched plot (RUL-40, FR-WCH-005): what was found, what the case manager did, and the client's choice
- * among the options. Tenmina does nothing against anyone on the land without this instruction and a lawyer's advice.
+ * among the options. Haily does nothing against anyone on the land without this instruction and a lawyer's advice.
  */
 export default function WatchAlertScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

@@ -4,7 +4,7 @@ export const insurance: SectionSpec = {
   href: '/insurance',
   title: 'Insurance',
   screens: 'EP-INS',
-  intro: 'Cover is the licensed insurer\'s product, never Tenmina\'s. Premiums go to the insurer\'s verified account only. Only the insurer decides applications and claims: staff see them, they do not decide them.',
+  intro: 'Cover is the licensed insurer\'s product, never Haily\'s. Premiums go to the insurer\'s verified account only. Only the insurer decides applications and claims: staff see them, they do not decide them.',
   resources: [
     {
       key: 'insurers', label: 'Insurers', list: '/v1/insurance/insurers',
@@ -34,7 +34,7 @@ export const insurance: SectionSpec = {
     },
     {
       key: 'products', label: 'Products', list: '/v1/insurance/products',
-      intro: 'Each product shows the insurer\'s name, its terms and the statement that Tenmina is not the insurer.',
+      intro: 'Each product shows the insurer\'s name, its terms and the statement that Haily is not the insurer.',
       columns: [
         { key: 'name', label: 'Product', kind: 'name' },
         { key: 'insurer_name', label: 'Insurer', kind: 'text' },
@@ -94,7 +94,7 @@ export const insurance: SectionSpec = {
     },
     {
       key: 'claims', label: 'Claims', list: '/v1/insurance/claims',
-      intro: 'Read only. The insurer decides every claim; no Tenmina user can enter a decision.',
+      intro: 'Read only. The insurer decides every claim; no Haily user can enter a decision.',
       columns: [
         { key: 'insurer_reference', label: 'Claim', kind: 'ref' },
         { key: 'description', label: 'What happened', kind: 'text' },

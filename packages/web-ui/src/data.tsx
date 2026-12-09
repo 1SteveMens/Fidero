@@ -2,22 +2,22 @@
 /* Data hooks over the typed client, with SWR caching. */
 import React, { createContext, useContext } from 'react';
 import useSWR, { type SWRConfiguration } from 'swr';
-import { ApiError, type TenminaClient } from '@tenmina/api-client';
+import { ApiError, type HailyClient } from '@tenmina/api-client';
 
-const Ctx = createContext<TenminaClient | null>(null);
+const Ctx = createContext<HailyClient | null>(null);
 
-export function ApiProvider({ client, children }: { client: TenminaClient; children: React.ReactNode }) {
+export function ApiProvider({ client, children }: { client: HailyClient; children: React.ReactNode }) {
   return <Ctx.Provider value={client}>{children}</Ctx.Provider>;
 }
 
-export function useClient(): TenminaClient {
+export function useClient(): HailyClient {
   const c = useContext(Ctx);
   if (!c) throw new Error('ApiProvider missing');
   return c;
 }
 
 /** Plain JSON fetch through the same client middleware (CSRF, Idempotency-Key). */
-export async function call<T = unknown>(client: TenminaClient, method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body?: unknown, query?: Record<string, unknown>): Promise<T> {
+export async function call<T = unknown>(client: HailyClient, method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body?: unknown, query?: Record<string, unknown>): Promise<T> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const fn = (client as any)[method] as (p: string, o: unknown) => Promise<{ data?: T; error?: unknown; response: Response }>;
   const { data, error, response } = await fn(path, { body, params: { query } });

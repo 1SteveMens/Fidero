@@ -14,7 +14,7 @@ export default function Family() {
   const needs = (home.data?.items ?? []).filter((i: Any) => i.needs_action && familyOf(i.line, i.kind) === 'family');
   return (
     <div className="stack" style={{ gap: 18 }}>
-      <PageHead label="Family" title="Your family at home" sub="Tenmina pays schools, hospitals and vendors directly, against proof. Never cash to a relative." />
+      <PageHead label="Family" title="Your family at home" sub="Haily pays schools, hospitals and vendors directly, against proof. Never cash to a relative." />
       {needs.map((n: Any) => <NeedsYou key={`${n.kind}-${n.id}`} title={n.title} detail={n.status_text} href={toPortal(n.link)} />)}
       {me ? <AccountCard holder={me.full_name} max={3} openIfMissing /> : null}
       <Tabs current={tab} onChange={setTab} items={[{ key: 'people', label: 'People' }, { key: 'bills', label: 'Bills' }, { key: 'care', label: 'Care' }, { key: 'errands', label: 'Errands' }, { key: 'cover', label: 'Cover' }, { key: 'events', label: 'Events' }]} />
@@ -95,7 +95,7 @@ function Cover() {
   const claims = useGet<Any>('/v1/insurance/claims');
   return (
     <div className="stack">
-      <p className="muted" style={{ margin: 0 }}>Cover is a licensed insurer&apos;s product. Tenmina does not hold the risk.</p>
+      <p className="muted" style={{ margin: 0 }}>Cover is a licensed insurer&apos;s product. Haily does not hold the risk.</p>
       <Section title="Policies">{list(pols.data).length ? list(pols.data).map((p: Any) => <Item key={p.id} href={`/family/insurance/policies/${p.id}`} meta={`${p.insurer_name} · ${p.policy_number}`} title={p.product_name} sentence={`${words(p.status)}. Renews ${p.renews_on}.`} />) : <p className="muted">No policies.</p>}</Section>
       {list(prem.data).length ? <Section title="Premiums">{list(prem.data).map((p: Any) => <Item key={p.id} href={`/family/insurance/premiums/${p.id}`} meta={`Due ${p.due_on}`} title={`${p.insurer_name} · ${p.policy_number}`} sentence={words(p.status)} amount={p.amount} needs={p.status === 'due'} />)}</Section> : null}
       {list(claims.data).length ? <Section title="Claims">{list(claims.data).map((c: Any) => <Item key={c.id} href={`/family/insurance/claims/${c.id}`} meta={c.insurer_reference} title={c.description} sentence={c.status_text} />)}</Section> : null}

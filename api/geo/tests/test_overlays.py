@@ -87,7 +87,7 @@ def test_missing_layer_makes_run_incomplete(make_layer, make_asset):
     s7 = services.section7(asset)
     assert s7["status"] == "incomplete" and s7["proposed_verdict"] == "amber"
     assert any(i["status"] == "missing" for i in s7["run"].items)
-    assert Message.objects.filter(template="geo.overlay_incomplete", person__email="cm@tenmina.test").exists()
+    assert Message.objects.filter(template="geo.overlay_incomplete", person__email="cm@haily.test").exists()
 
 
 def test_worker_failure_on_one_layer(make_layer, make_asset, monkeypatch):

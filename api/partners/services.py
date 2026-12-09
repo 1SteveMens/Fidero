@@ -352,7 +352,7 @@ def _ref(country):
 def create_order(client, *, client_email, locality, plot_number="", site_plan_ref="", asset_type="plot",
                  seller_name="", seller_phone="", tier="standard", partner_reference="") -> PartnerOrder:
     """A partner orders for a client who has consented to share with it. An unknown client and a client with no
-    consent get the same refusal, so a partner learns nothing about who uses Tenmina."""
+    consent get the same refusal, so a partner learns nothing about who uses Haily."""
     from accounts.models import Person
 
     person = Person.objects.filter(email__iexact=(client_email or "").strip()).first()
@@ -373,7 +373,7 @@ def create_order(client, *, client_email, locality, plot_number="", site_plan_re
     publish("partner.order_created", o.pk, {"partner_order_id": o.pk, "client_id": client.pk,
                                             "person_id": person.pk, "country": o.country.code})
     _notify(person, "partner_order_confirm",
-            f"{client.name} asked Tenmina to check a plot at {o.locality} for you. Confirm it in Tenmina.",
+            f"{client.name} asked Haily to check a plot at {o.locality} for you. Confirm it in Haily.",
             obj=o, link=f"/partner-orders/{o.pk}", needs_action=True, category="request")
     return o
 
@@ -471,8 +471,8 @@ def _backoff(attempts) -> timedelta:
 def deliver(d: WebhookDelivery) -> WebhookDelivery:
     sub = d.subscription
     ts = int(_now().timestamp())
-    headers = {"Tenmina-Signature": adapters.sign(sub.secret, ts, d.body), "Tenmina-Event-Id": str(d.event_id),
-               "Tenmina-Event-Type": d.event_type}
+    headers = {"Tenmina-Signature": adapters.sign(sub.secret, ts, d.body), "Haily-Event-Id": str(d.event_id),
+               "Haily-Event-Type": d.event_type}
     code = adapters.transport().post(sub.url, d.body, headers)
     d.attempts += 1
     d.last_status_code = code or None
@@ -489,7 +489,7 @@ def deliver(d: WebhookDelivery) -> WebhookDelivery:
                 sub.status, sub.failing_since = "failing", _now()
                 sub.save(update_fields=["status", "failing_since"])
                 _notify(sub.client.contact_person, "partner_webhook_failing",
-                        f"Tenmina could not deliver webhooks to {sub.url} for 24 hours. Check your endpoint.",
+                        f"Haily could not deliver webhooks to {sub.url} for 24 hours. Check your endpoint.",
                         obj=sub)
                 _alert_admins(sub.country, f"Webhooks to {sub.client.name} have failed for 24 hours.")
         else:

@@ -21,7 +21,7 @@ export default function WorkToday() {
 
   return (
     <div className="stack">
-      <PageHead label="My work" title={`Hello, ${me?.full_name.split(' ')[0] ?? ''}.`}>Work Tenmina has given you. Only your own.</PageHead>
+      <PageHead label="My work" title={`Hello, ${me?.full_name.split(' ')[0] ?? ''}.`}>Work Haily has given you. Only your own.</PageHead>
       {loading ? <Skeleton lines={4} /> : null}
       {open.filter((t) => t.status === 'open').slice(0, 3).map((t) => (
         <NeedsYou key={t.id} title={t.title} detail={`${t.case_reference}${t.due_at ? ` · due ${new Date(t.due_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''}`} href={`/work/tasks/${t.id}`} />
@@ -51,7 +51,7 @@ export default function WorkToday() {
       <Link href="/work/pay" className="card card-link">
         <div className="label">My pay</div>
         <div style={{ fontWeight: 700 }}>Jobs, payments, expenses and statements</div>
-        <div className="muted" style={{ fontSize: 14 }}>Paid by Tenmina from its own account.</div>
+        <div className="muted" style={{ fontSize: 14 }}>Paid by Haily from its own account.</div>
       </Link>
     </div>
   );

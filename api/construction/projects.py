@@ -42,7 +42,7 @@ def _route_for(country, project_type, requested, actor):
             raise Forbidden("The payment route is set for the country. A case manager may change it where the "
                             "country allows.")
     if route == "escrow" and not flags.enabled("escrow.enabled", country):
-        raise RuleBlocked("Escrow is not open in this country yet. Stages are paid directly after Tenmina "
+        raise RuleBlocked("Escrow is not open in this country yet. Stages are paid directly after Haily "
                           "checks them.", code="feature-off",
                           blocking_reasons=[{"rule": "FR-ESC-001", "message": "escrow.enabled is off"}])
     return route
@@ -411,7 +411,7 @@ def open_escrow(p: Project, by):
     require_on(p.type, p.country)
     require_staff(by, p.country, "CM", message="A case manager opens the escrow.")
     if p.payment_route != "escrow":
-        raise StateConflict("This project is paid directly against Tenmina's confirmation, not through escrow.")
+        raise StateConflict("This project is paid directly against Haily's confirmation, not through escrow.")
     if p.escrow_id:
         raise StateConflict("This project already has its escrow.")
     reasons = start_blockers(p)
@@ -467,7 +467,7 @@ def start(p: Project, by=None) -> Project:
     notify(p.client, "project_started", f"{p.title} has started. You will see every stage, photo and inspection "
                                         "here.", obj=p, link=f"/projects/{p.pk}")
     if p.contractor and p.contractor.person:
-        notify(p.contractor.person, "field_new_work", f"{p.title} has started. Open Tenmina Field to see it.",
+        notify(p.contractor.person, "field_new_work", f"{p.title} has started. Open Haily Field to see it.",
                obj=p, channels=("in_app", "push"))
     return p
 
@@ -486,13 +486,13 @@ def on_escrow_funded(payload: dict):
 
 @transaction.atomic
 def confirm_handover(p: Project, by, *, evidence_ids=(), note="") -> Project:
-    """RUL-09 exception: milestone 0 (mobilisation) is paid when the contract is signed and a Tenmina staff
+    """RUL-09 exception: milestone 0 (mobilisation) is paid when the contract is signed and a Haily staff
     member confirms site handover. The contractor cannot confirm it (TC-RUL-09-06)."""
     from .milestones import prepare_main
 
     require_on(p.type, p.country)
     if not has_role(by, "CM", "RV", country=p.country):
-        raise Forbidden("Only Tenmina staff confirm site handover.")
+        raise Forbidden("Only Haily staff confirm site handover.")
     if not p.is_build:
         raise StateConflict("Project funds have no site handover.")
     if p.handover_confirmed_at:

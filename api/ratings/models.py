@@ -126,7 +126,7 @@ class TrackRecord(BaseModel):
 class SatisfactionSurvey(BaseModel):
     """Client satisfaction (US-ANL metrics, issue I-07). After a released report, a confirmed family payment or a
     completed project the client is asked one question in the notifications inbox: how likely are you to
-    recommend Tenmina, from 0 to 10, with an optional comment. The answer is private to Tenmina: it feeds the
+    recommend Haily, from 0 to 10, with an optional comment. The answer is private to Haily: it feeds the
     analytics score and is never shown as a public rating."""
 
     CONTEXT_TYPES = ["report", "fee_payment", "project"]

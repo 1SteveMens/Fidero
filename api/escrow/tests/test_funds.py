@@ -124,7 +124,7 @@ def test_bank_position_mismatch_blocks_until_resolved_by_two(b, codes):
 
 
 def test_virtual_account_unique_and_never_tenmina(b):
-    """US-ESC-019 AC1, TC-ESC-019-02: a duplicate or a Tenmina operating account is refused."""
+    """US-ESC-019 AC1, TC-ESC-019-02: a duplicate or a Haily operating account is refused."""
     from administration.models import Partner
 
     e1 = b.agree(b.purchase())

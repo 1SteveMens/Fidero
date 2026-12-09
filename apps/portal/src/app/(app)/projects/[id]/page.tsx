@@ -77,7 +77,7 @@ export default function ProjectDashboard() {
       ) : null}
       {(db.photo_timeline ?? []).length ? (
         <Section title="Photos">
-          {db.photo_timeline.slice(-12).reverse().map((ph: Any) => <div key={ph.evidence_id} className="card spread"><span>{ph.milestone} · {words(ph.role)} · <When value={ph.captured_at} />{ph.app_captured ? ' · taken in Tenmina Field' : ''}</span><EvidenceLink id={ph.evidence_id} label="See" variant="preview" /></div>)}
+          {db.photo_timeline.slice(-12).reverse().map((ph: Any) => <div key={ph.evidence_id} className="card spread"><span>{ph.milestone} · {words(ph.role)} · <When value={ph.captured_at} />{ph.app_captured ? ' · taken in Haily Field' : ''}</span><EvidenceLink id={ph.evidence_id} label="See" variant="preview" /></div>)}
         </Section>
       ) : null}
       <ProblemBox error={a.error} />
@@ -150,7 +150,7 @@ function Funds({ pr, db, onDone }: { pr: Any; db: Any; onDone: () => void }) {
         {(inv.data ?? []).length ? (inv.data ?? []).map((x: Any) => <div key={x.id} className="card spread"><span>{x.supplier_name ?? 'Supplier'} · <span className="mono">{x.number}</span><div className="muted" style={{ fontSize: 14 }}>{words(x.status)}</div></span><Money value={x.amount} /></div>) : <p className="muted">No invoices yet. Invoices are paid only to named, checked suppliers, and only once.</p>}
       </Section>
       <ProblemBox error={a.error} />
-      <ActionDialog open={dlg === 'sup'} onClose={() => setDlg(null)} title="Add a supplier" submit="Add and ask Tenmina to check" busy={a.busy === 'sup'} error={a.error}
+      <ActionDialog open={dlg === 'sup'} onClose={() => setDlg(null)} title="Add a supplier" submit="Add and ask Haily to check" busy={a.busy === 'sup'} error={a.error}
         onSubmit={() => a.run('sup', () => a.post(`/v1/projects/${pr.id}/suppliers`, s), 'Added', () => { setDlg(null); sup.mutate(); onDone(); })}>
         <Field label="Business name"><Input value={s.name} onChange={(e) => setS({ ...s, name: e.target.value })} required /></Field>
         <Field label="What they supply"><Input value={s.what_they_supply} onChange={(e) => setS({ ...s, what_they_supply: e.target.value })} /></Field>

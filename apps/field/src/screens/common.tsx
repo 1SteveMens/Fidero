@@ -90,7 +90,7 @@ export function OnlineChip() {
 }
 
 /**
- * RUL-30 on search tasks: the search result comes from Tenmina's office
+ * RUL-30 on search tasks: the search result comes from Haily's office
  * through the registry's own channel, never from the runner or surveyor.
  */
 export function SearchStrip() {
@@ -98,7 +98,7 @@ export function SearchStrip() {
     <Panel tone="raised" style={{ flexDirection: 'row', alignItems: 'flex-start', paddingVertical: space[3] }}>
       <Ionicons name="document-lock-outline" size={20} color={brand.limeDeep} />
       <T v="callout" style={{ flex: 1 }}>
-        Search results come from Tenmina's office through the registry's own channel, not from you. Do not collect or photograph one for us.
+        Search results come from Haily's office through the registry's own channel, not from you. Do not collect or photograph one for us.
       </T>
     </Panel>
   );
@@ -110,7 +110,7 @@ export function ConflictStrip({ who }: { who?: string }) {
     <Panel tone="raised" style={{ flexDirection: 'row', alignItems: 'flex-start', paddingVertical: space[3] }}>
       <Ionicons name="shield-checkmark-outline" size={20} color={brand.limeDeep} />
       <T v="callout" style={{ flex: 1 }}>
-        {`You have no link to ${who ?? 'the contractor or the client'}. If that changes, tell Tenmina before you start. Your pay is the same whatever you find.`}
+        {`You have no link to ${who ?? 'the contractor or the client'}. If that changes, tell Haily before you start. Your pay is the same whatever you find.`}
       </T>
     </Panel>
   );

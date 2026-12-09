@@ -53,7 +53,7 @@ COUNTRY_PARAM = OpenApiParameter("country", str, description="ISO country code, 
 @api_view(["GET"])
 @permission_classes([permissions.AllowAny])
 def products(request):
-    """Every product Tenmina sells in a country, and whether it is open there."""
+    """Every product Haily sells in a country, and whether it is open there."""
     c = _country_param(request)
     out = []
     for p in catalogue.PRODUCTS.values():

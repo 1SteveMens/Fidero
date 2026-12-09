@@ -1,4 +1,4 @@
-"""MOB API for Tenmina Field and the back office (02 section 7.4, /v1/mobile/*)."""
+"""MOB API for Haily Field and the back office (02 section 7.4, /v1/mobile/*)."""
 from django.db.models import Q
 from django.utils.dateparse import parse_datetime
 from drf_spectacular.types import OpenApiTypes

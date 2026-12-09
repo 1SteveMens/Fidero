@@ -1,7 +1,7 @@
 """Payment provider port (IF-02, `FeeGateway` in 02 section 9) and its adapters (ADR-10).
 
-The port takes Tenmina's own fees only. Card details are entered only on the
-provider's hosted page; Tenmina receives at most the brand and last four
+The port takes Haily's own fees only. Card details are entered only on the
+provider's hosted page; Haily receives at most the brand and last four
 digits (FR-PAY-002). Refunds go only against the original transaction
 (FR-PAY-008): the port has no way to name another card, wallet or account.
 

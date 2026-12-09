@@ -182,7 +182,7 @@ def _photo(phone, subject_type, subject_id, key, lat=5.5560, lng=-0.1969):
 
 
 def _ready(e, client, cm, terms):
-    """Upload every document, submit, Tenmina accepts them, the charge is paid."""
+    """Upload every document, submit, Haily accepts them, the charge is paid."""
     from . import services
 
     for d in e.documents.all():

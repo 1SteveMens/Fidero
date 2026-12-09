@@ -64,7 +64,7 @@ def _own_items(person):
                         status_text="Enter the code we sent to your phone."))
     for acct in BankAccount.objects.filter(holder=person).exclude(verification_status="verified"):
         text = {"unverified": "Send a letter from your bank so we can verify it.",
-                "pending": "Tenmina is checking this account.",
+                "pending": "Haily is checking this account.",
                 "rejected": "We could not verify this account. Send a new bank letter.",
                 "suspended": "This account is suspended. Contact your case manager."}[acct.verification_status]
         out.append(item(kind="bank_account", id=acct.pk, title=f"{acct.bank_name} account ending {acct.last4}",

@@ -4,7 +4,7 @@ export const field: SectionSpec = {
   href: '/field',
   title: 'Field and devices',
   screens: 'SCR-BO-14 · EP-MOB',
-  intro: 'Tenmina Field devices, the server\'s fraud flags on field evidence, and who is assigned to which site. A flagged submission waits until a reviewer clears or upholds the flag.',
+  intro: 'Haily Field devices, the server\'s fraud flags on field evidence, and who is assigned to which site. A flagged submission waits until a reviewer clears or upholds the flag.',
   resources: [
     {
       key: 'flags', label: 'Fraud flags', list: '/v1/mobile/fraud-flags', listQuery: { status: 'open' }, detail: '/v1/mobile/fraud-flags/{id}',

@@ -1,4 +1,4 @@
-"""PAY Tenmina fee payments: read-only queries other modules may use."""
+"""PAY Haily fee payments: read-only queries other modules may use."""
 from django.db.models import Q
 
 from core.permissions import has_role

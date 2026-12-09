@@ -7,7 +7,7 @@ facts (the registry's reference, the acknowledgement, queries, the certificate) 
 
 A land watch keeps an eye on a plot the client owns: scheduled official searches, site visits and satellite
 comparisons, each a `WatchCheck`. A change found on any of them is a `WatchAlert`, an incident the case
-manager opens the same day and the client sees with their options. Tenmina never acts on the land without the
+manager opens the same day and the client sees with their options. Haily never acts on the land without the
 client's instruction and a lawyer's advice (RUL-40)."""
 from django.conf import settings
 from django.db import models
@@ -152,7 +152,7 @@ WATCH_CHECK = state.register("own_watch_check", "own_watch_check", {
 })
 
 ALERT_STATUSES = ["open", "incident_opened", "instructed", "closed"]
-# What the client can do (FR-WCH-005). Shown in plain words; Tenmina acts only on the client's instruction and a
+# What the client can do (FR-WCH-005). Shown in plain words; Haily acts only on the client's instruction and a
 # lawyer's advice (RUL-40).
 CLIENT_OPTIONS = ["watch_closely", "visit_with_representative", "lawyer_letter", "caveat", "police_report",
                   "court_action"]

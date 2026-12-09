@@ -12,14 +12,14 @@ interface DataRequest {
   completed_at: string | null;
 }
 
-/** My data (SCR-PTL-34, FR-DPR-003): ask for a copy of what Tenmina holds about you. */
+/** My data (SCR-PTL-34, FR-DPR-003): ask for a copy of what Haily holds about you. */
 export default function MyData() {
   const list = useGet<DataRequest[]>('/v1/me/data-requests');
   const act = useAction();
   const open = (list.data ?? []).some((r) => r.type === 'access' && !r.completed_at && r.status !== 'rejected');
 
   async function ask() {
-    const r = await act.run('POST', '/v1/me/data-requests', { type: 'access', details: 'Requested in the Tenmina app' });
+    const r = await act.run('POST', '/v1/me/data-requests', { type: 'access', details: 'Requested in the Haily app' });
     if (r) list.reload();
   }
 

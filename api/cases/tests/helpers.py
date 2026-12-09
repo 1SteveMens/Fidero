@@ -57,7 +57,7 @@ def licensed(gh, role, email, name, *, status="verified", days=200):
 
     p = Person.objects.create_user(email, "tenmina-dev-123", full_name=name, home_country=gh)
     RoleGrant.objects.create(person=p, role=role)
-    admin = Person.objects.get(email="admin@tenmina.test")
+    admin = Person.objects.get(email="admin@haily.test")
     lic = ProfessionalLicence.objects.create(person=p, role=role, country=gh, body="Demo body",
                                              number=f"DEMO/{uuid.uuid4().hex[:12]}", expires_on=date.today() + timedelta(days=days))
     if status == "verified":

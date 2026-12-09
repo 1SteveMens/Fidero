@@ -38,7 +38,7 @@ export default function ErrandPage() {
       </Section>
       <Section title="Resulting document">
         <Card className="stack">
-          {e.result_uploaded_at ? <p style={{ margin: 0 }}>Uploaded <When value={e.result_uploaded_at} withTime />. Tenmina checks it before the errand completes.</p> : (
+          {e.result_uploaded_at ? <p style={{ margin: 0 }}>Uploaded <When value={e.result_uploaded_at} withTime />. Haily checks it before the errand completes.</p> : (
             <>
               <FilePick label="The document you collected" file={result} onFile={setResult} accept="image/*,application/pdf" />
               <Button variant="primary" disabled={!result || !allDone} busy={act.busy === 'res'} onClick={() => act.run('res', async () => {
@@ -96,7 +96,7 @@ function StepCard({ errandId, s, docs, onDone }: { errandId: string; s: Step; do
         <>
           {!s.started_at ? <Button variant="ghost" busy={act.busy === 'start'} onClick={() => act.run('start', async () => { await api('POST', `${base}/start`); onDone(); }, 'Step started.')}>Start this step</Button> : null}
           <Field label="Upload"><Select value={kind} onChange={(e) => setKind(e.target.value as 'acknowledgement' | 'receipt')}><option value="acknowledgement">Acknowledgement</option><option value="receipt">Receipt</option></Select></Field>
-          <FilePick label="Photo of it" file={file} onFile={setFile} accept="image/*,application/pdf" hint="If it must be a sealed photo, take it in Tenmina Field." />
+          <FilePick label="Photo of it" file={file} onFile={setFile} accept="image/*,application/pdf" hint="If it must be a sealed photo, take it in Haily Field." />
           <Button variant="dark" disabled={!file} busy={act.busy === 'up'} onClick={() => act.run('up', async () => {
             const ev = await uploadEvidence(file!, { type: 'errand_step', id: s.id, role: kind });
             await api('POST', `${base}/receipts`, { kind, evidence_id: ev.id });

@@ -1,4 +1,4 @@
-/* Tenmina prototype, cobalt and lime. All names, amounts, banks and references are samples.
+/* Haily prototype, cobalt and lime. All names, amounts, banks and references are samples.
    Screens are plain functions that return HTML. Navigation uses data attributes:
    data-go (open a screen), data-back, data-tab (switch tab), data-act (an action). */
 (function () {
@@ -88,7 +88,7 @@
   const pendChip = p => p.pending ? `<span class="chip soft" style="margin-top:3px;height:22px;font-size:11.5px">${fmt(p.pending)} pending at GCB Bank</span>` : '';
   function potRow(p) {
     let sub, ringP = p.ring || 0;
-    if (p.id === 'kasoa') sub = st.roofApproved ? '<span class="chip cob" style="margin-top:3px;height:22px;font-size:11.5px">Roof payment with Tenmina staff</span>' : '<span class="chip gold" style="margin-top:3px;height:22px;font-size:11.5px">Roof payment needs you</span>';
+    if (p.id === 'kasoa') sub = st.roofApproved ? '<span class="chip cob" style="margin-top:3px;height:22px;font-size:11.5px">Roof payment with Haily staff</span>' : '<span class="chip gold" style="margin-top:3px;height:22px;font-size:11.5px">Roof payment needs you</span>';
     else if (p.own) { ringP = p.target ? Math.min(1, p.amt / p.target) : 0; sub = p.target ? `${fmt(p.amt)} of ${fmt(p.target)}${p.by ? ' · by ' + esc(p.by) : ''}` : esc(p.purpose) + ' · made by you'; }
     else sub = p.sub;
     if (p.pending) sub = pendChip(p);
@@ -109,7 +109,7 @@
   const txRow = x => `<li data-k="${x.k}" data-q="${esc((x.n + ' ' + x.s).toLowerCase())}"><button class="item" data-act="txn" data-v="${x.id}">${txAvatar(x)}<span class="grow"><span class="t" style="font-size:14.5px">${esc(x.n)}</span><span class="s">${esc(x.s)}</span></span><span style="text-align:right">${txAmt(x)}<span class="s">${x.ghs || (x.k === 'move' ? 'Moved' : x.t)}</span></span></button></li>`;
   const pendingTx = () => {
     const out = [];
-    if (st.roofApproved) out.push({ id: 'pr', n: 'Kwame Builders Ltd', s: 'Roof · waiting for Tenmina staff', a: -1240, k: 'out', ini: 'KB', ghs: 'GH₵ 18,600', pend: true, from: 'Build at Kasoa', acct: 'Ecobank · ••• 4410', proof: 'Roof inspected · 4 sealed photos', proofGo: 'c-proof' });
+    if (st.roofApproved) out.push({ id: 'pr', n: 'Kwame Builders Ltd', s: 'Roof · waiting for Haily staff', a: -1240, k: 'out', ini: 'KB', ghs: 'GH₵ 18,600', pend: true, from: 'Build at Kasoa', acct: 'Ecobank · ••• 4410', proof: 'Roof inspected · 4 sealed photos', proofGo: 'c-proof' });
     st.pots.filter(p => p.pending).forEach(p => out.push({ id: 'pm-' + p.id, n: 'Set aside for ' + p.name, s: 'Waiting for GCB Bank to confirm', a: p.pending, k: 'move', pend: true }));
     return out;
   };
@@ -121,8 +121,8 @@
     return phone({ tab: 'c-home', body: `
       <div class="between"><div><div class="small mut">Welcome back</div><h1 class="h1" style="font-size:24px">Ama Owusu</h1></div>
         <button class="circle-btn" data-go="c-notifs" aria-label="Notifications${st.roofApproved ? '' : ', 1 needs you'}">${ic('bell', 19, 1.9)}${st.roofApproved ? '' : '<span class="dot"></span>'}</button></div>
-      <section class="acard" aria-label="Your Tenmina account" style="margin-top:18px;height:210px">
-        <div class="between"><span style="font-size:17px;font-weight:800;letter-spacing:-.3px">tenmina</span><span class="chip lime" style="font-size:11.5px">${ic('shield', 12, 2.2)}Held at GCB Bank</span></div>
+      <section class="acard" aria-label="Your Haily account" style="margin-top:18px;height:210px">
+        <div class="between"><span style="font-size:17px;font-weight:800;letter-spacing:-.3px">haily</span><span class="chip lime" style="font-size:11.5px">${ic('shield', 12, 2.2)}Held at GCB Bank</span></div>
         <div style="margin-top:16px"><div class="small" style="opacity:.8">Balance</div><div class="num" style="font-size:38px;font-weight:800;letter-spacing:-1.2px;line-height:1.1">$18,400.00</div></div>
         <div style="margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><div class="xs" style="opacity:.75">Free to use</div><div class="num b" style="font-size:16px">${fmt(freeNow(), true)}</div></div><div><div class="xs" style="opacity:.75">Set aside</div><div class="num b" style="font-size:16px">${fmt(asideNow(), true)}</div></div></div>
       </section>
@@ -136,7 +136,7 @@
     <ul class="list" style="margin-top:10px">
       ${st.roofApproved ? '' : item({ go: 'c-approve', icon: `<span class="ico" style="background:var(--a-gold-bg);color:var(--a-gold-t)">${ic('bell', 20)}</span>`, t: 'The roof payment needs you', s: 'Build at Kasoa · GH₵ 18,600 · today 10:40', chev: true })}
       ${item({ go: 'c-check', icon: icoBox('pin'), t: 'Site visit today at 13:30', s: 'Plot at Aburi · the surveyor and our inspector', chev: true })}
-      ${item({ go: 'c-bill', icon: icoBox('clock', 'cob'), t: 'Hospital bill: with Tenmina staff', s: 'Auntie Efua · you approved on 2 Dec', chev: true })}
+      ${item({ go: 'c-bill', icon: icoBox('clock', 'cob'), t: 'Hospital bill: with Haily staff', s: 'Auntie Efua · you approved on 2 Dec', chev: true })}
       ${item({ go: 'c-receipt', icon: icoBox('doc'), t: 'Receipt from Ridge School', s: 'Term 1 · sealed photo of the receipt', chev: true })}
       ${item({ go: 'c-txn', icon: icoBox('plus', 'lime'), t: 'GCB Bank received $5,000', s: 'Pay in from Barclays UK · 26 Nov', chev: true })}
     </ul>` }));
@@ -145,7 +145,7 @@
     ${topBar('Pay in')}
     <label class="field" for="payin-amt" style="margin-top:22px"><span>How much are you sending?</span></label>
     <div class="row" style="gap:6px"><span class="amount mut" style="font-size:40px">$</span><input id="payin-amt" class="input num" inputmode="decimal" value="${esc(st.payIn)}" style="height:64px;font-size:34px;font-weight:800;border-width:0;padding:0;background:transparent" aria-label="Amount in US dollars"></div>
-    <div class="panel fill" style="margin-top:14px"><div class="row">${icoBox('globe')}<span class="small" style="line-height:1.45">Send it with your own bank or a money transfer service. <b>Tenmina does not move money across borders.</b> It lands in your account at GCB Bank.</span></div></div>
+    <div class="panel fill" style="margin-top:14px"><div class="row">${icoBox('globe')}<span class="small" style="line-height:1.45">Send it with your own bank or a money transfer service. <b>Haily does not move money across borders.</b> It lands in your account at GCB Bank.</span></div></div>
     <div class="label">You usually send from</div>
     <ul class="list">${item({ icon: icoBox('money'), t: 'Barclays · ••• 2231', s: 'United Kingdom · in your name', right: tick(16), tag: 'div' })}</ul>`,
     foot: '<button class="btn" data-go="c-payin-details">Show the bank details</button>' }), root => {
@@ -156,12 +156,12 @@
     ${topBar('Bank details', 'Send $' + esc(st.payIn) + ' here')}
     <dl class="dl" style="margin-top:16px">
       <dt>Bank</dt><dd>GCB Bank Ltd, Accra</dd>
-      <dt>Account name</dt><dd>GCB client escrow · Tenmina</dd>
+      <dt>Account name</dt><dd>GCB client escrow · Haily</dd>
       <dt>Account number</dt><dd class="num">1021 3300 0000</dd>
       <dt>SWIFT code</dt><dd>GCBXGHAC</dd>
       <dt>Your reference</dt><dd><span class="row" style="justify-content:flex-end;gap:8px"><b class="num">TNM-4821</b><button class="chip soft" data-act="copy" data-v="TNM-4821">${ic('copy', 13)}Copy</button></span></dd>
     </dl>
-    <div class="panel fill" style="margin-top:14px"><span class="small" style="line-height:1.45">Always add your reference, so GCB Bank knows the money is yours. The bank holds it under a three-party agreement; Tenmina can never take it out.</span></div>`,
+    <div class="panel fill" style="margin-top:14px"><span class="small" style="line-height:1.45">Always add your reference, so GCB Bank knows the money is yours. The bank holds it under a three-party agreement; Haily can never take it out.</span></div>`,
     foot: '<button class="btn" data-act="sentPayIn">I have sent it</button><div class="hint">We tell you when GCB Bank receives it.</div>' }));
 
   def('c-setaside', { product: 'client', group: 'Money', name: 'Set aside' }, () => {
@@ -175,7 +175,7 @@
     </div>
     <label class="field" for="sa-amt"><span>Amount in US dollars</span><input id="sa-amt" class="input num" inputmode="decimal" value="${st.setAside}"></label>
     <div class="between" style="margin-top:12px"><span class="mut">Free to use after this</span><b class="num" id="sa-left"></b></div>
-    <div class="small mut" style="margin-top:12px;line-height:1.45">The money stays in your account at GCB Bank. It can only be paid to ${to.own ? 'payees you add to this commitment' : 'this commitment\'s payee'}, against proof, after you and two Tenmina staff approve. It counts once the bank confirms the move.</div>`,
+    <div class="small mut" style="margin-top:12px;line-height:1.45">The money stays in your account at GCB Bank. It can only be paid to ${to.own ? 'payees you add to this commitment' : 'this commitment\'s payee'}, against proof, after you and two Haily staff approve. It counts once the bank confirms the move.</div>`,
     foot: holdBlock('setaside', { label: 'Hold to set aside' }) });
   }, root => {
     const i = root.querySelector('#sa-amt'), left = root.querySelector('#sa-left'), h = root.querySelector('[data-hold]');
@@ -212,12 +212,12 @@
       <div class="label">Who can be paid</div>
       ${p.payees.length ? `<ul class="list">${p.payees.map(x => item({ tag: 'div', icon: `<span class="ico round" style="font-size:13px;font-weight:800">${x.ini}</span>`, t: esc(x.name), s: esc(x.sub), right: `<span class="chip ok">${tick(11)}Verified</span>` })).join('')}</ul>` : '<div class="panel fill small" style="line-height:1.45">No payees yet. Nothing can be paid from here until you add one.</div>'}
       <button class="pill" style="width:100%;margin-top:10px" data-go="c-addpayee">${ic('plus', 16, 2.4)}Add a payee</button>
-      <div class="small mut" style="margin-top:14px;line-height:1.45">Every payment: you approve, then two Tenmina staff. GCB Bank pays the payee directly. A payee, once added, stays locked to this commitment.</div>` });
+      <div class="small mut" style="margin-top:14px;line-height:1.45">Every payment: you approve, then two Haily staff. GCB Bank pays the payee directly. A payee, once added, stays locked to this commitment.</div>` });
   });
 
   const DIRECTORY = [['EC', 'ECG prepaid', 'Electricity · meter number needed'], ['GW', 'Ghana Water Ltd', 'Water · account number needed'], ['KB', 'Korle Bu Teaching Hospital', 'Hospital · Accra'], ['RS', 'Ridge School', 'School · Accra'], ['NM', 'Nyaho Medical Centre', 'Hospital · Accra'], ['MP', 'Mensah Plumbing', 'Supplier · Dansoman']];
   def('c-addpayee', { product: 'client', group: 'Money', name: 'Add a payee' }, () => phone({ body: `
-    ${topBar('Add a payee', 'Already checked by Tenmina')}
+    ${topBar('Add a payee', 'Already checked by Haily')}
     <div style="position:relative;margin-top:16px"><span class="mut" style="position:absolute;left:14px;top:15px">${ic('search', 18)}</span><input id="ap-q" class="input" placeholder="Search schools, hospitals, utilities" style="padding-left:42px" aria-label="Search payees"></div>
     <ul class="list" id="ap-list" style="margin-top:6px">${DIRECTORY.map(([i, n, s]) => `<li data-q="${n.toLowerCase()} ${s.toLowerCase()}"><button class="item" data-act="addPayee" data-v="${n}">${`<span class="ico round" style="font-size:13px;font-weight:800">${i}</span>`}<span class="grow"><span class="t">${n}</span><span class="s">${s}</span></span><span class="chip ok">${tick(11)}Verified</span></button></li>`).join('')}</ul>
     <button class="panel fill" data-act="toast" data-v="We check their registration and a bank account in their name first, usually within [TO VERIFY] working days. You can pay them once they pass." style="display:flex;gap:12px;width:100%;text-align:left;margin-top:12px">${icoBox('plus')}<span><b style="display:block">Someone not on the list</b><span class="small mut">We check them before anything can be paid</span></span></button>` }), root => {
@@ -250,7 +250,7 @@
     return phone({ body: `${topBar(m.n, 'Statement · PDF')}
       <div role="img" aria-label="Preview of the ${m.n} statement" style="margin-top:16px;border:1px solid var(--a-line-2);border-radius:8px;background:#FFFFFF;font-size:10.5px;line-height:1.45;padding:16px 16px 14px">
         <div class="between" style="align-items:flex-end;padding-bottom:10px;border-bottom:2px solid var(--a-ink)">
-          <div><div style="font-size:19px;font-weight:800;letter-spacing:-.5px;color:var(--a-cob-t);line-height:1">tenmina</div><div style="color:var(--a-mut);margin-top:4px">Statement of account</div></div>
+          <div><div style="font-size:19px;font-weight:800;letter-spacing:-.5px;color:var(--a-cob-t);line-height:1">haily</div><div style="color:var(--a-mut);margin-top:4px">Statement of account</div></div>
           <div style="text-align:right"><div style="font-size:14px;font-weight:800;letter-spacing:-.2px">${m.n}</div><div style="color:var(--a-mut)">${m.range}</div></div></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:12px">
           ${kv('Account holder', 'Ama Owusu')}${kv('Reference', 'TNM-4821')}
@@ -273,7 +273,7 @@
     const pot = x.k === 'move' ? x.n.replace('Set aside for ', '') : '';
     const rows = x.k === 'in' ? `<dt>From</dt><dd>Barclays · ••• 2231 · in your name</dd><dt>Your reference</dt><dd class="num">TNM-4821</dd><dt>Received by</dt><dd>GCB Bank · into your free balance</dd>`
       : x.k === 'move' ? `<dt>From</dt><dd>Your free balance</dd><dt>To</dt><dd>${esc(pot)}</dd><dt>Approved by</dt><dd>You, with Face ID</dd><dt>Staff approval</dt><dd>Not needed · nobody is paid</dd>`
-      : `<dt>From</dt><dd>${esc(x.from)}</dd><dt>To</dt><dd>${esc(x.n)}<br><span class="small mut">${esc(x.acct)}</span></dd><dt>Payee received</dt><dd class="num">${x.ghs}</dd><dt>Approved by</dt><dd>${x.pend ? 'You · now with Tenmina staff' : 'You, Abena Asante, Yaw Darko'}</dd><dt>Proof</dt><dd>${x.proofGo ? `<button class="okt" data-go="${x.proofGo}">${tick(14)}${esc(x.proof)}</button>` : `<span class="okt">${tick(14)}${esc(x.proof)}</span>`}</dd>`;
+      : `<dt>From</dt><dd>${esc(x.from)}</dd><dt>To</dt><dd>${esc(x.n)}<br><span class="small mut">${esc(x.acct)}</span></dd><dt>Payee received</dt><dd class="num">${x.ghs}</dd><dt>Approved by</dt><dd>${x.pend ? 'You · now with Haily staff' : 'You, Abena Asante, Yaw Darko'}</dd><dt>Proof</dt><dd>${x.proofGo ? `<button class="okt" data-go="${x.proofGo}">${tick(14)}${esc(x.proof)}</button>` : `<span class="okt">${tick(14)}${esc(x.proof)}</span>`}</dd>`;
     return phone({ body: `${topBar('Payment details')}
       <div style="text-align:center;margin-top:20px"><div style="display:flex;justify-content:center">${txAvatar(x, 56)}</div>
         <div class="b" style="margin-top:10px">${esc(x.n)}</div>
@@ -285,7 +285,7 @@
   });
 
   def('c-build', { product: 'client', group: 'Money', name: 'Build at Kasoa' }, () => {
-    const roofState = st.roofApproved ? '<span class="chip cob">With Tenmina staff</span>' : '<span class="chip gold">Needs you</span>';
+    const roofState = st.roofApproved ? '<span class="chip cob">With Haily staff</span>' : '<span class="chip gold">Needs you</span>';
     const stage = (n, t, s, right, go) => `<li><button class="item"${go ? ` data-go="${go}"` : ''}><span class="ico${n <= 2 ? ' lime' : ''}" style="font-weight:800">${n <= 2 ? tick(18, 'var(--a-ink)') : n}</span><span class="grow"><span class="t">${t}</span><span class="s">${s}</span></span>${right}</button></li>`;
     return phone({ body: `${topBar('Build at Kasoa', 'Plot 14, Kasoa New Town · Kwame Builders Ltd')}
       <div class="panel" style="margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
@@ -299,7 +299,7 @@
 
   const moneyBox = (fromT, toT, toS, bank = 'GCB Bank') => `<section class="panel" aria-label="Where the money goes" style="margin-top:22px;padding:18px">
       <div class="row" style="gap:14px"><span class="mcard" aria-hidden="true"></span><span class="grow" style="flex:1;min-width:0"><span class="xs b mut" style="display:block">From</span><span class="b" style="display:block;font-size:15px">${fromT}</span></span></div>
-      <div class="row" style="gap:14px;padding:6px 0"><span style="width:44px;display:flex;justify-content:center;flex:none"><span class="flow-v" aria-hidden="true"></span></span><span class="chip soft" style="font-weight:600;color:var(--a-mut)">Sent by ${bank}, not Tenmina</span></div>
+      <div class="row" style="gap:14px;padding:6px 0"><span style="width:44px;display:flex;justify-content:center;flex:none"><span class="flow-v" aria-hidden="true"></span></span><span class="chip soft" style="font-weight:600;color:var(--a-mut)">Sent by ${bank}, not Haily</span></div>
       <div class="row" style="gap:14px"><span class="ico round lime" style="width:44px;height:44px;border-radius:22px;font-size:14px;font-weight:800" aria-hidden="true">${toT.split(' ').map(w => w[0]).slice(0, 2).join('')}</span><span style="flex:1;min-width:0"><span class="xs b mut" style="display:block">To</span><span class="b" style="display:block;font-size:15px">${toT}</span><span class="small mut row" style="gap:5px">${toS} · <span class="okt">${tick(13)}name matched</span></span></span></div></section>`;
 
   def('c-approve', { product: 'client', group: 'Money', name: 'Pay for the roof' }, () => phone({ body: `
@@ -310,7 +310,7 @@
     ${moneyBox('Your account · Kasoa build', 'Kwame Builders Ltd', 'Ecobank ••• 4410', 'GCB Bank')}
     <dl class="dl" style="margin-top:16px">
       <dt>Proof</dt><dd><button class="okt" data-go="c-proof">${tick(14)}Roof inspected · 4 sealed photos</button></dd>
-      <dt>Approvals</dt><dd>You, then 2 Tenmina staff</dd>
+      <dt>Approvals</dt><dd>You, then 2 Haily staff</dd>
     </dl>`, foot: holdBlock('c-approved') }));
 
   def('c-proof', { product: 'client', group: 'Money', name: 'Proof: sealed photos' }, () => phone({ body: `
@@ -329,7 +329,7 @@
   def('c-approved', { product: 'client', group: 'Money', name: 'Approved' }, () => phone({ body: `
     ${doneMark}
     <h1 class="h1" style="text-align:center;margin-top:18px">You approved GH₵ 18,600</h1>
-    <p class="mut" style="text-align:center;line-height:1.5;margin:8px 12px 0">for the roof at Kasoa. Nothing moves yet. A Tenmina reviewer checks it, then an approver releases it, and GCB Bank sends it to Kwame Builders Ltd.</p>
+    <p class="mut" style="text-align:center;line-height:1.5;margin:8px 12px 0">for the roof at Kasoa. Nothing moves yet. A Haily reviewer checks it, then an approver releases it, and GCB Bank sends it to Kwame Builders Ltd.</p>
     <div class="panel" style="margin-top:22px">${stepsBar([['You · 10:52', 'done'], ['Reviewer · now', 'on'], ['Approver', '']])}</div>
     <div class="small mut" style="margin-top:14px;text-align:center">We tell you when it is paid, with the bank's reference.</div>`,
     foot: '<button class="btn" data-tab="c-home">Done</button>' }));
@@ -392,7 +392,7 @@
     <dl class="dl" style="margin-top:12px"><dt>Plot</dt><dd>Aburi · Akuapem South</dd><dt>Documents</dt><dd>2 added</dd><dt>Seller</dt><dd>Kwabena Addo</dd><dt>Report by</dt><dd>about 14 days</dd></dl>
     <div class="label">The report covers</div>
     <ul class="list">${['Search at the Lands Commission', 'Site visit and boundary check', 'Disputes and court cases', 'Planning zone and government acquisition'].map(t => `<li><div class="item" style="padding:8px 0">${tick(15)}<span class="grow small" style="font-size:14px">${t}</span></div></li>`).join('')}</ul>
-    <div class="panel fill" style="margin-top:12px"><div class="between"><span class="b">Tenmina's fee</span><b class="num" style="font-size:18px">$180</b></div><div class="small mut" style="margin-top:4px">Paid by card through our payment partner. This is our fee, not money held for you.</div></div>`,
+    <div class="panel fill" style="margin-top:12px"><div class="between"><span class="b">Haily's fee</span><b class="num" style="font-size:18px">$180</b></div><div class="small mut" style="margin-top:4px">Paid by card through our payment partner. This is our fee, not money held for you.</div></div>`,
     foot: '<button class="btn" data-go="c-order-done">Pay $180</button>' }));
 
   def('c-order-done', { product: 'client', group: 'Property', name: 'Order placed' }, () => phone({ body: `
@@ -434,7 +434,7 @@
     <ul class="list">${item({ go: 'c-care', icon: icoBox('heart'), t: 'Care visit · Auntie Efua', s: 'Visited 28 Nov · next 28 Dec', chev: true })}</ul>` }));
 
   def('c-bill', { product: 'client', group: 'Family', name: 'Hospital bill' }, () => phone({ body: `
-    <div class="between">${backBtn()}<span class="chip cob" style="height:28px">With Tenmina staff</span></div>
+    <div class="between">${backBtn()}<span class="chip cob" style="height:28px">With Haily staff</span></div>
     <h1 style="margin:20px 0 0;font-size:15px;font-weight:600;color:var(--a-mut)">Hospital bill · Auntie Efua</h1>
     <div class="amount">GH₵ 4,850</div><div class="small mut">About $323 · you approved on 2 Dec</div>
     ${moneyBox("Your account · Auntie Efua's care", 'Korle Bu Teaching Hospital', 'GCB ••• 7730')}
@@ -557,15 +557,15 @@
     <div class="amount" style="font-size:46px">GH₵ 900</div>
     <div class="small mut" style="font-size:13px">About $60 · rate confirmed before it moves</div>
     ${moneyBox('Your account · free balance', 'ECG prepaid', 'Meter ••• 4471')}
-    <dl class="dl" style="margin-top:16px"><dt>Proof</dt><dd><span class="okt">${tick(14)}Last token receipt, sealed</span></dd><dt>Approvals</dt><dd>You, then 2 Tenmina staff</dd></dl>`,
-    foot: holdBlock('c-bills', { msg: 'You approved GH₵ 900 for ECG. Tenmina staff check it next.', flag: 'ecgDec' }) }));
+    <dl class="dl" style="margin-top:16px"><dt>Proof</dt><dd><span class="okt">${tick(14)}Last token receipt, sealed</span></dd><dt>Approvals</dt><dd>You, then 2 Haily staff</dd></dl>`,
+    foot: holdBlock('c-bills', { msg: 'You approved GH₵ 900 for ECG. Haily staff check it next.', flag: 'ecgDec' }) }));
 
   def('c-house', { product: 'client', group: 'Errands and more', name: 'Manage a house' }, () => {
     const q = st.flags.quote;
     const month = (m, s, ok) => `<div style="text-align:center;flex:1"><div style="height:34px;border-radius:10px;display:grid;place-items:center;background:${ok ? 'var(--a-lime-tr)' : 'var(--a-gold-bg)'}">${ok ? tick(14) : `<span class="xs b" style="color:var(--a-gold-t)">Due</span>`}</div><div class="xs mut" style="margin-top:4px">${m}</div></div>`;
     return phone({ body: `${topBar('House at Tema', 'Community 25 · 4 bedrooms')}
       <div class="panel" style="margin-top:16px"><div class="between"><span><span class="xs mut b" style="display:block">Rent</span><span class="amount" style="font-size:26px">GH₵ 4,500</span><span class="small mut"> a month</span></span><span class="chip ok">Let</span></div>
-        <div class="small mut" style="margin-top:6px">Tenant Kweku Annan pays straight into your own account at GCB Bank. Tenmina never receives rent.</div>
+        <div class="small mut" style="margin-top:6px">Tenant Kweku Annan pays straight into your own account at GCB Bank. Haily never receives rent.</div>
         <div class="row" style="gap:6px;margin-top:12px">${month('Aug', '', 1)}${month('Sep', '', 1)}${month('Oct', '', 1)}${month('Nov', '', 1)}${month('Dec', '', 0)}</div></div>
       <div class="label">Repairs</div>
       ${q ? `<ul class="list">${item({ tag: 'div', icon: icoBox('tool'), t: 'Leaking kitchen tap', s: 'Mensah Plumbing chosen · paid after an inspection', right: '<span class="chip cob">Booked</span>' })}</ul>`
@@ -596,18 +596,18 @@
     <div class="amount" style="font-size:46px">GH₵ 3,750</div>
     <div class="small mut" style="font-size:13px">About $250 · half of the signed quote</div>
     ${moneyBox("Your account · Mum's 70th", 'Royal Rentals', 'Absa ••• 6612')}
-    <dl class="dl" style="margin-top:16px"><dt>Proof</dt><dd><span class="okt">${tick(14)}Signed quote, sealed 30 Nov</span></dd><dt>Approvals</dt><dd>You, then 2 Tenmina staff</dd></dl>`,
-    foot: holdBlock('c-event', { msg: 'You approved the canopy deposit. Tenmina staff check it next.', flag: 'canopy' }) }));
+    <dl class="dl" style="margin-top:16px"><dt>Proof</dt><dd><span class="okt">${tick(14)}Signed quote, sealed 30 Nov</span></dd><dt>Approvals</dt><dd>You, then 2 Haily staff</dd></dl>`,
+    foot: holdBlock('c-event', { msg: 'You approved the canopy deposit. Haily staff check it next.', flag: 'canopy' }) }));
 
   def('c-cover', { product: 'client', group: 'Errands and more', name: 'Cover for family' }, () => phone({ body: `
     ${topBar('Cover for family', 'Policies from licensed insurers')}
     <div class="panel" style="margin-top:16px"><div class="between"><span class="chip ok">Active</span><span class="xs mut">Policy ••• 2207</span></div>
       <div class="h2" style="margin-top:10px">Health cover · Auntie Efua</div><div class="small mut">From Sample Insurer Ltd, a licensed insurer</div>
       <dl class="dl" style="margin-top:10px"><dt>Premium</dt><dd>GH₵ 380 a month</dd><dt>Paid to</dt><dd>The insurer's account, from yours</dd><dt>Renews</dt><dd>1 March 2027</dd></dl></div>
-    <div class="row" style="gap:8px;margin-top:12px"><button class="pill" style="flex:1" data-act="toast" data-v="In the app this opens the insurer's policy document.">${ic('doc', 16)}Policy</button><button class="pill" style="flex:1" data-act="toast" data-v="We help you start the claim. The insurer decides it, not Tenmina.">Start a claim</button></div>
+    <div class="row" style="gap:8px;margin-top:12px"><button class="pill" style="flex:1" data-act="toast" data-v="In the app this opens the insurer's policy document.">${ic('doc', 16)}Policy</button><button class="pill" style="flex:1" data-act="toast" data-v="We help you start the claim. The insurer decides it, not Haily.">Start a claim</button></div>
     <div class="label">Also available</div>
     <ul class="list">${item({ tag: 'div', icon: icoBox('shield'), t: 'Funeral cover', s: 'For a parent or relative · get a quote', chev: true })}${item({ tag: 'div', icon: icoBox('heart'), t: 'Health cover for another relative', s: 'Get a quote', chev: true })}</ul>
-    <div class="small mut" style="margin-top:14px;line-height:1.45">The policy is the insurer's. Tenmina takes no premium into its own account and does not decide claims.</div>` }));
+    <div class="small mut" style="margin-top:14px;line-height:1.45">The policy is the insurer's. Haily takes no premium into its own account and does not decide claims.</div>` }));
 
   /* ---- task chat (FR-CHT, RUL-37) ---- */
   // Sample word lists for the prototype only. Real lists are country configuration, one per language, written and checked by
@@ -671,7 +671,7 @@
     return null;
   }
   const BLOCK_TEXT = {
-    payment: { client: 'Not sent. Payments never go to a person. Tenmina never asks you to pay an agent directly.', worker: "Not sent. Fees are paid from the client's account to the agency, never to you." },
+    payment: { client: 'Not sent. Payments never go to a person. Haily never asks you to pay an agent directly.', worker: "Not sent. Fees are paid from the client's account to the agency, never to you." },
     account: { client: "Not sent. Bank and mobile money details can't be shared in chat.", worker: "Not sent. Bank and mobile money details can't be shared in chat." },
     phone: { client: "Not sent. Phone numbers and other contacts can't be shared. Keep the conversation here.", worker: "Not sent. Phone numbers and other contacts can't be shared. Keep the conversation here." },
     offensive: { client: 'Not sent. Please keep messages respectful.', worker: 'Not sent. Please keep messages respectful.' },
@@ -731,7 +731,7 @@
     const times = ['10:14', '10:17', '10:21', '10:24', '10:31', '10:33', '10:35'];
     const labels = ['North face', 'East face', 'Gutters', 'Ridge', 'Gutters close', 'South face', 'Valley'];
     return phone({ body: `${topBar('Roof inspection', 'Build at Kasoa · Stage 3 of 5 · checked in 10:06')}
-      <div class="panel fill small" style="margin-top:14px;padding:10px 12px;line-height:1.4">The milestone is not paid until it passes. The client and two Tenmina staff see your result and photos.</div>
+      <div class="panel fill small" style="margin-top:14px;padding:10px 12px;line-height:1.4">The milestone is not paid until it passes. The client and two Haily staff see your result and photos.</div>
       <div class="label">Checklist</div>
       <ul class="list">${names.map((n, i) => `<li><button class="item" style="padding:9px 0" data-act="check" data-v="${i}" role="checkbox" aria-checked="${st.checks[i]}"><span style="width:22px;height:22px;border-radius:7px;flex:none;display:grid;place-items:center;${st.checks[i] ? 'background:var(--a-lime-tr)' : 'box-shadow:inset 0 0 0 1.5px #C9CAD6'}">${st.checks[i] ? tick(14) : ''}</span><span class="grow">${n}</span></button></li>`).join('')}</ul>
       <div class="between" style="margin-top:12px"><span class="label" style="margin:0">Photos · ${st.photos} sealed</span><span class="xs mut">GPS within the plot</span></div>
@@ -758,7 +758,7 @@
 
   def('f-done', { product: 'field', group: 'Jobs', name: 'Result saved' }, () => phone({ body: `
     ${doneMark}<h1 class="h1" style="text-align:center;margin-top:18px">Result saved</h1>
-    <p class="mut" style="text-align:center;margin:6px 16px 0;line-height:1.5">Roof inspection · ${st.result === 'pass' ? 'Pass' : st.result === 'fail' ? 'Fail' : 'Pass with defects'} · ${st.photos} sealed photos. Sending now. The client and two Tenmina staff will see it.</p>`,
+    <p class="mut" style="text-align:center;margin:6px 16px 0;line-height:1.5">Roof inspection · ${st.result === 'pass' ? 'Pass' : st.result === 'fail' ? 'Fail' : 'Pass with defects'} · ${st.photos} sealed photos. Sending now. The client and two Haily staff will see it.</p>`,
     foot: '<button class="btn" data-act="backToJobs">Back to jobs</button>' }));
 
   def('f-queue', { product: 'field', group: 'Queue', name: 'Queue' }, () => phone({ tab: 'f-queue', body: `
@@ -800,20 +800,20 @@
     <ul class="list">${item({ tag: 'div', icon: icoBox('help'), t: 'Call the field desk', s: '7:00 to 19:00', chev: true })}${item({ tag: 'div', icon: icoBox('out'), t: 'Sign out' })}${item({ tag: 'div', icon: `<span class="ico" style="background:var(--a-red-bg);color:var(--a-red)">${ic('close', 18)}</span>`, t: '<span style="color:var(--a-red)">Delete my account</span>' })}</ul>` }));
 
   /* ================= CLIENT PORTAL ================= */
-  const deskNav = (items, active, title, sub) => `<aside class="nav"><div style="padding:0 12px"><div style="font-size:22px;font-weight:800;letter-spacing:-.5px;color:var(--a-cob-t)">tenmina</div>${sub ? `<div class="xs b mut">${sub}</div>` : ''}</div>
+  const deskNav = (items, active, title, sub) => `<aside class="nav"><div style="padding:0 12px"><div style="font-size:22px;font-weight:800;letter-spacing:-.5px;color:var(--a-cob-t)">haily</div>${sub ? `<div class="xs b mut">${sub}</div>` : ''}</div>
     <nav aria-label="Main" style="display:flex;flex-direction:column;gap:3px;margin-top:24px">${items.map(([i, l, c]) => `<button class="navlink"${l === active ? ' aria-current="page"' : ' disabled title="Not in this prototype"'}>${i ? ic(i, 19, 2) : ''}${l}${c ? `<span style="margin-left:auto" class="chip ${l === active ? 'cob' : 'soft'}">${c}</span>` : ''}</button>`).join('')}</nav>${title}</aside>`;
 
   def('p-home', { product: 'portal', group: 'Portal', name: 'Money', wide: true }, () => {
-    const rows = [['Build at Kasoa', 'Construction · stage 3 of 5', .6, st.portalApproved || st.roofApproved ? '<span class="chip cob">Roof payment with Tenmina staff</span>' : '<span class="chip gold">Roof payment needs you</span>', '$9,500', '$14,250'], ['Plot at Aburi', 'Land check · 2 of 4 steps', .5, '<span class="small mut">Site visit today</span>', '$3,000', '$0'], ["Esi's school fees", 'Paid to Ridge School', .33, `<span class="okt small">${tick(13)}Term 1 receipt in</span>`, '$2,750', '$1,375']];
+    const rows = [['Build at Kasoa', 'Construction · stage 3 of 5', .6, st.portalApproved || st.roofApproved ? '<span class="chip cob">Roof payment with Haily staff</span>' : '<span class="chip gold">Roof payment needs you</span>', '$9,500', '$14,250'], ['Plot at Aburi', 'Land check · 2 of 4 steps', .5, '<span class="small mut">Site visit today</span>', '$3,000', '$0'], ["Esi's school fees", 'Paid to Ridge School', .33, `<span class="okt small">${tick(13)}Term 1 receipt in</span>`, '$2,750', '$1,375']];
     const needs = !(st.portalApproved || st.roofApproved);
     return `<div class="desk">${deskNav([['money', 'Money'], ['home', 'Property'], ['heart', 'Family'], ['grid', 'Projects'], ['inbox', 'Inbox', needs ? '1' : ''], ['user', 'Account']], 'Money', `<div style="margin-top:auto;display:flex;align-items:center;gap:10px;padding:0 12px"><span class="ico round lime" style="width:36px;height:36px;font-size:13px;font-weight:800">AO</span><span><span class="b" style="display:block">Ama Owusu</span><span class="xs mut">London · GMT</span></span></div>`)}
       <main>
         <div class="between"><div><div class="mut">Wednesday 3 December</div><h1 class="h1" style="font-size:30px">Welcome back, Ama</h1></div><div class="row" style="gap:8px"><button class="pill lime">${ic('plus', 16, 2.4)}Pay in</button><button class="pill" style="background:#FFFFFF;box-shadow:inset 0 0 0 1px var(--a-line-2)">Set aside</button><button class="pill" style="background:#FFFFFF;box-shadow:inset 0 0 0 1px var(--a-line-2)">Statement</button></div></div>
         <div style="display:grid;grid-template-columns:360px 1fr;gap:20px;margin-top:22px">
-          <section class="acard" aria-label="Your Tenmina account" style="height:232px"><div class="between"><span style="font-size:18px;font-weight:800">tenmina</span><span class="chip lime" style="font-size:11.5px">${ic('shield', 12, 2.2)}Held at GCB Bank</span></div><div style="margin-top:18px"><div style="opacity:.8">Balance</div><div class="num" style="font-size:42px;font-weight:800;letter-spacing:-1.3px;line-height:1.1">$18,400.00</div></div><div style="margin-top:auto;display:grid;grid-template-columns:1fr 1fr"><div><div class="xs" style="opacity:.75">Free to use</div><div class="b num" style="font-size:17px">$3,150.00</div></div><div><div class="xs" style="opacity:.75">Set aside</div><div class="b num" style="font-size:17px">$15,250.00</div></div></div></section>
-          ${needs ? `<section class="box" aria-label="Needs you" style="display:flex;gap:22px;padding:22px 24px"><div style="flex:1;min-width:0"><span class="chip gold">Needs you</span><h2 style="margin:12px 0 0;font-size:15px;font-weight:600;color:var(--a-mut)">Pay for the roof · Build at Kasoa</h2><div class="num" style="font-size:36px;font-weight:800;letter-spacing:-1.2px;line-height:1.15">GH₵ 18,600</div><div class="small mut">About $1,240 · to Kwame Builders Ltd, Ecobank ••• 4410</div><div class="row" style="gap:10px;margin-top:18px"><button class="btn" style="width:auto;height:46px;padding:0 18px;border-radius:16px;font-size:14.5px" data-go="p-approve">Review and approve</button><button class="pill" style="border-radius:16px" data-act="toast" data-v="Questions go to your Tenmina case manager.">Ask us</button></div></div>
-            <ul class="list" style="width:220px;border-left:1px solid var(--a-line);padding-left:22px;display:flex;flex-direction:column;justify-content:center;gap:12px"><li style="border:0;display:flex;gap:8px">${tick(15)}<span><b>Roof inspected</b><br><span class="small mut">4 sealed photos · 3 Dec 10:24</span></span></li><li style="border:0;display:flex;gap:8px">${tick(15)}<span><b>Name matched by the bank</b><br><span class="small mut">Kwame Builders Ltd</span></span></li><li style="border:0;display:flex;gap:8px"><span class="mut">${ic('circle', 15, 2.4)}</span><span><b>You, then 2 Tenmina staff</b><br><span class="small mut">Nothing moves until all three approve</span></span></li></ul></section>`
-        : `<section class="box" style="display:flex;align-items:center;gap:18px;padding:22px 24px"><span style="width:56px;height:56px;border-radius:28px;background:var(--a-lime);display:grid;place-items:center;flex:none">${tick(26, 'var(--a-ink)')}</span><div><div class="h2">Nothing needs you right now</div><div class="mut" style="margin-top:4px">You approved the roof payment. A Tenmina reviewer is checking it, then an approver releases it.</div><div style="margin-top:12px;max-width:420px">${stepsBar([['You', 'done'], ['Reviewer · now', 'on'], ['Approver', '']])}</div></div></section>`}
+          <section class="acard" aria-label="Your Haily account" style="height:232px"><div class="between"><span style="font-size:18px;font-weight:800">haily</span><span class="chip lime" style="font-size:11.5px">${ic('shield', 12, 2.2)}Held at GCB Bank</span></div><div style="margin-top:18px"><div style="opacity:.8">Balance</div><div class="num" style="font-size:42px;font-weight:800;letter-spacing:-1.3px;line-height:1.1">$18,400.00</div></div><div style="margin-top:auto;display:grid;grid-template-columns:1fr 1fr"><div><div class="xs" style="opacity:.75">Free to use</div><div class="b num" style="font-size:17px">$3,150.00</div></div><div><div class="xs" style="opacity:.75">Set aside</div><div class="b num" style="font-size:17px">$15,250.00</div></div></div></section>
+          ${needs ? `<section class="box" aria-label="Needs you" style="display:flex;gap:22px;padding:22px 24px"><div style="flex:1;min-width:0"><span class="chip gold">Needs you</span><h2 style="margin:12px 0 0;font-size:15px;font-weight:600;color:var(--a-mut)">Pay for the roof · Build at Kasoa</h2><div class="num" style="font-size:36px;font-weight:800;letter-spacing:-1.2px;line-height:1.15">GH₵ 18,600</div><div class="small mut">About $1,240 · to Kwame Builders Ltd, Ecobank ••• 4410</div><div class="row" style="gap:10px;margin-top:18px"><button class="btn" style="width:auto;height:46px;padding:0 18px;border-radius:16px;font-size:14.5px" data-go="p-approve">Review and approve</button><button class="pill" style="border-radius:16px" data-act="toast" data-v="Questions go to your Haily case manager.">Ask us</button></div></div>
+            <ul class="list" style="width:220px;border-left:1px solid var(--a-line);padding-left:22px;display:flex;flex-direction:column;justify-content:center;gap:12px"><li style="border:0;display:flex;gap:8px">${tick(15)}<span><b>Roof inspected</b><br><span class="small mut">4 sealed photos · 3 Dec 10:24</span></span></li><li style="border:0;display:flex;gap:8px">${tick(15)}<span><b>Name matched by the bank</b><br><span class="small mut">Kwame Builders Ltd</span></span></li><li style="border:0;display:flex;gap:8px"><span class="mut">${ic('circle', 15, 2.4)}</span><span><b>You, then 2 Haily staff</b><br><span class="small mut">Nothing moves until all three approve</span></span></li></ul></section>`
+        : `<section class="box" style="display:flex;align-items:center;gap:18px;padding:22px 24px"><span style="width:56px;height:56px;border-radius:28px;background:var(--a-lime);display:grid;place-items:center;flex:none">${tick(26, 'var(--a-ink)')}</span><div><div class="h2">Nothing needs you right now</div><div class="mut" style="margin-top:4px">You approved the roof payment. A Haily reviewer is checking it, then an approver releases it.</div><div style="margin-top:12px;max-width:420px">${stepsBar([['You', 'done'], ['Reviewer · now', 'on'], ['Approver', '']])}</div></div></section>`}
         </div>
         <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;margin-top:20px">
           <section class="box"><h2 class="h2">Commitments</h2><table class="t" style="margin-top:6px"><thead><tr><th style="padding-left:0">Commitment</th><th>Status</th><th style="text-align:right">Set aside</th><th style="text-align:right;padding-right:0">Paid out</th></tr></thead><tbody>${rows.map(r => `<tr><td style="padding-left:0"><div class="row" style="gap:12px">${ring(r[2], 'progress', 30)}<div><div class="b">${r[0]}</div><div class="small mut">${r[1]}</div></div></div></td><td>${r[3]}</td><td class="b num" style="text-align:right">${r[4]}</td><td class="num mut" style="text-align:right;padding-right:0">${r[5]}</td></tr>`).join('')}</tbody></table></section>
@@ -827,7 +827,7 @@
         <div class="between"><span class="chip gold" style="height:28px">Needs you</span><button class="circle-btn" data-back aria-label="Close">${ic('close', 16, 2.4)}</button></div>
         <h2 style="margin:14px 0 0;font-size:15px;font-weight:600;color:var(--a-mut)">Pay for the roof</h2><div class="amount">GH₵ 18,600</div><div class="small mut">About $1,240 · rate confirmed before it moves</div>
         ${moneyBox('Your account · Kasoa build', 'Kwame Builders Ltd', 'Ecobank ••• 4410')}
-        <dl class="dl" style="margin-top:12px"><dt>Proof</dt><dd><span class="okt">${tick(14)}Roof inspected · 4 sealed photos</span></dd><dt>Approvals</dt><dd>You, then 2 Tenmina staff</dd></dl>
+        <dl class="dl" style="margin-top:12px"><dt>Proof</dt><dd><span class="okt">${tick(14)}Roof inspected · 4 sealed photos</span></dd><dt>Approvals</dt><dd>You, then 2 Haily staff</dd></dl>
         <div class="foot" style="padding:14px 0 0">${holdBlock('p-home', 'Then a code by text message').replace('Use a code instead', 'Enter the code now')}</div></div></div></div>`);
 
   /* ================= BACK OFFICE ================= */
@@ -882,8 +882,8 @@
 
   /* ---------------- product meta and tips ---------------- */
   const PRODUCTS = {
-    client: { label: 'Tenmina app', start: 'c-home', w: 390, h: 844, tip: 'Try: open <b>Build at Kasoa</b>, then the roof payment. Press and hold <b>Hold to approve</b> for about 1.5 seconds. Also try <b>Set aside</b> then <b>New commitment</b>, <b>Statements</b>, and the <b>Errands</b> tab: open the birth certificate errand and chat with Yaw. Try sending a phone number, "MoMo me the fee" or a rude word in English or Twi (Fante, Ga and Ewe lists are waiting for native speakers).' },
-    field: { label: 'Tenmina Field', start: 'f-jobs', w: 390, h: 844, tip: 'Try: start the roof job, check in, untick a checklist item, take a photo and watch it seal, then sync the queue. Open <b>Errand · Lands Commission</b> to see the task chat as the agent sees it.' },
+    client: { label: 'Haily app', start: 'c-home', w: 390, h: 844, tip: 'Try: open <b>Build at Kasoa</b>, then the roof payment. Press and hold <b>Hold to approve</b> for about 1.5 seconds. Also try <b>Set aside</b> then <b>New commitment</b>, <b>Statements</b>, and the <b>Errands</b> tab: open the birth certificate errand and chat with Yaw. Try sending a phone number, "MoMo me the fee" or a rude word in English or Twi (Fante, Ga and Ewe lists are waiting for native speakers).' },
+    field: { label: 'Haily Field', start: 'f-jobs', w: 390, h: 844, tip: 'Try: start the roof job, check in, untick a checklist item, take a photo and watch it seal, then sync the queue. Open <b>Errand · Lands Commission</b> to see the task chat as the agent sees it.' },
     portal: { label: 'Client portal', start: 'p-home', w: 1280, h: 800, tip: 'Try: <b>Review and approve</b>. On a laptop there is no Face ID, so the hold is followed by a code sent by text message. The portal has the same sections as the app; this prototype shows Money.' },
     office: { label: 'Back office', start: 'o-approvals', w: 1280, h: 800, tip: 'Try: approve the roof release, then mark the school fees as reviewed. You cannot then approve what you reviewed. Other menu items are not in this prototype.' },
   };
@@ -949,7 +949,7 @@
       return;
     }
     if (done === 'c-approved') { st.roofApproved = true; st.stacks.client = ['c-home', 'c-approved']; render(); return; }
-    if (done === 'p-home') { st.portalApproved = true; st.roofApproved = true; st.stacks.portal = ['p-home']; render(); toast('You approved GH₵ 18,600. A Tenmina reviewer checks it next.'); return; }
+    if (done === 'p-home') { st.portalApproved = true; st.roofApproved = true; st.stacks.portal = ['p-home']; render(); toast('You approved GH₵ 18,600. A Haily reviewer checks it next.'); return; }
     const s = st.stacks[st.product], i = s.indexOf(done); if (i >= 0) s.length = i + 1; else s.push(done); render(); if (msg) toast(msg);
   }
 

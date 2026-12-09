@@ -38,7 +38,7 @@ const LOOKUP: [RegExp, (api: ReturnType<typeof useApi>, id: string) => Promise<s
 /**
  * Anything the app shows only as a summary (a partner request, a rating, a
  * monitoring alert): what it is and where it stands. It stays in the app: the
- * full record sits with the case, escrow or project it belongs to, and Tenmina
+ * full record sits with the case, escrow or project it belongs to, and Haily
  * tells you on the home screen when it needs you. Opening it never approves
  * anything. A link whose screen needs one lookup (an event payment, a
  * reservation) goes straight to that screen.

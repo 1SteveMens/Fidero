@@ -315,7 +315,7 @@ class MyConfirmations(APIView):
 
 
 class MyConfirmationDispute(APIView):
-    """The named confirmer says it did not happen. Tenmina calls them; nobody is paid for it."""
+    """The named confirmer says it did not happen. Haily calls them; nobody is paid for it."""
 
     @extend_schema(request=None, responses=MyConfirmationSerializer)
     @idempotent

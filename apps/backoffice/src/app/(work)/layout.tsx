@@ -27,7 +27,7 @@ export default function WorkLayout({ children }: { children: React.ReactNode }) 
     return (
       <main className="bo-main stack">
         <h1>Staff only</h1>
-        <p>This is Tenmina&apos;s back office. Clients and field professionals use the portal or the apps.</p>
+        <p>This is Haily&apos;s back office. Clients and field professionals use the portal or the apps.</p>
         <button className="btn btn-dark" onClick={() => signOut()}>Sign out</button>
       </main>
     );
@@ -39,10 +39,10 @@ export default function WorkLayout({ children }: { children: React.ReactNode }) 
     <div className="bo">
       <div className="bo-top">
         <button className="btn btn-sm btn-ghost" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="bo-side">Menu</button>
-        <span className="row" style={{ gap: 8 }}><span className="bo-wordmark" style={{ fontSize: 20 }}>tenmina</span><span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>Back office</span></span>
+        <span className="row" style={{ gap: 8 }}><span className="bo-wordmark" style={{ fontSize: 20 }}>haily</span><span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>Back office</span></span>
       </div>
       <nav id="bo-side" className={`bo-side ${open ? 'open' : ''}`} aria-label="Sections">
-        <div className="bo-brand"><Link href="/" className="bo-wordmark">tenmina</Link><div className="muted" style={{ fontSize: 12.5, fontWeight: 700 }}>Back office</div></div>
+        <div className="bo-brand"><Link href="/" className="bo-wordmark">haily</Link><div className="muted" style={{ fontSize: 12.5, fontWeight: 700 }}>Back office</div></div>
         <div className="bo-nav">
           {NAV.map((g, i) => (
             <div key={i}>

@@ -3,14 +3,14 @@
 FR-PMG-001 register a property; onboarding case and a condition inspection with photos
 FR-PMG-002 tenant, agreement, rent and the owner's own verified account as rent destination (RUL-24)
 FR-PMG-003 rent due and received from the statement lines of that account only, under the owner's
-           written mandate; late rent alerts to the owner, the tenant and Tenmina
+           written mandate; late rent alerts to the owner, the tenant and Haily
 FR-PMG-004 repairs reported by the tenant, owner or inspector; two quotes from vetted contractors with
            verified payees; the owner approves one (RUL-11)
 FR-PMG-005 repair money held at the bank (repair escrow); released to the contractor only after an
            inspection pass with photos, through the two-person approval (RUL-22, RUL-05)
 FR-PMG-006 periodic inspections and the owner's timeline
 
-Tenmina never receives rent and never appears as a rent destination (RUL-24).
+Haily never receives rent and never appears as a rent destination (RUL-24).
 
 Events published: managed_property.registered, property.onboarded, statement_mandate.activated, tenancy.recorded,
 rent.received, rent.late, rent.unmatched_line, repair.reported, repair.quote_added, repair.quote_approved,
@@ -85,7 +85,7 @@ def is_staff(person, country=None) -> bool:
     return has_role(person, *STAFF, country=country)
 
 
-def _require_staff(by, country, roles=STAFF, msg="Only Tenmina staff can do this."):
+def _require_staff(by, country, roles=STAFF, msg="Only Haily staff can do this."):
     if not has_role(by, *roles, country=country):
         raise Forbidden(msg)
 
@@ -250,7 +250,7 @@ def register_property(by, *, country, title, locality, owner=None, address="", r
     if by.pk != owner.pk:
         _require_staff(by, country, ("CM",), "A case manager registers a property for an owner.")
     if not owner.has_tenmina_role("CL"):
-        raise Invalid("The owner must be a Tenmina client.", code="validation-error")
+        raise Invalid("The owner must be a Haily client.", code="validation-error")
     docs = _evidence(ownership_evidence_ids, required=1, what="ownership document")
     if asset_id:
         asset = Asset.objects.filter(pk=asset_id, owner=owner).first()
@@ -301,7 +301,7 @@ def register_property(by, *, country, title, locality, owner=None, address="", r
 
 
 def _draft_fee_order(prop, by):
-    """Tenmina's fee for the line (ORD property_onboarding). Best effort: the order is a draft the owner pays."""
+    """Haily's fee for the line (ORD property_onboarding). Best effort: the order is a draft the owner pays."""
     from orders.services import create_line_order
 
     try:
@@ -411,7 +411,7 @@ def end_management(prop, by, reason) -> ManagedProperty:
 # --------------------------------------------------------------------------- rent destination (RUL-24)
 
 def _tenmina_account(number: str) -> bool:
-    """TC-RUL-24-02: a Tenmina fee or operating account, the bank's escrow programme account, or a payee's
+    """TC-RUL-24-02: a Haily fee or operating account, the bank's escrow programme account, or a payee's
     account is never a rent destination."""
     from administration.models import Partner
     from administration.services import account_bidx
@@ -440,7 +440,7 @@ def _refuse_rent_destination(prop, by, message, reason):
 
 
 def check_rent_account(prop, bank_account_id, by=None):
-    """The owner's own verified account, never Tenmina's or anyone else's (RUL-24)."""
+    """The owner's own verified account, never Haily's or anyone else's (RUL-24)."""
     from accounts.models import BankAccount
 
     acct = BankAccount.objects.filter(pk=bank_account_id).first() if _is_uuid(bank_account_id) else None
@@ -453,7 +453,7 @@ def check_rent_account(prop, bank_account_id, by=None):
         _refuse_rent_destination(prop, by, "The account must be verified in the owner's own name first.",
                                  f"account {acct.verification_status}")
     if _tenmina_account(acct.account_number):
-        _refuse_rent_destination(prop, by, "A Tenmina, escrow or payee account can never receive rent.",
+        _refuse_rent_destination(prop, by, "A Haily, escrow or payee account can never receive rent.",
                                  "deny-listed account")
     return acct
 
@@ -478,7 +478,7 @@ def set_rent_account(prop, by, bank_account_id) -> ManagedProperty:
     for t in prop.tenancies.filter(status="active"):
         _notify(t.tenant, "pmg_rent_account_changed",
                 f"Rent for {prop.title} is now paid to {prop.owner.full_name}'s account ending {acct.last4} at "
-                f"{acct.bank_name}. Never pay rent to Tenmina or to anyone else.", obj=t,
+                f"{acct.bank_name}. Never pay rent to Haily or to anyone else.", obj=t,
                 link=f"/tenancies/{t.pk}")
     try_activate(prop)
     prop.refresh_from_db()
@@ -544,7 +544,7 @@ def acknowledge_mandate(m: StatementMandate, by, *, evidence_id, statement_ref="
     _link(ev, "managed_property", m.property_id, "bank_acknowledgement", by)
     _notify(m.owner, "pmg_mandate_active",
             f"Your bank confirmed it will share the statement lines of your account ending "
-            f"{m.bank_account.last4} with Tenmina. We will show you when rent arrives.", obj=m,
+            f"{m.bank_account.last4} with Haily. We will show you when rent arrives.", obj=m,
             link=property_link(m.property))
     return m
 
@@ -590,7 +590,7 @@ def _tenant_person(*, email, full_name, phone, country, by, owner):
     if p.pk == owner.pk:
         raise Invalid("The owner cannot be the tenant of their own managed property.", code="validation-error")
     if p.has_tenmina_role(*STAFF, "RN"):
-        raise Invalid("Tenmina staff cannot be recorded as a tenant here.", code="validation-error")
+        raise Invalid("Haily staff cannot be recorded as a tenant here.", code="validation-error")
     if not p.has_tenmina_role("TN"):
         grant_role(p, "TN", country=country, granted_by=by)
     return p, created
@@ -658,10 +658,10 @@ def record_tenancy(prop, by, *, tenant_email, tenant_name, agreement_evidence_id
     publish("tenancy.recorded", t.pk, {"tenancy_id": t.pk, "property_id": prop.pk, "owner_id": prop.owner_id,
                                        "tenant_id": tenant.pk, "country": prop.country.code})
     _notify(tenant, "pmg_tenant_welcome",
-            (f"Welcome to Tenmina. " if created else "") +
+            (f"Welcome to Haily. " if created else "") +
             f"Your tenancy of {prop.title} is recorded. Pay {money_text(amount, currency)} each {period.replace('_', ' ')} "
             f"period by day {due_day} to {prop.owner.full_name}'s own account ending {acct.last4} at "
-            f"{acct.bank_name}, with the reference {ref}. Never pay rent to Tenmina. "
+            f"{acct.bank_name}, with the reference {ref}. Never pay rent to Haily. "
             + ("Sign in with this email and choose 'Forgot password' to set your password." if created else ""),
             obj=t, link=f"/tenancies/{t.pk}", channels=("in_app", "email"))
     _notify(prop.owner, "pmg_tenancy_recorded",
@@ -683,13 +683,13 @@ def end_tenancy(t: Tenancy, by, *, reason, terminated=False) -> Tenancy:
 
 def payment_details(t: Tenancy) -> dict:
     """TC-RUL-24-04: what the tenant sees: the owner's account at the partner bank and the reference.
-    Never Tenmina's details."""
+    Never Haily's details."""
     acct = t.property.rent_account
     return {"pay_to": "owner", "account_holder": t.property.owner.full_name,
             "bank_name": acct.bank_name if acct else "", "account_name": acct.account_name if acct else "",
             "account_number": acct.account_number if acct else "", "reference": t.tenant_reference,
             "amount": {"amount": f"{t.rent_amount:.2f}", "currency": t.rent_currency},
-            "note": "Pay the owner's own account only. Tenmina never receives rent."}
+            "note": "Pay the owner's own account only. Haily never receives rent."}
 
 
 # --------------------------------------------------------------------------- rent periods (FR-PMG-003)
@@ -1048,7 +1048,7 @@ def assign_inspector(insp: Inspection, by, inspector) -> Inspection:
         insp.save(update_fields=["inspector", "assigned_by", "assigned_at"])
     _notify(inspector, "pmg_inspection_assigned",
             f"New inspection at {insp.property.title} ({insp.kind}) on or before {insp.scheduled_for:%d %B %Y}. "
-            "It is in My jobs in Tenmina Field.", obj=insp, link=f"/field/jobs/property_inspection/{insp.pk}",
+            "It is in My jobs in Haily Field.", obj=insp, link=f"/field/jobs/property_inspection/{insp.pk}",
             channels=("in_app", "push"))
     return insp
 
@@ -1118,7 +1118,7 @@ def record_inspection(insp: Inspection, by, *, outcome, condition_rating="", roo
         if insp.kind == "onboarding" and len(clean_rooms) < ONBOARDING_ROOMS_MIN:
             raise Invalid("Record each room with its photos.", code="validation-error")
     if not all_ids:
-        raise Invalid("Attach the photos taken in Tenmina Field.", code="validation-error")
+        raise Invalid("Attach the photos taken in Haily Field.", code="validation-error")
     photos = _photos_for(insp, all_ids, by)
     if insp.kind == "repair":
         reasons = evidence_blockers([p.pk for p in photos])
@@ -1208,7 +1208,7 @@ def scheduled_inspection_watch(today: date | None = None) -> int:
 
 
 def on_field_submission(payload: dict):
-    """submission.received from Tenmina Field for a property inspection: photos first (evidence set), then
+    """submission.received from Haily Field for a property inspection: photos first (evidence set), then
     the inspection with its outcome and checklist."""
     from accounts.models import Person
 
@@ -1248,7 +1248,7 @@ def on_field_submission(payload: dict):
     except DomainError as exc:
         log.info("field inspection %s not recorded: %s", insp.pk, exc.detail)
         _alert_staff(insp.country, "pmg_inspection_incomplete",
-                     f"The inspection of {insp.property.title} sent from Tenmina Field could not be recorded: "
+                     f"The inspection of {insp.property.title} sent from Haily Field could not be recorded: "
                      f"{exc.detail}", obj=insp, prop=insp.property)
 
 
@@ -1476,7 +1476,7 @@ def approve_quote(r: Repair, owner, *, quote_id, confirm_amount, mfa_at=None) ->
         log.exception("could not resolve the quote action")
     _alert_staff(r.country, "pmg_repair_approved",
                  f"The owner approved {qt.payee.legal_name}'s quote of {money_text(qt.quote_amount, qt.quote_currency)} for "
-                 f"'{r.title}'. Record Tenmina's acceptance and the bank's virtual account for escrow {e.reference}.",
+                 f"'{r.title}'. Record Haily's acceptance and the bank's virtual account for escrow {e.reference}.",
                  obj=r, prop=prop, link=f"/back-office/escrows/{e.pk}")
     _notify(qt.contractor, "pmg_quote_approved",
             f"Your quote for '{r.title}' at {prop.title} was approved. Start when we tell you the bank holds the "

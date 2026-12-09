@@ -1,6 +1,6 @@
 # Demo link for the client app
 
-A private claude.ai page that runs the real Tenmina client app in a browser on recorded sample data, for testing before Expo Go: https://claude.ai/artifact/2BJx3uaBd6VHVSzm1ymgvD
+A private claude.ai page that runs the real Haily client app in a browser on recorded sample data, for testing before Expo Go: https://claude.ai/artifact/2BJx3uaBd6VHVSzm1ymgvD
 
 How it works:
 

@@ -10,8 +10,8 @@ type Status = { status: string; verdict?: string; report_date?: string; report_r
 type Full = { report_reference: string; verdict: string | null; report_date: string; pdf_sha256: string; sections: { number: string; title: string; verdict: string | null; findings: string }[] };
 
 const TEXT: Record<string, string> = {
-  no_report: 'Tenmina has no report on this plot.', in_progress: 'A check is in progress.', report_exists: 'A report exists.',
-  verified: 'Checked by Tenmina.', ambiguous: 'More than one plot matches. Send the plot reference.',
+  no_report: 'Haily has no report on this plot.', in_progress: 'A check is in progress.', report_exists: 'A report exists.',
+  verified: 'Checked by Haily.', ambiguous: 'More than one plot matches. Send the plot reference.',
 };
 
 export default function PartnerStatus() {
@@ -26,7 +26,7 @@ export default function PartnerStatus() {
   return (
     <div className="stack">
       <PartnerBar />
-      <PageHead label="Partner" title="Plot status">Ask whether Tenmina has checked a plot. Each question is metered.</PageHead>
+      <PageHead label="Partner" title="Plot status">Ask whether Haily has checked a plot. Each question is metered.</PageHead>
       <Card className="stack">
         <div className="seg" role="group" aria-label="Look up by">
           <button type="button" aria-pressed={mode === 'ref'} onClick={() => setMode('ref')}>Plot reference</button>

@@ -23,7 +23,7 @@ export const ownership: SectionSpec = {
       hide: ['row_version', 'steps', 'client', 'asset', 'country'],
       links: { case: '/cases', escrow_id: '/escrow' },
       actions: [
-        { label: 'Record the originals', path: '/v1/registrations/{id}/originals', tone: 'primary', when: (r) => r.status === 'documents_held' && r.steps?.[0]?.status !== 'done', fields: [files('registration', 'The lawyer\'s receipt for the signed originals')], only: ['evidence_ids', 'note'], confirm: 'Tenmina\'s lawyer holds the complete signed originals, not the seller or an agent.' },
+        { label: 'Record the originals', path: '/v1/registrations/{id}/originals', tone: 'primary', when: (r) => r.status === 'documents_held' && r.steps?.[0]?.status !== 'done', fields: [files('registration', 'The lawyer\'s receipt for the signed originals')], only: ['evidence_ids', 'note'], confirm: 'Haily\'s lawyer holds the complete signed originals, not the seller or an agent.' },
         { label: 'Record the lodgement', path: '/v1/registrations/{id}/lodgement', tone: 'primary', when: (r) => r.status === 'documents_held' && r.steps?.[0]?.status === 'done', fields: [{ name: 'registry_reference', label: 'Registry\'s lodgement reference', required: true }, files('registration', 'Lodgement receipt')], only: ['registry_reference', 'evidence_ids', 'note'] },
         { label: 'Record the acknowledgement', path: '/v1/registrations/{id}/acknowledgement', tone: 'primary', roles: ['CM', 'RV'], when: (r) => r.status === 'lodged', fields: [files('registration', 'The registry\'s acknowledgement, from its official channel')], only: ['evidence_ids', 'note'], confirm: (r) => (r.held_back_open ? 'This closes the held-back share\'s condition, so the share can be released to the seller.' : 'The client is told the registry has their documents.') },
         { label: 'Record a registry query', path: '/v1/registrations/{id}/query', when: (r) => r.status === 'acknowledged', fields: [{ name: 'text', type: 'textarea', label: 'What the registry asked', required: true }, files('registration', 'The query (optional)')], only: ['text', 'evidence_ids'] },
@@ -93,7 +93,7 @@ export const ownership: SectionSpec = {
       hide: ['row_version', 'timeline', 'alerts', 'baseline', 'client', 'asset', 'country'],
       actions: [
         { label: 'Book a search now', path: '/v1/land-watches/{id}/checks', roles: ['CM'], when: (r) => r.status === 'active', fixed: { kind: 'search' } },
-        { label: 'Book a visit now', path: '/v1/land-watches/{id}/checks', roles: ['CM'], when: (r) => r.status === 'active', fixed: { kind: 'visit' }, confirm: 'The visit goes through the risk screen and Tenmina Field like every site visit (RUL-17).' },
+        { label: 'Book a visit now', path: '/v1/land-watches/{id}/checks', roles: ['CM'], when: (r) => r.status === 'active', fixed: { kind: 'visit' }, confirm: 'The visit goes through the risk screen and Haily Field like every site visit (RUL-17).' },
         { label: 'End the watch', path: '/v1/land-watches/{id}/end', tone: 'ghost', roles: ['CM'], when: (r) => r.status !== 'ended', confirm: 'The client is told the plot is no longer watched, with the date of its last search and visit.' },
       ],
       subs: [

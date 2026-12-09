@@ -8,7 +8,7 @@ import { FactorStep, useGuide, Field, ProblemBox, biometricSupport, localApprova
 import { splitTitle } from '@tenmina/shared';
 import { EnrolBiometric } from './EnrolBiometric';
 
-/** Who approves, in order. Two different Tenmina staff, then the bank pays (RUL-05, RUL-11). */
+/** Who approves, in order. Two different Haily staff, then the bank pays (RUL-05, RUL-11). */
 const CHAIN = ['You', 'Staff 1', 'Staff 2', 'Bank pays'] as const;
 
 export interface PayeeLine {
@@ -23,7 +23,7 @@ export interface PayeeLine {
 /**
  * One approval pattern for every payment (RUL-05, RUL-11, RUL-22; prototype c-approve; UX proposals 1, 2 and 6):
  * a plain name and the amount, with references under "Details"; Where the money goes (from the client's account,
- * sent by the bank and not Tenmina, to the payee with the bank's name check); the proof and who approves; then one
+ * sent by the bank and not Haily, to the payee with the bank's name check); the proof and who approves; then one
  * hold. After the hold the phone asks for Face ID or a fingerprint and steps up with this phone's approval key
  * (FR-ACC-014); without one the hold texts a code at once and the phone fills it in, or the authenticator's six
  * boxes show (FR-ACC-015). Silence is never approval: nothing moves until the client acts, and declining says why.
@@ -116,7 +116,7 @@ export function ApprovalSheet({
       <Screen footer={<Button title="Done" onPress={() => router.back()} />}>
         <View style={{ paddingTop: space[7], gap: space[3] }}>
           <T v="display" header>Declined.</T>
-          <T v="callout" muted>Nothing was paid. The money stays at the bank. Tenmina will contact you about what happens next.</T>
+          <T v="callout" muted>Nothing was paid. The money stays at the bank. Haily will contact you about what happens next.</T>
         </View>
       </Screen>
     );
@@ -169,7 +169,7 @@ export function ApprovalSheet({
       </View>
 
       <MoneyBox
-        from={from ?? 'Your Tenmina account'}
+        from={from ?? 'Your Haily account'}
         to={payee.name}
         toDetail={[payee.place, payee.bank, payee.last4 ? `••• ${payee.last4}` : undefined].filter(Boolean).join(' · ')}
         bank={bank}
@@ -212,7 +212,7 @@ export function ApprovalSheet({
           <Button title="Confirm your number" variant="primary" onPress={() => router.push('/account/phone')} />
         </Panel>
       ) : declining ? (
-        <Field label="Why are you declining?" value={reason} onChange={setReason} multiline hint="Tenmina staff read this before anything else happens." />
+        <Field label="Why are you declining?" value={reason} onChange={setReason} multiline hint="Haily staff read this before anything else happens." />
       ) : (
         <FactorStep factor={factor} held={hold.held} onCancel={hold.cancel} />
       )}
@@ -233,8 +233,8 @@ function Approved({ amount, payee, message, after, how, byCode }: { amount: ApiM
     Animated.spring(pop, { toValue: 1, friction: 5, tension: 80, useNativeDriver: Platform.OS !== 'web' }).start();
   }, [pop, reduced]);
   const next = after ?? [
-    { title: 'Tenmina staff, first check', detail: 'Checking the conditions again' },
-    { title: 'Tenmina staff, second check', detail: 'A different person checks again' },
+    { title: 'Haily staff, first check', detail: 'Checking the conditions again' },
+    { title: 'Haily staff, second check', detail: 'A different person checks again' },
     { title: 'The bank pays', detail: `${payee.name}${payee.last4 ? ` ••${payee.last4}` : ''}. The receipt comes here.` },
   ];
   const rows: { state: 'done' | 'now' | 'next'; title: string; detail: string }[] = [

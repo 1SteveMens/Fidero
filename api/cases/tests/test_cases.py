@@ -404,7 +404,7 @@ def test_line_case_opened_by_another_module_and_decided(seeded, api, people, gh)
 
 
 def test_field_inbox_and_client_home(seeded, api, people, gh):
-    """Registries: the runner's Tenmina Field inbox shows the task with the search notice; the client's home
+    """Registries: the runner's Haily Field inbox shows the task with the search notice; the client's home
     shows the case."""
     from mobile import inbox
 

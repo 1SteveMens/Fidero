@@ -15,7 +15,7 @@ GHANA_CONFIG = {
     "languages": ["en", "tw"],
     "phone_prefix": "+233",
     "national_id": {"system": "Ghana Card (NIA)", "provider": "NIA IVSP", "format": "GHA-#########-#"},
-    "land_registry": {"name": "Lands Commission", "search_channel": "Tenmina registry account"},
+    "land_registry": {"name": "Lands Commission", "search_channel": "Haily registry account"},
     "digital_address": {"name": "Ghana Post GPS address", "example": "GA-123-4567"},
     "payee_lock_cooling_off_hours": 72,
     "release": {"staff_approvals_within_working_days": 1, "bank_pays_within_working_days": 2,

@@ -7,7 +7,7 @@ visits, invoices). Each module registers a policy for its subject types:
     access.register("case", can_view=lambda user, sid: ..., can_attach=lambda user, sid: ...,
                     country=lambda sid: case.country, owner=lambda sid: ("case", sid))
 
-Without a policy, only Tenmina staff in the evidence's country may view or
+Without a policy, only Haily staff in the evidence's country may view or
 attach, and an uploader may always view what they uploaded.
 """
 from dataclasses import dataclass

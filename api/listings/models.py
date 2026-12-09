@@ -1,7 +1,7 @@
 """LST Verified listings (02 section 6.6, 01 C4.12, C8 Listing).
 
 A listing is a plot, building, estate plot or off-plan unit a seller,
-developer, family or stool offers through Tenmina. It is public only while a
+developer, family or stool offers through Haily. It is public only while a
 released, green, in-date report backs it (RUL-12) and its badge has not
 expired or been suspended (RUL-13). Buyers always see the full report (RUL-14).
 """
@@ -110,7 +110,7 @@ class ListingMedia(CountryScopedModel):
 
 class Enquiry(CountryScopedModel):
     """A buyer's question about a listing, or a 'looking for land' enquiry with no listing yet.
-    Enquiries go through Tenmina: there is no direct chat between buyers and sellers (01 B9)."""
+    Enquiries go through Haily: there is no direct chat between buyers and sellers (01 B9)."""
 
     STATUSES = ["open", "answered", "closed"]
     reference = models.TextField(unique=True)
@@ -126,7 +126,7 @@ class Enquiry(CountryScopedModel):
     answered_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT,
                                     related_name="+")
     answered_at = models.DateTimeField(null=True, blank=True)
-    seller_note = models.TextField(blank=True, default="")  # the seller's answer, relayed by Tenmina
+    seller_note = models.TextField(blank=True, default="")  # the seller's answer, relayed by Haily
     closed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:

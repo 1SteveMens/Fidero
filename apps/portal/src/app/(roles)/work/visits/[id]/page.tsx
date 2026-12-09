@@ -1,6 +1,6 @@
 'use client';
 /* A carer's visit (US-CARE-003, US-CARE-006): plan items done, not done or not applicable, and a concern
-   that reaches the client and a reviewer the same day. Check-in and out stay in Tenmina Field (RUL-23). */
+   that reaches the client and a reviewer the same day. Check-in and out stay in Haily Field (RUL-23). */
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { Button, Card, Chip, Field, Input, KV, ProblemBox, Select, Skeleton, Status, Textarea, When, useGet } from '@tenmina/web-ui';
@@ -36,17 +36,17 @@ export default function VisitPage() {
           ['Checked out', v.check_out ? <When key="o" value={v.check_out.at} withTime /> : 'Not yet'],
         ]} />
       </Card>
-      {!v.check_in ? <div className="banner-info">Check in at the address with Tenmina Field. Then come back here or use the app for the plan.</div> : null}
+      {!v.check_in ? <div className="banner-info">Check in at the address with Haily Field. Then come back here or use the app for the plan.</div> : null}
       <Section title="Plan for this visit">
         {v.items.map((it) => <ItemCard key={it.key} visitId={v.id} it={it} canRecord={open} onDone={() => q.mutate()} />)}
       </Section>
       <Section title="Raise a concern">
         <Card className="stack">
-          <p className="muted" style={{ margin: 0 }}>About health, safety or welfare. The family and a Tenmina reviewer hear today.</p>
+          <p className="muted" style={{ margin: 0 }}>About health, safety or welfare. The family and a Haily reviewer hear today.</p>
           <Field label="About"><Select value={kind} onChange={(e) => setKind(e.target.value)}><option value="health">Health</option><option value="safety">Safety</option><option value="welfare">Welfare</option></Select></Field>
           <Field label="How serious"><Select value={sev} onChange={(e) => setSev(e.target.value)}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="urgent">Urgent</option></Select></Field>
           <Field label="What you saw"><Textarea value={text} onChange={(e) => setText(e.target.value)} /></Field>
-          <Button variant="dark" disabled={!text.trim()} busy={act.busy === 'c'} onClick={() => act.run('c', async () => { await api('POST', `/v1/mobile/visits/${id}/concerns`, { kind, severity: sev, narrative: text }); setText(''); }, 'Concern sent. Tenmina will act on it today.')}>Send concern</Button>
+          <Button variant="dark" disabled={!text.trim()} busy={act.busy === 'c'} onClick={() => act.run('c', async () => { await api('POST', `/v1/mobile/visits/${id}/concerns`, { kind, severity: sev, narrative: text }); setText(''); }, 'Concern sent. Haily will act on it today.')}>Send concern</Button>
           <ProblemBox error={act.error} />
         </Card>
       </Section>
@@ -78,7 +78,7 @@ function ItemCard({ visitId, it, canRecord, onDone }: { visitId: string; it: Ite
       {it.recorded_at ? <span className="muted" style={{ fontSize: 14 }}>Recorded <When value={it.recorded_at} withTime />{it.reason ? `: ${it.reason}` : ''}</span> : null}
       {canRecord && it.outcome === 'pending' ? (
         <>
-          {it.photo_required ? <FilePick label="Agreed photo" file={file} onFile={setFile} accept="image/*" hint="If the photo must be sealed, take it in Tenmina Field." /> : null}
+          {it.photo_required ? <FilePick label="Agreed photo" file={file} onFile={setFile} accept="image/*" hint="If the photo must be sealed, take it in Haily Field." /> : null}
           {it.reading_required ? <Field label={`Reading (${words(it.reading_kind)})`}><Input value={reading} onChange={(e) => setReading(e.target.value)} /></Field> : null}
           <div className="row">
             <Button variant="primary" busy={act.busy === 'done'} disabled={(it.photo_required && !file) || (it.reading_required && !reading)} onClick={() => record('done')}>Done</Button>

@@ -1,16 +1,16 @@
 {
   "expo": {
-    "name": "Tenmina Field",
-    "slug": "tenmina-field",
+    "name": "Haily Field",
+    "slug": "haily-field",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.tenmina.field",
+      "bundleIdentifier": "com.haily.field",
       "infoPlist": {
-        "NSFaceIDUsageDescription": "Tenmina Field uses Face ID to confirm it is you on this phone. Your face never leaves the phone."
+        "NSFaceIDUsageDescription": "Haily Field uses Face ID to confirm it is you on this phone. Your face never leaves the phone."
       }
     },
     "android": {
@@ -21,7 +21,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.tenmina.field"
+      "package": "com.haily.field"
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -34,31 +34,31 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Tenmina Field uses the camera to take evidence photos for your jobs. Photos come only from this camera, never from your gallery.",
-          "microphonePermission": "Tenmina Field records sound with evidence videos.",
+          "cameraPermission": "Haily Field uses the camera to take evidence photos for your jobs. Photos come only from this camera, never from your gallery.",
+          "microphonePermission": "Haily Field records sound with evidence videos.",
           "recordAudioAndroid": true
         }
       ],
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Tenmina Field records where each photo is taken and where you check in, so the client knows the work was done on site."
+          "locationWhenInUsePermission": "Haily Field records where each photo is taken and where you check in, so the client knows the work was done on site."
         }
       ],
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Tenmina Field uses Face ID to confirm it is you on this phone. Your face never leaves the phone."
+          "faceIDPermission": "Haily Field uses Face ID to confirm it is you on this phone. Your face never leaves the phone."
         }
       ],
       [
         "expo-secure-store",
         {
-          "faceIDPermission": "Tenmina Field uses Face ID to confirm it is you on this phone. Your face never leaves the phone."
+          "faceIDPermission": "Haily Field uses Face ID to confirm it is you on this phone. Your face never leaves the phone."
         }
       ]
     ],
-    "scheme": "tenminafield",
+    "scheme": "hailyfield",
     "experiments": {
       "typedRoutes": true
     }

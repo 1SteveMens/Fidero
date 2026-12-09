@@ -3,7 +3,7 @@ import { KV, Money, ProblemBox, Skeleton, When, useGet } from '@tenmina/web-ui';
 import { Copy, Ink, PageHead } from '@/components/kit';
 import type { Any } from '@/components/kit';
 
-/** FR-ORD-006: the client's referral code. Figures are working assumptions set by Tenmina. */
+/** FR-ORD-006: the client's referral code. Figures are working assumptions set by Haily. */
 export default function Referral() {
   const q = useGet<Any>('/v1/me/referral-code');
   return (

@@ -52,14 +52,14 @@ export default function Errand() {
         {pay.data ? (
           <div className="stack">
             <div className="card stack" style={{ gap: 4 }}>
-              <div className="spread"><strong>Tenmina&apos;s charge</strong><Money value={money(pay.data.tenmina_charge.amount, pay.data.tenmina_charge.currency)} /></div>
+              <div className="spread"><strong>Haily&apos;s charge</strong><Money value={money(pay.data.tenmina_charge.amount, pay.data.tenmina_charge.currency)} /></div>
               <span className="muted" style={{ fontSize: 14 }}>{pay.data.tenmina_charge.note}</span>
               {pay.data.tenmina_charge.paid ? <Proof>Paid</Proof> : e.fee_order_id ? <Link className="btn btn-primary btn-sm" href={`/property/orders/${e.fee_order_id}`}>Pay the charge</Link> : <span className="muted" style={{ fontSize: 14 }}>You can pay it once you submit.</span>}
             </div>
             <div className="card stack" style={{ gap: 4 }}>
               <div className="spread"><strong>Official fees</strong><Money value={money(pay.data.official_fees.amount, pay.data.official_fees.currency)} /></div>
               <span className="muted" style={{ fontSize: 14 }}>{pay.data.official_fees.note}</span>
-              <Link className="btn btn-ghost btn-sm" href="/money/pay-in">Pay into your Tenmina account</Link>
+              <Link className="btn btn-ghost btn-sm" href="/money/pay-in">Pay into your Haily account</Link>
             </div>
           </div>
         ) : <Skeleton />}

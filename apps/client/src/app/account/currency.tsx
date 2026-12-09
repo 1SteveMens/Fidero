@@ -11,7 +11,7 @@ const sign = (c: string) => CURRENCY_SIGN[c] ?? c;
 /**
  * Your currency (UX proposal 7; founder 9 December 2026). Which currency the "≈" guide on the card and the home is in:
  * the one where you live (from configuration), another one with a published guide rate, or none. The account still
- * holds the home currency; a guide is never a quote or a conversion, and Tenmina moves no money across borders.
+ * holds the home currency; a guide is never a quote or a conversion, and Haily moves no money across borders.
  */
 export default function Currency() {
   const p = usePalette();
@@ -60,7 +60,7 @@ export default function Currency() {
       </Panel>
       <ProblemBox problem={act.problem} />
       <T v="footnote" muted style={{ marginTop: space[1] }}>
-        A currency shows here once Tenmina publishes a guide rate for it. Payees are always paid in {sign(home)}, and approvals always show {sign(home)} first.
+        A currency shows here once Haily publishes a guide rate for it. Payees are always paid in {sign(home)}, and approvals always show {sign(home)} first.
       </T>
     </Screen>
   );

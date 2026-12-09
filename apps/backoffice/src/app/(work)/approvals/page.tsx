@@ -1,6 +1,6 @@
 'use client';
 /* Approvals (prototype o-approvals; 03, 6.1f). Money releases as a table: the client first, then two different
- * Tenmina staff, then the bank. The selected release sits beside the table with its payee, its steps and where to
+ * Haily staff, then the bank. The selected release sits beside the table with its payee, its steps and where to
  * act. Approving happens on the release screen, where the gates and the code run (SCR-BO-12). Every other kind of
  * approval (payee checks, settings, reports and the rest) is under "Other approvals". */
 import Link from 'next/link';
@@ -109,7 +109,7 @@ export default function Approvals() {
                 </table>
               </div>
             </div>
-            <p className="muted" style={{ fontSize: 12.5, margin: '10px 0 0' }}>Order: the client first, then two different Tenmina staff. Whoever prepared a release cannot approve it, and one person cannot fill both places. Silence is never approval.</p>
+            <p className="muted" style={{ fontSize: 12.5, margin: '10px 0 0' }}>Order: the client first, then two different Haily staff. Whoever prepared a release cannot approve it, and one person cannot fill both places. Silence is never approval.</p>
           </div>
           {selected ? <Selected i={selected} mine={mine(selected)} canRelease={canRelease} /> : null}
         </div>

@@ -41,7 +41,7 @@ export const construction: SectionSpec = {
         { label: 'Appoint contractor', path: '/v1/projects/{id}/contractor', when: (r) => !r.contractor_id && r.status === 'setup', fields: [{ name: 'member_id', label: 'Contractor', source: panel('contractor') }] },
         { label: 'Assign inspector', path: '/v1/projects/{id}/inspector-assignments', when: (r) => !r.inspector_id, fields: [{ name: 'member_id', label: 'Inspector with no link to the contractor', source: panel('inspector') }] },
         { label: 'Record signed contract', path: '/v1/projects/{id}/contract', when: (r) => !r.contract_signed_at, fields: [{ name: 'evidence_ids', type: 'files', required: true }] },
-        { label: 'Open the escrow', path: '/v1/projects/{id}/escrow', when: (r) => r.payment_route === 'escrow' && !r.escrow_id, confirm: 'Asks the partner bank to open the escrow. Tenmina never holds the money.' },
+        { label: 'Open the escrow', path: '/v1/projects/{id}/escrow', when: (r) => r.payment_route === 'escrow' && !r.escrow_id, confirm: 'Asks the partner bank to open the escrow. Haily never holds the money.' },
         { label: 'Start the build', path: '/v1/projects/{id}/start', when: (r) => r.status === 'setup' },
         { label: 'Record handover', path: '/v1/projects/{id}/handover', when: (r) => r.status === 'active', fields: [{ name: 'evidence_ids', type: 'files' }] },
         { label: 'Resume', path: '/v1/projects/{id}/resumption', when: (r) => r.status === 'paused', fields: [{ name: 'contractor_id', label: 'New contractor (optional)', source: panel('contractor') }] },

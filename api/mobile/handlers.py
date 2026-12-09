@@ -42,8 +42,8 @@ def tell_field_worker(ev):
     if person is None or not is_field_worker(person):
         return
     what = TITLES.get(ev.topic, "new work")
-    notify(person, "field_new_work", subject="New work in Tenmina Field",
-           body=f"You have {what}. Open Tenmina Field to see it.", channels=("in_app", "push"))
+    notify(person, "field_new_work", subject="New work in Haily Field",
+           body=f"You have {what}. Open Haily Field to see it.", channels=("in_app", "push"))
 
 
 @subscribe("milestone.status_changed")

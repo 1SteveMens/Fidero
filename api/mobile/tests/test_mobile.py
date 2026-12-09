@@ -41,7 +41,7 @@ def test_android_and_iphone_register_for_the_same_person(people, field_api):
     ids = []
     for ph in (android, iphone):
         ch = c.post("/v1/mobile/devices/challenge").json()["challenge"]
-        r = c.post("/v1/mobile/devices", {"challenge": ch, "platform": ph.platform, "app_id": "com.tenmina.field",
+        r = c.post("/v1/mobile/devices", {"challenge": ch, "platform": ph.platform, "app_id": "com.haily.field",
                                           "public_key": ph.public_key, "attestation": ph.attestation(ch),
                                           "model": ph.model}, format="json")
         assert r.status_code == 201, r.content
@@ -69,7 +69,7 @@ def test_attestation_failures_refuse_registration(people, field_api, platform, o
     before = Device.objects.filter(person=people["inspector"]).count()
     ph = FakePhone(people["inspector"], platform=platform)
     ch = c.post("/v1/mobile/devices/challenge").json()["challenge"]
-    r = c.post("/v1/mobile/devices", {"challenge": ch, "platform": platform, "app_id": "com.tenmina.field",
+    r = c.post("/v1/mobile/devices", {"challenge": ch, "platform": platform, "app_id": "com.haily.field",
                                       "public_key": ph.public_key, "attestation": ph.attestation(ch, **override)},
                format="json")
     assert r.status_code == 422 and r.json()["code"] == "attestation-failed"
@@ -82,7 +82,7 @@ def test_challenge_is_single_use_and_only_for_field_roles(people, field_api, api
     c = field_api(people["runner"])
     ph = FakePhone(people["runner"])
     ch = c.post("/v1/mobile/devices/challenge").json()["challenge"]
-    body = {"challenge": ch, "platform": "android", "app_id": "com.tenmina.field", "public_key": ph.public_key,
+    body = {"challenge": ch, "platform": "android", "app_id": "com.haily.field", "public_key": ph.public_key,
             "attestation": ph.attestation(ch)}
     assert c.post("/v1/mobile/devices", body, format="json").status_code == 201
     other = FakePhone(people["runner"])

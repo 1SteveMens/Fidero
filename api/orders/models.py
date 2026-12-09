@@ -1,6 +1,6 @@
 """ORD Orders (FR-ORD-001 to FR-ORD-007; 02 sections 4.2, 5.1, 6.4, 6.8).
 
-An order is what a client buys from Tenmina's fee side. No case, inspection
+An order is what a client buys from Haily's fee side. No case, inspection
 or line object exists until the order is paid (FR-ORD-004): the owning
 module creates it on `order.paid`.
 """
@@ -151,7 +151,7 @@ class ReferralCode(CountryScopedModel):
 class ReferralReward(CountryScopedModel):
     """The reward owed to a referrer when a referred client pays (FR-ORD-006).
 
-    Rewards are paid from Tenmina's own operating account, never from client money."""
+    Rewards are paid from Haily's own operating account, never from client money."""
 
     STATUSES = ["owed", "paid", "void"]
     referral_code = models.ForeignKey(ReferralCode, on_delete=models.PROTECT, related_name="rewards")
@@ -179,7 +179,7 @@ REFERRAL_REWARD = state.register("referral_reward", "ord_referral_reward", {
 
 
 class ReferenceCounter(models.Model):
-    """Gap-free order references per country and year: TMR-GH-2026-00042."""
+    """Gap-free order references per country and year: HLR-GH-2026-00042."""
 
     country_code = models.CharField(max_length=2)
     year = models.PositiveIntegerField()

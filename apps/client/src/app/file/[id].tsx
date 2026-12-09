@@ -21,7 +21,7 @@ function absolute(url: string) {
 }
 
 function safeName(name: string, type: string) {
-  const base = (name || 'tenmina-file').replace(/[^\w.-]+/g, '-').slice(0, 80);
+  const base = (name || 'haily-file').replace(/[^\w.-]+/g, '-').slice(0, 80);
   if (/\.[a-z0-9]{2,4}$/i.test(base)) return base;
   return `${base}${type === 'application/pdf' ? '.pdf' : type.startsWith('image/') ? '.jpg' : ''}`;
 }

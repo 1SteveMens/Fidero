@@ -1,6 +1,6 @@
 'use client';
-/* The institution's record at Tenmina (CMP-26): verification status with its date, the checks done, and
-   the only account Tenmina pays. */
+/* The institution's record at Haily (CMP-26): verification status with its date, the checks done, and
+   the only account Haily pays. */
 import { Card, Chip, KV, When, useGet } from '@tenmina/web-ui';
 import { EmptyText, Loaded, PageHead, Section, items, words, type Page } from '@/components/roles/kit';
 import type { Institution } from '@/components/roles/fees';
@@ -9,7 +9,7 @@ export default function InstitutionProfile() {
   const q = useGet<Page<Institution>>('/v1/institutions');
   return (
     <div className="stack">
-      <PageHead label="Institution" title="Our record">What Tenmina checked about you. To change your bank account, call Tenmina: we never change it because of a message or email.</PageHead>
+      <PageHead label="Institution" title="Our record">What Haily checked about you. To change your bank account, call Haily: we never change it because of a message or email.</PageHead>
       <Loaded q={q}>{(d) => items(d).length ? items(d).map((i) => (
         <div key={i.id} className="stack">
           <Card className="stack">
@@ -19,7 +19,7 @@ export default function InstitutionProfile() {
           </Card>
           {i.payee ? (
             <div className="card-ink stack">
-              <div className="label">The only account Tenmina pays</div>
+              <div className="label">The only account Haily pays</div>
               <strong>{i.payee.account_name}</strong>
               <span>Account ending <span className="mono">{i.payee.account_last4}</span> at {i.payee.bank_name}</span>
               <span>{words(i.payee.verification_status)}</span>

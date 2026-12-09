@@ -8,7 +8,7 @@ checks on top of the same tables).
 Money never sits here. A milestone is paid either through the licensed bank
 (the `escrow` route: a construction, off-plan or project fund escrow and one
 partial release per milestone) or, at launch, by the client directly to the
-builder's verified account after Tenmina inspects and confirms the stage
+builder's verified account after Haily inspects and confirms the stage
 (the `client_direct` route, decision 2026-11-12-two-front-doors). The route is
 a country setting (`construction.payment_route`), copied onto each project.
 """
@@ -451,7 +451,7 @@ VARIATION = state.register("bld_variation", "bld_variation", {
 class Payment(CountryScopedModel):
     """One payment for a milestone (main part, defect holdback), a materials
     order or a project fund invoice. On the escrow route it mirrors one
-    release instruction; on the client_direct route Tenmina confirms the
+    release instruction; on the client_direct route Haily confirms the
     stage and the client pays the verified payee's account directly."""
 
     PARTS = ["main", "defect_holdback", "materials", "invoice"]

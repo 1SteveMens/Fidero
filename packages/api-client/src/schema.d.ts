@@ -32,7 +32,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * @description GET /v1/account: the client's one Tenmina account in a country (`?country=GH`; default their home
+         * @description GET /v1/account: the client's one Haily account in a country (`?country=GH`; default their home
          *     country): pay-in details, a balance per currency, the free balance and every commitment inside it.
          */
         get: operations["v1_account_retrieve"];
@@ -152,7 +152,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * @description POST /v1/account/statements/{yyyy-mm}/pdf: the month's statement as a PDF in Tenmina's design, stored
+         * @description POST /v1/account/statements/{yyyy-mm}/pdf: the month's statement as a PDF in Haily's design, stored
          *     write-once with its SHA-256 and registered as an issued document. A finished month's is made once and the same
          *     file comes back after; this month's is made fresh, marked "so far". Open it with `/v1/evidence/{id}/link`.
          */
@@ -2511,7 +2511,7 @@ export interface paths {
          * @description FR-ACC-014: register this phone's approval key (Face ID or fingerprint
          *     for approvals). Needs the authenticator code, or for a client without one
          *     the code sent by POST /v1/auth/mfa/sms (FR-ACC-015), in `code` or as a
-         *     code step-up in the last 5 minutes. Only the public key reaches Tenmina.
+         *     code step-up in the last 5 minutes. Only the public key reaches Haily.
          */
         post: operations["v1_auth_approval_keys_create"];
         delete?: never;
@@ -3815,10 +3815,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description FR-CASE-016, RUL-30: searches lodged from Tenmina's own registry account, by staff only. */
+        /** @description FR-CASE-016, RUL-30: searches lodged from Haily's own registry account, by staff only. */
         get: operations["v1_cases_search_requests_list"];
         put?: never;
-        /** @description FR-CASE-016, RUL-30: searches lodged from Tenmina's own registry account, by staff only. */
+        /** @description FR-CASE-016, RUL-30: searches lodged from Haily's own registry account, by staff only. */
         post: operations["v1_cases_search_requests_create"];
         delete?: never;
         options?: never;
@@ -3850,7 +3850,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Every product Tenmina sells in a country, and whether it is open there. */
+        /** @description Every product Haily sells in a country, and whether it is open there. */
         get: operations["v1_catalogue_products_list"];
         put?: never;
         post?: never;
@@ -4813,7 +4813,7 @@ export interface paths {
         };
         get: operations["v1_enquiries_list"];
         put?: never;
-        /** Ask about a listing, or tell Tenmina what land you are looking for */
+        /** Ask about a listing, or tell Haily what land you are looking for */
         post: operations["v1_enquiries_create"];
         delete?: never;
         options?: never;
@@ -4964,7 +4964,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * @description The errand catalogue for a country (Pub): checklist, official fees, Tenmina's charge, target time
+         * @description The errand catalogue for a country (Pub): checklist, official fees, Haily's charge, target time
          *     (FR-TSK-001). Incomplete items are shown only to staff, with what is missing.
          */
         get: operations["v1_errand_catalogue_retrieve"];
@@ -5209,7 +5209,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * @description Submit with every checklist document; Tenmina's charge becomes an order to pay through the provider and
+         * @description Submit with every checklist document; Haily's charge becomes an order to pay through the provider and
          *     the official fees are paid into held funds at the partner bank (FR-TSK-002).
          */
         post: operations["v1_errands_submit_create"];
@@ -6225,7 +6225,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description The monthly family payments plan: one Tenmina fee for every payment in that month [TO VERIFY]. */
+        /** @description The monthly family payments plan: one Haily fee for every payment in that month [TO VERIFY]. */
         post: operations["v1_fee_plans_create"];
         delete?: never;
         options?: never;
@@ -6343,7 +6343,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Public: does this SHA-256 match a document Tenmina issued? Answers only yes or no and the release date. */
+        /** @description Public: does this SHA-256 match a document Haily issued? Answers only yes or no and the release date. */
         post: operations["v1_fingerprint_checks_create"];
         delete?: never;
         options?: never;
@@ -6752,10 +6752,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The client's family member at this institution, with the Tenmina reference the institution quotes. */
+        /** @description The client's family member at this institution, with the Haily reference the institution quotes. */
         get: operations["v1_institutions_beneficiaries_list"];
         put?: never;
-        /** @description The client's family member at this institution, with the Tenmina reference the institution quotes. */
+        /** @description The client's family member at this institution, with the Haily reference the institution quotes. */
         post: operations["v1_institutions_beneficiaries_create"];
         delete?: never;
         options?: never;
@@ -7033,7 +7033,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description The insurer's response (IS). No Tenmina user can enter a decision (RUL-25). */
+        /** @description The insurer's response (IS). No Haily user can enter a decision (RUL-25). */
         post: operations["v1_insurance_claims_updates_create"];
         delete?: never;
         options?: never;
@@ -7417,7 +7417,7 @@ export interface paths {
         put?: never;
         /**
          * @description Submit a bill or fee note with its reference and document (FR-FEE-002). The client names the family
-         *     member; the institution's contact quotes the Tenmina reference.
+         *     member; the institution's contact quotes the Haily reference.
          */
         post: operations["v1_invoices_create"];
         delete?: never;
@@ -8384,7 +8384,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description The named confirmer says it did not happen. Tenmina calls them; nobody is paid for it. */
+        /** @description The named confirmer says it did not happen. Haily calls them; nobody is paid for it. */
         post: operations["v1_me_confirmations_disputes_create"];
         delete?: never;
         options?: never;
@@ -9207,7 +9207,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The agent's own errands in Tenmina Field (FR-TSK-003). */
+        /** @description The agent's own errands in Haily Field (FR-TSK-003). */
         get: operations["v1_mobile_errands_list"];
         put?: never;
         post?: never;
@@ -9224,7 +9224,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The agent's own errands in Tenmina Field (FR-TSK-003). */
+        /** @description The agent's own errands in Haily Field (FR-TSK-003). */
         get: operations["v1_mobile_errands_retrieve"];
         put?: never;
         post?: never;
@@ -9260,7 +9260,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description The agent's own errands in Tenmina Field (FR-TSK-003). */
+        /** @description The agent's own errands in Haily Field (FR-TSK-003). */
         post: operations["v1_mobile_errands_handovers_create"];
         delete?: never;
         options?: never;
@@ -9277,7 +9277,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Upload the resulting document (FR-TSK-004); Tenmina checks it before the errand completes. */
+        /** @description Upload the resulting document (FR-TSK-004); Haily checks it before the errand completes. */
         post: operations["v1_mobile_errands_results_create"];
         delete?: never;
         options?: never;
@@ -9328,7 +9328,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description The agent's own errands in Tenmina Field (FR-TSK-003). */
+        /** @description The agent's own errands in Haily Field (FR-TSK-003). */
         post: operations["v1_mobile_errands_steps_start_create"];
         delete?: never;
         options?: never;
@@ -9579,7 +9579,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The carer's own visits in Tenmina Field (FR-CARE-003). The family's code is never here (ADR-20). */
+        /** @description The carer's own visits in Haily Field (FR-CARE-003). The family's code is never here (ADR-20). */
         get: operations["v1_mobile_visits_list"];
         put?: never;
         post?: never;
@@ -9596,7 +9596,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description The carer's own visits in Tenmina Field (FR-CARE-003). The family's code is never here (ADR-20). */
+        /** @description The carer's own visits in Haily Field (FR-CARE-003). The family's code is never here (ADR-20). */
         get: operations["v1_mobile_visits_retrieve"];
         put?: never;
         post?: never;
@@ -9934,13 +9934,13 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * @description Start paying Tenmina's fee for an order (card or mobile money, hosted by the provider), or list the
+         * @description Start paying Haily's fee for an order (card or mobile money, hosted by the provider), or list the
          *     attempts. The amount and purpose come from the order, never from the request.
          */
         get: operations["v1_orders_payments_list"];
         put?: never;
         /**
-         * @description Start paying Tenmina's fee for an order (card or mobile money, hosted by the provider), or list the
+         * @description Start paying Haily's fee for an order (card or mobile money, hosted by the provider), or list the
          *     attempts. The amount and purpose come from the order, never from the request.
          */
         post: operations["v1_orders_payments_create"];
@@ -10568,7 +10568,7 @@ export interface paths {
         };
         get: operations["v1_partner_orders_list_2"];
         put?: never;
-        /** @description Order a verification for a consenting client (FR-PTR-003); the client confirms in Tenmina. */
+        /** @description Order a verification for a consenting client (FR-PTR-003); the client confirms in Haily. */
         post: operations["v1_partner_orders_create"];
         delete?: never;
         options?: never;
@@ -11105,7 +11105,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Record the visit: outcome, condition, rooms with photos taken in Tenmina Field. */
+        /** @description Record the visit: outcome, condition, rooms with photos taken in Haily Field. */
         post: operations["v1_pmg_inspections_results_create"];
         delete?: never;
         options?: never;
@@ -12059,7 +12059,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description RUL-09: Tenmina staff confirm site handover; mobilisation is then prepared for payment. */
+        /** @description RUL-09: Haily staff confirm site handover; mobilisation is then prepared for payment. */
         post: operations["v1_projects_handover_create"];
         delete?: never;
         options?: never;
@@ -14156,7 +14156,7 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Answer how likely you are to recommend Tenmina, 0 to 10, once
+         * Answer how likely you are to recommend Haily, 0 to 10, once
          * @description The client's own satisfaction questions (I-07). Only the client sees their answers; staff see the score
          *     in analytics, as counts.
          */
@@ -14357,7 +14357,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description The seller pays a Tenmina invoice by card or mobile money through the provider. */
+        /** @description The seller pays a Haily invoice by card or mobile money through the provider. */
         post: operations["v1_seller_invoices_payments_create"];
         delete?: never;
         options?: never;
@@ -15324,7 +15324,7 @@ export interface components {
         };
         /**
          * @description One set of pay-in details for the whole account: the bank's programme account per currency and the
-         *     client's one reference. Never a Tenmina account (RUL-01).
+         *     client's one reference. Never a Haily account (RUL-01).
          */
         AccountPayIn: {
             available: boolean;
@@ -18068,7 +18068,7 @@ export interface components {
         DeviceRegisterRequest: {
             challenge: string;
             platform: components["schemas"]["Platform1adEnum"];
-            /** @description Package name or bundle ID of Tenmina Field. */
+            /** @description Package name or bundle ID of Haily Field. */
             app_id: string;
             /** @description P-256 (ES256) or Ed25519 public key, base64 DER SPKI or PEM. */
             public_key: string;
@@ -18094,7 +18094,7 @@ export interface components {
         DirectoryLookupRequest: {
             /** @description Email or phone used to sign in. */
             signin?: string;
-            /** @description A reference such as TMR-NG-2027-00042. */
+            /** @description A reference such as HLR-NG-2027-00042. */
             reference?: string;
         };
         Dispute: {
@@ -24044,7 +24044,7 @@ export interface components {
             finding: string;
             /**
              * Format: uuid
-             * @description An upheld Tenmina Field flag.
+             * @description An upheld Haily Field flag.
              */
             flag_id?: string | null;
         };
@@ -27476,7 +27476,7 @@ export interface components {
             phone: string;
             residence_country?: string;
             /**
-             * @description Required when Tenmina works in more than one country
+             * @description Required when Haily works in more than one country
              * @default
              */
             home_country: string;
@@ -28367,7 +28367,7 @@ export interface components {
             readonly answered_at: string | null;
         };
         SatisfactionAnswerInRequest: {
-            /** @description 0: not at all likely to recommend Tenmina; 10: certainly. */
+            /** @description 0: not at all likely to recommend Haily; 10: certainly. */
             score: number;
             comment?: string;
         };
@@ -28864,7 +28864,7 @@ export interface components {
             phone: string;
             residence_country?: string;
             /**
-             * @description Required when Tenmina works in more than one country
+             * @description Required when Haily works in more than one country
              * @default
              */
             home_country: string;

@@ -23,7 +23,7 @@ export default function PaymentPage() {
   const back = pay.order ? `/property/orders/${pay.order}` : '/property';
   return (
     <Ink>
-      <PageHead back={{ href: back, label: pay.order_reference ?? 'Back' }} label="Tenmina's fee" title={pay.status === 'confirmed' ? 'Payment received' : pay.status === 'failed' ? 'The payment did not go through' : 'Pay the fee'} />
+      <PageHead back={{ href: back, label: pay.order_reference ?? 'Back' }} label="Haily's fee" title={pay.status === 'confirmed' ? 'Payment received' : pay.status === 'failed' ? 'The payment did not go through' : 'Pay the fee'} />
       <div style={{ fontSize: 36, fontWeight: 800 }}><Money value={pay.amount} /></div>
       {pay.status === 'initiated' && checkout.data ? (
         <section className="card stack">

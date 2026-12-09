@@ -3,7 +3,7 @@
 Report builder (FR-RPT-001 to 011, sequence 5.2) and the monthly random re-check (FR-RPT-012, RUL-32).
 
 Rules: RUL-02 verdict rule (problem `verdict-rule`), RUL-04 locked scope text, RUL-20 licences
-(`licence-invalid`), RUL-03 release by the signing lawyer and a different Tenmina reviewer
+(`licence-invalid`), RUL-03 release by the signing lawyer and a different Haily reviewer
 (`same-approver`), RUL-31 parties checked, RUL-30 usable official searches, ADR-15 deterministic PDF
 with its SHA-256, RUL-32 re-checks by an unlinked licensed professional.
 """
@@ -294,7 +294,7 @@ def set_overall_verdict(report, actor, verdict) -> Report:
     s11 = report.sections.filter(number=11).first()
     if not (has_role(actor, "CM", "RV", country=report.country)
             or (s11 is not None and can_edit_section(actor, report, s11))):
-        raise Forbidden("Only the lawyer who owns section 11 or Tenmina staff set the overall verdict.")
+        raise Forbidden("Only the lawyer who owns section 11 or Haily staff set the overall verdict.")
     if verdict not in ("red", "amber", "green"):
         raise Invalid("The overall verdict is red, amber or green.")
     allowed, reasons = allowed_verdicts(report)
@@ -497,13 +497,13 @@ def _slot_for(report, approver, req):
     lawyers = signing_lawyers(report)
     if approver.pk in lawyers:
         if SLOT_LAWYER in taken:
-            raise SameApprover("The signing lawyer has already approved. A Tenmina reviewer gives the other approval.")
+            raise SameApprover("The signing lawyer has already approved. A Haily reviewer gives the other approval.")
         return SLOT_LAWYER
     if approver.has_tenmina_role("LW", country=report.country) and not approver.has_tenmina_role(
             "RV", country=report.country):
         raise Forbidden("Only the lawyer who signed the legal section can give the lawyer's approval (RUL-03).")
     if not approver.has_tenmina_role("RV", country=report.country):
-        raise Forbidden("Only the signing lawyer and a Tenmina reviewer approve a report.")
+        raise Forbidden("Only the signing lawyer and a Haily reviewer approve a report.")
     if approver.pk in signers(report):
         raise SameApprover("A person who signed the report cannot also be its reviewer. Two different people are "
                            "required.")
@@ -615,9 +615,9 @@ def _doc(report, *, anonymise=False):
               f"Released {when:%d %B %Y}"]
     if report.supersedes_id:
         header.append(f"This version corrects {report.supersedes.reference}: {report.correction_reason}")
-    doc = {"title": "Tenmina verification report", "header": header, "verdict": report.overall_verdict,
+    doc = {"title": "Haily verification report", "header": header, "verdict": report.overall_verdict,
            "sections": sections, "rendered_at": when.replace(microsecond=0),
-           "footer": ["Check this file's fingerprint (SHA-256) on Tenmina's public check page with the report "
+           "footer": ["Check this file's fingerprint (SHA-256) on Haily's public check page with the report "
                       "reference."]}
     if anonymise:
         from .pdf import redact
@@ -626,7 +626,7 @@ def _doc(report, *, anonymise=False):
         doc["header"] = [redact(h, names) for h in doc["header"]]
         for s in doc["sections"]:
             s["lines"] = [redact(x, names) for x in s["lines"]]
-        doc["title"] = "Tenmina verification report (anonymised case study)"
+        doc["title"] = "Haily verification report (anonymised case study)"
     return doc
 
 
@@ -702,7 +702,7 @@ def release(report, actor=None) -> Report:
                    else f"Your report is ready: {case.title}" if case.title else "Your report is ready")
         body = (f"We corrected your report. The new version {report.reference} replaces the old one. Reason: "
                 f"{report.correction_reason}" if report.supersedes_id else
-                f"Your report {report.reference} was released. Open it in Tenmina.")
+                f"Your report {report.reference} was released. Open it in Haily.")
         _notify(case.client, "report_released", subject=subject, body=body, obj=report, link=f"/reports/{report.pk}",
                 channels="preferred", context={"case_ref": case.reference})
     return report

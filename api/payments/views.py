@@ -1,4 +1,4 @@
-"""PAY API (02 section 7.4). Tenmina's own fees only: every route that takes money starts from a fee order or a
+"""PAY API (02 section 7.4). Haily's own fees only: every route that takes money starts from a fee order or a
 seller invoice, and no route accepts purchase, construction, project or premium money (RUL-01, FR-PAY-005)."""
 from django.shortcuts import get_object_or_404
 from drf_spectacular.types import OpenApiTypes
@@ -42,7 +42,7 @@ def _refuse_unknown(request, s, action_name, subject=None, country=None):
            entity_id=getattr(subject, "pk", "none"), data={"fields": unknown},
            country=country or getattr(subject, "country", None))
     return _problem(400, "validation-error", "Some fields need attention",
-                    "These fields are not accepted: " + ", ".join(unknown) + ". Tenmina takes only its own fees, "
+                    "These fields are not accepted: " + ", ".join(unknown) + ". Haily takes only its own fees, "
                     "and refunds go back only to the original payment method.", request,
                     errors=[{"pointer": f"/{k}", "message": "This field is not accepted."} for k in unknown])
 
@@ -55,7 +55,7 @@ def _started(p):
 
 
 class OrderPaymentsView(APIView):
-    """Start paying Tenmina's fee for an order (card or mobile money, hosted by the provider), or list the
+    """Start paying Haily's fee for an order (card or mobile money, hosted by the provider), or list the
     attempts. The amount and purpose come from the order, never from the request."""
 
     @extend_schema(request=None, responses=PaymentSerializer(many=True), tags=["payments"])
@@ -116,7 +116,7 @@ class PaymentViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
         p = self.get_object()
         if request.method == "GET":
             return Response(FakeCheckoutInfoSerializer({
-                "payment_id": p.pk, "provider_ref": p.provider_ref, "merchant": "Tenmina fees only",
+                "payment_id": p.pk, "provider_ref": p.provider_ref, "merchant": "Haily fees only",
                 "amount": {"amount": f"{p.amount:.2f}", "currency": p.currency}, "method": p.method,
                 "status": p.status, "outcomes": sorted(adapters.FAKE_OUTCOMES),
                 "note": "A test page. A real provider hosts the card and mobile money entry."}).data)
@@ -395,7 +395,7 @@ class InvoiceViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.
     @action(detail=True, methods=["post"])
     @idempotent
     def payments(self, request, pk=None):
-        """The seller pays a Tenmina invoice by card or mobile money through the provider."""
+        """The seller pays a Haily invoice by card or mobile money through the provider."""
         inv = self.get_object()
         s = PaymentStartInput(data=request.data)
         refused = _refuse_unknown(request, s, "payment.tampered_request_refused", inv, inv.country)

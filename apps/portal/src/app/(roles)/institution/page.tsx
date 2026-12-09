@@ -1,5 +1,5 @@
 'use client';
-/* Institution contact: bills to confirm and bills to send (US-FEE-002, FR-FEE-002). Tenmina pays only
+/* Institution contact: bills to confirm and bills to send (US-FEE-002, FR-FEE-002). Haily pays only
    the institution's own verified account (RUL-22). */
 import { useState } from 'react';
 import { Button, Card, Field, Input, Money, ProblemBox, Select, Status, Textarea, When, useGet } from '@tenmina/web-ui';
@@ -16,7 +16,7 @@ export default function InstitutionBills() {
   const rest = all.filter((i) => !toConfirm.includes(i));
   return (
     <div className="stack">
-      <PageHead label="Institution" title="Bills">{items(inst.data)[0]?.legal_name ?? 'Bills that families abroad pay through Tenmina.'}</PageHead>
+      <PageHead label="Institution" title="Bills">{items(inst.data)[0]?.legal_name ?? 'Bills that families abroad pay through Haily.'}</PageHead>
       <Loaded q={q}>
         {() => (
           <>
@@ -46,9 +46,9 @@ function ConfirmCard({ i, onDone }: { i: FeeInvoice; onDone: () => void }) {
   return (
     <Card className="stack">
       <div className="spread"><div><div className="label">{i.institution_reference}</div><strong>{i.description || 'Bill'}</strong></div><Money value={i.amount} /></div>
-      <span style={{ fontSize: 14 }}>For a {i.family_member?.relationship ?? 'student or patient'} of a Tenmina client{i.due_on ? <>, due <When value={i.due_on} /></> : null}. Confirm this is a real bill from {i.institution.name}.</span>
+      <span style={{ fontSize: 14 }}>For a {i.family_member?.relationship ?? 'student or patient'} of a Haily client{i.due_on ? <>, due <When value={i.due_on} /></> : null}. Confirm this is a real bill from {i.institution.name}.</span>
       <Button variant="action" busy={act.busy === 'c'} onClick={() => act.run('c', async () => { await api('POST', `/v1/invoices/${i.id}/contact-confirmation`, { reason: '' }); onDone(); }, 'Confirmed. Thank you.')}>Yes, this is our bill</Button>
-      <span className="muted" style={{ fontSize: 13 }}>If it is not, do nothing and call Tenmina. The bill is not paid until it is confirmed and checked.</span>
+      <span className="muted" style={{ fontSize: 13 }}>If it is not, do nothing and call Haily. The bill is not paid until it is confirmed and checked.</span>
       <ProblemBox error={act.error} />
       {act.toast}
     </Card>
@@ -68,9 +68,9 @@ function SendBill({ institutions, onDone }: { institutions: Institution[]; onDon
   return (
     <Section title="Send a bill">
       <Card className="stack">
-        <p className="muted" style={{ margin: 0 }}>Quote the Tenmina reference the family gave you. Tenmina checks it against the student or patient before anyone pays.</p>
+        <p className="muted" style={{ margin: 0 }}>Quote the Haily reference the family gave you. Haily checks it against the student or patient before anyone pays.</p>
         {institutions.length > 1 ? <Field label="Institution"><Select value={inst.id} onChange={(e) => setInstId(e.target.value)}>{institutions.map((x) => <option key={x.id} value={x.id}>{x.legal_name}</option>)}</Select></Field> : null}
-        <Field label="Tenmina reference"><Input value={f.tenmina} onChange={(e) => setF({ ...f, tenmina: e.target.value })} /></Field>
+        <Field label="Haily reference"><Input value={f.tenmina} onChange={(e) => setF({ ...f, tenmina: e.target.value })} /></Field>
         <Field label="Your bill number"><Input value={f.ref} onChange={(e) => setF({ ...f, ref: e.target.value })} /></Field>
         <Field label="What it is for"><Input value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
         <div className="grid2" style={{ gridTemplateColumns: '2fr 1fr', gap: 8 }}>
@@ -86,7 +86,7 @@ function SendBill({ institutions, onDone }: { institutions: Institution[]; onDon
             document_base64: await toBase64(file!), content_type: file!.type || 'application/pdf', file_name: file!.name,
           });
           setF({ ref: '', tenmina: '', description: '', amount: '', currency: f.currency, due: '' }); setFile(null); onDone();
-        }, 'Bill sent. Tenmina checks it and the family approves it.')}>Send the bill</Button>
+        }, 'Bill sent. Haily checks it and the family approves it.')}>Send the bill</Button>
         <ProblemBox error={act.error} />
       </Card>
       {act.toast}

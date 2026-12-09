@@ -5,19 +5,19 @@ import { brand, space } from '@tenmina/tokens';
 import { Screen, T } from '@tenmina/ui';
 import { LoadState, money, toProblem, useApi, useLoad, type ApiMoney } from '@tenmina/mobile';
 import { ApprovalSheet } from '../../components/ApprovalSheet';
-import type { AccountCommitment, TenminaAccount } from '../../lib';
+import type { AccountCommitment, HailyAccount } from '../../lib';
 
 /**
- * Set money aside for a commitment from the free balance of the client's one Tenmina account (FR-ESC-027), or,
+ * Set money aside for a commitment from the free balance of the client's one Haily account (FR-ESC-027), or,
  * with `?keep=1`, keep a cancelled commitment's money in the account instead of a refund to source (FR-ESC-028).
- * Nobody is paid: the client approves with Face ID or the code, no Tenmina staff approve, and it counts only when
+ * Nobody is paid: the client approves with Face ID or the code, no Haily staff approve, and it counts only when
  * the bank confirms it.
  */
 export default function SetAsideSheet() {
   const api = useApi();
   const { id, keep } = useLocalSearchParams<{ id: string; keep?: string }>();
   const data = useLoad(async (a) => {
-    const acc = await a.get<TenminaAccount>('/v1/account');
+    const acc = await a.get<HailyAccount>('/v1/account');
     const c = acc.commitments.find((x) => x.id === id) ?? (await a.get<{ commitment: AccountCommitment }>(`/v1/account/commitments/${id}`)).commitment;
     return { acc, c };
   }, `set-aside-${id}`);

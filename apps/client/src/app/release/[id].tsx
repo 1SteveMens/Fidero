@@ -6,12 +6,12 @@ import { ApprovalSheet } from '../../components/ApprovalSheet';
 import type { Escrow, Instruction } from '../../lib';
 
 const NOT_YOURS: Record<string, string> = {
-  pending_approval: 'You have approved this. Two Tenmina staff are approving it now.',
+  pending_approval: 'You have approved this. Two Haily staff are approving it now.',
   approved: 'Approved by you and two staff. The bank pays next.',
   sent: 'Sent to the bank. The receipt comes here when the bank pays.',
   confirmed: 'Paid by the bank.',
   declined: 'You declined this payment. Nothing was paid.',
-  withdrawn: 'Tenmina withdrew this payment. Nothing was paid.',
+  withdrawn: 'Haily withdrew this payment. Nothing was paid.',
 };
 
 /**
@@ -48,7 +48,7 @@ export default function ReleaseSheet() {
       title="Approve this payment"
       name={ins.subject_label || ins.reason}
       source={`${ins.escrow_reference} · asked ${day(ins.created_at)}`}
-      from={escrow?.title ? `Your account · ${splitTitle(escrow.title).title}` : 'Your Tenmina account'}
+      from={escrow?.title ? `Your account · ${splitTitle(escrow.title).title}` : 'Your Haily account'}
       amount={ins.money}
       payee={{ name: ins.payee_name, last4: ins.payee_account_last4, matched: mismatch ? false : true }}
       checks={[
@@ -57,7 +57,7 @@ export default function ReleaseSheet() {
         ...(Number(ins.holdback_amount) > 0 ? [{ label: `${moneyOf(ins.holdback_amount, ins.currency)} held back for defects`, ok: true }] : []),
       ]}
       blockers={blockers}
-      approvedMessage={`Two Tenmina staff check next, then the bank pays ${ins.payee_name}. The money stays at the bank until then.`}
+      approvedMessage={`Two Haily staff check next, then the bank pays ${ins.payee_name}. The money stays at the bank until then.`}
       onApprove={async (code) => {
         try {
           await api.post(`/v1/release-instructions/${id}/client-approval`, { approve: true, code, gesture: 'press_and_hold' });

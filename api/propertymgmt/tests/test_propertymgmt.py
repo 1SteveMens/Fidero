@@ -118,7 +118,7 @@ def test_property_managed_after_inspection_case_and_account(people, new_property
 
 
 def test_field_app_inspection_records_the_condition(people, new_property, pmg, phone, seeded):
-    """FR-PMG-001, FR-MOB-006/007: the inspector's photos and inspection from Tenmina Field record the visit."""
+    """FR-PMG-001, FR-MOB-006/007: the inspector's photos and inspection from Haily Field record the visit."""
     from mobile import inbox
     from mobile import services as mob
     from propertymgmt.seed import capture
@@ -162,7 +162,7 @@ def test_rent_account_must_be_owners_own_verified_account(api, people, seeded, n
 
 
 def test_tenmina_or_payee_account_never_a_rent_destination(people, seeded, new_property):
-    """RUL-24, TC-SEC-39: an owner's 'verified' account carrying a Tenmina escrow programme or payee number is
+    """RUL-24, TC-SEC-39: an owner's 'verified' account carrying a Haily escrow programme or payee number is
     refused by the deny list."""
     from accounts.models import BankAccount
     from escrow.models import ProgrammeAccount
@@ -188,7 +188,7 @@ def test_database_refuses_a_rent_account_not_the_owners(people, seeded, new_prop
 
 def test_tenancy_needs_agreement_and_shows_only_the_owners_account(api, people, new_property, onboard, doc):
     """FR-PMG-002, TC-PMG-002-01, TC-PMG-002-03, TC-RUL-24-04: the agreement is required; the tenant sees the
-    owner's own account and the reference, never Tenmina's."""
+    owner's own account and the reference, never Haily's."""
     prop = onboard(new_property())
     c = api(people["cm"])
     body = {"tenant_email": "new.tenant@example.com", "tenant_name": "Abena Tenant", "rent": {"amount": "2500.00",
@@ -207,7 +207,7 @@ def test_tenancy_needs_agreement_and_shows_only_the_owners_account(api, people, 
     assert r.status_code == 200
     pay = r.json()["payment_details"]
     assert pay["pay_to"] == "owner" and pay["account_number"] == "0012345678901"
-    assert pay["account_holder"] == people["client"].full_name and "Tenmina never receives rent" in pay["note"]
+    assert pay["account_holder"] == people["client"].full_name and "Haily never receives rent" in pay["note"]
     assert api(people["client"]).post(f"/v1/managed-properties/{prop.pk}/tenancies", body,
                                       format="json").status_code == 403
 

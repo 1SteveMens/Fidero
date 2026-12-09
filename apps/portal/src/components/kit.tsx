@@ -173,20 +173,20 @@ export function Upload({ subject, label = 'Upload a file', accept = 'image/*,app
 }
 
 /** Where the money goes (prototype moneyBox): from the client's account at the bank, sent by the bank, to the verified
- * payee. The bank pays, never Tenmina (RUL-01). */
-export function WhereMoneyGoes({ from = 'Your Tenmina account', bank, to, sub }: { from?: React.ReactNode; bank?: string | null; to: React.ReactNode; sub?: React.ReactNode }) {
+ * payee. The bank pays, never Haily (RUL-01). */
+export function WhereMoneyGoes({ from = 'Your Haily account', bank, to, sub }: { from?: React.ReactNode; bank?: string | null; to: React.ReactNode; sub?: React.ReactNode }) {
   const name = typeof to === 'string' ? to : '';
   const ini = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   const bankName = (bank ?? '').replace(/\s*\[TO VERIFY\]/, '').trim();
   return (
     <section className="panel" aria-label="Where the money goes" style={{ padding: 18 }}>
       <div className="row" style={{ gap: 14, flexWrap: 'nowrap' }}>
-        <span className="mcard" aria-hidden>tenmina</span>
+        <span className="mcard" aria-hidden>haily</span>
         <span style={{ minWidth: 0 }}><span className="label" style={{ display: 'block' }}>From</span><strong style={{ display: 'block' }}>{from}</strong></span>
       </div>
       <div className="row" style={{ gap: 14, padding: '6px 0', flexWrap: 'nowrap' }}>
         <span style={{ width: 44, display: 'flex', justifyContent: 'center', flex: 'none' }}><span className="flow-v" aria-hidden /></span>
-        <span className="chip" style={{ fontWeight: 600, color: 'var(--color-text-muted)', background: 'var(--color-surface)' }}>Sent by {bankName || 'the bank'}, not Tenmina</span>
+        <span className="chip" style={{ fontWeight: 600, color: 'var(--color-text-muted)', background: 'var(--color-surface)' }}>Sent by {bankName || 'the bank'}, not Haily</span>
       </div>
       <div className="row" style={{ gap: 14, flexWrap: 'nowrap', alignItems: 'flex-start' }}>
         <span className="ico round lime" style={{ width: 44, height: 44, fontSize: 14, fontWeight: 800 }} aria-hidden>{ini || <Icon name="user" size={18} />}</span>
@@ -297,7 +297,7 @@ export function AcctCard(c: AcctCardProps) {
   return c.href ? <Link role="listitem" href={c.href} className="acct-card">{inner}</Link> : <div role="listitem" className="acct-card">{inner}</div>;
 }
 
-/** Where the money is: a solid lime chip, as on the prototype's account card. Tenmina never holds it (RUL-01). */
+/** Where the money is: a solid lime chip, as on the prototype's account card. Haily never holds it (RUL-01). */
 export function Seal({ bank }: { bank?: string | null }) {
   const name = (bank ?? '').replace(/\s*\[TO VERIFY\]/, '').trim();
   return <span className="chip chip-solid" style={{ fontSize: 11.5, flex: 'none' }}><Icon name="shield" size={12} stroke={2.2} />{name ? `Held at ${name}` : 'Held at the bank'}</span>;

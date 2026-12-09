@@ -1,14 +1,14 @@
 """CASE demo data (Ghana). Idempotent; runs after ORD, PAY and GEO.
 
 - Publishes the case templates for every line (and RPT's report templates, so reports can be built).
-- Names Tenmina's own registry account on the Lands Commission partner (RUL-30) [demo value, TO VERIFY].
+- Names Haily's own registry account on the Lands Commission partner (RUL-30) [demo value, TO VERIFY].
 - Opens cases for the orders PAY's seed paid, then walks them into several states:
   Kofi's land case in progress (searches lodged, a site visit screened and assigned, a document request,
   messages, costs, a safety incident) and a checked plot waiting to be accepted. RPT's seed takes Ama's land
   case to a released report. Institution verifications and contractor checks are opened by FEE's and BLD's seeds
   on their real institutions and panel members, so every case's subject is a real row.
 - Late (`run_late`): gives the lawyer and the surveyor their field steps on Kofi's case and on BLD's off-plan
-  check, so they have work in Tenmina Field.
+  check, so they have work in Haily Field.
 """
 import logging
 from datetime import timedelta
@@ -18,7 +18,7 @@ from django.utils import timezone
 from core.errors import DomainError
 
 log = logging.getLogger(__name__)
-REGISTRY_ACCOUNT = "TMN-LC-PORTAL-01"  # Tenmina's own Lands Commission portal account [demo value, TO VERIFY]
+REGISTRY_ACCOUNT = "HLY-LC-PORTAL-01"  # Haily's own Lands Commission portal account [demo value, TO VERIFY]
 
 
 def ensure_case_templates(gh, admin):
@@ -212,7 +212,7 @@ def run_late(ctx):
     - Kofi's land case: the consent meeting goes to the lawyer; the boundary and overlay check to the surveyor,
       who also notes the access road Kofi asked about. It waits for the runner's site visit.
     - The off-plan check of Sunrise Homes: the lawyer checks title to the estate land (open) and the building
-      permits, photographed at the assembly in Tenmina Field and sent (done)."""
+      permits, photographed at the assembly in Haily Field and sent (done)."""
     from .models import Case
 
     people = ctx["people"]
@@ -248,7 +248,7 @@ def _assign(case, step_key, cm, person):
 
 
 def _field_done(task, person, key, scene, caption):
-    """The professional photographs the evidence in Tenmina Field and sends it; CASE closes the step when the
+    """The professional photographs the evidence in Haily Field and sends it; CASE closes the step when the
     submission is clean (FR-CASE-006). The photo is signed by the phone and stored tamper-evident."""
     import uuid
 

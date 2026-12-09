@@ -20,7 +20,7 @@ interface Premium {
   pay_to: { bank_name: string; account_name: string; account_number: string; amount: ApiMoney; reference: string; note: string } | null;
 }
 
-/** A premium (FR-INS-005): paid straight to the insurer. Tenmina never receives premiums and moves no money across borders. */
+/** A premium (FR-INS-005): paid straight to the insurer. Haily never receives premiums and moves no money across borders. */
 export default function PremiumScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const p = useGet<Premium>(`/v1/insurance/premiums/${id}`);

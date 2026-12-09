@@ -195,7 +195,7 @@ export function Field({
   );
 }
 
-/* ---------- Sign in (SCR-PTL-03 in the client app, SCR-MOB-01 in Tenmina Field) ---------- */
+/* ---------- Sign in (SCR-PTL-03 in the client app, SCR-MOB-01 in Haily Field) ---------- */
 
 /** Email or phone and password, then the authenticator code if the account has MFA (FR-ACC-002, FR-ACC-003). */
 export function SignInForm({ onSignedIn, footer }: { onSignedIn: () => void; footer?: ReactNode }) {
@@ -237,7 +237,7 @@ export function SignInForm({ onSignedIn, footer }: { onSignedIn: () => void; foo
       {ask ? (
         <Rise style={{ gap: space[3] }}>
           <T v="callout" muted>
-            {sms ? `We sent a code to ${ask.sentTo ?? 'your phone'}. It works for 5 minutes.` : 'Open your authenticator app and enter the 6-digit code for Tenmina.'}
+            {sms ? `We sent a code to ${ask.sentTo ?? 'your phone'}. It works for 5 minutes.` : 'Open your authenticator app and enter the 6-digit code for Haily.'}
           </T>
           <CodeField label={sms ? 'Code from the text message' : 'Code from your authenticator app'} value={code} onChange={setCode} />
           {sms ? (
@@ -253,7 +253,7 @@ export function SignInForm({ onSignedIn, footer }: { onSignedIn: () => void; foo
       <ProblemBox problem={problem} />
       <Button title={ask ? 'Confirm and sign in' : 'Sign in'} icon="arrow-forward" disabled={!ready} loading={busy} onPress={() => void go()} />
       {ask ? <Button title="Use a different account" variant="quiet" onPress={() => { setAsk(null); setCode(''); setProblem(undefined); }} /> : null}
-      {sms ? <T v="footnote" muted>Do not share this code. Tenmina will never call you for it.</T> : null}
+      {sms ? <T v="footnote" muted>Do not share this code. Haily will never call you for it.</T> : null}
       {footer}
     </View>
   );
@@ -268,7 +268,7 @@ export function UpdateRequiredScreen({ info, savedItems }: { info: UpdateRequire
         <View style={{ width: 72, height: 72, borderRadius: 22, backgroundColor: brand.lime, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="arrow-up" size={36} color={brand.ink} />
         </View>
-        <T v="display" header>Update Tenmina</T>
+        <T v="display" header>Update Haily</T>
         <T v="body" muted>{`This version is too old to keep your money and evidence safe. Install version ${info.minVersion || 'the latest'} from the store.`}</T>
         {savedItems ? (
           <Panel style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -314,7 +314,7 @@ interface DataRequest {
 }
 
 /**
- * The same screen in both apps: what is deleted, what Tenmina must keep and
+ * The same screen in both apps: what is deleted, what Haily must keep and
  * why, and anything still open that delays it. Confirm with a tick and, if the
  * account has an authenticator, its code. The receipt carries a reference.
  */
@@ -410,7 +410,7 @@ export function DeleteAccountScreen({ ground = 'paper' }: { ground?: 'paper' | '
             style={{ flexDirection: 'row', gap: space[3], alignItems: 'center', minHeight: 44 }}
           >
             {agree ? <Tick size={26} /> : <View style={{ width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: pal.text }} />}
-            <T v="callout" style={{ flex: 1 }}>I understand what is deleted and what Tenmina must keep.</T>
+            <T v="callout" style={{ flex: 1 }}>I understand what is deleted and what Haily must keep.</T>
           </Pressable>
           {needsCode ? <CodeField label="Code from your authenticator app" value={code} onChange={setCode} /> : null}
           <ProblemBox problem={act.problem} />
@@ -441,7 +441,7 @@ export function StartingScreen() {
       <ActivityIndicator color={brand.cobalt} />
       {slow ? (
         <View style={{ gap: 8, maxWidth: 320 }}>
-          <Text style={{ color: brand.ink, fontSize: 17, fontWeight: '700', textAlign: 'center' }}>Connecting to Tenmina…</Text>
+          <Text style={{ color: brand.ink, fontSize: 17, fontWeight: '700', textAlign: 'center' }}>Connecting to Haily…</Text>
           <Text style={{ color: paper.textMuted, fontSize: 14, textAlign: 'center' }}>{apiBaseUrl()}</Text>
           <Text style={{ color: paper.textMuted, fontSize: 14, textAlign: 'center' }}>
             If this takes long, check the phone and computer are on the same Wi-Fi and the API is running.

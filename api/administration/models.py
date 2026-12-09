@@ -81,7 +81,7 @@ CONFIG_VERSION = state.register("config_version", "adm_config_version", {
 
 
 class Price(CountryScopedModel):
-    """FR-ADM-002: Tenmina's fee per country, product line, tier and audience.
+    """FR-ADM-002: Haily's fee per country, product line, tier and audience.
     A change closes the old row and opens a new one, so an order keeps the
     price it was quoted (orders copy the amount and this row's id)."""
 
@@ -172,7 +172,7 @@ class LockedTextVersion(CountryScopedModel):
     second administrator approves (locked_text_change) and, where the kind
     needs them, the lawyer's and insurer's approvals are recorded."""
 
-    # insurance_statement: the insurer's name and that Tenmina is not the insurer (RUL-25, TC-RUL-25-04), with
+    # insurance_statement: the insurer's name and that Haily is not the insurer (RUL-25, TC-RUL-25-04), with
     # {insurer} where the insurer's name goes. no_advice_statement: every project fund agreement carries it
     # (FR-PRJ-005).
     KINDS = ["scope_statement", "terms", "privacy_notice", "escrow_terms", "insurance_statement",

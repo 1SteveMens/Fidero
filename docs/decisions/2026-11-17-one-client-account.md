@@ -1,4 +1,4 @@
-# Decision: one Tenmina account per client, with commitments inside it
+# Decision: one Haily account per client, with commitments inside it
 
 Date: 17 November 2026
 Decided by: the founder
@@ -16,7 +16,7 @@ The platform modelled a separate held-funds balance and a separate escrow for ea
 
 ## Rules unchanged
 
-Tenmina never holds client money. Every release names a verified payee. The client approves first, then two Tenmina staff. Silence is never approval.
+Haily never holds client money. Every release names a verified payee. The client approves first, then two Haily staff. Silence is never approval.
 
 ## Consequences
 

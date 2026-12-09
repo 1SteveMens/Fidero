@@ -32,7 +32,7 @@ export default function Login() {
   return (
     <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 16 }}>
       <form onSubmit={submit} className="stack" style={{ width: 'min(420px, 100%)' }}>
-        <div><span className="bo-wordmark">tenmina</span><span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>Back office</span></div>
+        <div><span className="bo-wordmark">haily</span><span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>Back office</span></div>
         <h1>Sign in</h1>
         <Field label="Email"><Input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required /></Field>
         <Field label="Password"><Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></Field>

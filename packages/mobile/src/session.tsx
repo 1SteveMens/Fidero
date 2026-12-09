@@ -99,7 +99,7 @@ const ME_KEY = 'tenmina.me';
 /**
  * Real sign-in for both apps (FR-ACC-001 to FR-ACC-003, FR-ACC-015): email or
  * phone and a password, then the second factor: the authenticator code, or for
- * a client without one the code Tenmina sends by SMS. Tokens stay in secure
+ * a client without one the code Haily sends by SMS. Tokens stay in secure
  * storage, so the app opens signed in next time.
  */
 export function SessionProvider({ app, children }: { app: AppName; children: ReactNode }) {
@@ -140,7 +140,7 @@ export function SessionProvider({ app, children }: { app: AppName; children: Rea
           query: { app, platform: platformName(), version: APP_VERSION },
         });
         setConfig(c);
-        if (c.update_required) setUpdate({ minVersion: c.min_version, storeUrl: c.store_url, detail: 'Please update Tenmina from the store.' });
+        if (c.update_required) setUpdate({ minVersion: c.min_version, storeUrl: c.store_url, detail: 'Please update Haily from the store.' });
       } catch {
         // Offline at start: the version is checked again on every call.
       }

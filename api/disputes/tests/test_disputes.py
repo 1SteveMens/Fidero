@@ -184,7 +184,7 @@ def test_conflicted_decider_blocked(seeded, people):
     assert exc.value.code == "conflict-of-interest"
     from accounts.models import Person, RoleGrant
 
-    cm2 = Person.objects.create_user("cm2@tenmina.test", "tenmina-dev-123", full_name="Second CM",
+    cm2 = Person.objects.create_user("cm2@haily.test", "tenmina-dev-123", full_name="Second CM",
                                      home_country=e.country)
     RoleGrant.objects.create(person=cm2, role="CM", country=e.country)
     services.propose_decision(d, cm2, outcome="continue", in_favour_of="none", reasons="Measured.")

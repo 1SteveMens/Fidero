@@ -64,7 +64,7 @@ def require(name: str, country=None):
 
 def read_only_guard():
     if enabled("maintenance.read_only"):
-        raise DomainError("Tenmina is in maintenance. Changes are paused for a short time.",
+        raise DomainError("Haily is in maintenance. Changes are paused for a short time.",
                           code="maintenance-read-only", status=503)
 
 

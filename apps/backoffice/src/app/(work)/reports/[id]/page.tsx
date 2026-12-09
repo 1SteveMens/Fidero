@@ -199,7 +199,7 @@ export default function ReportBuilder() {
       {r.status !== 'draft' ? (
         <section className="card-ink stack" aria-label="Review and release">
           <h2 style={{ margin: 0, fontSize: 18 }}>Review and release</h2>
-          <p style={{ margin: 0, opacity: 0.85 }}>The signing lawyer and a different Tenmina reviewer both approve (RUL-03). Release also waits for every party&apos;s identity check and an official record for every search.</p>
+          <p style={{ margin: 0, opacity: 0.85 }}>The signing lawyer and a different Haily reviewer both approve (RUL-03). Release also waits for every party&apos;s identity check and an official record for every search.</p>
           <div className="grid2">
             {[0, 1].map((i) => {
               const a = r.approvals[i];

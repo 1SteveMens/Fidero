@@ -1,7 +1,7 @@
 """PRO Professional payments: the public interface other modules may call
 (document 02: 5.11, 6.14; ADR-23; FR-PRO-001 to FR-PRO-010; RUL-26, RUL-27).
 
-Tenmina pays the professionals it contracts from its own operating account,
+Haily pays the professionals it contracts from its own operating account,
 never from client money. Nothing here reads or writes an escrow, held-funds,
 release-instruction, bank-event or statement table. A professional's pay
 never depends on the verdict or outcome of their work (RUL-26).
@@ -116,7 +116,7 @@ def is_staff(user, country, *roles) -> bool:
     return has_role(user, *(roles or STAFF), country=country)
 
 
-def _require_staff(by, country, *roles, msg="Only Tenmina staff do this."):
+def _require_staff(by, country, *roles, msg="Only Haily staff do this."):
     if not is_staff(by, country, *(roles or STAFF)):
         raise Forbidden(msg)
 
@@ -294,7 +294,7 @@ def destination_reasons(agreement) -> list[dict]:
         if p.kind != "contracted_professional":
             out.append({"rule": "RUL-27", "code": "payee-kind",
                         "message": "The payee is not registered as a contracted professional's account. A run pays "
-                                   "only professionals Tenmina contracts, and such an account is never paid from "
+                                   "only professionals Haily contracts, and such an account is never paid from "
                                    "client money."})
         if p.verification_status != "verified":
             out.append({"rule": "FR-PRO-006", "code": "payee-not-verified",
@@ -330,7 +330,7 @@ def _check_professional(professional, role):
     from core.permissions import STAFF_ROLES
 
     if professional.has_tenmina_role(*STAFF_ROLES, "PY", "RR"):
-        raise Invalid("Tenmina staff are not contracted professionals.", code="validation-error")
+        raise Invalid("Haily staff are not contracted professionals.", code="validation-error")
 
 
 @transaction.atomic
@@ -472,7 +472,7 @@ def assignment_blockers(person, role_code, country) -> list[dict]:
     a = agreement_for_code(person, role_code, country, statuses=("active", "suspended"))
     if a is None:
         return [{"rule": "FR-PRO-001", "code": "no-agreement",
-                 "message": f"{person.full_name} has no signed agreement with Tenmina for this role."}]
+                 "message": f"{person.full_name} has no signed agreement with Haily for this role."}]
     if a.status == "suspended":
         return [{"rule": "FR-PRO-001", "code": "agreement-suspended",
                  "message": f"{person.full_name}'s agreement is suspended: {a.status_reason}"}]
@@ -1144,7 +1144,7 @@ def operating_account(country, pk=None):
     acct = qs.filter(pk=pk).first() if pk else qs.order_by("kind", "created_at").first()
     if acct is None:
         if pk and Partner.objects.filter(pk=pk).exists():
-            raise RuleBlocked("A payment run debits only Tenmina's operating account.", code="not-operating-account",
+            raise RuleBlocked("A payment run debits only Haily's operating account.", code="not-operating-account",
                               blocking_reasons=[{"rule": "RUL-27", "message": "Not an operating account of this "
                                                                              "country."}])
         raise StateConflict("No operating account is registered for this country.", code="no-operating-account")
@@ -1375,7 +1375,7 @@ def _file_payload(run: PaymentRun) -> dict:
         d = _line_dest(line)
         lines.append({"reference": line.reference, "bank": d["bank"], "account": d["account"],
                       "account_name": d["account_name"], "net": line.net,
-                      "narrative": f"Tenmina professional fees {run.reference}"})
+                      "narrative": f"Haily professional fees {run.reference}"})
     return {"reference": run.reference, "currency": run.currency, "total_net": run.total_net,
             "debit": {"bank": acct.bank_name, "account": acct.account_number, "name": acct.account_name},
             "lines": lines}
@@ -1693,10 +1693,10 @@ def _issue_advice(line: PaymentLine, by):
     items += [(f"Expense: {c.description[:60]}", money_text(c.amount, c.currency)) for c in line.expenses.all()]
     vers = sorted({p.country_config.version for p in line.payables.select_related("country_config")})
     doc = {"title": "Remittance advice", "issued_at": line.confirmed_at or _now(),
-           "header": [f"Tenmina pays {a.professional.full_name} ({a.role.replace('_', ' ')})",
+           "header": [f"Haily pays {a.professional.full_name} ({a.role.replace('_', ' ')})",
                       f"Agreement {a.reference}. Payment run {run.reference}, line {line.reference}.",
                       f"Paid to account ending {line.account_last4} ({line.account_name}).",
-                      f"Paid from Tenmina's operating account. Bank reference {line.bank_reference or '-'}."],
+                      f"Paid from Haily's operating account. Bank reference {line.bank_reference or '-'}."],
            "rows": items + [("Gross fees", money_text(line.gross, line.currency))] + _deduction_rows(line)
            + [("Reimbursed expenses", f"+ {money_text(line.reimbursed_expenses, line.currency)}"),
               ("Net paid", money_text(line.net, line.currency))],
@@ -1788,11 +1788,11 @@ def on_destination_changed(*, payee_id=None, bank_account_id=None, verified: boo
 
 def escrow_release_check(instruction) -> list[dict]:
     """RUL-27 (registered with ESC for every release subject): client money never pays a professional
-    Tenmina contracts. A payee linked to an agreement is refused."""
+    Haily contracts. A payee linked to an agreement is refused."""
     pid = getattr(instruction, "payee_id", None)
     if pid and Agreement.objects.filter(payee_id=pid).exclude(status="ended").exists():
         return [{"rule": "RUL-27", "code": "payee-not-verified",
-                 "message": "This payee is a professional Tenmina contracts. Tenmina pays them from its own "
+                 "message": "This payee is a professional Haily contracts. Haily pays them from its own "
                             "account, never from client money."}]
     return []
 

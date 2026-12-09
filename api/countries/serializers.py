@@ -159,7 +159,7 @@ class DataLocationSerializer(serializers.Serializer):
 
 class DirectoryLookupSerializer(serializers.Serializer):
     signin = serializers.CharField(required=False, help_text="Email or phone used to sign in.")
-    reference = serializers.CharField(required=False, help_text="A reference such as TMR-NG-2027-00042.")
+    reference = serializers.CharField(required=False, help_text="A reference such as HLR-NG-2027-00042.")
 
 
 class DirectoryAnswerSerializer(serializers.Serializer):

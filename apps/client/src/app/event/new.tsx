@@ -44,7 +44,7 @@ export default function NewEvent() {
 
   return (
     <Screen ground="paper" back eyebrow="Events" title="Plan an event" footer={<Button title="Create the event" disabled={!ready} loading={act.busy} onPress={() => void create()} />}>
-      <T v="callout" muted>Tenmina checks each vendor. The bank holds the budget and pays vendors only against their invoice and proof of delivery.</T>
+      <T v="callout" muted>Haily checks each vendor. The bank holds the budget and pays vendors only against their invoice and proof of delivery.</T>
       <View>
         <Label>Kind</Label>
         {KINDS.map((k) => (

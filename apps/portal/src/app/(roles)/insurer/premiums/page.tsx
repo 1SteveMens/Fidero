@@ -1,5 +1,5 @@
 'use client';
-/* Premiums (US-INS-002): paid to your account only, never to Tenmina. Confirm what arrived. On black: money. */
+/* Premiums (US-INS-002): paid to your account only, never to Haily. Confirm what arrived. On black: money. */
 import { useState } from 'react';
 import { Button, Chip, ProblemBox, Money, When, useGet } from '@tenmina/web-ui';
 import { EmptyText, FilePick, Loaded, PageHead, items, useAct, useApi, words, type Page } from '@/components/roles/kit';
@@ -10,7 +10,7 @@ export default function InsurerPremiums() {
   const q = useGet<Page<Premium>>('/v1/insurance/premiums');
   return (
     <div className="stack">
-      <PageHead label="Insurer" title="Premiums received">Premiums go to your account, never to Tenmina: the client pays you directly, or the partner bank pays you from money held for the policy.</PageHead>
+      <PageHead label="Insurer" title="Premiums received">Premiums go to your account, never to Haily: the client pays you directly, or the partner bank pays you from money held for the policy.</PageHead>
       <Loaded q={q}>{(d) => items(d).length ? items(d).map((p) => <PremiumCard key={p.id} p={p} onDone={() => q.mutate()} />) : <EmptyText>No premiums yet.</EmptyText>}</Loaded>
     </div>
   );
@@ -27,7 +27,7 @@ function PremiumCard({ p, onDone }: { p: Premium; onDone: () => void }) {
         received, ...(file ? { document_base64: await toBase64(file), content_type: file.type || 'application/pdf', file_name: file.name } : {}),
       });
       onDone();
-    }, received ? 'Confirmed.' : 'Recorded. Tenmina will follow up.');
+    }, received ? 'Confirmed.' : 'Recorded. Haily will follow up.');
   }
   return (
     <div className="card-ink stack">

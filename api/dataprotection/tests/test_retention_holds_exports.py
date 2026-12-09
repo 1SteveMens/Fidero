@@ -132,7 +132,7 @@ def test_bulk_export_needs_a_different_administrator(seeded, api, people, mfa):
     assert r.json()["status"] == "produced" and r.json()["row_count"] >= 2
     assert api(people["admin2"]).get(f"/v1/dpr/bulk-exports/{bid}/download").status_code == 403
     r = c.get(f"/v1/dpr/bulk-exports/{bid}/download")
-    assert r.status_code == 200 and b"ama@example.com" in r.content and b"rv1@tenmina.test" not in r.content
+    assert r.status_code == 200 and b"ama@example.com" in r.content and b"rv1@haily.test" not in r.content
     assert AuditEvent.objects.filter(action="bulk_export.downloaded", entity_id=bid).exists()
     BulkExport.objects.filter(pk=bid).update(link_expires_at=timezone.now() - timedelta(minutes=1))
     assert c.get(f"/v1/dpr/bulk-exports/{bid}/download").status_code == 410

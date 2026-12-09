@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tenmina fingerprint tool</title>
+<title>Haily fingerprint tool</title>
 <style>
 :root{--ink:#0B0B0B;--paper:#FFFFFF;--surface:#F3F1EC;--line:#D6D3CB;--muted:#6A675F;--lime:#A3EE5B;--red:#FF5A4E;--amber:#FDE24F}
 *{box-sizing:border-box}
@@ -50,7 +50,7 @@ tr:last-child td{border-bottom:none}
 </head>
 <body>
 <main>
-  <div class="mark">tenmina</div>
+  <div class="mark">haily</div>
   <h1>Fingerprint tool</h1>
   <p class="lead">Gives every file a fingerprint (SHA-256): 64 letters and numbers that change completely if even one dot in the file changes. Log the fingerprint the day a file arrives. Later, anyone can prove the file has not been altered. <strong>Files never leave this computer.</strong> Nothing is uploaded; the page works with the internet off.</p>
 
@@ -172,7 +172,7 @@ async function hashFile(file, onProgress) {
   onProgress && onProgress(1);
   return s.hex();
 }
-window.TenminaSha256 = { Sha256, hashFile }; // for testing
+window.HailySha256 = { Sha256, hashFile }; // for testing
 
 // ---------- page ----------
 const $ = (id) => document.getElementById(id);

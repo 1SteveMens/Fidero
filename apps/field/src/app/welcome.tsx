@@ -23,8 +23,8 @@ export default function Welcome() {
     <>
       <ScrollView style={{ flex: 1, backgroundColor: paper.ground }} contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + space[4], paddingBottom: insets.bottom + space[4], paddingHorizontal: space[6], gap: space[5] }}>
         <Rise style={{ flexDirection: 'row', alignItems: 'baseline', gap: space[2] }}>
-          <Mark />
-          <T v="title" color={brand.ink} style={{ fontFamily: font.heavy, letterSpacing: -1 }}>tenmina</T>
+          <Mark app="field" />
+          <T v="title" color={brand.ink} style={{ fontFamily: font.heavy, letterSpacing: -1 }}>haily</T>
           <Label color={brand.cobaltText}>Field</Label>
         </Rise>
         <View style={{ flex: 1, justifyContent: 'center', gap: space[4] }}>
@@ -50,11 +50,11 @@ export default function Welcome() {
             </>
           ) : (
             <Rise delay={180} style={{ gap: space[4] }}>
-              <T v="body" muted>{`Signed in as ${me?.full_name ?? ''}. This phone makes its own key to seal your photos and check-ins. Tenmina checks that this copy of the app is genuine.`}</T>
+              <T v="body" muted>{`Signed in as ${me?.full_name ?? ''}. This phone makes its own key to seal your photos and check-ins. Haily checks that this copy of the app is genuine.`}</T>
               {failed ? (
                 <Panel tone="gold">
                   <Ionicons name="close-circle" size={24} color={brand.goldText} />
-                  <T v="headline">This copy of Tenmina Field cannot be used.</T>
+                  <T v="headline">This copy of Haily Field cannot be used.</T>
                   <T v="callout" muted>Install it from Google Play or the App Store, then sign in again.</T>
                 </Panel>
               ) : (

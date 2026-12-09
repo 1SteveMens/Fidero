@@ -1,6 +1,6 @@
 'use client';
 /* The development payment provider's hosted page (fake provider only). A real provider hosts card and
-   mobile money entry on its own site; Tenmina never asks for card details. This is only for Tenmina's own
+   mobile money entry on its own site; Haily never asks for card details. This is only for Haily's own
    fees (RUL-01). */
 import { useParams, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
@@ -30,7 +30,7 @@ function Checkout() {
   return (
     <div className="stack" style={{ maxWidth: 520 }}>
       <p className="label" style={{ margin: 0 }}>Test payment page</p>
-      <h1>Pay Tenmina&apos;s fee</h1>
+      <h1>Pay Haily&apos;s fee</h1>
       {info ? (
         <>
           <div className="card-ink stack">

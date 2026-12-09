@@ -49,7 +49,7 @@ export default function FeePaymentScreen() {
         ]
       : [
           { id: 'a', title: 'You approved the bill', state: 'done' },
-          { id: 'b', title: 'Two Tenmina staff approve', state: d.release_status && ['approved', 'sent', 'confirmed'].includes(d.release_status) ? 'done' : 'current' },
+          { id: 'b', title: 'Two Haily staff approve', state: d.release_status && ['approved', 'sent', 'confirmed'].includes(d.release_status) ? 'done' : 'current' },
           { id: 'c', title: 'The bank pays the institution', detail: d.paid_at ? day(d.paid_at) : undefined, state: d.paid_at ? 'done' : 'upcoming' },
           { id: 'd', title: 'Receipt', detail: d.receipt_received_at ? day(d.receipt_received_at) : undefined, state: d.receipt_received_at ? 'done' : 'upcoming' },
         ]

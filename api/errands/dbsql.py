@@ -1,6 +1,6 @@
 """TSK rules enforced a second time in PostgreSQL (ADR-02; 02 section 6.13).
 
-- tsk.checker_not_agent(): result_checked_by is Tenmina staff and not the agent (FR-TSK-004, RUL-23).
+- tsk.checker_not_agent(): result_checked_by is Haily staff and not the agent (FR-TSK-004, RUL-23).
 - tsk.agent_vetted(): an active agent has a current errand agent vetting (FR-TSK-003).
 - esc.release_blockers() for errand steps: an instruction needs the step's receipt or acknowledgement and
   names the errand's agency as payee, never the agent (RUL-22, RUL-23, RUL-27).
@@ -17,7 +17,7 @@ SQL = [
         IF NEW.result_checked_by_id = agent_person OR NOT EXISTS (
             SELECT 1 FROM acc_role_grant g WHERE g.person_id = NEW.result_checked_by_id
                AND g.role IN ('CM','RV','AD') AND g.revoked_at IS NULL) THEN
-          RAISE EXCEPTION 'FR-TSK-004: the result is checked by Tenmina staff, never the agent'
+          RAISE EXCEPTION 'FR-TSK-004: the result is checked by Haily staff, never the agent'
             USING ERRCODE = 'check_violation';
         END IF;
       END IF;
@@ -64,7 +64,7 @@ SQL = [
       SELECT a.person_id INTO agent_person FROM tsk_agent a WHERE a.id = e.agent_id;
       SELECT p.person_id INTO payee_person FROM esc_payee p WHERE p.id = NEW.payee_id;
       IF payee_person IS NOT NULL AND payee_person = agent_person THEN
-        RAISE EXCEPTION 'RUL-27: the agent is paid by Tenmina, never from client money'
+        RAISE EXCEPTION 'RUL-27: the agent is paid by Haily, never from client money'
           USING ERRCODE = 'check_violation';
       END IF;
       RETURN NEW;

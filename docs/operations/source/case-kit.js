@@ -99,7 +99,7 @@ function doc({ title, headerText, children, landscape = false, draft = false }) 
   const headerKids = [P(headerText, { size: 16, color: MUTED, after: 0 })];
   if (draft) headerKids.push(P('DRAFT FOR LAWYER REVIEW. Do not use until the lawyer has approved this version.', { size: 16, bold: true, after: 0 }));
   return new Document({
-    creator: 'Tenmina', title,
+    creator: 'Haily', title,
     styles: {
       default: { document: { run: { font: FONT, size: 20 } } },
       paragraphStyles: [
@@ -124,7 +124,7 @@ function doc({ title, headerText, children, landscape = false, draft = false }) 
       footers: { default: new Footer({ children: [new Paragraph({
         tabStops: [{ type: TabStopType.RIGHT, position: landscape ? WL : W }],
         children: [
-          new TextRun({ text: 'Confidential. Tenmina', font: FONT, size: 16, color: MUTED }),
+          new TextRun({ text: 'Confidential. Haily', font: FONT, size: 16, color: MUTED }),
           new TextRun({ text: '\tPage ', font: FONT, size: 16, color: MUTED }),
           new TextRun({ children: [PageNumber.CURRENT], font: FONT, size: 16, color: MUTED }),
           new TextRun({ text: ' of ', font: FONT, size: 16, color: MUTED }),
@@ -134,7 +134,7 @@ function doc({ title, headerText, children, landscape = false, draft = false }) 
     }],
   });
 }
-const wordmark = () => P([new TextRun({ text: 'tenmina', font: FONT, size: 36, bold: true, color: INK })], { after: 80, line: false });
+const wordmark = () => P([new TextRun({ text: 'haily', font: FONT, size: 36, bold: true, color: INK })], { after: 80, line: false });
 const titleBlock = (t, sub) => [wordmark(), P([new TextRun({ text: t, font: FONT, size: 40, bold: true })], { after: 120, line: false }), sub ? P(sub, { color: MUTED, after: 240, rule: true }) : spacer()];
 
 // =====================================================================
@@ -165,13 +165,13 @@ const SECTIONS = [
     checks: "The licensed surveyor confirms the plot's position against the cadastral record and neighbouring plots, and notes overlaps.",
     ev: ["Surveyor's signed report with licence number", 'Cadastral extract or composite plan, if available', 'Sketch showing the plot and its neighbours', 'Any overlap measured in metres'],
     g: ['The plot overlaps a neighbour or a registered plot.', 'The overlap is small and the surveyor advises it can be corrected.', 'No overlap.'] },
-  { n: 7, t: 'Overlay checks', owner: 'Tenmina reviewer',
+  { n: 7, t: 'Overlay checks', owner: 'Haily reviewer',
     checks: "Whether the plot falls within a government acquisition, a road reserve, a wetland, a flood zone, a known dispute area, or a zoning that does not allow the client's intended use.",
     ev: ['Overlay map for each layer checked, with source and date', 'Planning scheme extract or local assembly confirmation, where available', 'Flood and wetland indicators from satellite imagery and site observation', 'Note on any known dispute in the area, with source'],
     g: ['The plot is inside an acquisition, road reserve or protected wetland.', 'The plot is near the boundary of one, or zoning is uncertain.', 'Clear.'] },
   { n: 8, t: 'Seller authority and consent', owner: 'Lawyer',
     checks: 'Who the seller is, what interest they hold, and whether the people who must consent have consented.',
-    ev: ["Seller's identity document", "Document showing the seller's interest: allocation note, indenture, lease or family resolution", 'Written confirmation from the stool, skin or family head that the seller may sell this plot', 'Signed consent form from the required parties (Tenmina consent form)', 'Video recording of the consent meeting, with its fingerprint', 'Witness sheet for the consent meeting', "Lawyer's note on who else may need to consent"],
+    ev: ["Seller's identity document", "Document showing the seller's interest: allocation note, indenture, lease or family resolution", 'Written confirmation from the stool, skin or family head that the seller may sell this plot', 'Signed consent form from the required parties (Haily consent form)', 'Video recording of the consent meeting, with its fingerprint', 'Witness sheet for the consent meeting', "Lawyer's note on who else may need to consent"],
     g: ['The seller cannot show an interest, or the authority denies the sale.', 'Consent is promised but not yet recorded.', 'The interest is shown and consent is signed and recorded.'] },
   { n: 9, t: 'Chain of ownership', owner: 'Lawyer',
     checks: 'How the seller came to hold the plot, and whether the chain has gaps.',
@@ -185,11 +185,11 @@ const SECTIONS = [
 
 const SCOPE_VERSION = 'S1';
 const SCOPE = [
-  'This report sets out the results of the checks listed in section 3, carried out on the dates stated, using the documents the client supplied and the public and official records available to Tenmina on those dates. It describes the position as found on those dates only.',
+  'This report sets out the results of the checks listed in section 3, carried out on the dates stated, using the documents the client supplied and the public and official records available to Haily on those dates. It describes the position as found on those dates only.',
   'The report does not guarantee title. Title to land in Ghana can only be confirmed by registration at the Lands Commission, and registered title can be challenged. The report does not replace legal advice on the purchase agreement, which the client should obtain from the lawyer named in this report or another lawyer of their choice.',
-  'The report relies on records held by third parties, including the Lands Commission, traditional authorities and local assemblies. Tenmina has not verified the completeness of those records and cannot do so. The report relies on statements made by the seller, the traditional authority and witnesses, which Tenmina has recorded but cannot independently prove.',
-  "The report covers only the plot described on the cover page and only the matters listed in sections 4 to 10. Anything not listed is outside scope. Tenmina's liability for this report is limited to the fee paid for it, except where the law does not allow that limit. Tenmina holds professional indemnity insurance in respect of this report [policy reference TO VERIFY].",
-  "The report is for the named client only and may not be relied on by any other person without Tenmina's written agreement.",
+  'The report relies on records held by third parties, including the Lands Commission, traditional authorities and local assemblies. Haily has not verified the completeness of those records and cannot do so. The report relies on statements made by the seller, the traditional authority and witnesses, which Haily has recorded but cannot independently prove.',
+  "The report covers only the plot described on the cover page and only the matters listed in sections 4 to 10. Anything not listed is outside scope. Haily's liability for this report is limited to the fee paid for it, except where the law does not allow that limit. Haily holds professional indemnity insurance in respect of this report [policy reference TO VERIFY].",
+  "The report is for the named client only and may not be relied on by any other person without Haily's written agreement.",
 ];
 
 function reportTemplate() {
@@ -199,7 +199,7 @@ function reportTemplate() {
   k.push(table([W], [[{ cell: true, text: [P([new TextRun({ text: 'VERDICT', font: FONT, size: 18, bold: true, color: MUTED })], { after: 60, line: false }), P([new TextRun({ text: '[GREEN / AMBER / RED]', font: FONT, size: 56, bold: true, highlight: 'yellow' })], { after: 60, line: false }), P('Shade this box green, amber or red to match.', { size: 16, color: MUTED, after: 0 })], fill: TINT }]], { header: false }));
   k.push(spacer(200));
   k.push(fields([
-    ['Report reference', '[[TMN-GH-YYYY-NNNN]]'],
+    ['Report reference', '[[HLY-GH-YYYY-NNNN]]'],
     ['Case ID', '[[C001]]'],
     ['Report date', '[[Day Month Year]]'],
     ['Client', '[[Full name, country of residence, email]]'],
@@ -293,9 +293,9 @@ function reportTemplate() {
     ['Role', 'Name', 'Licence number', 'Signature', 'Date'],
     ['Lawyer', '[[Name]]', '[[Number]]', '', '[[Date]]'],
     ['Surveyor', '[[Name]]', '[[Number]]', '', '[[Date]]'],
-    ['Tenmina reviewer', '[[Name]]', 'Not applicable', '', '[[Date]]'],
+    ['Haily reviewer', '[[Name]]', 'Not applicable', '', '[[Date]]'],
   ], { rowHeight: 620 }));
-  k.push(note('Two people review every report before release: the lawyer who signed the legal sections and one other Tenmina reviewer.'));
+  k.push(note('Two people review every report before release: the lawyer who signed the legal sections and one other Haily reviewer.'));
 
   // 14
   k.push(pageBreak());
@@ -312,8 +312,8 @@ function reportTemplate() {
     ['G', 'Data handling note', 'This report'],
   ]));
   k.push(H2('Appendix G. Data handling note'));
-  k.push(P('Tenmina keeps the personal data in this report and its evidence (names, identity documents, photos and video of the seller, the family or traditional authority and witnesses) only to verify this plot for the client. It is stored in a restricted folder that only the people working on this case can open, with a second copy kept securely. It is kept for [[retention period, TO VERIFY with the lawyer]] and then deleted, unless the law requires it to be kept longer. This follows the Data Protection Act 2012 (Act 843). Anyone named in this report may ask Tenmina what it holds about them at [[Tenmina contact email]].'));
-  return doc({ title: 'Land verification report template', headerText: 'Tenmina · Land verification report · [Report reference] · Template EN-02, version 1', children: k });
+  k.push(P('Haily keeps the personal data in this report and its evidence (names, identity documents, photos and video of the seller, the family or traditional authority and witnesses) only to verify this plot for the client. It is stored in a restricted folder that only the people working on this case can open, with a second copy kept securely. It is kept for [[retention period, TO VERIFY with the lawyer]] and then deleted, unless the law requires it to be kept longer. This follows the Data Protection Act 2012 (Act 843). Anyone named in this report may ask Haily what it holds about them at [[Haily contact email]].'));
+  return doc({ title: 'Land verification report template', headerText: 'Haily · Land verification report · [Report reference] · Template EN-02, version 1', children: k });
 }
 
 // =====================================================================
@@ -333,8 +333,8 @@ function consentForm() {
   k.push(fields([['Locality', '[[Town or area]]'], ['Plot number', '[[Number]]'], ['Site plan reference', '[[Reference and date of the site plan shown at the meeting]]'], ['Approximate size', '[[e.g. 70 ft by 100 ft]]'], ['Ghana Post GPS address', '[[XX-0000-0000]]'], ['Neighbours or boundaries', '[[As described at the meeting]]']]));
 
   k.push(H1('3. The sale'));
-  k.push(fields([['Seller', '[[Full name]]'], ['Seller holds the land as', '[[Individual / family member / stool or skin allocation / other]]'], ['Land is held by', '[[Family, stool, skin or individual, and its name]]'], ['Buyer', '[[Full name of the Tenmina client]]']]));
-  k.push(note('Tenmina is checking this plot for the buyer. Tenmina is not the buyer or the seller, and does not hold the purchase money.'));
+  k.push(fields([['Seller', '[[Full name]]'], ['Seller holds the land as', '[[Individual / family member / stool or skin allocation / other]]'], ['Land is held by', '[[Family, stool, skin or individual, and its name]]'], ['Buyer', '[[Full name of the Haily client]]']]));
+  k.push(note('Haily is checking this plot for the buyer. Haily is not the buyer or the seller, and does not hold the purchase money.'));
 
   k.push(H1('4. Statement of consent'));
   k.push(P('To be read aloud, then signed or marked by each person in section 5.', { italics: true, color: MUTED }));
@@ -355,7 +355,7 @@ function consentForm() {
 
   k.push(H1('6. Consent to filming and to keeping personal data'));
   k.push(P('To be read aloud before the camera starts. Each person in section 5 answers for themselves.', { italics: true, color: MUTED }));
-  k.push(P('Tenmina asks to film this meeting and to keep the video, photos and this form. They are used only to show the buyer and the buyer\'s lawyer that consent was given, and, if needed, a court or the Lands Commission. Tenmina keeps them in a restricted folder, shares them with no one else, and keeps them for [[retention period, TO VERIFY with the lawyer]]. You may ask Tenmina what it holds about you, and ask for a mistake to be corrected, at [[Tenmina contact email or phone]]. This follows the Data Protection Act 2012 (Act 843). You may say no. If you say no, you will not be filmed.'));
+  k.push(P('Haily asks to film this meeting and to keep the video, photos and this form. They are used only to show the buyer and the buyer\'s lawyer that consent was given, and, if needed, a court or the Lands Commission. Haily keeps them in a restricted folder, shares them with no one else, and keeps them for [[retention period, TO VERIFY with the lawyer]]. You may ask Haily what it holds about you, and ask for a mistake to be corrected, at [[Haily contact email or phone]]. This follows the Data Protection Act 2012 (Act 843). You may say no. If you say no, you will not be filmed.'));
   k.push(table([3600, 2400, 2338, 1300], [
     ['Full name', 'I agree to be filmed', 'Signature or thumbprint', 'Date'],
     ...Array(5).fill(['', yesNo, '', '']),
@@ -370,25 +370,25 @@ function consentForm() {
   k.push(table([2600, 2200, 2100, 2738], [
     ['Name', 'Role', 'Licence number', 'Signature'],
     ['[[Lawyer name]]', 'Lawyer', '[[Number]]', ''],
-    ['[[Name]]', 'Tenmina runner', 'Not applicable', ''],
-    ['[[Name]]', '[[Second Tenmina person, required if the plot is flagged disputed]]', 'Not applicable', ''],
+    ['[[Name]]', 'Haily runner', 'Not applicable', ''],
+    ['[[Name]]', '[[Second Haily person, required if the plot is flagged disputed]]', 'Not applicable', ''],
   ], { rowHeight: 620 }));
   k.push(P('I was present and saw each person in section 5 sign or mark this form. (Lawyer)', { size: 18 }));
 
   k.push(H1('9. After the meeting'));
-  k.push(P('Filled in by Tenmina within 24 hours.', { italics: true, color: MUTED }));
+  k.push(P('Filled in by Haily within 24 hours.', { italics: true, color: MUTED }));
   k.push(fields([['Meeting ended at', '[[Time]]'], ['Video file name', '[[C001_E_YYYY-MM-DD_consent-meeting.mp4]]'], ['Video fingerprint (first 12 characters)', '[[From the fingerprint tool]]'], ['Scan of this form, file name', '[[C001_E_YYYY-MM-DD_consent-form.pdf]]'], ['Copy given to the family?', yesNo]], 3800));
-  return doc({ title: 'Consent form', headerText: 'Tenmina · Consent to the sale of land and to recording · Case [Case ID] · Form CF-1', children: k, draft: true });
+  return doc({ title: 'Consent form', headerText: 'Haily · Consent to the sale of land and to recording · Case [Case ID] · Form CF-1', children: k, draft: true });
 }
 
 function videoScript() {
   const k = [];
-  k.push(...titleBlock('Consent meeting: filming guide and script', 'For the lawyer who leads the meeting and the Tenmina runner who films it. One continuous video, start to finish.'));
+  k.push(...titleBlock('Consent meeting: filming guide and script', 'For the lawyer who leads the meeting and the Haily runner who films it. One continuous video, start to finish.'));
   k.push(fields([['Case ID', '[[C001]]'], ['Guide version', 'VS-1'], ['Expected length', '15 to 30 minutes (assumption)']], 3000));
 
   k.push(H1('Before you go'));
   [
-    'The risk screen for this case is done. If the plot is flagged as disputed, at least two Tenmina people attend. Never go alone to a disputed plot.',
+    'The risk screen for this case is done. If the plot is flagged as disputed, at least two Haily people attend. Never go alone to a disputed plot.',
     'The lawyer has confirmed who must consent, and the family head or traditional authority has agreed the date, time and place.',
     'Print two copies of the consent form and the witness sheet, and bring the site plan.',
     'An interpreter is arranged if anyone does not read English. The interpreter is not a party to the sale.',
@@ -413,8 +413,8 @@ function videoScript() {
     lines.forEach((l) => k.push(say(l)));
     after.forEach((a) => k.push(bullet(a)));
   };
-  part(1, 'Before the camera starts', 'Lawyer', ['Tenmina would like to film this meeting, to show the buyer that consent was given. The video is kept privately. Does everyone agree to be filmed? Anyone may say no.'], ['Mark each person\'s answer on the witness sheet and in section 6 of the consent form. Then start recording.']);
-  part(2, 'Opening', 'Lawyer', ['Today is [[day, date]]. The time is [[time]]. We are at [[place]]. My name is [[name]], a lawyer, licence number [[number]]. I am here for [[buyer]], who wishes to buy [[plot number]] at [[locality]]. [[Runner name]] is filming for Tenmina. Everyone here has agreed to be filmed. Is that right?'], ['Wait for each person to say yes aloud.']);
+  part(1, 'Before the camera starts', 'Lawyer', ['Haily would like to film this meeting, to show the buyer that consent was given. The video is kept privately. Does everyone agree to be filmed? Anyone may say no.'], ['Mark each person\'s answer on the witness sheet and in section 6 of the consent form. Then start recording.']);
+  part(2, 'Opening', 'Lawyer', ['Today is [[day, date]]. The time is [[time]]. We are at [[place]]. My name is [[name]], a lawyer, licence number [[number]]. I am here for [[buyer]], who wishes to buy [[plot number]] at [[locality]]. [[Runner name]] is filming for Haily. Everyone here has agreed to be filmed. Is that right?'], ['Wait for each person to say yes aloud.']);
   part(3, 'Introductions', 'Each person present', ['Please say your name, your role at this meeting, and your connection to this land.'], ['After each consenting person, the lawyer says: "I have seen [[name]]\'s [[type of ID]]."']);
   part(4, 'The plot', 'Lawyer, then the family head or chief', ['This is the site plan, reference [[reference]], dated [[date]]. It shows plot [[number]] at [[locality]], about [[size]], next to [[neighbours]]. Is this the plot you are consenting to?'], ['Hold the site plan to the camera for at least five seconds.']);
   part(5, 'Authority', 'Lawyer, then the family head or chief', ['Who holds this land? Who has the authority to consent to its sale? Is anyone else\'s consent needed?']);
@@ -441,28 +441,28 @@ function videoScript() {
     'Keep the paper originals in the locked case file. Give the family a copy if they ask and the lawyer agrees.',
     'Delete the video from the phone only after the second copy is made and logged.',
   ].forEach((t) => k.push(numbered(t, 'steps3')));
-  return doc({ title: 'Consent meeting filming guide', headerText: 'Tenmina · Consent meeting: filming guide and script · Guide VS-1', children: k, draft: true });
+  return doc({ title: 'Consent meeting filming guide', headerText: 'Haily · Consent meeting: filming guide and script · Guide VS-1', children: k, draft: true });
 }
 
 function witnessSheet() {
   const k = [];
-  k.push(...titleBlock('Witness sheet', 'Everyone present who does not sign section 5 of the consent form: witnesses, elders, neighbours, the interpreter, the lawyer and Tenmina staff. Use a second sheet if more than seven people attend. Write roles, not opinions, and collect nothing more than the sheet asks for.'));
+  k.push(...titleBlock('Witness sheet', 'Everyone present who does not sign section 5 of the consent form: witnesses, elders, neighbours, the interpreter, the lawyer and Haily staff. Use a second sheet if more than seven people attend. Write roles, not opinions, and collect nothing more than the sheet asks for.'));
   k.push(table([2600, 4200, 2600, WL - 9400], [
     ['Case ID', 'Meeting', 'Date', 'Place'],
     ['[[C001]]', 'Consent meeting ☐    Site visit ☐    Other ☐', '', ''],
   ]));
   k.push(spacer(80));
-  k.push(P('Read aloud first: Tenmina records who was present at this meeting, to show the buyer and the buyer\'s lawyer that it took place and who saw it. Your name and role are kept privately, for [[retention period, TO VERIFY with the lawyer]], under the Data Protection Act 2012 (Act 843). Your phone number is optional. You may say no to being filmed.', { size: 18 }));
+  k.push(P('Read aloud first: Haily records who was present at this meeting, to show the buyer and the buyer\'s lawyer that it took place and who saw it. Your name and role are kept privately, for [[retention period, TO VERIFY with the lawyer]], under the Data Protection Act 2012 (Act 843). Your phone number is optional. You may say no to being filmed.', { size: 18 }));
   k.push(table([450, 2700, 1900, 2400, 1600, 1300, 1500, WL - 11850], [
     ['#', 'Full name', 'Role at the meeting', 'Connection to the land or the parties', 'Phone (optional)', 'ID seen? (type)', 'Agrees to be filmed', 'Signature or thumbprint'],
     ...Array.from({ length: 7 }, (_, i) => [String(i + 1), '', '', '', '', '', yesNo, '']),
   ], { rowHeight: 520, size: 18 }));
   k.push(spacer(100));
   k.push(table([3600, 3600, 3600, WL - 10800], [
-    ['Recorded by (Tenmina)', 'Signature', 'Lawyer present', 'Signature'],
+    ['Recorded by (Haily)', 'Signature', 'Lawyer present', 'Signature'],
     ['', '', '', ''],
   ], { rowHeight: 460 }));
-  return doc({ title: 'Witness sheet', headerText: 'Tenmina · Witness sheet · Form WS-1', children: k, landscape: true, draft: true });
+  return doc({ title: 'Witness sheet', headerText: 'Haily · Witness sheet · Form WS-1', children: k, landscape: true, draft: true });
 }
 
 // =====================================================================
@@ -473,7 +473,7 @@ const clause = (num, text) => new Paragraph({
   indent: { left: 520, hanging: 520 },
   spacing: { after: 100, line: 276 },
 });
-const ENTITY = '[[Tenmina company name and registration number, TO VERIFY]]';
+const ENTITY = '[[Haily company name and registration number, TO VERIFY]]';
 
 function clientTerms() {
   const k = [];
@@ -495,14 +495,14 @@ function clientTerms() {
   k.push(spacer(80));
   k.push(table([W], [[{ cell: true, fill: TINT, text: [
     P('To accept', { bold: true, after: 60 }),
-    P('Sign below, or reply to the message that brought you these terms with the words "I agree to Tenmina terms CT-1". We keep your reply with your case. We start work once you have accepted and your fee has arrived.', { after: 120 }),
+    P('Sign below, or reply to the message that brought you these terms with the words "I agree to Haily terms CT-1". We keep your reply with your case. We start work once you have accepted and your fee has arrived.', { after: 120 }),
     P('Signature: ______________________________          Date: ________________', { after: 0 }),
   ] }]], { header: false }));
   k.push(pageBreak());
 
   k.push(H1('The terms'));
   k.push(H2('1. Who we are'));
-  k.push(clause('1.1', `Tenmina is ${ENTITY}, of [[address in Ghana]]. You can reach us at [[email]] or on WhatsApp at [[number]].`));
+  k.push(clause('1.1', `Haily is ${ENTITY}, of [[address in Ghana]]. You can reach us at [[email]] or on WhatsApp at [[number]].`));
   k.push(clause('1.2', 'We act for you, the buyer, and no one else. We do not act for the seller, the family or the traditional authority, and no one working on your case may take money from them.'));
   k.push(clause('1.3', 'We may also show you plots we have already checked, from sellers we have screened. Those sellers pay us a fixed fee per plot to have it checked, the same whatever the verdict, and nothing more if you buy. We tell you when a plot comes from such a seller. If you choose one, we run a fresh search and give you the report in your own name, and we still act only for you.'));
 
@@ -550,14 +550,14 @@ function clientTerms() {
 
   k.push(H2('9. Paying the seller safely'));
   k.push(clause('9.1', 'We will never ask you to pay money to a new or different account by WhatsApp, email or phone. If anyone does, even if the message seems to come from us, the seller or the lawyer, do not pay. Call us on the number in your order.'));
-  k.push(clause('9.2', 'If you use escrow through our partner bank, the purchase money goes to the bank, never to Tenmina. The seller and the seller\'s account are fixed when you agree the escrow terms, and the bank pays only an account whose name matches the verified seller.'));
-  k.push(clause('9.3', 'If the seller\'s account must change, it changes only when you approve, two Tenmina staff approve, the seller\'s identity and the new account are checked again, and [[72 hours, TO VERIFY]] have passed. We tell you on two channels, such as email and WhatsApp.'));
-  k.push(clause('9.4', 'Money is released only when every condition is met, a fresh search is clean, you approve, and two Tenmina staff approve. Your silence is never approval. We aim for the bank to pay within [[2 working days, TO VERIFY]] of the last approval.'));
+  k.push(clause('9.2', 'If you use escrow through our partner bank, the purchase money goes to the bank, never to Haily. The seller and the seller\'s account are fixed when you agree the escrow terms, and the bank pays only an account whose name matches the verified seller.'));
+  k.push(clause('9.3', 'If the seller\'s account must change, it changes only when you approve, two Haily staff approve, the seller\'s identity and the new account are checked again, and [[72 hours, TO VERIFY]] have passed. We tell you on two channels, such as email and WhatsApp.'));
+  k.push(clause('9.4', 'Money is released only when every condition is met, a fresh search is clean, you approve, and two Haily staff approve. Your silence is never approval. We aim for the bank to pay within [[2 working days, TO VERIFY]] of the last approval.'));
   k.push(clause('9.5', 'If the purchase does not go ahead, the bank refunds the money only to the account it came from. If that account is closed, we check your identity again, you approve, and the same waiting period as 9.3 applies.'));
   k.push(clause('9.6', 'If you pay in another currency, you can send it by bank transfer to your escrow\'s own foreign currency account, or through a licensed money transfer service into its cedi account. Before you pay, we show you the market reference rate and where it comes from, the rate you are offered, the margin, every fee, and the cedis the seller will receive. We show it again before any release or refund converts money.'));
-  k.push(clause('9.7', 'Tenmina takes no margin on the exchange. If a transfer service pays us anything for your transfer, we tell you before you pay. We only call a rate the best when that day\'s comparison with other providers shows it.'));
+  k.push(clause('9.7', 'Haily takes no margin on the exchange. If a transfer service pays us anything for your transfer, we tell you before you pay. We only call a rate the best when that day\'s comparison with other providers shows it.'));
   k.push(clause('9.8', 'The seller is paid in cedis, as Ghana\'s foreign exchange law requires. You choose when to convert: when you deposit, which fixes the cedi amount, or at release. If you keep foreign currency until release, you deposit an extra [[TO VERIFY]]% to cover rate changes. If the converted amount falls short, the release waits until you top up. Any money left over goes back to the account it came from.'));
-  k.push(clause('9.9', 'Escrow has its own agreement between you, the bank and Tenmina, with the bank\'s fee [[TO VERIFY]]. These terms do not open an escrow.'));
+  k.push(clause('9.9', 'Escrow has its own agreement between you, the bank and Haily, with the bank\'s fee [[TO VERIFY]]. These terms do not open an escrow.'));
 
   k.push(H2('10. Limits'));
   k.push(clause('10.1', 'Our liability for the report is limited to the fee you paid, except where the law does not allow that limit. We hold professional indemnity insurance for our reports [[policy reference, TO VERIFY]].'));
@@ -571,18 +571,18 @@ function clientTerms() {
   k.push(H2('12. Complaints and disputes'));
   k.push(clause('12.1', 'Tell us at [[email]]. The founder replies within 5 working days (working assumption).'));
   k.push(clause('12.2', 'If we cannot agree, we will try mediation in Accra before either of us goes to court [[lawyer to confirm, including the Alternative Dispute Resolution Act, 2010 (Act 798), TO VERIFY]]. These terms are governed by the law of Ghana.'));
-  return doc({ title: 'Client terms', headerText: 'Tenmina · Land verification: order and terms · Version CT-1', children: k, draft: true });
+  return doc({ title: 'Client terms', headerText: 'Haily · Land verification: order and terms · Version CT-1', children: k, draft: true });
 }
 
 function professionalAgreement() {
   const k = [];
-  k.push(...titleBlock('Professional services agreement', 'For lawyers, surveyors and field runners who work on Tenmina cases. The main terms apply to everyone; the schedule for your role says what you do, how fast, and what you are paid.'));
+  k.push(...titleBlock('Professional services agreement', 'For lawyers, surveyors and field runners who work on Haily cases. The main terms apply to everyone; the schedule for your role says what you do, how fast, and what you are paid.'));
   k.push(fields([['Agreement version', 'PA-1'], ['Role', 'Lawyer ☐    Surveyor ☐    Field runner ☐']], 3000));
 
   k.push(H1('The parties'));
   k.push(fields([
-    ['Tenmina', ENTITY],
-    ['Address', '[[Tenmina address in Ghana]]'],
+    ['Haily', ENTITY],
+    ['Address', '[[Haily address in Ghana]]'],
     ['The professional', '[[Full name, and firm if any]]'],
     ['Licence or registration', '[[Ghana Bar or surveyors\' licence number, or "not applicable" for a runner]]'],
     ['Address and phone', '[[Address, phone]]'],
@@ -592,17 +592,17 @@ function professionalAgreement() {
 
   k.push(H1('Main terms'));
   k.push(H2('1. How we work together'));
-  k.push(clause('1.1', 'You are an independent professional, not an employee of Tenmina. You may work for others, except as clause 3 says.'));
-  k.push(clause('1.2', 'Tenmina offers you jobs by WhatsApp or email, each with a case ID, the plot, what is needed and the date it is due. You accept or decline within 1 working day. Once you accept, you deliver as your schedule says, and you tell Tenmina at once if anything will make you late.'));
-  k.push(clause('1.3', 'You deal with the client only through Tenmina during the case. If the client asks for further work, such as conveyancing, Tenmina introduces you and you agree terms with the client directly.'));
+  k.push(clause('1.1', 'You are an independent professional, not an employee of Haily. You may work for others, except as clause 3 says.'));
+  k.push(clause('1.2', 'Haily offers you jobs by WhatsApp or email, each with a case ID, the plot, what is needed and the date it is due. You accept or decline within 1 working day. Once you accept, you deliver as your schedule says, and you tell Haily at once if anything will make you late.'));
+  k.push(clause('1.3', 'You deal with the client only through Haily during the case. If the client asks for further work, such as conveyancing, Haily introduces you and you agree terms with the client directly.'));
 
   k.push(H2('2. Pay'));
-  k.push(clause('2.1', 'Tenmina pays the fees in Schedule D. Your fee never depends on the verdict or outcome of your work: a red report pays the same as a green one.'));
-  k.push(clause('2.2', 'A fee is earned when your work is accepted: your signed section passes Tenmina\'s second review, or, for a runner, your month is closed on its last working day. A part month is paid by working days.'));
-  k.push(clause('2.3', 'Tenmina pays within [[10, TO VERIFY]] working days of acceptance, from its own business account, to the account in your own name above. Never in cash, and never from client money.'));
-  k.push(clause('2.4', 'Expenses are paid only if Tenmina approved them before you spent the money, against an official receipt. Lands Commission and other official fees are repaid at cost.'));
-  k.push(clause('2.5', 'Tenmina deducts withholding tax where the law requires it, and gives you a statement of what was deducted [[rates, TO VERIFY]]. You are responsible for your own taxes.'));
-  k.push(clause('2.6', 'Tenmina may hold pay for a job only while a written fraud or misconduct review of that job is open, and tells you why. When the review closes, the pay is released or cancelled.'));
+  k.push(clause('2.1', 'Haily pays the fees in Schedule D. Your fee never depends on the verdict or outcome of your work: a red report pays the same as a green one.'));
+  k.push(clause('2.2', 'A fee is earned when your work is accepted: your signed section passes Haily\'s second review, or, for a runner, your month is closed on its last working day. A part month is paid by working days.'));
+  k.push(clause('2.3', 'Haily pays within [[10, TO VERIFY]] working days of acceptance, from its own business account, to the account in your own name above. Never in cash, and never from client money.'));
+  k.push(clause('2.4', 'Expenses are paid only if Haily approved them before you spent the money, against an official receipt. Lands Commission and other official fees are repaid at cost.'));
+  k.push(clause('2.5', 'Haily deducts withholding tax where the law requires it, and gives you a statement of what was deducted [[rates, TO VERIFY]]. You are responsible for your own taxes.'));
+  k.push(clause('2.6', 'Haily may hold pay for a job only while a written fraud or misconduct review of that job is open, and tells you why. When the review closes, the pay is released or cancelled.'));
   k.push(clause('2.7', 'If work does not meet the standard in your schedule, you put it right at no extra fee.'));
 
   k.push(H2('3. Independence'));
@@ -611,28 +611,28 @@ function professionalAgreement() {
   k.push(clause('3.3', 'You do not act for the seller in the same transaction.'));
 
   k.push(H2('4. Evidence and honesty'));
-  k.push(clause('4.1', 'You follow Tenmina\'s evidence rules (evidence-folders.md): original files only, phone location tag on, upload to the case folder within 24 hours, never by WhatsApp, and never edited, cropped or trimmed.'));
-  k.push(clause('4.2', 'You never invent, alter or reuse evidence. Every file is fingerprinted, and a file used in two cases is detected. Fabricated or reused evidence ends this agreement at once, and Tenmina may report it to your professional body or the police.'));
+  k.push(clause('4.1', 'You follow Haily\'s evidence rules (evidence-folders.md): original files only, phone location tag on, upload to the case folder within 24 hours, never by WhatsApp, and never edited, cropped or trimmed.'));
+  k.push(clause('4.2', 'You never invent, alter or reuse evidence. Every file is fingerprinted, and a file used in two cases is detected. Fabricated or reused evidence ends this agreement at once, and Haily may report it to your professional body or the police.'));
   k.push(clause('4.3', 'You report what you find, including what the client will not want to hear.'));
 
   k.push(H2('5. Safety'));
-  k.push(clause('5.1', 'You never visit a plot flagged as disputed alone, or before Tenmina\'s risk screen is done.'));
-  k.push(clause('5.2', 'If you feel threatened, you leave. You never confront occupiers or land guards and never carry case money. You tell Tenmina the same day, and it is logged.'));
+  k.push(clause('5.1', 'You never visit a plot flagged as disputed alone, or before Haily\'s risk screen is done.'));
+  k.push(clause('5.2', 'If you feel threatened, you leave. You never confront occupiers or land guards and never carry case money. You tell Haily the same day, and it is logged.'));
   k.push(clause('5.3', 'A visit you leave for safety is paid in full. Nobody is paid more for staying.'));
 
   k.push(H2('6. Confidentiality and personal data'));
   k.push(clause('6.1', 'Everything about a case is confidential, during this agreement and after it ends.'));
-  k.push(clause('6.2', 'You use personal data only for the job, keep it in Tenmina\'s case folders, and delete it from your phone and computer once Tenmina confirms it is uploaded and copied. You follow the Data Protection Act 2012 (Act 843).'));
-  k.push(clause('6.3', 'You tell Tenmina within 24 hours if a phone, file or document with case data is lost or seen by someone who should not see it.'));
+  k.push(clause('6.2', 'You use personal data only for the job, keep it in Haily\'s case folders, and delete it from your phone and computer once Haily confirms it is uploaded and copied. You follow the Data Protection Act 2012 (Act 843).'));
+  k.push(clause('6.3', 'You tell Haily within 24 hours if a phone, file or document with case data is lost or seen by someone who should not see it.'));
 
   k.push(H2('7. Licences and insurance'));
-  k.push(clause('7.1', 'Lawyers and surveyors keep their licence current, give Tenmina a copy each year, and tell Tenmina at once if it is suspended or withdrawn.'));
-  k.push(clause('7.2', 'Lawyers and surveyors hold their own professional indemnity insurance [[minimum cover, TO VERIFY]] and give Tenmina proof of it.'));
-  k.push(clause('7.3', 'Your signed section is your professional opinion and your responsibility. Tenmina\'s liability to you is limited to fees due under this agreement.'));
+  k.push(clause('7.1', 'Lawyers and surveyors keep their licence current, give Haily a copy each year, and tell Haily at once if it is suspended or withdrawn.'));
+  k.push(clause('7.2', 'Lawyers and surveyors hold their own professional indemnity insurance [[minimum cover, TO VERIFY]] and give Haily proof of it.'));
+  k.push(clause('7.3', 'Your signed section is your professional opinion and your responsibility. Haily\'s liability to you is limited to fees due under this agreement.'));
 
   k.push(H2('8. Ending the agreement'));
-  k.push(clause('8.1', 'Either of us may end this agreement with 14 days\' written notice. Jobs already accepted are finished and paid, unless Tenmina asks you to stop, in which case work done so far is paid.'));
-  k.push(clause('8.2', 'Tenmina may end it at once for a breach of clause 3, 4.2, 5 or 6, or if your licence lapses. Work affected by the breach is not paid.'));
+  k.push(clause('8.1', 'Either of us may end this agreement with 14 days\' written notice. Jobs already accepted are finished and paid, unless Haily asks you to stop, in which case work done so far is paid.'));
+  k.push(clause('8.2', 'Haily may end it at once for a breach of clause 3, 4.2, 5 or 6, or if your licence lapses. Work affected by the breach is not paid.'));
   k.push(clause('8.3', 'When it ends, you hand back or delete all case data and confirm in writing that you have done so.'));
 
   k.push(H2('9. Disputes'));
@@ -641,7 +641,7 @@ function professionalAgreement() {
   k.push(H2('Signatures'));
   k.push(table([2400, 3200, 2638, 1400], [
     ['', 'Name', 'Signature', 'Date'],
-    ['For Tenmina', '[[Name, role]]', '', ''],
+    ['For Haily', '[[Name, role]]', '', ''],
     ['The professional', '[[Name]]', '', ''],
   ], { rowHeight: 700 }));
 
@@ -653,10 +653,10 @@ function professionalAgreement() {
     extra.forEach((e) => k.push(e));
   };
   sched('A', 'Lawyer', [
-    ['What you do', 'Lodge or supervise official Lands Commission searches on the plot and the seller\'s name. Review the documents. Establish the seller\'s authority and the chain of ownership. Lead the consent meeting using Tenmina\'s consent form and script. Write and sign report sections 5, 8 and 9. Check that section 12 is unchanged before signing.'],
+    ['What you do', 'Lodge or supervise official Lands Commission searches on the plot and the seller\'s name. Review the documents. Establish the seller\'s authority and the chain of ownership. Lead the consent meeting using Haily\'s consent form and script. Write and sign report sections 5, 8 and 9. Check that section 12 is unchanged before signing.'],
     ['Turnaround', 'Signed legal sections within 10 working days of the search results (working assumption).'],
     ['Standard', 'Report template EN-02 followed in full. Every finding linked to its evidence. Plain English the client can act on.'],
-    ['Second review', 'Your sections are reviewed by a Tenmina reviewer. Questions are answered within 2 working days.'],
+    ['Second review', 'Your sections are reviewed by a Haily reviewer. Questions are answered within 2 working days.'],
   ]);
   sched('B', 'Surveyor', [
     ['What you do', 'Visit the site, find each pillar, take coordinates, compare the ground with the site plan and the cadastral record, measure any overlap, and photograph each pillar and the plot from each corner. Write and sign report sections 4 and 6, and contribute to section 10.'],
@@ -665,10 +665,10 @@ function professionalAgreement() {
     ['Safety', 'Two people at any plot flagged as disputed. Risk screen before every visit.'],
   ]);
   sched('C', 'Field runner', [
-    ['What you do', 'Lodge searches and chase results, book site visits and consent meetings, film consent meetings using Tenmina\'s script, photograph sites, upload originals within 24 hours, fingerprint them and log them in the tracker, and keep the case dates up to date.'],
+    ['What you do', 'Lodge searches and chase results, book site visits and consent meetings, film consent meetings using Haily\'s script, photograph sites, upload originals within 24 hours, fingerprint them and log them in the tracker, and keep the case dates up to date.'],
     ['Hours and area', '[[Days, hours and area covered, TO VERIFY]]'],
-    ['Standard', 'Evidence rules followed every time. Weekly status to Tenmina by [[day]].'],
-    ['Month', 'Closed by Tenmina on the last working day. A part month is paid by working days.'],
+    ['Standard', 'Evidence rules followed every time. Weekly status to Haily by [[day]].'],
+    ['Month', 'Closed by Haily on the last working day. A part month is paid by working days.'],
   ]);
   k.push(pageBreak());
   k.push(H1('Schedule D. Fees'));
@@ -687,57 +687,57 @@ function professionalAgreement() {
     ['Case ID', 'Plot', 'Any link? (describe)', 'Signature', 'Date'],
     ...Array(6).fill(['', '', 'None ☐', '', '']),
   ], { rowHeight: 520, size: 18 }));
-  return doc({ title: 'Professional services agreement', headerText: 'Tenmina · Professional services agreement · Version PA-1', children: k, draft: true });
+  return doc({ title: 'Professional services agreement', headerText: 'Haily · Professional services agreement · Version PA-1', children: k, draft: true });
 }
 
 
 function sellerAgreement() {
   const k = [];
-  k.push(...titleBlock('Seller agreement: checked plots', 'For established sellers whose plots Tenmina checks and offers to buyers. Tenmina checks every plot in full and acts for the buyer; this agreement sets what each side does.'));
+  k.push(...titleBlock('Seller agreement: checked plots', 'For established sellers whose plots Haily checks and offers to buyers. Haily checks every plot in full and acts for the buyer; this agreement sets what each side does.'));
   k.push(fields([['Agreement version', 'SA-1'], ['Seller ID', '[[S01]]']], 3000));
   k.push(H1('The parties'));
   k.push(fields([
-    ['Tenmina', ENTITY],
+    ['Haily', ENTITY],
     ['The seller', '[[Company name and registration number]]'],
     ['Real Estate Agency Council licence', '[[Number, or "not required" with the lawyer\'s note, TO VERIFY]]'],
     ['Signing for the seller', '[[Name, role]]'],
     ['Address and phone', '[[Address, phone]]'],
-    ['Account for sale proceeds', '[[Bank account in the seller\'s own name, verified by Tenmina]]'],
+    ['Account for sale proceeds', '[[Bank account in the seller\'s own name, verified by Haily]]'],
     ['Starts on', '[[Date]]'],
   ], 3000));
   k.push(H1('Terms'));
-  k.push(H2('1. What Tenmina does'));
-  k.push(clause('1.1', 'Tenmina checks each plot the seller puts forward, with the same checks as any other report: Lands Commission searches, a licensed surveyor\'s visit, overlay checks, the seller\'s authority and chain of ownership, and occupation of the land.'));
-  k.push(clause('1.2', 'Tenmina offers a plot to buyers only while its report is green and less than [[90 days, TO VERIFY]] old. Buyers see the full report.'));
-  k.push(clause('1.3', 'When a buyer chooses a plot, Tenmina runs a fresh search and issues the report to that buyer. Tenmina acts for the buyer, not for the seller.'));
-  k.push(clause('1.4', 'Tenmina may stop offering any plot at once if new information arises, and tells the seller why unless the law or a buyer\'s safety prevents it.'));
+  k.push(H2('1. What Haily does'));
+  k.push(clause('1.1', 'Haily checks each plot the seller puts forward, with the same checks as any other report: Lands Commission searches, a licensed surveyor\'s visit, overlay checks, the seller\'s authority and chain of ownership, and occupation of the land.'));
+  k.push(clause('1.2', 'Haily offers a plot to buyers only while its report is green and less than [[90 days, TO VERIFY]] old. Buyers see the full report.'));
+  k.push(clause('1.3', 'When a buyer chooses a plot, Haily runs a fresh search and issues the report to that buyer. Haily acts for the buyer, not for the seller.'));
+  k.push(clause('1.4', 'Haily may stop offering any plot at once if new information arises, and tells the seller why unless the law or a buyer\'s safety prevents it.'));
   k.push(H2('2. Fee'));
   k.push(clause('2.1', 'The seller pays [[fixed fee per plot, TO VERIFY]] for each plot checked, before the check starts.'));
   k.push(clause('2.2', 'The fee is the same whatever the verdict and is not refunded if the plot is amber or red. There is no fee or commission when a plot sells.'));
-  k.push(clause('2.3', 'The seller pays nothing to Tenmina\'s staff, lawyers, surveyors or runners, and offers them no gift or favour. Any such offer ends this agreement.'));
+  k.push(clause('2.3', 'The seller pays nothing to Haily\'s staff, lawyers, surveyors or runners, and offers them no gift or favour. Any such offer ends this agreement.'));
   k.push(H2('3. What the seller does'));
-  k.push(clause('3.1', 'Gives Tenmina true and complete documents for each plot, access to the site, and the contacts of the family, stool or skin whose consent is needed.'));
-  k.push(clause('3.2', 'Tells Tenmina the same day if a checked plot is sold, reserved, disputed or affected by any claim, and does not sell a plot to two buyers.'));
-  k.push(clause('3.3', 'Keeps the price shown to a buyer for [[30 days, TO VERIFY]] after the buyer reserves the plot through Tenmina.'));
-  k.push(clause('3.4', 'Accepts payment through escrow at Tenmina\'s partner bank when a buyer chooses it, takes no deposit outside escrow on that plot, and accepts that the bank pays only the verified account above. The account changes only under Tenmina\'s payee rules, with a waiting period.'));
-  k.push(clause('3.5', 'Does not pressure buyers, and does not describe Tenmina\'s check as a guarantee of title.'));
+  k.push(clause('3.1', 'Gives Haily true and complete documents for each plot, access to the site, and the contacts of the family, stool or skin whose consent is needed.'));
+  k.push(clause('3.2', 'Tells Haily the same day if a checked plot is sold, reserved, disputed or affected by any claim, and does not sell a plot to two buyers.'));
+  k.push(clause('3.3', 'Keeps the price shown to a buyer for [[30 days, TO VERIFY]] after the buyer reserves the plot through Haily.'));
+  k.push(clause('3.4', 'Accepts payment through escrow at Haily\'s partner bank when a buyer chooses it, takes no deposit outside escrow on that plot, and accepts that the bank pays only the verified account above. The account changes only under Haily\'s payee rules, with a waiting period.'));
+  k.push(clause('3.5', 'Does not pressure buyers, and does not describe Haily\'s check as a guarantee of title.'));
   k.push(H2('4. Independence'));
   k.push(clause('4.1', 'The seller never sees a buyer\'s report before the buyer and has no say in any verdict. A red report stands.'));
-  k.push(clause('4.2', 'Tenmina tells buyers that the seller pays Tenmina to check plots.'));
+  k.push(clause('4.2', 'Haily tells buyers that the seller pays Haily to check plots.'));
   k.push(H2('5. Personal data and confidentiality'));
   k.push(clause('5.1', 'Each side uses the other\'s and buyers\' personal data only for the purpose of this agreement, under the Data Protection Act 2012 (Act 843).'));
   k.push(H2('6. Ending the agreement'));
   k.push(clause('6.1', 'Either side may end this agreement with [[30 days, TO VERIFY]] written notice. Sales already in escrow complete under their own agreements.'));
-  k.push(clause('6.2', 'Tenmina may end it at once if the seller breaks clause 2.3, 3.2 or 3.4, or gives false information, and may tell buyers with open purchases why.'));
+  k.push(clause('6.2', 'Haily may end it at once if the seller breaks clause 2.3, 3.2 or 3.4, or gives false information, and may tell buyers with open purchases why.'));
   k.push(H2('7. Disputes'));
   k.push(clause('7.1', 'Disagreements go first to talks, then to mediation in Accra, before court [[lawyer to confirm, including the Alternative Dispute Resolution Act, 2010 (Act 798), TO VERIFY]]. This agreement is governed by the law of Ghana.'));
   k.push(H2('Signatures'));
   k.push(table([2400, 3200, 2638, 1400], [
     ['', 'Name', 'Signature', 'Date'],
-    ['For Tenmina', '[[Name, role]]', '', ''],
+    ['For Haily', '[[Name, role]]', '', ''],
     ['For the seller', '[[Name, role]]', '', ''],
   ], { rowHeight: 700 }));
-  return doc({ title: 'Seller agreement', headerText: 'Tenmina · Seller agreement: checked plots · Version SA-1', children: k, draft: true });
+  return doc({ title: 'Seller agreement', headerText: 'Haily · Seller agreement: checked plots · Version SA-1', children: k, draft: true });
 }
 
 (async () => {

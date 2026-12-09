@@ -11,7 +11,7 @@ from core.models import OutboxEvent
 
 
 def test_client_direct_journey_by_api(b, api, mfa):
-    """FR-BLD-005, TC-BLD-005-01, decision 2026-11-12: the launch route. Tenmina checks the stage, the client
+    """FR-BLD-005, TC-BLD-005-01, decision 2026-11-12: the launch route. Haily checks the stage, the client
     approves, two staff confirm, the client pays the builder's verified account, the builder confirms."""
     p = b.project("client_direct")
     assert p.status == "active" and p.started_at
@@ -45,7 +45,7 @@ def test_client_direct_journey_by_api(b, api, mfa):
     assert r.json()["status"] == "paid"
     assert Milestone.objects.get(pk=mob.pk).status == "paid"
 
-    # Foundation from Tenmina Field: evidence checked, inspection with the project inspector, pass with a defect.
+    # Foundation from Haily Field: evidence checked, inspection with the project inspector, pass with a defect.
     found = b.submit(b.ms(p, "foundation"))
     assert found.status == "submitted"
     r = cm.post(f"/v1/milestones/{found.pk}/evidence-review", {"decision": "accept"}, format="json")

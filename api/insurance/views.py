@@ -436,7 +436,7 @@ class ClaimViewSet(viewsets.GenericViewSet):
     @action(detail=True, methods=["post"])
     @idempotent
     def updates(self, request, pk=None):
-        """The insurer's response (IS). No Tenmina user can enter a decision (RUL-25)."""
+        """The insurer's response (IS). No Haily user can enter a decision (RUL-25)."""
         c = self._obj(pk)
         d = _valid(InsClaimUpdateIn, request)
         c = services.record_claim_update(c, request.user, insurer_status=d["insurer_status"], note=d["note"],

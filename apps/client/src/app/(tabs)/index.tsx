@@ -3,20 +3,20 @@ import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { brand, font, radius, space } from '@tenmina/tokens';
-import { IconButton, Screen, T, TenminaAccountCard, haptic, usePalette, type AccountCommitmentRow, type IconName, type TenminaAccountCardData } from '@tenmina/ui';
+import { IconButton, Screen, T, HailyAccountCard, haptic, usePalette, type AccountCommitmentRow, type IconName, type HailyAccountCardData } from '@tenmina/ui';
 import { LoadState, money, secureGet, toMinor, useGet, useGuide, useLoad, type ApiMoney, usePullToRefresh } from '@tenmina/mobile';
 import { CurrencySwitch } from '../../components/CurrencySwitch';
 import { useQuickApprove } from '../../components/QuickApprove';
-import { COMMITMENT_KIND, FIRST_RUN_KEY, TAB_LINES, commitmentProgress, commitmentState, type HomeItem, type Home as HomeData, type TenminaAccount } from '../../lib';
+import { COMMITMENT_KIND, FIRST_RUN_KEY, TAB_LINES, commitmentProgress, commitmentState, type HomeItem, type Home as HomeData, type HailyAccount } from '../../lib';
 
 /** A commitment row, plus what the Property tile adds up: its kind as the API names it and what is set aside. */
 type Row = AccountCommitmentRow & { rawKind: string; setAside: ApiMoney };
-type Money = Omit<TenminaAccountCardData, 'commitments'> & { commitments: Row[]; fundable: string | null; currency: string | null };
+type Money = Omit<HailyAccountCardData, 'commitments'> & { commitments: Row[]; fundable: string | null; currency: string | null };
 
-/** The client's one Tenmina account and the commitments inside it (decision 2026-11-17). The bank holds it, never
- * Tenmina (RUL-01). No account yet: no card. */
+/** The client's one Haily account and the commitments inside it (decision 2026-11-17). The bank holds it, never
+ * Haily (RUL-01). No account yet: no card. */
 async function loadAccount(api: Parameters<Parameters<typeof useLoad>[0]>[0]): Promise<Money | null> {
-  const acc = await api.get<TenminaAccount>('/v1/account').catch(() => null);
+  const acc = await api.get<HailyAccount>('/v1/account').catch(() => null);
   if (!acc) return null;
   const open = acc.commitments.filter((c) => !['released', 'cancelled'].includes(c.status) || Number(c.set_aside.amount) > 0);
   return {
@@ -204,7 +204,7 @@ export default function Home() {
 
       {a ? (
         <View style={{ gap: space[3] }}>
-          <TenminaAccountCard account={a} rows={false} holder={name.toUpperCase()} display={cardInYours} switcher={guide.away ? <CurrencySwitch /> : null} />
+          <HailyAccountCard account={a} rows={false} holder={name.toUpperCase()} display={cardInYours} switcher={guide.away ? <CurrencySwitch /> : null} />
           <View style={{ flexDirection: 'row', gap: space[2] }}>
             <Action title="Pay in" icon="add" lime onPress={() => router.push('/money')} />
             <Action title="Statement" icon="document-text-outline" onPress={() => router.push('/statement')} />
