@@ -9,6 +9,7 @@ import {
 import { toPortal } from '@/lib/links';
 import { FactorField, useWebFactor } from './secondfactor';
 import './client.css';
+import { useGuide } from './guide';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Any = any;
@@ -208,6 +209,9 @@ export function ApproveMoney({ amount, payee, payeeLines, above, holdLabel = 'Ho
   from?: React.ReactNode; bank?: string | null; proof?: React.ReactNode;
 }) {
   const f = useWebFactor();
+  const guide = useGuide();
+  // Cedis stay large; your currency is a small guide beneath when you chose it (UX proposal 7).
+  const approx = guide.show === 'away' ? guide.approx(amount) : null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [held, setHeld] = useState(false);
@@ -227,6 +231,7 @@ export function ApproveMoney({ amount, payee, payeeLines, above, holdLabel = 'Ho
     <div className="stack" style={{ gap: 14 }}>
       <div>
         <div className="amount"><Money value={amount} /></div>
+        {approx ? <div className="muted" style={{ fontSize: 15, fontWeight: 600 }}>{approx}</div> : null}
         {above ? <div className="muted" style={{ fontSize: 14 }}>{above}</div> : null}
       </div>
       <WhereMoneyGoes from={from} bank={bank} to={payee} sub={payeeLines} />
@@ -387,6 +392,20 @@ export function EvidenceLink({ id, label = 'Open the file', variant = 'original'
       }}>{busy ? 'Opening…' : label}</button>
       <ProblemBox error={error} />
     </span>
+  );
+}
+
+/** A paid line's proof as a lime chip (UX proposal 9): "Receipt", "6 photos" or "Visit note"; a click opens it. */
+export function ProofChip({ proof, title }: { proof: { kind: string; label: string; evidence_id: string | null }; title: string }) {
+  const { client } = useSession();
+  const [busy, setBusy] = useState(false);
+  if (!proof.evidence_id) return <span className="proof-chip">{proof.label}</span>;
+  const id = proof.evidence_id;
+  return (
+    <button type="button" className="proof-chip" disabled={busy} aria-label={`Open the ${proof.label.toLowerCase()} for ${title}`} onClick={async () => {
+      setBusy(true);
+      try { const l = await call<Any>(client, 'GET', `/v1/evidence/${id}/link`, undefined, { variant: 'preview' }); window.open(l.url, '_blank', 'noopener'); } catch { /* the full screen shows the problem */ } finally { setBusy(false); }
+    }}>{busy ? 'Opening…' : proof.label}</button>
   );
 }
 

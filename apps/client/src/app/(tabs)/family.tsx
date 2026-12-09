@@ -5,7 +5,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { brand, font, radius } from '@tenmina/tokens';
 import { Screen, T, haptic, usePalette } from '@tenmina/ui';
 import { LoadState, initials, words, usePullToRefresh } from '@tenmina/mobile';
-import { Group, TabTitle, useHome } from '../../components/rows';
+import { Group, TabTitle, WidePill, useHome } from '../../components/rows';
 import { shortName, type FamilyMember, type HomeItem } from '../../lib';
 
 /** One person as a round chip with their initials and short name. Tapping shows only their things; again shows all. */
@@ -72,6 +72,7 @@ export default function Family() {
               <Ionicons name="add" size={22} color={brand.cobaltText} />
             </Pressable>
           </ScrollView>
+          <WidePill title={person ? `Add a bill for ${shortName(person)}` : 'Add a school or hospital bill'} onPress={() => router.push(person ? `/bill/new?member=${person.id}` : '/bill/new')} />
           {person ? (
             <>
               <Group label={`${shortName(person)} · ${countLine(theirs)}`} items={theirs} limit={8} empty={`Nothing for ${shortName(person)} yet.`} />
@@ -86,7 +87,7 @@ export default function Family() {
             </>
           ) : (
             <>
-              <Group label="Payments" items={[...of(['fee'], ['fee_invoice', 'fee_payment', 'fee_schedule']), ...money]} empty="No bills yet. Add a school or hospital bill from a family member." />
+              <Group label="Payments" items={[...of(['fee'], ['fee_invoice', 'fee_payment', 'fee_schedule']), ...money]} empty="No bills yet." />
               <Group label="Bills and cover" items={of(['ins'])} />
               <Group label="Visits" items={of(['care'])} />
               <Group label="Schools and hospitals we checked" items={[...of(['fee'], ['institution']), ...of(['family'])]} />

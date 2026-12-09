@@ -6,7 +6,7 @@ import { Button, Chip, Empty, ProblemBox, Skeleton, Tabs, When, useGet } from '@
 import { PageHead, list, useAction, type Any } from '@/components/kit';
 import { toPortal } from '@/lib/links';
 
-/** Messages from Tenmina (FR-NTF-001): all, unread, and what needs action. */
+/** Messages from Tenmina (FR-NTF-001): all, unread, and what needs you ("Needs you · N", UX proposal 14). */
 export default function Inbox() {
   const [tab, setTab] = useState('all');
   const q = useGet<Any>('/v1/me/notifications', tab === 'unread' ? { unread: true } : tab === 'action' ? { needs_action: true } : undefined);
@@ -24,7 +24,8 @@ export default function Inbox() {
     <div className="stack" style={{ gap: 16 }}>
       <PageHead label="Inbox" title="Messages" sub={count.data ? `${count.data.unread ?? count.data.count ?? 0} unread` : undefined}
         right={<Button variant="ghost" size="sm" busy={a.busy === 'all'} onClick={() => a.run('all', () => a.post('/v1/me/notifications/read-all'), 'All marked as read', () => { q.mutate(); count.mutate(); })}>Mark all read</Button>} />
-      <Tabs current={tab} onChange={setTab} items={[{ key: 'all', label: 'All' }, { key: 'unread', label: 'Unread' }, { key: 'action', label: 'Needs action' }]} />
+      <Tabs current={tab} onChange={setTab} items={[{ key: 'all', label: 'All' }, { key: 'unread', label: 'Unread' }, { key: 'action', label: count.data?.needs_action ? `Needs you · ${count.data.needs_action}` : 'Needs you' }]} />
+      {tab === 'action' && q.data && rows.length ? <p className="muted" style={{ margin: 0, fontSize: 14 }}>Only what still waits for you. Everything else is for your information.</p> : null}
       <ProblemBox error={q.error ?? a.error} />
       {q.isLoading ? <Skeleton lines={5} /> : !rows.length ? <Empty>{tab === 'action' ? 'Nothing needs you.' : 'No messages.'}</Empty> : (
         <div className="stack" style={{ gap: 8 }}>

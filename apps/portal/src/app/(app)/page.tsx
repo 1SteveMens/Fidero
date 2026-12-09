@@ -2,12 +2,13 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Dialog, Empty, Icon, Money, ProblemBox, Ring, Skeleton, useGet, useSession, type IconName } from '@tenmina/web-ui';
-import { money, type Any } from '@/components/kit';
+import { money, ProofChip, type Any } from '@/components/kit';
 import { AccountCard, commitmentState, kindWord, useAccount, type Commitment } from '@/components/account-card';
 import { ReleaseApproval } from '@/components/release-approval';
+import { useGuide } from '@/components/guide';
 import { type HomeItem } from '@/components/needs';
 
-type Activity = { id: string; direction: 'in' | 'out' | 'move'; title: string; detail: string; amount: Any; occurred_at: string; bank_reference: string; commitment: string | null };
+type Activity = { id: string; direction: 'in' | 'out' | 'move'; title: string; detail: string; amount: Any; occurred_at: string; bank_reference: string; commitment: string | null; proof?: { kind: string; label: string; evidence_id: string | null } | null };
 
 const ADD = [
   { href: '/property/order', label: 'A check on land or a building' },
@@ -64,6 +65,8 @@ type Tile = { key: string; label: string; icon: IconName; href: string; items: H
 function HomeTile({ t, top, currency, onApprove }: { t: Tile; top: HomeItem | null; currency: string | null; onApprove: (id: string) => void }) {
   const gold = top && t.items.includes(top) ? t.items.filter((i) => i.needs_action && i.action === top.action) : [];
   const amount = (gold.length ? total(gold.map((i) => i.amount), currency) : null) ?? t.rest;
+  const guide = useGuide();
+  const approx = amount && guide.show === 'away' ? guide.approx(amount) : null;
   const pill = gold.length ? (top!.action && top!.action !== 'Open' ? `${gold.length} to ${top!.action.toLowerCase()}` : `${gold.length} need${gold.length === 1 ? 's' : ''} you`) : t.count;
   const body = (
     <>
@@ -73,7 +76,7 @@ function HomeTile({ t, top, currency, onApprove }: { t: Tile; top: HomeItem | nu
       </span>
       <span>
         <span className="mh-tile-label">{t.label}</span>
-        <span className={`mh-tile-amount${amount ? '' : ' none'}`}>{amount ? <Money value={amount} /> : 'Nothing due'}</span>
+        <span className={`mh-tile-amount${amount ? '' : ' none'}`}>{approx ?? (amount ? <Money value={amount} /> : 'Nothing due')}</span>
       </span>
     </>
   );
@@ -194,7 +197,7 @@ export default function Home() {
               {(activity.data ?? []).map((a) => (
                 <li key={a.id}>
                   <div className="spread" style={{ padding: '10px 0', flexWrap: 'nowrap', alignItems: 'flex-start' }}>
-                    <span style={{ minWidth: 0 }}><strong style={{ display: 'block', overflowWrap: 'anywhere' }}>{a.title}</strong><span className="muted" style={{ fontSize: 13 }}>{a.direction === 'move' ? 'Moved inside your account' : new Date(a.occurred_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></span>
+                    <span style={{ minWidth: 0 }}><strong style={{ display: 'block', overflowWrap: 'anywhere' }}>{a.title}</strong><span className="muted" style={{ fontSize: 13 }}>{a.direction === 'move' ? 'Moved inside your account' : new Date(a.occurred_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>{a.proof ? <span style={{ display: 'block', marginTop: 4 }}><ProofChip proof={a.proof} title={a.title} /></span> : null}</span>
                     <strong className="num" style={{ whiteSpace: 'nowrap', color: a.direction === 'in' ? 'var(--cobalt-text)' : a.direction === 'move' ? 'var(--color-text-muted)' : undefined }}>
                       {a.direction === 'in' ? '+' : a.direction === 'out' ? '−' : ''}<Money value={money(a.amount.amount, a.amount.currency)} />
                     </strong>

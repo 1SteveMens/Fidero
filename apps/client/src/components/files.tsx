@@ -105,6 +105,22 @@ async function fingerprint(p: Picked): Promise<{ sha256: string; size: number }>
   return { sha256: hex(await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256, bytes)), size: bytes.byteLength };
 }
 
+/** The picked file as base64, for an API that takes the document inline (a bill: FR-FEE-002). */
+export async function asBase64(p: Picked): Promise<string> {
+  let bytes: Uint8Array;
+  if (Platform.OS === 'web') {
+    const blob = p.blob ?? (await (await fetch(p.uri)).blob());
+    bytes = new Uint8Array(await blob.arrayBuffer());
+  } else {
+    const f = new FsFile(p.uri) as unknown as { base64?: () => Promise<string> | string; bytes: () => Promise<Uint8Array> };
+    if (typeof f.base64 === 'function') return await f.base64();
+    bytes = await f.bytes();
+  }
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
 /** Ask for an upload slot with the SHA-256, then send the bytes to it. Returns the stored evidence. */
 export async function uploadEvidence(api: MobileApi, p: Picked, subject: Subject): Promise<StoredEvidence> {
   const { sha256, size } = await fingerprint(p);

@@ -13,3 +13,4 @@ export * from './biometric';
 export * from './secondfactor';
 export * from './help';
 export * from './forgot';
+export * from './guide';

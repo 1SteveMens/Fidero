@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { brand, font, holdToApproveMs, paper, radius, space } from '@tenmina/tokens';
 import { Button, HoldButton, T, haptic, useScreenReader } from '@tenmina/ui';
-import { FactorStep, LoadState, ProblemBox, day, money, toProblem, useApi, useHoldThenFactor, useLoad, useSecondFactor, type ApiMoney } from '@tenmina/mobile';
+import { FactorStep, useGuide, LoadState, ProblemBox, day, money, toProblem, useApi, useHoldThenFactor, useLoad, useSecondFactor, type ApiMoney } from '@tenmina/mobile';
 import { splitTitle } from '@tenmina/shared';
 import { routeFor, type HomeItem, type Instruction } from '../lib';
 
@@ -73,6 +73,8 @@ function Body({ heading, amount, line, payee, check, sentBy, blockers, full, onA
   const factor = useSecondFactor();
   const screenReader = useScreenReader();
   const [done, setDone] = useState(false);
+  const guide = useGuide();
+  const approx = guide.show === 'away' ? guide.approx(amount) : null;
   const hold = useHoldThenFactor(factor, async (f) => {
     try {
       await onApprove(f.code);
@@ -107,6 +109,7 @@ function Body({ heading, amount, line, payee, check, sentBy, blockers, full, onA
       <View style={{ gap: 2 }}>
         <T v="callout" muted header style={{ fontFamily: font.semibold }}>{heading}</T>
         <T v="amount" numberOfLines={1} style={{ fontSize: 40, lineHeight: 48, letterSpacing: -1.2 }}>{money(amount)}</T>
+        {approx ? <T v="callout" muted style={{ fontFamily: font.semibold }}>{approx}</T> : null}
         {line ? <T v="footnote" muted>{line}</T> : null}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3], borderRadius: radius.lg, borderWidth: 1, borderColor: paper.line, padding: space[3] }}>

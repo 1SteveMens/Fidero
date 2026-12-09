@@ -1,11 +1,13 @@
+import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { brand, font, radius, space } from '@tenmina/tokens';
 import { IconButton, Screen, T, TenminaAccountCard, haptic, usePalette, type AccountCommitmentRow, type IconName, type TenminaAccountCardData } from '@tenmina/ui';
-import { LoadState, money, toMinor, useGet, useLoad, type ApiMoney, usePullToRefresh } from '@tenmina/mobile';
+import { LoadState, money, secureGet, toMinor, useGet, useGuide, useLoad, type ApiMoney, usePullToRefresh } from '@tenmina/mobile';
+import { CurrencySwitch } from '../../components/CurrencySwitch';
 import { useQuickApprove } from '../../components/QuickApprove';
-import { COMMITMENT_KIND, TAB_LINES, commitmentProgress, commitmentState, type HomeItem, type Home as HomeData, type TenminaAccount } from '../../lib';
+import { COMMITMENT_KIND, FIRST_RUN_KEY, TAB_LINES, commitmentProgress, commitmentState, type HomeItem, type Home as HomeData, type TenminaAccount } from '../../lib';
 
 /** A commitment row, plus what the Property tile adds up: its kind as the API names it and what is set aside. */
 type Row = AccountCommitmentRow & { rawKind: string; setAside: ApiMoney };
@@ -46,12 +48,12 @@ function initials(name: string): string {
 }
 
 /** Adds up amounts in one currency (the account's). Other currencies are left out rather than mixed. */
-function total(amounts: ({ amount: string; currency: string } | null | undefined)[], currency: string | null): string | null {
+function total(amounts: ({ amount: string; currency: string } | null | undefined)[], currency: string | null): ApiMoney | null {
   const same = amounts.filter((m): m is { amount: string; currency: string } => !!m && (!currency || m.currency === currency) && Number(m.amount) > 0);
   if (!same.length) return null;
   const cur = currency ?? same[0].currency;
   const sum = same.filter((m) => m.currency === cur).reduce((a, m) => a + Math.round(Number(m.amount) * 100), 0);
-  return money({ amount: (sum / 100).toFixed(2), currency: cur });
+  return { amount: (sum / 100).toFixed(2), currency: cur };
 }
 
 interface Tile {
@@ -61,7 +63,7 @@ interface Tile {
   href: string;
   items: HomeItem[];
   /** The tile's amount when nothing waits for approval: a total, or null for "Nothing due". */
-  rest: string | null;
+  rest: ApiMoney | null;
   /** The quiet count: "3 deals", "2 open", "1 planned". */
   count: string | null;
 }
@@ -74,8 +76,11 @@ interface Tile {
 function HomeTile({ t, currency, top }: { t: Tile; currency: string | null; top: HomeItem | null }) {
   const p = usePalette();
   const quick = useQuickApprove();
+  const guide = useGuide();
   const gold = top && t.items.includes(top) ? t.items.filter((i) => i.needs_action && i.action === top.action) : [];
-  const amount = (gold.length ? total(gold.map((i) => i.amount), currency) : null) ?? t.rest;
+  const sum = (gold.length ? total(gold.map((i) => i.amount), currency) : null) ?? t.rest;
+  // In your currency when you chose it on the card (UX proposal 7): "≈ £116", a guide, never a conversion.
+  const amount = sum ? (guide.show === 'away' && guide.approx(sum)) || money(sum) : null;
   const pill = gold.length ? (top!.action ? `${gold.length} to ${top!.action.toLowerCase()}` : `${gold.length} need${gold.length === 1 ? 's' : ''} you`) : t.count;
   return (
     <Pressable
@@ -144,6 +149,20 @@ export default function Home() {
   const unreadCount = unread.data?.count ?? 0;
   const currency = a?.currency ?? null;
   const name = d?.person.full_name ?? '';
+  const guide = useGuide();
+  // First open with nothing running yet: the two front doors, once (UX proposal 8).
+  const fresh = !!d && !items.length && !d.family_members?.length;
+  useEffect(() => {
+    if (!fresh) return;
+    let live = true;
+    void secureGet(FIRST_RUN_KEY).then((v) => { if (live && !v) router.push('/start'); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [fresh]);
+  // The card in your currency when you chose it: "≈ £1,250" large, the cedis held at the bank beneath (proposal 7).
+  const held = a?.balances.find((b) => b.held.currency === guide.home)?.held;
+  const heldMoney = held ? { amount: (held.amountMinor / 100).toFixed(2), currency: held.currency } : null;
+  const approxHeld = guide.show === 'away' ? guide.approx(heldMoney) : null;
+  const cardInYours = approxHeld && heldMoney && a ? { headline: approxHeld, note: `${money(heldMoney)} held at ${a.heldAt}` } : null;
 
   const commits = a?.commitments ?? [];
   const property = commits.filter((c) => c.rawKind === 'purchase' || c.rawKind === 'offplan' || c.rawKind === 'repair');
@@ -185,12 +204,14 @@ export default function Home() {
 
       {a ? (
         <View style={{ gap: space[3] }}>
-          <TenminaAccountCard account={a} rows={false} holder={name.toUpperCase()} />
+          {guide.away ? <View style={{ alignItems: 'flex-end', marginBottom: -4 }}><CurrencySwitch /></View> : null}
+          <TenminaAccountCard account={a} rows={false} holder={name.toUpperCase()} display={cardInYours} />
           <View style={{ flexDirection: 'row', gap: space[2] }}>
             <Action title="Pay in" icon="add" lime onPress={() => router.push('/money')} />
             <Action title="Statement" icon="document-text-outline" onPress={() => router.push('/statement')} />
             <Action title="Set aside" icon="lock-closed-outline" onPress={() => router.push(a.fundable ? `/set-aside/${a.fundable}` : '/money')} />
           </View>
+          {cardInYours ? <T v="footnote" muted>{`≈ is a guide at the rate of ${guide.rateDate}. Not a quote: your bank sets the final rate.`}</T> : null}
         </View>
       ) : null}
 

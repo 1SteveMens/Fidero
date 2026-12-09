@@ -1,8 +1,28 @@
 'use client';
 import Link from 'next/link';
+import { useState } from 'react';
 import { ProblemBox, Skeleton } from '@tenmina/web-ui';
 import { Copy, Ink, PageHead, type Any } from '@/components/kit';
 import { useAccount } from '@/components/account-card';
+import { useGuide } from '@/components/guide';
+import { CURRENCY_SIGN, moneyText } from '@tenmina/api-client';
+
+/** "You send £500, arrives as about GH₵ 9,800" (UX proposal 7): a guide at the published rate, never a quote. Tenmina
+ * moves no money across borders; the client's own bank or transfer service sends it and sets the rate. */
+function SendGuide() {
+  const guide = useGuide();
+  const [send, setSend] = useState('500');
+  if (!guide.away) return null;
+  const arrives = guide.arrives(Number(send.replace(/[^\d.]/g, '')));
+  return (
+    <div className="card stack" style={{ gap: 6 }}>
+      <label className="label" htmlFor="send">You send, in {CURRENCY_SIGN[guide.away] ?? guide.away}</label>
+      <input id="send" className="input" inputMode="decimal" value={send} onChange={(e) => setSend(e.target.value)} style={{ maxWidth: 200 }} />
+      <div aria-live="polite" style={{ fontSize: 22, fontWeight: 800 }}>{arrives ? `Arrives as about ${moneyText(arrives.currency, arrives.amount, '00')}` : 'Enter an amount'}</div>
+      <div className="muted" style={{ fontSize: 13 }}>A guide at the rate of {guide.rateDate}, not a quote. Your bank or transfer service sets the final rate, and the bank shows what arrived.</div>
+    </div>
+  );
+}
 
 function Row({ k, v, copy, note }: { k: string; v?: string | null; copy?: boolean; note?: string }) {
   if (!v) return null;
@@ -38,6 +58,7 @@ export default function PayIn() {
         <span aria-hidden style={{ fontSize: 22 }}>🛡</span>
         <div>These are the bank&apos;s details, not Tenmina&apos;s. Tenmina never asks you to pay money to Tenmina.</div>
       </div>
+      <SendGuide />
       {!pi.available ? <p>{pi.message ?? 'The bank is opening your account. We will tell you when you can pay in.'}</p> : (
         <>
           <section className="card" style={{ paddingTop: 4, paddingBottom: 4 }}>

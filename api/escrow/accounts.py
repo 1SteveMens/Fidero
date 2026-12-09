@@ -26,6 +26,7 @@ money is kept apart:
 Balances are never stored: each line's figure is derived from bank-confirmed
 events (ADR-18, ADR-26), and the account's figure is the sum of its lines.
 """
+import logging
 from decimal import Decimal
 
 from django.db import transaction
@@ -38,6 +39,8 @@ from core.money import q
 from core.permissions import has_role
 
 from . import selectors
+
+log = logging.getLogger(__name__)
 from .common import audit, fmt, local_date, notify, now, working_day_on_or_after
 from .models import LIVE_INSTRUCTION, OPEN_STATUSES, BankEvent, ClientAccount, Escrow, \
     ReleaseInstruction
@@ -280,8 +283,69 @@ def activity(acc: ClientAccount, *, limit=50) -> list[dict]:
             row = ("out", "Bank correction", ev.note or where)
         out.append({"id": str(ev.pk), "direction": row[0], "title": row[1], "detail": row[2],
                     "amount": _money(ev.amount, ev.currency), "occurred_at": ev.occurred_at.isoformat(),
-                    "bank_reference": ev.bank_reference, "commitment": None if e.kind == "held_funds" else str(e.pk)})
+                    "bank_reference": ev.bank_reference, "commitment": None if e.kind == "held_funds" else str(e.pk),
+                    "proof": proof_for(ins) if ev.kind == "release_confirmed" else None})
     return out
+
+
+def proof_for(ins) -> dict | None:
+    """What shows the money did its job, for a paid line in a list (UX proposal 9, 8 December 2026): the school's or
+    hospital's receipt, the photos of a build stage, or the carer's visit. `kind` is receipt, photos or visit;
+    `evidence_id` opens the first piece (tamper-evident, through the evidence store's own access checks). None while
+    there is nothing to show yet, never a promise of proof that has not arrived."""
+    if ins is None or not ins.subject_type:
+        return None
+    try:
+        if ins.subject_type == "fee_invoice":
+            from fees.models import Payment
+
+            pay = (Payment.objects.filter(invoice_id=ins.subject_id, receipt_evidence__isnull=False)
+                   .order_by("-created_at").first())
+            return {"kind": "receipt", "label": "Receipt", "evidence_id": str(pay.receipt_evidence_id)} if pay else None
+        if ins.subject_type == "milestone":
+            from construction.models import Milestone
+
+            m = Milestone.objects.filter(pk=ins.subject_id).only("evidence_ids").first()
+            ids = [str(x) for x in (m.evidence_ids or [])] if m else []
+            if not ids:
+                return None
+            return {"kind": "photos", "label": "1 photo" if len(ids) == 1 else f"{len(ids)} photos", "evidence_id": ids[0]}
+        if ins.subject_type == "care_visit":
+            from care.models import Visit, VisitItem
+
+            v = Visit.objects.filter(pk=ins.subject_id).only("status").first()
+            if v is None or v.status not in ("confirmed", "instructed", "paid"):
+                return None
+            photo = (VisitItem.objects.filter(visit_id=v.pk, evidence__isnull=False)
+                     .values_list("evidence_id", flat=True).first())
+            return {"kind": "visit", "label": "Visit note", "evidence_id": str(photo) if photo else None}
+        if ins.subject_type == "event_vendor_payment":
+            from events.models import VendorPayment
+
+            vp = VendorPayment.objects.filter(pk=ins.subject_id).only("delivery_evidence_ids", "invoice_evidence_id").first()
+            if vp is None:
+                return None
+            ids = [str(x) for x in (vp.delivery_evidence_ids or [])]
+            if ids:
+                return {"kind": "photos", "label": "1 photo" if len(ids) == 1 else f"{len(ids)} photos", "evidence_id": ids[0]}
+            if vp.invoice_evidence_id:
+                return {"kind": "receipt", "label": "Invoice", "evidence_id": str(vp.invoice_evidence_id)}
+            return None
+        # Anything else (a repair, an errand step, a project invoice): the files linked to what was paid for.
+        from evidence.models import EvidenceLink
+
+        links = list(EvidenceLink.objects.filter(subject_type=ins.subject_type, subject_id=ins.subject_id)
+                     .select_related("evidence").order_by("created_at")[:50])
+        if not links:
+            return None
+        photos = [x for x in links if (x.evidence.content_type or "").startswith("image/")]
+        first = (photos or links)[0].evidence_id
+        n = len(photos) or len(links)
+        noun = "photo" if photos else "file"
+        return {"kind": "photos" if photos else "receipt", "label": f"{n} {noun}{'' if n == 1 else 's'}", "evidence_id": str(first)}
+    except Exception:  # noqa: BLE001  a list never fails for want of a chip
+        log.exception("proof lookup failed for instruction %s", ins.pk)
+    return None
 
 
 # ----------------------------------------------------------------- moving money inside the account (FR-ESC-027)

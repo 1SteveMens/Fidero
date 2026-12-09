@@ -1,5 +1,5 @@
 import { moneyText } from '@tenmina/shared';
-export { splitTitle } from '@tenmina/shared';
+export { CURRENCY_SIGN, moneyText, splitTitle } from '@tenmina/shared';
 /**
  * One typed client for the Tenmina API, shared by the portal, the back office
  * and both apps (document 02, 7.1, ADR-22). Types are generated from the

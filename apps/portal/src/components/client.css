@@ -56,3 +56,11 @@
 .radio-card[data-on='true'] { border-color: var(--cobalt); box-shadow: inset 0 0 0 1px var(--cobalt); }
 .radio-card input { width: 22px; height: 22px; margin-top: 2px; accent-color: #2a62e8; flex: none; }
 .check-row > div { min-width: 0; overflow-wrap: anywhere; }
+
+/* Your currency, one tap away (UX proposal 7): the GH₵ | £ switch above the card, and the bank's amount under a guide. */
+.tcard-note { font-size: 12px; font-weight: 700; opacity: 0.75; margin-top: 2px; }
+.cur-row { display: flex; justify-content: flex-end; }
+.cur-switch { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--color-surface, #F2F2F7); }
+.cur-switch button { min-width: 44px; min-height: 30px; border: 0; border-radius: 999px; padding: 4px 10px; font: 800 13px/1 var(--font-sans); color: var(--ink); background: transparent; cursor: pointer; }
+.cur-switch button[aria-pressed="true"] { background: var(--ink); color: var(--lime); }
+.cur-switch button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }

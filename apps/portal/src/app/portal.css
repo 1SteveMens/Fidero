@@ -83,3 +83,8 @@ body:has(.mh-home) { background: var(--color-surface); }
 .pt-desk .card, .pt-main .card { background: var(--paper); box-shadow: inset 0 0 0 1px var(--color-line); }
 .pt-desk .card-link:hover, .pt-main .card-link:hover { background: #f9fafe; }
 .pt-desk .panel.fill, .pt-main .panel.fill { background: var(--paper); box-shadow: inset 0 0 0 1px var(--color-line); }
+
+/* A paid line's proof (UX proposal 9): lime, small, opens the receipt, photos or visit. */
+.proof-chip { display: inline-block; border: 0; border-radius: 999px; padding: 3px 9px; font: 700 11.5px/1.3 var(--font-sans, 'DM Sans', system-ui); background: var(--lime, #C6EA4B); color: var(--ink, #13141F); cursor: pointer; }
+button.proof-chip:hover { filter: brightness(0.96); }
+button.proof-chip:focus-visible { outline: 2px solid var(--cobalt, #2B4BF2); outline-offset: 2px; }

@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { brand, font, holdToApproveMs, space, paper } from '@tenmina/tokens';
 import { Button, Chip, HoldButton, MoneyBox, Panel, Rise, Screen, StepTrail, T, haptic, useReducedMotion, useScreenReader } from '@tenmina/ui';
-import { FactorStep, Field, ProblemBox, biometricSupport, localApprovalKey, methodWords, money, useHoldThenFactor, useSecondFactor, useSession, type ApiMoney, type ApprovalMethod, type Problem } from '@tenmina/mobile';
+import { FactorStep, useGuide, Field, ProblemBox, biometricSupport, localApprovalKey, methodWords, money, useHoldThenFactor, useSecondFactor, useSession, type ApiMoney, type ApprovalMethod, type Problem } from '@tenmina/mobile';
 import { splitTitle } from '@tenmina/shared';
 import { EnrolBiometric } from './EnrolBiometric';
 
@@ -81,6 +81,9 @@ export function ApprovalSheet({
   const [declining, setDeclining] = useState(false);
   const [reason, setReason] = useState('');
   const [details, setDetails] = useState(false);
+  const guide = useGuide();
+  // Cedis stay large (the payee is paid in them); your currency is a small guide beneath, if you chose it (proposal 7).
+  const approx = guide.show === 'away' ? guide.approx(amount) : null;
   const [declineBusy, setDeclineBusy] = useState(false);
   const hold = useHoldThenFactor(factor, async (f) => {
     const p = await onApprove(f.code);
@@ -155,6 +158,7 @@ export function ApprovalSheet({
         {ready ? <Chip tone="gold" label="Approve" /> : null}
         <T v="callout" muted header style={{ fontFamily: font.semibold, fontSize: 15, marginTop: ready ? space[2] : 0 }}>{heading}</T>
         <T v="amount" numberOfLines={1} style={{ fontSize: money(amount).length > 14 ? 36 : 44, lineHeight: 52, letterSpacing: -1.4 }}>{money(amount)}</T>
+        {approx ? <T v="callout" muted style={{ fontFamily: font.semibold }}>{approx}</T> : null}
         <Pressable onPress={() => setDetails(!details)} accessibilityRole="button" accessibilityState={{ expanded: details }} accessibilityLabel={`${line ? `${line}. ` : ''}${details ? 'Hide details' : 'Details'}`} hitSlop={8} style={{ minHeight: 32, justifyContent: 'center' }}>
           <T v="footnote" muted style={{ fontSize: 13 }}>
             {line ? `${line} · ` : ''}

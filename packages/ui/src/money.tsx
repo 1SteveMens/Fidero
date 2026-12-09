@@ -116,7 +116,11 @@ function balanceSize(text: string) {
  * money and releases it only on proof (RUL-01). Pay in and Statement are buttons under the card, never on it.
  * Contrast: ink on lime 13.3:1, white on ink 17:1. Pass `rows` to show the commitments under the card.
  */
-export function TenminaAccountCard({ account, holder, max = 4, rows = true }: { account: TenminaAccountCardData; holder: string; max?: number; rows?: boolean }) {
+export function TenminaAccountCard({ account, holder, max = 4, rows = true, display }: {
+  account: TenminaAccountCardData; holder: string; max?: number; rows?: boolean;
+  /** The balance in the client's own currency (UX proposal 7): "≈ £1,250" large, "GH₵ 20,000 held at the bank" small. */
+  display?: { headline: string; note: string } | null;
+}) {
   const [w, setW] = useState(350);
   const h = w / CARD_RATIO;
   const topH = Math.round(h * TOP_SHARE);
@@ -129,7 +133,7 @@ export function TenminaAccountCard({ account, holder, max = 4, rows = true }: { 
           router.push(account.href as never);
         }}
         accessibilityRole="button"
-        accessibilityLabel={`Your Tenmina account, ${holder}, reference ${account.reference}. ${account.balances.map((b) => `${formatMoney(b.held)} held by ${account.heldAt}, ${formatMoney(b.free)} free to use, ${formatMoney(b.setAside)} set aside`).join('. ')}.`}
+        accessibilityLabel={`Your Tenmina account, ${holder}, reference ${account.reference}. ${account.balances.map((b) => `${formatMoney(b.held)} held by ${account.heldAt}, ${formatMoney(b.free)} free to use, ${formatMoney(b.setAside)} set aside`).join('. ')}.${display ? ` About ${display.headline.replace('≈ ', '')} at the guide rate.` : ''}`}
         style={({ pressed }) => ({ height: h, borderRadius: radius.lg, opacity: pressed ? 0.94 : 1 })}
       >
         <View style={{ flex: 1, borderRadius: radius.lg, overflow: 'hidden' }}>
@@ -146,7 +150,12 @@ export function TenminaAccountCard({ account, holder, max = 4, rows = true }: { 
           <View style={{ flex: 1, backgroundColor: brand.ink, overflow: 'hidden', paddingHorizontal: 22, paddingTop: 10, justifyContent: 'space-between', paddingBottom: 14 }}>
             <CardRings color={brand.paper} opacity={0.07} top={-topH} height={h} />
             <View>
-              {account.balances.map((b) => {
+              {display ? (
+                <>
+                  <T v="headline" color={brand.paper} numberOfLines={1} style={{ fontFamily: font.cardDigits, fontSize: balanceSize(display.headline), lineHeight: balanceSize(display.headline) + 5, letterSpacing: 0.6 }}>{display.headline}</T>
+                  <T v="footnote" color={brand.paper} numberOfLines={1} style={{ fontFamily: font.bold, fontSize: 12, opacity: 0.75 }}>{display.note}</T>
+                </>
+              ) : account.balances.map((b) => {
                 const t = formatMoney(b.held);
                 const z = account.balances.length > 1 ? 17 : balanceSize(t);
                 return <T key={b.held.currency} v="headline" color={brand.paper} numberOfLines={1} style={{ fontFamily: font.cardDigits, fontSize: z, lineHeight: z + 5, letterSpacing: 0.6 }}>{t}</T>;

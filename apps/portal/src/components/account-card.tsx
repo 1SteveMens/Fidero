@@ -6,6 +6,7 @@ import { Button, Dialog, HoldButton, Icon, Money, ProblemBox, Skeleton, Ticket, 
 import { ApiError } from '@tenmina/api-client';
 import { Seal, money, useAction, useCountry, type Any } from './kit';
 import { FactorField, useWebFactor } from './secondfactor';
+import { CurrencySwitch, useGuide } from './guide';
 
 /** Press and hold, then the client's second factor (RUL-11, FR-ACC-015): a 6-digit code sent by SMS ("Send code",
  * then the boxes), or the authenticator's code for a client who set one up. The code steps up first; the move then
@@ -151,6 +152,10 @@ function Rings({ color, opacity }: { color: string; opacity: number }) {
  * the bank holds the money and Tenmina never does (RUL-01). Nothing to press on it but the card itself.
  */
 export function TenminaCard({ acc, holder }: { acc: Account; holder: string }) {
+  const guide = useGuide();
+  // In your currency when you chose it (UX proposal 7): "≈ £1,250" large, what the bank holds beneath.
+  const homeBal = acc.balances.find((b) => b.currency === guide.home);
+  const approx = guide.show === 'away' && homeBal ? guide.approx(homeBal.held_at_bank) : null;
   const bank = (acc.pay_in?.bank_name ?? acc.bank_name ?? '').replace(/\s*\[TO VERIFY\]/, '').trim() || 'the bank';
   const ref = acc.pay_in?.reference ?? acc.reference;
   return (
@@ -163,7 +168,9 @@ export function TenminaCard({ acc, holder }: { acc: Account; holder: string }) {
       <div className="tcard-bot">
         <Rings color="#FFFFFF" opacity={0.07} />
         <div className="tcard-in">
-          {acc.balances.length ? acc.balances.map((b) => <div key={b.currency} className="tcard-bal"><Money value={b.held_at_bank} /></div>) : <div className="tcard-bal">0</div>}
+          {approx && homeBal ? (
+            <><div className="tcard-bal">{approx}</div><div className="tcard-note"><Money value={homeBal.held_at_bank} /> held at the bank</div></>
+          ) : acc.balances.length ? acc.balances.map((b) => <div key={b.currency} className="tcard-bal"><Money value={b.held_at_bank} /></div>) : <div className="tcard-bal">0</div>}
         </div>
         <div className="tcard-in tcard-foot">
           <span className="tcard-holder">{holder}</span>
@@ -182,6 +189,7 @@ export function AccountCard({ holder, max = 4, openIfMissing = false }: { holder
   const q = useAccount();
   const country = useCountry();
   const a = useAction();
+  const guide = useGuide();
   if (q.isLoading) return <div className="acct-one"><Skeleton lines={4} /></div>;
   if (q.missing) {
     if (!openIfMissing) return null;
@@ -204,10 +212,17 @@ export function AccountCard({ holder, max = 4, openIfMissing = false }: { holder
   const open = acc.commitments.filter((c) => !['released', 'cancelled'].includes(c.status) || Number(c.set_aside.amount) > 0);
   const shown = open.slice(0, max);
   const main = acc.balances[0];
-  if (max <= 0) return <TenminaCard acc={acc} holder={holder} />;
+  const card = (
+    <>
+      {guide.away ? <div className="cur-row"><CurrencySwitch guide={guide} /></div> : null}
+      <TenminaCard acc={acc} holder={holder} />
+      {guide.show === 'away' ? <p className="muted" style={{ margin: 0, fontSize: 13 }}>≈ is a guide at the rate of {guide.rateDate}. Not a quote: your bank sets the final rate.</p> : null}
+    </>
+  );
+  if (max <= 0) return <div className="stack" style={{ gap: 10, minWidth: 0 }}>{card}</div>;
   return (
     <section className="stack" style={{ gap: 12, minWidth: 0 }} aria-label="Your Tenmina account">
-      <TenminaCard acc={acc} holder={holder} />
+      {card}
       <div className="acct-actions">
         <Link className="pill lime" href="/money/pay-in"><Icon name="plus" size={16} stroke={2.4} />Pay in</Link>
         {path !== '/money' ? <Link className="pill" href="/money">Open the account</Link> : null}

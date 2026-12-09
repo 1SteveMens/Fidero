@@ -1,0 +1,43 @@
+import { Pressable, View } from 'react-native';
+import { brand, font } from '@tenmina/tokens';
+import { T, haptic } from '@tenmina/ui';
+import { useGuide } from '@tenmina/mobile';
+import { CURRENCY_SIGN } from '@tenmina/shared';
+
+/**
+ * GH₵ | £ just above the account card (UX proposal 7, 8 December 2026). One switch; every amount on the home follows.
+ * It sits above the card, never on it: nothing on the card is pressed (decision 2026-12-08, rule 7).
+ * Shown only when a guide rate for the client's own currency is published. The account still holds the home
+ * currency: the other one is a guide ("≈"), never a conversion.
+ */
+export function CurrencySwitch() {
+  const g = useGuide();
+  if (!g.home || !g.away) return null;
+  const opts = [
+    { key: 'home' as const, code: g.home },
+    { key: 'away' as const, code: g.away },
+  ];
+  return (
+    <View accessibilityRole="tablist" accessibilityLabel="Show amounts in" style={{ flexDirection: 'row', padding: 3, borderRadius: 999, backgroundColor: brand.paper }}>
+      {opts.map((o) => {
+        const on = g.show === o.key;
+        return (
+          <Pressable
+            key={o.key}
+            onPress={() => {
+              haptic('tap');
+              g.setShow(o.key);
+            }}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            accessibilityLabel={o.key === 'home' ? `Show amounts in ${o.code}` : `Show amounts in ${o.code}, at the guide rate`}
+            hitSlop={6}
+            style={{ minWidth: 40, alignItems: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: on ? brand.ink : 'transparent' }}
+          >
+            <T v="footnote" color={on ? brand.lime : brand.ink} style={{ fontFamily: font.heavy, fontSize: 13, lineHeight: 16 }}>{CURRENCY_SIGN[o.code] ?? o.code}</T>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}

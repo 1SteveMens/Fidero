@@ -3,7 +3,7 @@ import { Redirect, Stack, SplashScreen, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { paper } from '@tenmina/tokens';
 import { useBlocFonts } from '@tenmina/ui';
-import { SessionProvider, StartingScreen, UpdateRequiredScreen, useSession } from '@tenmina/mobile';
+import { GuideProvider, SessionProvider, StartingScreen, UpdateRequiredScreen, useSession } from '@tenmina/mobile';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -52,7 +52,9 @@ export default function RootLayout() {
   if (!ready) return null;
   return (
     <SessionProvider app="client">
-      <Root />
+      <GuideProvider>
+        <Root />
+      </GuideProvider>
     </SessionProvider>
   );
 }

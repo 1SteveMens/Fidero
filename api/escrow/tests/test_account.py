@@ -423,3 +423,26 @@ def test_account_activity_is_only_bank_confirmed(b, acct, api):
     assert all(BankEvent.objects.get(pk=r["id"]).status == "confirmed" for r in rows)
     assert c.get("/v1/account/activity?limit=1").json()[0]["id"] == rows[0]["id"]
     assert api(b.new_client()).get("/v1/account/activity").status_code == 404
+
+
+def test_paid_line_shows_its_proof_only_once_it_exists(b, acct, api):
+    """UX proposal 9 (8 December 2026): a paid line in the statement carries its proof, so the client sees what the
+    money did without two more taps. A school bill shows nothing until the school's receipt is in, then "Receipt",
+    opening that receipt. A pay in has no proof chip."""
+    from evidence.services import store
+    from fees import services as fees
+    from fees.models import Payment
+
+    client, free = acct
+    ins = b.fee_release(free, "1200.00")
+    b.confirm(b.approve_all(ReleaseInstruction.objects.get(pk=ins.pk)))
+    c = api(client)
+    out = [r for r in c.get("/v1/account/activity").json() if r["direction"] == "out"]
+    assert len(out) == 1 and out[0]["proof"] is None
+    assert all(r["proof"] is None for r in c.get("/v1/account/activity").json() if r["direction"] == "in")
+    pay = Payment.objects.get(release_instruction=ins)
+    receipt = store(data=b"%PDF-1.4 receipt", country=b.gh, uploaded_by=b.cm, content_type="application/pdf",
+                    original_name="receipt.pdf")
+    fees.add_receipt(pay, b.cm, receipt_evidence=receipt)
+    out = [r for r in c.get("/v1/account/activity").json() if r["direction"] == "out"]
+    assert out[0]["proof"] == {"kind": "receipt", "label": "Receipt", "evidence_id": str(receipt.pk)}

@@ -241,6 +241,8 @@ export const ESCROW_STATUS: Record<string, string> = {
 export interface AccountActivity {
   id: string; direction: 'in' | 'out' | 'move'; title: string; detail: string; amount: ApiMoney;
   occurred_at: string; bank_reference: string; commitment: string | null;
+  /** What shows the money did its job (UX proposal 9): the receipt, the stage photos or the visit. Null until it exists. */
+  proof?: { kind: 'receipt' | 'photos' | 'visit'; label: string; evidence_id: string | null } | null;
 }
 
 /** How far a commitment has got: what is set aside or already paid, out of what was agreed (0 to 1). */
@@ -256,3 +258,6 @@ export function shortName(m: Pick<FamilyMember, 'full_name' | 'relationship'>): 
   const word: Record<string, string> = { mother: 'Mum', father: 'Dad', grandmother: 'Grandma', grandfather: 'Grandpa' };
   return word[r] ?? m.full_name.split(/\s+/)[0] ?? m.full_name;
 }
+
+/** Set once the client has chosen a first-run door or chose to look around (UX proposal 8), so it shows only once. */
+export const FIRST_RUN_KEY = 'tenmina.first-run-done';

@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { brand, space } from '@tenmina/tokens';
-import { Button, Chip, Label, ListRow, Screen, type IconName } from '@tenmina/ui';
+import { Button, Chip, Label, ListRow, Screen, Segmented, T, type IconName } from '@tenmina/ui';
 import { Empty, LoadState, clock, itemsOf, useAction, useGet, when } from '@tenmina/mobile';
 import { routeFor } from '../lib';
 
@@ -71,10 +72,15 @@ function dayGroup(iso: string, now = new Date()): string {
 /**
  * Notifications (FR-NTF-001): what Tenmina told you, newest first, grouped by day. Each has an icon for what it is
  * about; one that still needs you is gold with a "Needs you" chip; an unread one carries a cobalt dot.
- * Opening one never approves anything.
+ * Opening one never approves anything. "All" or "Needs you · N" at the top (UX proposal 14, 8 December 2026): the
+ * second shows only what still waits for you, counted by the server.
  */
 export default function Inbox() {
-  const list = useGet<{ items: Note[] }>('/v1/me/notifications');
+  const [only, setOnly] = useState<'all' | 'needs'>('all');
+  // The server filters and counts, so the number is right however many messages there are (not just the first page).
+  const list = useGet<{ items: Note[] }>('/v1/me/notifications', only === 'needs' ? { needs_action: true } : undefined);
+  const counts = useGet<{ unread: number; needs_action: number }>('/v1/me/notifications/unread-count');
+  const needCount = counts.data?.needs_action ?? 0;
   const act = useAction();
   const notes = itemsOf(list.data);
   const groups: { label: string; items: Note[] }[] = [];
@@ -89,10 +95,20 @@ export default function Inbox() {
       ground="paper"
       back
       title="Notifications"
-      trailing={notes.some((n) => n.unread) ? <Button title="Mark all read" variant="quiet" loading={act.busy} onPress={() => void act.run('POST', '/v1/me/notifications/read-all').then(list.reload)} /> : undefined}
+      trailing={(counts.data?.unread ?? 0) > 0 || notes.some((n) => n.unread) ? <Button title="Mark all read" variant="quiet" loading={act.busy} onPress={() => void act.run('POST', '/v1/me/notifications/read-all').then(() => { list.reload(); counts.reload(); })} /> : undefined}
     >
       <LoadState loading={list.loading} problem={list.problem} onRetry={list.reload} hasData={!!list.data} />
-      {list.data && !notes.length ? <Empty title="No notifications yet" detail="Updates on your checks, payments and family show here." /> : null}
+      {list.data && (notes.length || only === 'needs') ? (
+        <Segmented
+          label="Which notifications"
+          value={only}
+          onChange={setOnly}
+          options={[{ key: 'all' as const, label: 'All' }, { key: 'needs' as const, label: needCount ? `Needs you · ${needCount}` : 'Needs you' }]}
+        />
+      ) : null}
+      {list.data && only === 'needs' && notes.length ? <T v="footnote" muted>Only what still waits for you. Every other update needs nothing from you.</T> : null}
+      {list.data && only === 'needs' && !notes.length ? <Empty title="Nothing needs you" detail="Every update here is for your information only." /> : null}
+      {list.data && only === 'all' && !notes.length ? <Empty title="No notifications yet" detail="Updates on your checks, payments and family show here." /> : null}
       {groups.map((g) => (
         <View key={g.label}>
           <Label style={{ marginBottom: space[1] }}>{g.label}</Label>
