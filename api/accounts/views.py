@@ -290,9 +290,10 @@ def mfa_step_up(request):
     72 hours after a number change or a reported SIM swap (sms-paused)."""
     d = _valid(StepUpSerializer, request)
     p = request.user
-    if not d["code"] and (d["key_id"] or d["challenge"] or d["signature"]):
+    if not d["code"] and (d["key_id"] or d["challenge"] or d["signature"] or d["assertion"]):
         services.verify_approval_signature(p, key_id=d["key_id"], challenge=d["challenge"],
-                                           signature=d["signature"])
+                                           signature=d["signature"], assertion=d["assertion"],
+                                           host=request.get_host())
         return _stepped_up(request, "device_biometric")
     method = d["method"] or ("totp" if p.mfa_enabled or not services.sms_allowed(p) else "sms")
     if method == "sms":
@@ -375,7 +376,8 @@ def approval_key_enrol(request):
     d = _valid(ApprovalKeyEnrolSerializer, request)
     key = services.enrol_approval_key(request.user, public_key=d["public_key"], device_name=d["device_name"],
                                       platform=d["platform"], code=d["code"] or None, mfa_at=mfa_at(request),
-                                      app=request.headers.get("Tenmina-App", ""))
+                                      app=request.headers.get("Tenmina-App", ""), challenge=d["challenge"],
+                                      credential=d["credential"], host=request.get_host())
     return Response(ApprovalKeySerializer(key).data, status=201)
 
 

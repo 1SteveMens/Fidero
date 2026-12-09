@@ -35,4 +35,4 @@ Built in the Tenmina client app and, where the same screen exists, in the portal
 
 - `docs/specs/03-ui-ux-design.md` v0.23: change log and section 6.1f.
 - `docs/specs/02` v0.17: `GET /v1/account/activity` lines carry `proof`.
-- The guide rate's date and "Not a quote" show wherever "≈" does. Figures in the sample data are working assumptions.
+- The guide rate's date and "Not a quote" show wherever "≈" does. (9 December 2026: the founder removed this line under the card; Your currency explains the guide. See `2026-12-09-face-id-in-the-browser.md`.) Figures in the sample data are working assumptions.

@@ -18,9 +18,12 @@ export function CurrencySwitch() {
     { key: 'home' as const, code: g.home },
     { key: 'away' as const, code: g.away },
   ];
+  // Each tab is 44 points tall for the finger; the pills drawn inside stay small, and the negative margin keeps the
+  // switch the same size in the lime band.
   return (
-    <View accessibilityRole="tablist" accessibilityLabel="Show amounts in" style={{ flexDirection: 'row', padding: 3, borderRadius: 999, backgroundColor: 'rgba(19,20,31,0.1)' }}>
-      {opts.map((o) => {
+    <View accessibilityRole="tablist" accessibilityLabel="Show amounts in" style={{ flexDirection: 'row', alignItems: 'center', marginVertical: -6, marginHorizontal: -4 }}>
+      <View style={{ position: 'absolute', left: 4, right: 4, top: 6, bottom: 6, borderRadius: 999, backgroundColor: 'rgba(19,20,31,0.1)' }} />
+      {opts.map((o, i) => {
         const on = g.show === o.key;
         return (
           <Pressable
@@ -32,10 +35,11 @@ export function CurrencySwitch() {
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             accessibilityLabel={o.key === 'home' ? `Show amounts in ${o.code}` : `Show amounts in ${o.code}, at the guide rate`}
-            hitSlop={6}
-            style={{ minWidth: 40, alignItems: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: on ? brand.ink : 'transparent' }}
+            style={{ minWidth: 44, height: 44, justifyContent: 'center', paddingLeft: i === 0 ? 7 : 0, paddingRight: i === opts.length - 1 ? 7 : 0 }}
           >
-            <T v="footnote" color={on ? brand.lime : brand.ink} style={{ fontFamily: font.heavy, fontSize: 13, lineHeight: 16 }}>{CURRENCY_SIGN[o.code] ?? o.code}</T>
+            <View style={{ minWidth: 40, alignItems: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: on ? brand.ink : 'transparent' }}>
+              <T v="footnote" color={on ? brand.lime : brand.ink} style={{ fontFamily: font.heavy, fontSize: 13, lineHeight: 16 }}>{CURRENCY_SIGN[o.code] ?? o.code}</T>
+            </View>
           </Pressable>
         );
       })}

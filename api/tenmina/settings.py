@@ -187,6 +187,9 @@ SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_TRUSTED_ORIGINS = env("TENMINA_CSRF_ORIGINS", "http://localhost:3000,http://localhost:3001").split(",")
 CORS_ALLOWED_ORIGINS = env("TENMINA_CORS_ORIGINS", "http://localhost:3000,http://localhost:3001,http://localhost:8081").split(",")
+# Pages that may make and use a passkey for Face ID approvals in a browser (FR-ACC-014 v0.31). Empty: the CORS list.
+# The API's own host over HTTPS is always allowed, for the test server that serves the client app itself.
+WEBAUTHN_ORIGINS = [o for o in env("TENMINA_WEBAUTHN_ORIGINS", "").split(",") if o]
 
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", "redis://localhost:6379/0")
 CELERY_TASK_ALWAYS_EAGER = env_bool("CELERY_TASK_ALWAYS_EAGER", True)

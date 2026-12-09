@@ -217,12 +217,7 @@ export function AccountCard({ holder, max = 4, openIfMissing = false }: { holder
   const open = acc.commitments.filter((c) => !['released', 'cancelled'].includes(c.status) || Number(c.set_aside.amount) > 0);
   const shown = open.slice(0, max);
   const main = acc.balances[0];
-  const card = (
-    <>
-      <TenminaCard acc={acc} holder={holder} switcher={guide.away ? <CurrencySwitch guide={guide} /> : null} />
-      {guide.show === 'away' ? <p className="muted" style={{ margin: 0, fontSize: 13 }}>≈ is a guide at the rate of {guide.rateDate}. Not a quote: your bank sets the final rate.</p> : null}
-    </>
-  );
+  const card = <TenminaCard acc={acc} holder={holder} switcher={guide.away ? <CurrencySwitch guide={guide} /> : null} />;
   if (max <= 0) return <div className="stack" style={{ gap: 10, minWidth: 0 }}>{card}</div>;
   return (
     <section className="stack" style={{ gap: 12, minWidth: 0 }} aria-label="Your Tenmina account">

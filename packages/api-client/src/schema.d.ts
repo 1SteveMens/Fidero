@@ -15656,7 +15656,7 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             app: components["schemas"]["AppEnum"];
-            platform: components["schemas"]["PlatformEnum"];
+            platform: components["schemas"]["Platform1adEnum"];
             min_version?: string;
             latest_version?: string;
             store_url?: string;
@@ -15674,7 +15674,7 @@ export interface components {
         };
         AppVersionUpdateRequest: {
             app: components["schemas"]["AppEnum"];
-            platform: components["schemas"]["PlatformEnum"];
+            platform: components["schemas"]["Platform1adEnum"];
             min_version?: string;
             latest_version?: string;
             store_url?: string;
@@ -15696,7 +15696,7 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             readonly device_name: string;
-            readonly platform: components["schemas"]["PlatformEnum"];
+            readonly platform: components["schemas"]["Platform071Enum"];
             readonly key_alg: components["schemas"]["ApprovalKeyKeyAlgEnum"];
             readonly status: components["schemas"]["StatusD50Enum"];
             /** Format: date-time */
@@ -15712,10 +15712,20 @@ export interface components {
          *     fields are accepted, NFR-PRIV-02).
          */
         ApprovalKeyEnrolRequest: {
-            /** @description Ed25519 public key: 32 raw bytes in base64 or base64url, or DER SubjectPublicKeyInfo in base64. */
+            /**
+             * @description Phone apps: Ed25519 public key, 32 raw bytes in base64 or base64url, or DER SubjectPublicKeyInfo in base64.
+             * @default
+             */
             public_key: string;
             device_name: string;
-            platform: components["schemas"]["PlatformEnum"];
+            platform: components["schemas"]["Platform071Enum"];
+            /**
+             * @description Web: the challenge from POST /v1/auth/mfa/challenge that the passkey was made with.
+             * @default
+             */
+            challenge: string;
+            /** @description Web: the passkey made by navigator.credentials.create(), as WebAuthn JSON (id, rawId, type, response.clientDataJSON, response.attestationObject, base64url). */
+            credential?: unknown;
             /**
              * @description The authenticator code, or for a client without one the code sent by POST /v1/auth/mfa/sms. Without it, a code step-up in the last 5 minutes is needed.
              * @default
@@ -15724,9 +15734,10 @@ export interface components {
         };
         /**
          * @description * `EdDSA` - EdDSA
+         *     * `COSE` - COSE
          * @enum {string}
          */
-        ApprovalKeyKeyAlgEnum: "EdDSA";
+        ApprovalKeyKeyAlgEnum: "EdDSA" | "COSE";
         ApprovalRequest: {
             /** Format: uuid */
             readonly id: string;
@@ -18036,7 +18047,7 @@ export interface components {
             readonly id: string;
             /** Format: uuid */
             readonly person: string;
-            readonly platform: components["schemas"]["PlatformEnum"];
+            readonly platform: components["schemas"]["Platform1adEnum"];
             readonly app_id: string;
             readonly key_alg: components["schemas"]["KeyAlgA38Enum"];
             readonly key_security: components["schemas"]["KeySecurityEnum"];
@@ -18056,7 +18067,7 @@ export interface components {
         };
         DeviceRegisterRequest: {
             challenge: string;
-            platform: components["schemas"]["PlatformEnum"];
+            platform: components["schemas"]["Platform1adEnum"];
             /** @description Package name or bundle ID of Tenmina Field. */
             app_id: string;
             /** @description P-256 (ES256) or Ed25519 public key, base64 DER SPKI or PEM. */
@@ -24916,9 +24927,16 @@ export interface components {
         /**
          * @description * `ios` - ios
          *     * `android` - android
+         *     * `web` - web
          * @enum {string}
          */
-        PlatformEnum: "ios" | "android";
+        Platform071Enum: "ios" | "android" | "web";
+        /**
+         * @description * `ios` - ios
+         *     * `android` - android
+         * @enum {string}
+         */
+        Platform1adEnum: "ios" | "android";
         PmgAcknowledgementInRequest: {
             /** Format: uuid */
             evidence_id: string;
@@ -26799,7 +26817,7 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             app: components["schemas"]["AppEnum"];
-            platform: components["schemas"]["PlatformEnum"];
+            platform: components["schemas"]["Platform1adEnum"];
             readonly provider: string;
             install_id?: string;
             app_version?: string;
@@ -26813,7 +26831,7 @@ export interface components {
         };
         PushDeviceRequest: {
             app: components["schemas"]["AppEnum"];
-            platform: components["schemas"]["PlatformEnum"];
+            platform: components["schemas"]["Platform1adEnum"];
             token: string;
             install_id?: string;
             app_version?: string;
@@ -29393,6 +29411,8 @@ export interface components {
              * @default
              */
             signature: string;
+            /** @description Web: the passkey's answer from navigator.credentials.get() over the challenge, as WebAuthn JSON (base64url). */
+            assertion?: unknown;
         };
         StopRequest: {
             /** @default  */

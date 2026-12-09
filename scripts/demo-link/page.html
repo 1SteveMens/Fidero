@@ -27,6 +27,14 @@ body{overflow:hidden;background:#ffffff;font:16px/1.5 -apple-system,BlinkMacSyst
 #demo-note b{color:#13141F}
 #demo-note button{width:100%;min-height:50px;border:0;border-radius:25px;background:#2A62E8;color:#fff;font:600 16px/1 inherit;font-family:inherit;cursor:pointer}
 #demo-note button:focus-visible{outline:3px solid #C6EA4B;outline-offset:2px}
+/* the stand-in for the device's own Face ID prompt (the browser draws the real one) */
+#demo-bio{position:fixed;inset:0;z-index:2147483001;display:flex;align-items:center;justify-content:center;background:rgba(19,20,31,.25)}
+#demo-bio[hidden]{display:none}
+#demo-bio .box{width:150px;height:150px;border-radius:32px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px}
+#demo-bio svg{width:60px;height:60px;stroke:#2A62E8;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#demo-bio.done svg{stroke:#5E7A12}
+@media (prefers-reduced-motion:no-preference){#demo-bio:not(.done) svg{animation:demo-scan 1s ease-in-out infinite alternate}}
+@keyframes demo-scan{from{opacity:.45}to{opacity:1}}
 </style>
 
 <div id="root"></div>
@@ -41,11 +49,13 @@ body{overflow:hidden;background:#ffffff;font:16px/1.5 -apple-system,BlinkMacSyst
       <li>Approvals run to the end, but nothing is sent or saved. Reload to start again.</li>
       <li>New orders, errands and family members show a demo notice instead.</li>
       <li>Statements open as monthly PDFs, and you can change your currency under You.</li>
-      <li>Face ID needs the phone app; here the code stands in for it.</li>
+      <li>Approve with Face ID: hold, then Face ID, and no code. The demo draws the Face ID prompt itself.</li>
     </ul>
     <button type="button" id="demo-go">Open the app</button>
   </div>
 </div>
+
+<div id="demo-bio" hidden role="status" aria-live="polite"><div class="box"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span></span></div></div>
 
 <script>
 {
@@ -135,10 +145,52 @@ body{overflow:hidden;background:#ffffff;font:16px/1.5 -apple-system,BlinkMacSyst
     return json(200, me);
   }
 
+  // Face ID or a fingerprint (FR-ACC-014): the app makes and uses a passkey through the browser. A demo page cannot
+  // reach the device's real passkeys, so these stand in: the same calls, a drawn prompt, and keys kept in memory.
+  let keys = [];
+  const bio = document.getElementById('demo-bio');
+  const ua = navigator.userAgent || '';
+  const bioName = /iPhone|iPad|iPod/.test(ua) ? 'Face ID' : /Macintosh/.test(ua) ? 'Touch ID' : /Windows/.test(ua) ? 'Windows Hello' : /Android/.test(ua) ? 'Fingerprint' : 'Face ID';
+  const FACE = '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1M15 9v1M12 9v4h-1M9 16c1.8 1.4 4.2 1.4 6 0"/>';
+  const TICK = '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9.5"/>';
+  function prompt() {
+    return new Promise((done) => {
+      bio.classList.remove('done');
+      bio.querySelector('svg').innerHTML = FACE;
+      bio.querySelector('span').textContent = bioName;
+      bio.hidden = false;
+      setTimeout(() => {
+        bio.classList.add('done');
+        bio.querySelector('svg').innerHTML = TICK;
+        bio.querySelector('span').textContent = 'Done';
+      }, 900);
+      setTimeout(() => { bio.hidden = true; done(); }, 1400);
+    });
+  }
+  const buf = (text) => new TextEncoder().encode(text).buffer;
+  const b64u = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  function fakeCredential(kind) {
+    const raw = crypto.getRandomValues(new Uint8Array(16)).buffer;
+    const response = kind === 'create'
+      ? { clientDataJSON: buf('{"type":"webauthn.create"}'), attestationObject: buf('demo') }
+      : { clientDataJSON: buf('{"type":"webauthn.get"}'), authenticatorData: buf('demo'), signature: buf('demo'), userHandle: null };
+    return { id: b64u(raw), rawId: raw, type: 'public-key', authenticatorAttachment: 'platform', response };
+  }
+  try {
+    const PKC = window.PublicKeyCredential || function PublicKeyCredential() {};
+    PKC.isUserVerifyingPlatformAuthenticatorAvailable = () => Promise.resolve(true);
+    if (!window.PublicKeyCredential) Object.defineProperty(window, 'PublicKeyCredential', { configurable: true, value: PKC });
+    const creds = navigator.credentials || {};
+    Object.defineProperty(creds, 'create', { configurable: true, value: async () => { await prompt(); return fakeCredential('create'); } });
+    Object.defineProperty(creds, 'get', { configurable: true, value: async () => { await prompt(); return fakeCredential('get'); } });
+    if (!navigator.credentials) Object.defineProperty(navigator, 'credentials', { configurable: true, value: creds });
+  } catch (e) { /* the app then falls back to the code */ }
+
   function answer(method, path, body) {
     const key = `${method} ${path}`;
     const bare = path.replace(/\?.*$/, '');
     if (method === 'GET') {
+      if (bare === '/v1/me/approval-keys') return json(200, keys);
       if (/\/link$/.test(bare) && data[key]) return withFile(data[key]);
       if (data[key]) return fromRecord(data[key]);
       const near = Object.keys(data).find((k) => k.startsWith('GET ') && k.slice(4).replace(/\?.*$/, '') === bare);
@@ -152,7 +204,22 @@ body{overflow:hidden;background:#ffffff;font:16px/1.5 -apple-system,BlinkMacSyst
     // A write the recording made (the month's statement PDF) plays back as it was.
     if (data[key] && data[key].status < 400) return fromRecord(data[key]);
     if (bare === '/v1/auth/mfa/sms') return json(200, { sent_to: '+44 \u2022\u2022\u2022\u2022 101' });
-    if (bare === '/v1/auth/mfa/challenge') return problem(409, 'Not in the demo', 'Face ID needs the phone app. Use the code instead.', 'demo');
+    if (bare === '/v1/auth/mfa/challenge') {
+      const challenge = Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, '0')).join('');
+      return json(201, { challenge, message: `tenmina-step-up:v1:${challenge}`, expires_at: new Date(Date.now() + 120000).toISOString() });
+    }
+    if (method === 'POST' && bare === '/v1/auth/approval-keys') {
+      let ask = {};
+      try { ask = JSON.parse(body || '{}'); } catch (e) { /* nothing asked */ }
+      const k = { id: `demo-key-${keys.length + 1}`, device_name: ask.device_name || 'This device', platform: ask.platform || 'web', key_alg: 'COSE', status: 'active', created_at: new Date().toISOString(), last_used_at: null, revoked_at: null, revoke_reason: '' };
+      keys.push(k);
+      return json(201, k);
+    }
+    if (method === 'DELETE' && /^\/v1\/me\/approval-keys\/[^/]+$/.test(bare)) {
+      const id = bare.split('/').pop();
+      keys = keys.filter((k) => k.id !== id);
+      return json(204, null);
+    }
     if (PLAY.some((re) => re.test(bare))) return json(200, { status: 'ok', demo: true });
     return problem(422, 'Demo only', 'This is a demo with sample data, so nothing is sent or saved. In the real app this step goes to Tenmina.', 'demo');
   }

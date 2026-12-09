@@ -278,6 +278,9 @@ class StepUpSerializer(StrictMixin, serializers.Serializer):
     signature = serializers.CharField(required=False, allow_blank=True, default="",
                                       help_text="Ed25519 signature, base64 or base64url, over the UTF-8 bytes of "
                                                 "the challenge's `message`.")
+    assertion = serializers.JSONField(required=False, default=None,
+                                      help_text="Web: the passkey's answer from navigator.credentials.get() over "
+                                                "the challenge, as WebAuthn JSON (base64url).")
 
 
 class MfaChallengeResultSerializer(serializers.Serializer):
@@ -287,10 +290,18 @@ class MfaChallengeResultSerializer(serializers.Serializer):
 
 
 class ApprovalKeyEnrolSerializer(StrictMixin, serializers.Serializer):
-    public_key = serializers.CharField(help_text="Ed25519 public key: 32 raw bytes in base64 or base64url, or "
-                                                 "DER SubjectPublicKeyInfo in base64.")
+    public_key = serializers.CharField(required=False, allow_blank=True, default="",
+                                       help_text="Phone apps: Ed25519 public key, 32 raw bytes in base64 or "
+                                                 "base64url, or DER SubjectPublicKeyInfo in base64.")
     device_name = serializers.CharField(max_length=80)
-    platform = serializers.ChoiceField(choices=["ios", "android"])
+    platform = serializers.ChoiceField(choices=["ios", "android", "web"])
+    challenge = serializers.CharField(required=False, allow_blank=True, default="",
+                                      help_text="Web: the challenge from POST /v1/auth/mfa/challenge that the "
+                                                "passkey was made with.")
+    credential = serializers.JSONField(required=False, default=None,
+                                       help_text="Web: the passkey made by navigator.credentials.create(), as "
+                                                 "WebAuthn JSON (id, rawId, type, response.clientDataJSON, "
+                                                 "response.attestationObject, base64url).")
     code = serializers.CharField(required=False, allow_blank=True, default="",
                                  help_text="The authenticator code, or for a client without one the code sent "
                                            "by POST /v1/auth/mfa/sms. Without it, a code step-up in the last 5 "

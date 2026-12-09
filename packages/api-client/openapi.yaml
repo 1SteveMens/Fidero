@@ -33659,7 +33659,7 @@ components:
         app:
           $ref: '#/components/schemas/AppEnum'
         platform:
-          $ref: '#/components/schemas/PlatformEnum'
+          $ref: '#/components/schemas/Platform1adEnum'
         min_version:
           type: string
         latest_version:
@@ -33711,7 +33711,7 @@ components:
         app:
           $ref: '#/components/schemas/AppEnum'
         platform:
-          $ref: '#/components/schemas/PlatformEnum'
+          $ref: '#/components/schemas/Platform1adEnum'
         min_version:
           type: string
           minLength: 1
@@ -33755,7 +33755,7 @@ components:
           readOnly: true
         platform:
           allOf:
-          - $ref: '#/components/schemas/PlatformEnum'
+          - $ref: '#/components/schemas/Platform071Enum'
           readOnly: true
         key_alg:
           allOf:
@@ -33802,15 +33802,24 @@ components:
       properties:
         public_key:
           type: string
-          minLength: 1
-          description: 'Ed25519 public key: 32 raw bytes in base64 or base64url, or
-            DER SubjectPublicKeyInfo in base64.'
+          default: ''
+          description: 'Phone apps: Ed25519 public key, 32 raw bytes in base64 or
+            base64url, or DER SubjectPublicKeyInfo in base64.'
         device_name:
           type: string
           minLength: 1
           maxLength: 80
         platform:
-          $ref: '#/components/schemas/PlatformEnum'
+          $ref: '#/components/schemas/Platform071Enum'
+        challenge:
+          type: string
+          default: ''
+          description: 'Web: the challenge from POST /v1/auth/mfa/challenge that the
+            passkey was made with.'
+        credential:
+          description: 'Web: the passkey made by navigator.credentials.create(), as
+            WebAuthn JSON (id, rawId, type, response.clientDataJSON, response.attestationObject,
+            base64url).'
         code:
           type: string
           default: ''
@@ -33820,12 +33829,14 @@ components:
       required:
       - device_name
       - platform
-      - public_key
     ApprovalKeyKeyAlgEnum:
       enum:
       - EdDSA
+      - COSE
       type: string
-      description: '* `EdDSA` - EdDSA'
+      description: |-
+        * `EdDSA` - EdDSA
+        * `COSE` - COSE
     ApprovalRequest:
       type: object
       properties:
@@ -39343,7 +39354,7 @@ components:
           readOnly: true
         platform:
           allOf:
-          - $ref: '#/components/schemas/PlatformEnum'
+          - $ref: '#/components/schemas/Platform1adEnum'
           readOnly: true
         app_id:
           type: string
@@ -39420,7 +39431,7 @@ components:
           type: string
           minLength: 1
         platform:
-          $ref: '#/components/schemas/PlatformEnum'
+          $ref: '#/components/schemas/Platform1adEnum'
         app_id:
           type: string
           minLength: 1
@@ -55824,7 +55835,17 @@ components:
           type: string
       required:
       - key
-    PlatformEnum:
+    Platform071Enum:
+      enum:
+      - ios
+      - android
+      - web
+      type: string
+      description: |-
+        * `ios` - ios
+        * `android` - android
+        * `web` - web
+    Platform1adEnum:
       enum:
       - ios
       - android
@@ -60605,7 +60626,7 @@ components:
         app:
           $ref: '#/components/schemas/AppEnum'
         platform:
-          $ref: '#/components/schemas/PlatformEnum'
+          $ref: '#/components/schemas/Platform1adEnum'
         provider:
           type: string
           readOnly: true
@@ -60645,7 +60666,7 @@ components:
         app:
           $ref: '#/components/schemas/AppEnum'
         platform:
-          $ref: '#/components/schemas/PlatformEnum'
+          $ref: '#/components/schemas/Platform1adEnum'
         token:
           type: string
           writeOnly: true
@@ -66461,6 +66482,9 @@ components:
           default: ''
           description: Ed25519 signature, base64 or base64url, over the UTF-8 bytes
             of the challenge's `message`.
+        assertion:
+          description: 'Web: the passkey''s answer from navigator.credentials.get()
+            over the challenge, as WebAuthn JSON (base64url).'
     StopRequest:
       type: object
       properties:

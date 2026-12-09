@@ -6,6 +6,7 @@ import * as SecureStore from 'expo-secure-store';
 import { ApiError, toProblem, type MobileApi, type Problem } from './api';
 import { approvalPublicKey, fromHex, hex, signStepUpMessage } from './approvalkey';
 import { secureDelete, secureGet, secureSet } from './storage';
+import { createPasskey, passkeyChallenge, passkeySupported, signWithPasskey, webDeviceName, webLabel } from './passkey';
 
 /**
  * Face ID or fingerprint for approvals (FR-ACC-014, ADR-13).
@@ -23,7 +24,7 @@ import { secureDelete, secureGet, secureSet } from './storage';
  * biometric with expo-local-authentication before reading it.
  */
 
-export type BiometricLabel = 'Face ID' | 'Touch ID' | 'fingerprint' | 'face unlock';
+export type BiometricLabel = 'Face ID' | 'Touch ID' | 'fingerprint' | 'face unlock' | 'Windows Hello';
 
 export interface BiometricSupport {
   available: boolean;
@@ -34,9 +35,12 @@ export interface BiometricSupport {
 
 interface Stored {
   keyId: string;
-  /** "store": the keychain or keystore asks for the biometric. "app": the app asks first (Expo Go). */
-  gate: 'store' | 'app';
+  /** "store": the keychain or keystore asks for the biometric. "app": the app asks first (Expo Go).
+   * "passkey": a browser's passkey (WebAuthn), which asks for the biometric itself. */
+  gate: 'store' | 'app' | 'passkey';
   deviceName: string;
+  /** "passkey" only: the passkey's credential id, base64url. */
+  credentialId?: string;
 }
 
 const safe = (personId: string) => personId.replace(/[^A-Za-z0-9._-]/g, '');
@@ -61,7 +65,12 @@ function storeGateAvailable(): boolean {
 /** Is Face ID or a fingerprint set up on this phone? Never in a browser. */
 export async function biometricSupport(): Promise<BiometricSupport> {
   const fallback: BiometricLabel = Platform.OS === 'ios' ? 'Face ID' : 'fingerprint';
-  if (Platform.OS === 'web') return { available: false, label: fallback, reason: 'A browser has no Face ID or fingerprint for Tenmina.' };
+  if (Platform.OS === 'web') {
+    const label = webLabel();
+    return (await passkeySupported())
+      ? { available: true, label }
+      : { available: false, label, reason: `This browser cannot use ${label} for Tenmina. Use the code instead.` };
+  }
   try {
     const [hardware, enrolled, types] = await Promise.all([
       LocalAuthentication.hasHardwareAsync(),
@@ -115,6 +124,7 @@ export async function markBiometricOffered(personId: string, answer: 'on' | 'not
 }
 
 export function deviceName(): string {
+  if (Platform.OS === 'web') return webDeviceName();
   const name = Constants.deviceName?.trim();
   if (name) return name.slice(0, 80);
   return Platform.OS === 'ios' ? 'iPhone' : 'Android phone';
@@ -135,6 +145,7 @@ function cancelled(error: string): boolean {
 export async function enrolApprovalKey(api: MobileApi, personId: string, label: BiometricLabel, code?: string): Promise<EnrolResult> {
   const support = await biometricSupport();
   if (!support.available) return { ok: false, problem: plain('Not available', support.reason ?? 'Face ID or fingerprint is not available.') };
+  if (Platform.OS === 'web') return enrolPasskey(api, personId, support.label, code);
   const gate: Stored['gate'] = storeGateAvailable() ? 'store' : 'app';
   const secret = Crypto.getRandomBytes(32);
   const prompt = `Turn on ${label} for Tenmina approvals`;
@@ -175,6 +186,42 @@ export async function enrolApprovalKey(api: MobileApi, personId: string, label: 
   }
 }
 
+/** A passkey made but not yet registered because the code was needed: sent again with the code, so the person is
+ * not asked for Face ID twice. Its challenge is still unspent (the API asks for the code first). */
+let pending: { personId: string; challenge: string; credential: Record<string, unknown>; at: number } | null = null;
+
+/** The browser's version of enrolApprovalKey (FR-ACC-014 v0.31): a passkey instead of a key in the keychain. */
+async function enrolPasskey(api: MobileApi, personId: string, label: BiometricLabel, code?: string): Promise<EnrolResult> {
+  const wl = label === 'face unlock' ? 'fingerprint' : label;
+  let made = pending && pending.personId === personId && Date.now() - pending.at < 100_000 ? pending : null;
+  pending = null;
+  if (!made) {
+    const ch = await passkeyChallenge(api);
+    if (!ch.ok) return { ok: false, problem: ch.problem };
+    const c = await createPasskey(personId, ch.challenge, wl);
+    if (!c.ok) return { ok: false, cancelled: c.cancelled, problem: c.problem };
+    made = { personId, challenge: ch.challenge, credential: c.value, at: Date.now() };
+  }
+  const name = deviceName();
+  try {
+    const out = await api.post<{ id: string }>('/v1/auth/approval-keys', {
+      platform: 'web',
+      device_name: name,
+      challenge: made.challenge,
+      credential: made.credential,
+      ...(code ? { code } : {}),
+    });
+    await secureSet(metaName(personId), JSON.stringify({ keyId: out.id, gate: 'passkey', deviceName: name, credentialId: String(made.credential.id) } satisfies Stored));
+    await markBiometricOffered(personId, 'on');
+    return { ok: true, keyId: out.id };
+  } catch (e) {
+    const problem = toProblem(e);
+    if (problem.code === 'mfa-required') pending = made;
+    const codeProblem = ['mfa-required', 'mfa-invalid', 'mfa-code-expired', 'mfa-code-used-up'].includes(problem.code);
+    return { ok: false, needsCode: codeProblem, problem: problem.code === 'mfa-required' ? undefined : problem };
+  }
+}
+
 export type BiometricStepUp =
   | { ok: true }
   | { ok: false; reason: 'cancelled' | 'unavailable' | 'revoked' | 'error'; problem?: Problem };
@@ -186,7 +233,8 @@ export type BiometricStepUp =
  */
 export async function biometricStepUp(api: MobileApi, personId: string, label: BiometricLabel, prompt = `Approve with ${label}`): Promise<BiometricStepUp> {
   const stored = await localApprovalKey(personId);
-  if (!stored || Platform.OS === 'web') return { ok: false, reason: 'unavailable' };
+  if (!stored) return { ok: false, reason: 'unavailable' };
+  if (Platform.OS === 'web') return passkeyStepUp(api, personId, stored, label);
   let challenge: { challenge: string; message: string };
   try {
     challenge = await api.post<{ challenge: string; message: string }>('/v1/auth/mfa/challenge');
@@ -227,6 +275,26 @@ export async function biometricStepUp(api: MobileApi, personId: string, label: B
   } catch (e) {
     const problem = toProblem(e);
     if (e instanceof ApiError && ['approval-key-revoked', 'approval-key-unknown'].includes(problem.code)) {
+      await forgetApprovalKey(personId);
+      return { ok: false, reason: 'revoked', problem };
+    }
+    return { ok: false, reason: 'error', problem };
+  }
+}
+
+/** The browser's version of biometricStepUp: the passkey signs the challenge after Face ID or a fingerprint. */
+async function passkeyStepUp(api: MobileApi, personId: string, stored: Stored, label: BiometricLabel): Promise<BiometricStepUp> {
+  if (stored.gate !== 'passkey' || !stored.credentialId || !(await passkeySupported())) return { ok: false, reason: 'unavailable' };
+  const ch = await passkeyChallenge(api);
+  if (!ch.ok) return { ok: false, reason: 'error', problem: ch.problem };
+  const s = await signWithPasskey(stored.credentialId, ch.challenge, label === 'face unlock' ? 'fingerprint' : label);
+  if (!s.ok) return s.cancelled ? { ok: false, reason: 'cancelled' } : { ok: false, reason: 'unavailable', problem: s.problem };
+  try {
+    await api.post('/v1/auth/mfa/step-up', { key_id: stored.keyId, challenge: ch.challenge, assertion: s.value });
+    return { ok: true };
+  } catch (e) {
+    const problem = toProblem(e);
+    if (e instanceof ApiError && ['approval-key-revoked', 'approval-key-unknown', 'passkey-unknown'].includes(problem.code)) {
       await forgetApprovalKey(personId);
       return { ok: false, reason: 'revoked', problem };
     }

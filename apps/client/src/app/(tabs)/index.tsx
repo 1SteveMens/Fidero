@@ -210,7 +210,6 @@ export default function Home() {
             <Action title="Statement" icon="document-text-outline" onPress={() => router.push('/statement')} />
             <Action title="Set aside" icon="lock-closed-outline" onPress={() => router.push(a.fundable ? `/set-aside/${a.fundable}` : '/money')} />
           </View>
-          {cardInYours ? <T v="footnote" muted>{`≈ is a guide at the rate of ${guide.rateDate}. Not a quote: your bank sets the final rate.`}</T> : null}
         </View>
       ) : null}
 

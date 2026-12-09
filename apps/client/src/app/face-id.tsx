@@ -10,14 +10,14 @@ import { EnrolBiometric } from '../components/EnrolBiometric';
 const ABOUT = [
   ['hand-left-outline', 'Press and hold to approve, then look at the phone or touch the sensor'],
   ['shield-checkmark-outline', 'Still two checks: something you know to sign in, and this phone with your face or finger'],
-  ['chatbubble-ellipses-outline', 'A code by text message stays as the back-up, and the website uses it'],
+  ['chatbubble-ellipses-outline', 'A code by text message stays as the back-up'],
 ] as const;
 
 /**
  * Offered once after sign-in (FR-ACC-014): "Use Face ID for approvals", or
  * "fingerprint" on Android. It needs one code: the authenticator's, or for a
  * client without one a code by SMS (FR-ACC-015). A person with neither yet is
- * sent to Account. Anything else (a browser, no biometric, already on, already
+ * sent to Account. Anything else (a browser without passkeys, no biometric, already on, already
  * offered) goes straight on to `next`.
  */
 export default function FaceIdOffer() {

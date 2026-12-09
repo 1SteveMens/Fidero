@@ -21,13 +21,22 @@ export function detailOf(i: HomeItem): string {
 }
 
 /** A row's title and line (UX proposal 3): "Ward bill" over "Komfo Anokye Teaching Hospital · GH₵ 1,850", so a
- * title fits on one line and the payee is not repeated in it. */
-export function rowText(i: HomeItem): { title: string; detail: string } {
+ * title fits on one line and the payee is not repeated in it. `end` is the amount (or when it is due), kept whole
+ * while the payee shortens; `detail` alone is the whole line for places that show one string. */
+export function rowText(i: HomeItem): { title: string; detail: string; line: string; end?: string } {
   const s = splitTitle(i.title);
-  const d = detailOf(i);
-  if (!s.sub) return { title: s.title, detail: d };
-  // With the payee in the line, keep it short: the payee and the amount, or when it is due.
-  return { title: s.title, detail: [s.sub, i.amount ? money(i.amount) : i.needs_action ? i.due_label : ''].filter(Boolean).join(' · ') };
+  const amount = i.amount ? money(i.amount) : '';
+  const due = i.needs_action ? i.due_label : '';
+  let line: string;
+  let end: string | undefined;
+  if (s.sub) {
+    line = s.sub;
+    end = amount || due || undefined;
+  } else if (due || amount) {
+    line = due || amount;
+    end = due && amount ? amount : undefined;
+  } else line = i.status_text;
+  return { title: s.title, line, end, detail: [line, end].filter(Boolean).join(' · ') };
 }
 
 /** The verb for something that needs the client ("Approve", "Pay"); "Needs you" when the API names none. */
@@ -68,7 +77,10 @@ export function ActionRow({ item }: { item: HomeItem }) {
       <IconTile name={iconFor(item.kind)} tone="gold" size={38} />
       <View style={{ flex: 1 }}>
         <T v="headline" color={brand.ink} numberOfLines={1} style={{ fontSize: 15 }}>{rowText(item).title}</T>
-        <T v="footnote" muted numberOfLines={1}>{rowText(item).detail}</T>
+        <View style={{ flexDirection: 'row', minWidth: 0 }}>
+          <T v="footnote" muted numberOfLines={1} style={{ flexShrink: 1 }}>{rowText(item).line}</T>
+          {rowText(item).end ? <T v="footnote" muted numberOfLines={1} style={{ flexShrink: 0 }}>{` · ${rowText(item).end}`}</T> : null}
+        </View>
       </View>
       <ArrowBox />
     </Pressable>
@@ -111,7 +123,8 @@ export function NeedsYouList({ items, limit = 5 }: { items: HomeItem[]; limit?: 
               icon={iconFor(i.kind)}
               iconTone="gold"
               title={rowText(i).title}
-              detail={rowText(i).detail}
+              detail={rowText(i).line}
+              end={rowText(i).end}
               lines={1}
               trailing={<VerbChip item={i} />}
               onPress={() => router.push(routeFor(i.link, i.title, i.status_text))}
@@ -147,7 +160,8 @@ export function ItemList({ items, empty }: { items: HomeItem[]; empty?: string }
           icon={iconFor(r.kind)}
           iconTone={r.needs_action ? 'gold' : 'cobalt'}
           title={rowText(r).title}
-          detail={rowText(r).detail}
+          detail={rowText(r).line}
+          end={rowText(r).end}
           lines={1}
           trailing={r.needs_action ? <VerbChip item={r} /> : undefined}
           onPress={() => router.push(routeFor(r.link, r.title, r.status_text))}
@@ -298,7 +312,8 @@ export function Group({ label, items, limit = 4, empty }: { label: string; items
           icon={iconFor(r.kind)}
           iconTone="surface"
           title={rowText(r).title}
-          detail={rowText(r).detail}
+          detail={rowText(r).line}
+          end={rowText(r).end}
           lines={1}
           trailing={r.needs_action ? <VerbChip item={r} /> : undefined}
           onPress={() => router.push(routeFor(r.link, r.title, r.status_text))}

@@ -426,6 +426,7 @@ export function ListRow({
   onPress,
   last,
   lines,
+  end,
 }: {
   icon?: IconName;
   iconTone?: IconTone;
@@ -433,6 +434,8 @@ export function ListRow({
   detail?: string;
   /** Cap the title and the detail at this many lines each (the full text is still read out). */
   lines?: number;
+  /** Short text after the detail that is never cut, such as an amount ("GH₵ 1,850"): the detail shortens instead. */
+  end?: string;
   trailing?: ReactNode;
   onPress?: () => void;
   last?: boolean;
@@ -443,13 +446,21 @@ export function ListRow({
       {icon ? <IconTile name={icon} tone={iconTone ?? 'surface'} /> : null}
       <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
         <T v="headline" style={{ fontSize: 15 }} numberOfLines={lines ? lines + 1 : undefined}>{title}</T>
-        {detail ? <T v="footnote" muted numberOfLines={lines}>{detail}</T> : null}
+        {detail && end ? (
+          <View style={{ flexDirection: 'row', minWidth: 0 }}>
+            <T v="footnote" muted numberOfLines={lines} style={{ flexShrink: 1 }}>{detail}</T>
+            <T v="footnote" muted numberOfLines={1} style={{ flexShrink: 0 }}>{` · ${end}`}</T>
+          </View>
+        ) : detail || end ? (
+          <T v="footnote" muted numberOfLines={lines}>{detail || end}</T>
+        ) : null}
       </View>
       {trailing}
       {onPress && !trailing ? <Ionicons name="chevron-forward" size={18} color={p.textMuted} /> : null}
     </View>
   );
-  if (!onPress) return <View accessible accessibilityLabel={detail ? `${title}. ${detail}` : title}>{body}</View>;
+  const said = [detail, end].filter(Boolean).join(' · ');
+  if (!onPress) return <View accessible accessibilityLabel={said ? `${title}. ${said}` : title}>{body}</View>;
   return (
     <Pressable
       onPress={() => {
@@ -457,7 +468,7 @@ export function ListRow({
         onPress();
       }}
       accessibilityRole="button"
-      accessibilityLabel={detail ? `${title}. ${detail}` : title}
+      accessibilityLabel={said ? `${title}. ${said}` : title}
       style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
     >
       {body}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { brand, space, paper } from '@tenmina/tokens';
@@ -78,8 +78,6 @@ export default function ApprovalKeys() {
                 <KeyRow k={here} />
                 <Button title="Turn off on this phone" variant="danger" loading={busy} onPress={() => void remove(here)} />
               </>
-            ) : Platform.OS === 'web' ? (
-              <T v="callout" muted>A browser uses a code by text message, or your authenticator app if you set one up. Face ID and fingerprint work in the iPhone and Android apps.</T>
             ) : localId === undefined ? null : (
               <EnrolBiometric
                 onDone={() => {

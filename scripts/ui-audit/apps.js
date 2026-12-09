@@ -231,6 +231,8 @@ function viewChecks() {
   const clipped = [];
   const texts = [];
   const seen = new Set();
+  /* an open dialog (the approve sheet over a list) covers what is behind it: overlaps are checked inside it only */
+  const modal = [...document.querySelectorAll('[aria-modal="true"]')].filter((m) => !hidden(m)).pop() || null;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const el = n.parentElement;
@@ -248,7 +250,7 @@ function viewChecks() {
     for (const rr of rects) {
       const c = clipRect(el, rr);
       /* the tab bar floats over the screen, which scrolls clear of it: not an overlap */
-      if (c.w > 1 && c.h > 1 && !icon && !el.closest('[role=tablist]')) texts.push({ el, rect: c, text: snippet.slice(0, 40) });
+      if (c.w > 1 && c.h > 1 && !icon && !el.closest('[role=tablist]') && (!modal || modal.contains(el))) texts.push({ el, rect: c, text: snippet.slice(0, 40) });
       /* a one-line text that ends in "…" clips itself: only the part inside its own box is drawn */
       const own = cs.overflowX !== 'visible' ? el.getBoundingClientRect() : null;
       const L = own ? Math.max(rr.left, own.left) : rr.left, R = own ? Math.min(rr.right, own.right) : rr.right;

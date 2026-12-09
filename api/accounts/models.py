@@ -226,11 +226,17 @@ class ApprovalKey(BaseModel):
     a one-time challenge counts as a fresh MFA step-up. The server holds only
     the public key: no face, fingerprint or other biometric data (ADR-25)."""
 
-    PLATFORMS = ("ios", "android")
+    PLATFORMS = ("ios", "android", "web")
     STATUSES = ("active", "revoked")
     person = models.ForeignKey(Person, on_delete=models.PROTECT, related_name="approval_keys")
-    public_key = models.TextField()  # base64 DER SubjectPublicKeyInfo
-    key_alg = models.TextField(default="EdDSA", choices=[("EdDSA", "EdDSA")])
+    # EdDSA: base64 DER SubjectPublicKeyInfo (phone apps). COSE: the passkey's COSE public key, base64 (web).
+    public_key = models.TextField()
+    key_alg = models.TextField(default="EdDSA", choices=[("EdDSA", "EdDSA"), ("COSE", "COSE")])
+    # A passkey made in a browser (FR-ACC-014 v0.31): its credential id (base64url), the relying party it was made
+    # for (the host the app is served from) and the authenticator's signature counter.
+    credential_id = models.TextField(blank=True, default="")
+    rp_id = models.TextField(blank=True, default="")
+    sign_count = models.BigIntegerField(default=0)
     key_sha256 = models.CharField(max_length=64, unique=True)  # SHA-256 of the SPKI: one key, one person
     device_name = models.TextField()
     platform = models.TextField(choices=[(p, p) for p in PLATFORMS])

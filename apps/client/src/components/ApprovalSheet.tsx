@@ -159,7 +159,7 @@ export function ApprovalSheet({
         <T v="callout" muted header style={{ fontFamily: font.semibold, fontSize: 15, marginTop: ready ? space[2] : 0 }}>{heading}</T>
         <T v="amount" numberOfLines={1} style={{ fontSize: money(amount).length > 14 ? 36 : 44, lineHeight: 52, letterSpacing: -1.4 }}>{money(amount)}</T>
         {approx ? <T v="callout" muted style={{ fontFamily: font.semibold }}>{approx}</T> : null}
-        <Pressable onPress={() => setDetails(!details)} accessibilityRole="button" accessibilityState={{ expanded: details }} accessibilityLabel={`${line ? `${line}. ` : ''}${details ? 'Hide details' : 'Details'}`} hitSlop={8} style={{ minHeight: 32, justifyContent: 'center' }}>
+        <Pressable onPress={() => setDetails(!details)} accessibilityRole="button" accessibilityState={{ expanded: details }} accessibilityLabel={`${line ? `${line}. ` : ''}${details ? 'Hide details' : 'Details'}`} hitSlop={8} style={{ minHeight: 44, justifyContent: 'center' }}>
           <T v="footnote" muted style={{ fontSize: 13 }}>
             {line ? `${line} · ` : ''}
             <T v="footnote" color={brand.cobaltText} style={{ fontSize: 13, fontFamily: font.bold }}>{details ? 'Hide details' : 'Details'}</T>
@@ -282,7 +282,7 @@ function useFaceIdOffer(byCode: boolean): string | null {
   const { me } = useSession();
   const [label, setLabel] = useState<string | null>(null);
   useEffect(() => {
-    if (!byCode || !me || Platform.OS === 'web') return;
+    if (!byCode || !me) return;
     let live = true;
     void Promise.all([biometricSupport(), localApprovalKey(me.id)]).then(([support, key]) => {
       if (live && support.available && !key) setLabel(support.label);

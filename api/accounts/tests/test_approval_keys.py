@@ -118,6 +118,10 @@ def test_enrol_refuses_bad_and_reused_keys(seeded, api, ama, people):
     r = c.post("/v1/auth/approval-keys", {"public_key": _raw_b64(ed25519.Ed25519PrivateKey.generate()),
                                           "code": _code(ama), "device_name": "Browser", "platform": "web"},
                format="json")
+    assert r.status_code == 422 and r.json()["code"] == "passkey-invalid"  # a browser registers a passkey
+    r = c.post("/v1/auth/approval-keys", {"public_key": _raw_b64(ed25519.Ed25519PrivateKey.generate()),
+                                          "code": _code(ama), "device_name": "Fridge", "platform": "tv"},
+               format="json")
     assert r.status_code == 400
 
 

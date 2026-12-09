@@ -750,8 +750,8 @@ def _fresh_code_step_up(mfa_at) -> bool:
             and _now() - mfa_at <= settings.TENMINA["MFA_FRESHNESS"])
 
 
-def enrol_approval_key(person, *, public_key, device_name, platform, code=None, mfa_at=None,
-                       app="") -> ApprovalKey:
+def enrol_approval_key(person, *, public_key="", device_name, platform, code=None, mfa_at=None,
+                       app="", challenge="", credential=None, host="") -> ApprovalKey:
     """FR-ACC-014, FR-ACC-015: register this phone's approval key. Needs the
     authenticator code now (`code`), or for a client without one an SMS code
     sent for a step-up, or a code step-up in the last 5 minutes. So a stolen
@@ -769,12 +769,24 @@ def enrol_approval_key(person, *, public_key, device_name, platform, code=None, 
                           "for approvals." if person.mfa_enabled else
                           "Enter the code we text you to turn on Face ID or fingerprint for approvals.")
     if platform not in ApprovalKey.PLATFORMS:
-        raise Invalid("Face ID and fingerprint approvals work only in the iPhone and Android apps.",
+        raise Invalid("Face ID and fingerprint approvals work only in the Tenmina app.",
                       code="approval-key-platform")
     device_name = (device_name or "").strip()[:80]
     if not device_name:
         raise Invalid("Name this phone.", code="approval-key-invalid")
-    _, spki, key_hash = parse_approval_public_key(public_key)
+    passkey = None
+    if platform == "web":
+        # A passkey made in the browser (FR-ACC-014 v0.31): the challenge is spent whatever happens next.
+        from .passkeys import verify_new_passkey
+
+        if not credential:
+            raise Invalid("The browser did not send a passkey.", code="passkey-invalid")
+        if not _consume_challenge(person, challenge):
+            raise Invalid("That request has expired or was already used. Try again.", code="mfa-challenge-invalid")
+        passkey = verify_new_passkey(credential, challenge, host)
+        spki, key_hash = passkey.public_key, passkey.key_sha256
+    else:
+        _, spki, key_hash = parse_approval_public_key(public_key)
     if ApprovalKey.objects.filter(key_sha256=key_hash).exists():
         raise DomainError("This key is already registered. Make a new one on the phone.",
                           code="approval-key-exists", status=409)
@@ -793,10 +805,13 @@ def enrol_approval_key(person, *, public_key, device_name, platform, code=None, 
     elif method_of(mfa_at) == SMS_CODE:
         _refuse_if_paused(person)
     with transaction.atomic():
-        key = ApprovalKey.objects.create(person=person, public_key=spki, key_alg="EdDSA", key_sha256=key_hash,
-                                         device_name=device_name, platform=platform, app=(app or "")[:64])
+        extra = ({"key_alg": "COSE", "credential_id": passkey.credential_id, "rp_id": passkey.rp_id,
+                  "sign_count": passkey.sign_count} if passkey else {"key_alg": "EdDSA"})
+        key = ApprovalKey.objects.create(person=person, public_key=spki, key_sha256=key_hash,
+                                         device_name=device_name, platform=platform, app=(app or "")[:64], **extra)
         record(actor=person, action="approval_key.enrolled", entity="approval_key", entity_id=key.pk,
-               data={"device_name": device_name, "platform": platform, "key_sha256": key_hash, "with": with_})
+               data={"device_name": device_name, "platform": platform, "key_sha256": key_hash, "with": with_,
+                     **({"rp_id": passkey.rp_id, "synced": passkey.backed_up} if passkey else {})})
         publish("approval_key.enrolled", key.pk, {"person_id": person.pk, "key_id": key.pk})
         _notify(person, "approval_key_enrolled", subject="Face ID or fingerprint approvals turned on",
                 body=f"Approvals with Face ID or fingerprint were turned on for {device_name}. If this was not you, "
@@ -861,7 +876,7 @@ def _step_up_refused(person, code, detail, key_id=None):
     return Invalid(detail, code=code)
 
 
-def verify_approval_signature(person, *, key_id, challenge, signature) -> ApprovalKey:
+def verify_approval_signature(person, *, key_id, challenge, signature="", assertion=None, host="") -> ApprovalKey:
     """FR-ACC-014: check a step-up signed on the phone. Refuses a wrong
     signature, a used or expired challenge, a revoked key and another person's
     key. Call outside the request transaction: the challenge is spent and the
@@ -887,15 +902,27 @@ def verify_approval_signature(person, *, key_id, challenge, signature) -> Approv
         raise _step_up_refused(person, "approval-key-revoked",
                                "Face ID or fingerprint approvals were turned off for this phone. Use the code "
                                "instead, then turn them on again in Account.", key_id)
-    pub, _, _ = parse_approval_public_key(key.public_key)
-    try:
-        pub.verify(_b64any(signature), step_up_message(str(challenge)).encode())
-    except (InvalidSignature, ValueError, TypeError, binascii.Error) as exc:
-        raise _step_up_refused(person, "mfa-signature-invalid",
-                               "The phone's signature did not check out. Use the code instead.", key_id) from exc
+    fields = ["last_used_at"]
+    if key.key_alg == "COSE":
+        # A passkey in the browser (FR-ACC-014 v0.31): the browser signs the challenge after Face ID or a fingerprint.
+        from .passkeys import verify_passkey_assertion
+
+        try:
+            key.sign_count = verify_passkey_assertion(key, assertion, str(challenge), host)
+        except Invalid as exc:
+            raise _step_up_refused(person, exc.code if hasattr(exc, "code") else "mfa-signature-invalid",
+                                   str(getattr(exc, "detail", "") or exc), key_id) from exc
+        fields.append("sign_count")
+    else:
+        pub, _, _ = parse_approval_public_key(key.public_key)
+        try:
+            pub.verify(_b64any(signature), step_up_message(str(challenge)).encode())
+        except (InvalidSignature, ValueError, TypeError, binascii.Error) as exc:
+            raise _step_up_refused(person, "mfa-signature-invalid",
+                                   "The phone's signature did not check out. Use the code instead.", key_id) from exc
     with transaction.atomic():
         key.last_used_at = _now()
-        key.save(update_fields=["last_used_at"])
+        key.save(update_fields=fields)
         record(actor=person, action="mfa.stepped_up", entity="approval_key", entity_id=key.pk,
                data={"method": "device_biometric", "device_name": key.device_name})
     return key

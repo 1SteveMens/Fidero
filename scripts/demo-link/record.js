@@ -41,11 +41,12 @@ const routes = [...new Set(audit.results.filter((x) => x.app === 'client').map((
     await box.first().fill(code); await p.getByRole('button', { name: /Confirm and sign in$/ }).click(); await p.waitForTimeout(6000);
   }
   for (let i = 0; i < 6; i++) { const n = p.getByRole('button', { name: /^(Not now|Skip|Later)/ }); if (await n.count()) await n.first().click().catch(() => {}); await p.waitForTimeout(500); }
-  // Every errand and anything else on home that the audit did not reach.
+  // Every errand, payment and bill on home that the audit did not reach, so "Approve" on any list opens its sheet.
   const home = JSON.parse(rec['GET /v1/home']?.body || '{"items":[]}');
   const more = [];
+  const screens = [[/^\/errands\/([^/?]+)$/, '/errand/'], [/^\/release-instructions\/([^/?]+)$/, '/release/'], [/^\/invoices\/([^/?]+)$/, '/invoice/']];
   for (const i of home.items || []) {
-    const m = /^\/errands\/([^/?]+)$/.exec(i.link || ''); if (m) more.push(`/errand/${m[1]}`);
+    for (const [re, to] of screens) { const m = re.exec(i.link || ''); if (m) more.push(to + m[1]); }
   }
   const all = [...new Set([...routes, ...more])];
   let n = 0;
