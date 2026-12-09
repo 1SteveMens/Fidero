@@ -302,7 +302,8 @@ class SatelliteImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = SatelliteImage
         fields = ["id", "asset", "boundary", "purpose", "status", "provider", "scene_id", "captured_on",
-                  "cloud_cover", "resolution_m", "built_up_index", "vegetation_index", "evidence", "gap_reason",
+                  "cloud_cover", "resolution_m", "built_up_index", "vegetation_index", "surroundings_built_up_index",
+                  "surroundings_vegetation_index", "evidence", "gap_reason",
                   "report_id", "content_url", "created_at"]
         read_only_fields = fields
 
@@ -441,7 +442,7 @@ class MonitoringAlertSerializer(serializers.ModelSerializer):
     class Meta:
         model = MonitoringAlert
         fields = ["id", "asset", "asset_reference", "enrolment", "previous_image", "new_image", "previous_date",
-                  "new_date", "change_score", "threshold", "change_kind", "status", "assigned_to",
+                  "new_date", "change_score", "plot_change", "surroundings_change", "threshold", "change_kind", "status", "assigned_to",
                   "assigned_to_name", "resolution", "resolution_note", "resolution_evidence", "resolved_by",
                   "resolved_at", "created_at"]
         read_only_fields = fields

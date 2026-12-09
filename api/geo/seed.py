@@ -165,6 +165,8 @@ def _image(asset, *, purpose, before, by, changes=None):
         FakeSatellite.CHANGES[str(asset.pk)] = changes
     try:
         built, veg = sat.indices(asset_id=asset.pk, scene=scene, apply_changes=bool(changes))
+        s_built, s_veg = sat.indices(asset_id=asset.pk, scene=scene, apply_changes=bool(changes),
+                                     area="surroundings")
     finally:
         FakeSatellite.CHANGES.pop(str(asset.pk), None)
     svg = sat.render(scene=scene, rings=services._rings(asset.current_boundary.geom), bbox=services._bbox(asset),
@@ -176,8 +178,9 @@ def _image(asset, *, purpose, before, by, changes=None):
         asset=asset, country=asset.country, boundary=asset.current_boundary, purpose=purpose, status="available",
         provider=scene["provider"], scene_id=scene["scene_id"], captured_on=scene["captured_on"],
         cloud_cover=services._dec(scene["cloud_cover"]), resolution_m=services._dec(scene["resolution_m"]),
-        built_up_index=services._dec(built, "0.0001"), vegetation_index=services._dec(veg, "0.0001"), evidence=ev,
-        requested_by=by)
+        built_up_index=services._dec(built, "0.0001"), vegetation_index=services._dec(veg, "0.0001"),
+        surroundings_built_up_index=services._dec(s_built, "0.0001"),
+        surroundings_vegetation_index=services._dec(s_veg, "0.0001"), evidence=ev, requested_by=by)
 
 
 def _watch(asset, *, reason, source_id, cm, change, resolved):
@@ -194,12 +197,13 @@ def _watch(asset, *, reason, source_id, cm, change, resolved):
     new = _image(asset, purpose="monitoring", before=today, by=cm, changes=change)
     if base is None or new is None or base.scene_id == new.scene_id:
         return
-    score, kind = services.change_between(base, new)
+    change = services.change_between(base, new)
     alert = MonitoringAlert(
         asset=asset, country=asset.country, enrolment=e, previous_image=base, new_image=new,
-        previous_date=base.captured_on, new_date=new.captured_on, change_score=score,
+        previous_date=base.captured_on, new_date=new.captured_on, change_score=change["score"],
+        plot_change=change["plot"], surroundings_change=change["surroundings"],
         threshold=Decimal(str(services.setting("geo.monitoring_change_threshold", asset.country))),
-        change_kind=kind, assigned_to=cm)
+        change_kind=change["kind"], assigned_to=cm)
     if resolved:
         alert.status, alert.resolution, alert.resolved_by, alert.resolved_at = (
             "resolved", "change_explained", cm, timezone.now())
@@ -208,8 +212,8 @@ def _watch(asset, *, reason, source_id, cm, change, resolved):
     else:
         e.baseline_image = base
     alert.save()
-    e.last_checked_at = timezone.now()
-    e.save(update_fields=["baseline_image", "last_checked_at"])
+    e.last_image, e.last_checked_at = new, timezone.now()
+    e.save(update_fields=["baseline_image", "last_image", "last_checked_at"])
 
 
 def run(ctx):

@@ -9,7 +9,7 @@ Every figure in this document is a working assumption, not verified data. That i
 | Item | Value |
 |---|---|
 | Document | 04 of 6 in `docs/specs/` |
-| Version | 0.18 |
+| Version | 0.19 |
 | Date | 3 December 2026 |
 | Status | Draft. For review by the founder as product owner |
 | Owner | Product and engineering lead (once hired). Until then, the founder |
@@ -21,6 +21,7 @@ Every figure in this document is a working assumption, not verified data. That i
 
 | Version | Date | Change | By |
 |---|---|---|---|
+| 0.19 | 9 December 2026 | Aligned to 01 v0.33: two acceptance criteria on US-GEO-007 (slow clearing adds up; a change everywhere is not an alert). No estimate change. | Founder |
 | 0.18 | 9 December 2026 | Founder decision `docs/decisions/2026-12-09-name-haily.md` (01 v0.32): the name is Haily. Text only; no story or estimate changes. | Founder |
 | 0.17 | 3 December 2026 | 01 v0.26: US-CHT-003 acceptance adds disguised offensive words and messages that must still be sent. No points change. | Founder |
 | 0.16 | 3 December 2026 | Founder decision `docs/decisions/2026-12-03-travel-allowance.md` (01 v0.25): travel allowances. EP-PRO adds US-PRO-011 (5), US-PRO-012 (3) and US-PRO-013 (3), all Should in R2: 11 points. US-PRO-004 now covers official fees, ride-hailing trips and approved costs. No R1 story moves. The capacity tables are not recounted, per the 12 November note on building with Claude. | Founder |
@@ -909,6 +910,8 @@ Acceptance criteria:
 - **US-GEO-007** (implements FR-GEO-007)
   1. Given a listed plot, when new imagery shows a change above the threshold, then an alert is raised for a case manager.
   2. Given an unresolved alert on a listed plot, when it is raised, then the listing is suspended (US-LST-006).
+  3. Given a plot cleared a little each week with no single step above the threshold, when the changes add up past it, then an alert is raised against the first image.
+  4. Given the plot and the land around it change alike (a dry season, haze), when imagery is compared, then no alert is raised.
 
 ### EP-ESC: Escrow tracking
 

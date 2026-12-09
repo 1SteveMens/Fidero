@@ -1,6 +1,8 @@
 """US-GEO-007, FR-GEO-007, RUL-13: monitoring of listed and active plots. TC-GEO-007-01."""
+import json
 import uuid
-from datetime import date
+from datetime import date, timedelta
+from decimal import Decimal
 
 import pytest
 
@@ -8,7 +10,7 @@ from core.errors import Invalid
 from core.events import publish
 from geo import services
 from geo.adapters import FakeSatellite
-from geo.models import MonitoringAlert, MonitoringEnrolment
+from geo.models import MonitoringAlert, MonitoringEnrolment, SatelliteImage
 from geo.tests.conftest import square, topics
 from notifications.models import Message
 
@@ -79,14 +81,76 @@ def test_clearing_detected(watched, monkeypatch):
     assert MonitoringAlert.objects.get(asset=asset).change_kind == "clearing"
 
 
-def test_small_change_no_alert_and_baseline_moves(watched, monkeypatch):
-    """FR-GEO-007: below the threshold, no alert; the newer image becomes the baseline."""
+def test_small_change_no_alert_and_baseline_stays(watched, monkeypatch):
+    """FR-GEO-007: below the threshold, no alert, and the baseline stays the starting image."""
     asset, _, e = watched
+    base_id = e.baseline_image_id
     monkeypatch.setitem(FakeSatellite.CHANGES, str(asset.pk), (0.02, -0.01))
     out = services.run_monitoring(before=LATER, asset_ids=[asset.pk])
     assert out == {"checked": 1, "alerts": 0, "skipped_flag_off": 0, "alert_ids": []}
     e.refresh_from_db()
-    assert e.baseline_image.captured_on > BASE
+    assert e.baseline_image_id == base_id and e.last_image.captured_on > BASE
+    again = services.run_monitoring(before=LATER, asset_ids=[asset.pk])
+    assert again["alerts"] == 0
+    assert SatelliteImage.objects.filter(asset=asset, scene_id=e.last_image.scene_id).count() == 1  # fetched once
+
+
+def test_slow_clearing_adds_up(watched, monkeypatch):
+    """TC-GEO-007-02: clearing a little each time still raises an alert, because every image is compared with
+    the same starting image and not with the one before it."""
+    asset, _, e = watched
+    base_id = e.baseline_image_id
+    alerts = 0
+    for week, veg in enumerate([-0.05, -0.10, -0.15, -0.20], start=1):
+        monkeypatch.setitem(FakeSatellite.CHANGES, str(asset.pk), (0.0, veg))
+        alerts += services.run_monitoring(before=LATER + timedelta(days=7 * week), asset_ids=[asset.pk])["alerts"]
+        if alerts:
+            break
+    assert alerts == 1
+    alert = MonitoringAlert.objects.get(asset=asset)
+    assert alert.previous_image_id == base_id and alert.change_kind == "clearing"
+
+
+def test_change_everywhere_is_not_an_alert(watched, monkeypatch):
+    """TC-GEO-007-03: a dry season or haze changes the plot and the land around it alike: no alert. The same
+    season plus clearing on the plot alone still raises one."""
+    asset, _, e = watched
+    monkeypatch.setitem(FakeSatellite.REGIONAL, str(asset.pk), (0.10, -0.30))
+    assert services.run_monitoring(before=LATER, asset_ids=[asset.pk])["alerts"] == 0
+    monkeypatch.setitem(FakeSatellite.CHANGES, str(asset.pk), (0.0, -0.25))
+    out = services.run_monitoring(before=LATER + timedelta(days=10), asset_ids=[asset.pk])
+    assert out["alerts"] == 1
+    alert = MonitoringAlert.objects.get(asset=asset)
+    assert alert.change_kind == "clearing"
+    assert alert.plot_change > alert.change_score >= alert.threshold
+    assert alert.surroundings_change >= Decimal("0.29")
+
+
+def test_one_open_alert_per_plot(watched, people, monkeypatch):
+    """FR-GEO-007: while an alert is open no second one is raised; after it is resolved, later images are
+    compared with the image the person reviewed."""
+    asset, _, e = watched
+    monkeypatch.setitem(FakeSatellite.CHANGES, str(asset.pk), (0.35, -0.10))
+    assert services.run_monitoring(before=LATER, asset_ids=[asset.pk])["alerts"] == 1
+    assert services.run_monitoring(before=LATER + timedelta(days=10), asset_ids=[asset.pk])["alerts"] == 0
+    alert = MonitoringAlert.objects.get(asset=asset)
+    services.resolve_alert(alert, actor=people["cm"], resolution="no_change", note="Checked on site.")
+    e.refresh_from_db()
+    assert e.baseline_image_id == alert.new_image_id
+    assert services.run_monitoring(before=LATER + timedelta(days=20), asset_ids=[asset.pk])["alerts"] == 0
+
+
+def test_surroundings_ring(watched):
+    """The ring of land around the plot is measured in metres on the ground and leaves the plot out."""
+    from django.contrib.gis.geos import GEOSGeometry
+
+    asset, _, _ = watched
+    ring = GEOSGeometry(json.dumps(services.surroundings(asset)), srid=4326)
+    plot = asset.current_boundary.geom
+    assert ring.valid and not ring.intersection(plot).area > plot.area * 1e-6
+    assert ring.envelope.contains(plot)
+    img = services.fetch_image(asset, purpose="on_request")
+    assert img.surroundings_vegetation_index is not None and img.surroundings_built_up_index is not None
 
 
 def test_flag_off_skips_monitoring(watched, settings, monkeypatch):

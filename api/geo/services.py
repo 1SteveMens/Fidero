@@ -6,6 +6,7 @@ plots (FR-GEO-005), satellite images (FR-GEO-006), monitoring (FR-GEO-007)
 and digital addresses such as Ghana Post GPS (FR-GEO-008).
 """
 import hashlib
+import json
 import logging
 import time
 from decimal import Decimal
@@ -43,6 +44,7 @@ DEFAULTS = {
     "geo.max_plot_sqm": Decimal("5000000"),      # 500 hectares [TO VERIFY]
     "geo.imagery_max_cloud_pct": Decimal("20"),  # IF-05: skip cloudier scenes [TO VERIFY]
     "geo.monitoring_change_threshold": Decimal("0.15"),  # change score that raises an alert [TO VERIFY]
+    "geo.monitoring_surroundings_m": Decimal("100"),  # width of the ring of land compared with the plot [TO VERIFY]
 }
 
 
@@ -756,6 +758,27 @@ def _bbox(asset):
     return None
 
 
+def _plot_geojson(asset):
+    return json.loads(asset.current_boundary.geom.geojson) if asset.current_boundary_id else None
+
+
+def surroundings(asset):
+    """A ring of land around the plot, `geo.monitoring_surroundings_m` wide, as a GeoJSON polygon in SRID 4326.
+
+    Measured in metres on the ground (geography), so it works in any country without a local projection.
+    None when the plot has no boundary: then the plot is compared on its own."""
+    if not asset.current_boundary_id:
+        return None
+    width = float(setting("geo.monitoring_surroundings_m", asset.country))
+    if width <= 0:
+        return None
+    with connection.cursor() as cur:
+        cur.execute("SELECT ST_AsGeoJSON(ST_Difference(ST_Buffer(geom::geography, %s)::geometry, geom)) "
+                    "FROM geo_boundary_version WHERE id = %s", [width, asset.current_boundary_id])
+        row = cur.fetchone()
+    return json.loads(row[0]) if row and row[0] else None
+
+
 def _unavailable(asset, *, purpose, reason, actor=None, report_id=None):
     img = SatelliteImage.objects.create(asset=asset, country=asset.country, boundary=asset.current_boundary,
                                         purpose=purpose, status="unavailable", provider="-", gap_reason=reason,
@@ -787,7 +810,13 @@ def fetch_image(asset: Asset, *, actor=None, purpose="on_request", report_id=Non
                             reason=f"No clear image (under {max_cloud:.0f}% cloud) of this plot was found.")
     if apply_changes is None:
         apply_changes = SatelliteImage.objects.filter(asset=asset, status="available").exists()
-    built, veg = sat.indices(asset_id=asset.pk, scene=scene, apply_changes=apply_changes)
+    built, veg = sat.indices(asset_id=asset.pk, scene=scene, apply_changes=apply_changes, area="plot",
+                             geometry=_plot_geojson(asset))
+    around = surroundings(asset)
+    s_built = s_veg = None
+    if around is not None:
+        s_built, s_veg = sat.indices(asset_id=asset.pk, scene=scene, apply_changes=apply_changes,
+                                     area="surroundings", geometry=around)
     rings = _rings(asset.current_boundary.geom) if asset.current_boundary_id else []
     svg = sat.render(scene=scene, rings=rings, bbox=bbox, label=f"{asset.reference} | ")
     from evidence.services import link, store
@@ -800,8 +829,10 @@ def fetch_image(asset: Asset, *, actor=None, purpose="on_request", report_id=Non
             asset=asset, country=asset.country, boundary=asset.current_boundary, purpose=purpose, status="available",
             provider=scene["provider"], scene_id=scene["scene_id"], captured_on=scene["captured_on"],
             cloud_cover=_dec(scene["cloud_cover"]), resolution_m=_dec(scene["resolution_m"]),
-            built_up_index=_dec(built, "0.0001"), vegetation_index=_dec(veg, "0.0001"), evidence=ev,
-            report_id=report_id, requested_by=actor)
+            built_up_index=_dec(built, "0.0001"), vegetation_index=_dec(veg, "0.0001"),
+            surroundings_built_up_index=None if s_built is None else _dec(s_built, "0.0001"),
+            surroundings_vegetation_index=None if s_veg is None else _dec(s_veg, "0.0001"),
+            evidence=ev, report_id=report_id, requested_by=actor)
         link(ev, "asset", asset.pk, role="satellite_image", by=actor)
         if report_id:
             link(ev, "report", report_id, role="satellite_image", by=actor)
@@ -868,10 +899,26 @@ def end_for_source(source_id, *, reason="", actor=None):
         end_enrolment(e, actor=actor, reason=reason)
 
 
-def change_between(prev: SatelliteImage, new: SatelliteImage):
-    """Change score and kind between two images of the same plot."""
-    db = Decimal(new.built_up_index or 0) - Decimal(prev.built_up_index or 0)
-    dv = Decimal(new.vegetation_index or 0) - Decimal(prev.vegetation_index or 0)
+def _delta(new, prev, field):
+    a, b = getattr(new, field), getattr(prev, field)
+    return None if a is None or b is None else Decimal(a) - Decimal(b)
+
+
+def change_between(prev: SatelliteImage, new: SatelliteImage) -> dict:
+    """How much the plot changed between two images, beyond what changed on the land around it.
+
+    A dry season, haze or a different sun angle changes the plot and its surroundings alike; building or
+    clearing on the plot changes the plot alone. So the change of the surroundings is taken off the change
+    of the plot. Images without surroundings (older ones, or no boundary) fall back to the plot alone."""
+    db = _delta(new, prev, "built_up_index") or Decimal(0)
+    dv = _delta(new, prev, "vegetation_index") or Decimal(0)
+    plot = max(abs(db), abs(dv))
+    sb = _delta(new, prev, "surroundings_built_up_index")
+    sv = _delta(new, prev, "surroundings_vegetation_index")
+    around = None
+    if sb is not None and sv is not None:
+        around = max(abs(sb), abs(sv))
+        db, dv = db - sb, dv - sv
     score = max(abs(db), abs(dv))
     if db > 0 and db >= -dv:
         kind = "new_structure"
@@ -879,7 +926,8 @@ def change_between(prev: SatelliteImage, new: SatelliteImage):
         kind = "clearing"
     else:
         kind = "other"
-    return _dec(score, "0.0001"), kind
+    return {"score": _dec(score, "0.0001"), "kind": kind, "plot": _dec(plot, "0.0001"),
+            "surroundings": None if around is None else _dec(around, "0.0001")}
 
 
 def check_enrolment(e: MonitoringEnrolment, *, before=None, actor=None):
@@ -900,34 +948,37 @@ def check_enrolment(e: MonitoringEnrolment, *, before=None, actor=None):
                                  max_cloud=float(setting("geo.imagery_max_cloud_pct", asset.country)), before=before)
     except ServiceUnavailable:
         return None
-    if scene is None or scene["scene_id"] == e.baseline_image.scene_id or (
-            e.baseline_image.captured_on and scene["captured_on"] <= e.baseline_image.captured_on):
+    last = e.last_image or e.baseline_image
+    if scene is None or scene["scene_id"] == last.scene_id or (
+            last.captured_on and scene["captured_on"] <= last.captured_on):
         return None  # no newer imagery yet
-    if MonitoringAlert.objects.filter(asset=asset, status__in=["open", "under_review"],
-                                      new_image__scene_id=scene["scene_id"]).exists():
-        return None
     new = fetch_image(asset, actor=actor, purpose="monitoring", before=before, apply_changes=True)
     if new.status != "available":
         return None
-    score, kind = change_between(e.baseline_image, new)
+    e.last_image = new
+    e.save(update_fields=["last_image"])
+    if MonitoringAlert.objects.filter(asset=asset, status__in=["open", "under_review"]).exists():
+        return None  # a person is already looking at this plot; the baseline moves when they resolve it
+    change = change_between(e.baseline_image, new)
     threshold = Decimal(str(setting("geo.monitoring_change_threshold", asset.country)))
-    if score < threshold:
-        e.baseline_image = new
-        e.save(update_fields=["baseline_image"])
-        return None
-    return raise_alert(e, e.baseline_image, new, score=score, kind=kind, threshold=threshold)
+    if change["score"] < threshold:
+        return None  # the baseline stays: small changes are still compared with the same starting image
+    return raise_alert(e, e.baseline_image, new, change=change, threshold=threshold)
 
 
-def raise_alert(e, prev, new, *, score, kind, threshold) -> MonitoringAlert:
+def raise_alert(e, prev, new, *, change, threshold) -> MonitoringAlert:
     asset = e.asset
+    score, kind = change["score"], change["kind"]
     with transaction.atomic():
         alert = MonitoringAlert.objects.create(
             asset=asset, country=asset.country, enrolment=e, previous_image=prev, new_image=new,
             previous_date=prev.captured_on, new_date=new.captured_on, change_score=score, threshold=threshold,
-            change_kind=kind)
+            change_kind=kind, plot_change=change["plot"], surroundings_change=change["surroundings"])
         sources = MonitoringEnrolment.objects.filter(asset=asset, status="active")
         payload = {
             "alert_id": alert.pk, "asset_id": asset.pk, "change_kind": kind, "change_score": str(score),
+            "plot_change": str(change["plot"]),
+            "surroundings_change": None if change["surroundings"] is None else str(change["surroundings"]),
             "previous_date": prev.captured_on, "new_date": new.captured_on, "country": asset.country.code,
             "listing_ids": [s.source_id for s in sources if s.reason == "listing" and s.source_id],
             "project_ids": [s.source_id for s in sources if s.reason == "project" and s.source_id]}
@@ -938,7 +989,10 @@ def raise_alert(e, prev, new, *, score, kind, threshold) -> MonitoringAlert:
     _notify_staff(asset.country, "geo.monitoring_alert", obj=alert,
                   subject=f"Monitoring alert on {asset.reference}",
                   body=f"Satellite images of {asset.reference} from {prev.captured_on:%d %b %Y} and "
-                       f"{new.captured_on:%d %b %Y} show {words} (score {score}). Check it and resolve the alert.",
+                       f"{new.captured_on:%d %b %Y} show {words} (score {score}"
+                       + ("" if change["surroundings"] is None else
+                          f"; the plot changed {change['plot']}, the land around it {change['surroundings']}")
+                       + "). Check it and resolve the alert.",
                   link=f"/monitoring-alerts/{alert.pk}")
     if asset.owner_id:
         from notifications.services import notify

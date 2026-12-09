@@ -28,13 +28,16 @@ class FakeSatellite:
       - AVAILABLE = False: the provider is down;
       - NO_IMAGERY: set of asset ids with no usable scene;
       - CHANGES: {asset_id: (built_up_delta, vegetation_delta)} applied to
-        scenes after the first one fetched for that asset.
+        the plot in scenes after the first one fetched for that asset;
+      - REGIONAL: {asset_id: (built_up_delta, vegetation_delta)} applied to
+        the plot and the land around it alike, as a season or haze would.
     """
 
     name = "fake-satellite"
     AVAILABLE = True
     NO_IMAGERY: set = set()
     CHANGES: dict = {}
+    REGIONAL: dict = {}
     REVISIT_DAYS = 5
     RESOLUTION_M = 10
 
@@ -64,13 +67,24 @@ class FakeSatellite:
             day -= timedelta(days=self.REVISIT_DAYS)
         return None
 
-    def indices(self, *, asset_id, scene, apply_changes=False):
-        """Built-up and vegetation index for the plot in a scene (0 to 1)."""
-        base_b = (self._h("b", asset_id) % 30) / 100 + 0.05
-        base_v = (self._h("v", asset_id) % 40) / 100 + 0.40
+    def indices(self, *, asset_id, scene, apply_changes=False, area="plot", geometry=None):
+        """Built-up and vegetation index (0 to 1) averaged over an area of a scene.
+
+        `area` is "plot" (inside the boundary) or "surroundings" (a ring of land
+        around it). A real provider reads the pixels inside `geometry`, a GeoJSON
+        polygon; the fake derives stable values from the asset instead."""
+        if area == "surroundings":
+            base_b = (self._h("sb", asset_id) % 30) / 100 + 0.05
+            base_v = (self._h("sv", asset_id) % 40) / 100 + 0.40
+        else:
+            base_b = (self._h("b", asset_id) % 30) / 100 + 0.05
+            base_v = (self._h("v", asset_id) % 40) / 100 + 0.40
         if apply_changes:
-            db, dv = self.CHANGES.get(str(asset_id), (0.0, 0.0))
-            base_b, base_v = base_b + db, base_v + dv
+            rb, rv = self.REGIONAL.get(str(asset_id), (0.0, 0.0))
+            base_b, base_v = base_b + rb, base_v + rv
+            if area == "plot":
+                db, dv = self.CHANGES.get(str(asset_id), (0.0, 0.0))
+                base_b, base_v = base_b + db, base_v + dv
         clamp = lambda x: max(0.0, min(1.0, x))  # noqa: E731
         return round(clamp(base_b), 4), round(clamp(base_v), 4)
 

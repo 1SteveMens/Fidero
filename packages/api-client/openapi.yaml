@@ -18335,8 +18335,8 @@ paths:
   /v1/me/confirmations/{id}/disputes:
     post:
       operationId: v1_me_confirmations_disputes_create
-      description: The named confirmer says it did not happen. Haily calls them;
-        nobody is paid for it.
+      description: The named confirmer says it did not happen. Haily calls them; nobody
+        is paid for it.
       parameters:
       - in: path
         name: id
@@ -49803,6 +49803,20 @@ components:
           format: decimal
           pattern: ^-?\d{0,2}(?:\.\d{0,4})?$
           readOnly: true
+        plot_change:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,4})?$
+          readOnly: true
+        surroundings_change:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,4})?$
+          readOnly: true
         threshold:
           type: string
           format: decimal
@@ -49865,6 +49879,7 @@ components:
       - id
       - new_date
       - new_image
+      - plot_change
       - previous_date
       - previous_image
       - resolution
@@ -49873,6 +49888,7 @@ components:
       - resolved_at
       - resolved_by
       - status
+      - surroundings_change
       - threshold
     MonitoringEnrolReasonEnum:
       enum:
@@ -64244,6 +64260,20 @@ components:
           format: decimal
           pattern: ^-?\d{0,2}(?:\.\d{0,4})?$
           readOnly: true
+        surroundings_built_up_index:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,4})?$
+          readOnly: true
+        surroundings_vegetation_index:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,4})?$
+          readOnly: true
         evidence:
           type:
           - string
@@ -64285,6 +64315,8 @@ components:
       - resolution_m
       - scene_id
       - status
+      - surroundings_built_up_index
+      - surroundings_vegetation_index
       - vegetation_index
     SatelliteImageStatusEnum:
       enum:

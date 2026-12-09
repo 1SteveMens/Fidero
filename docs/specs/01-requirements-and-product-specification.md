@@ -5,7 +5,7 @@ Business requirements (BRD), product requirements (PRD) and software requirement
 | Item | Value |
 |---|---|
 | Document | 01 of 6 in `docs/specs/` |
-| Version | 0.32, working draft |
+| Version | 0.33, working draft |
 | Date | 9 December 2026 |
 | Owner | Founder, acting as product owner |
 | Status | For review. Not yet baselined |
@@ -18,6 +18,7 @@ Every figure in this document is a working assumption, not verified data. Unknow
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 31 October 2026 | First draft |
+| 0.33 | 9 December 2026 | Founder request, after reviewing how land clearing is detected. FR-GEO-007 now says how images are compared: each new image is compared with the image taken when watching began, which moves only when a person resolves an alert, so a change made a little at a time still adds up; and the change of the plot is measured against the change of a ring of land around it (`geo.monitoring_surroundings_m`, `[100 m, TO VERIFY]`), so a dry season or haze that changes everything is not an alert. One open alert per plot at a time. No provider is chosen yet (IF-05) and the threshold stays `[TO VERIFY]` until it is tested on plots with known changes. |
 | 0.32 | 9 December 2026 | Founder decision `docs/decisions/2026-12-09-name-haily.md`: the company and product name is Haily, replacing Tenmina. The apps are Haily and Haily Field. Case and escrow references start HLY- and order, deposit and job references HLR- (were TMN- and TMR-). No requirement changes. |
 | 0.31 | 9 December 2026 | Founder request: once a payment is approved with Face ID or a fingerprint, no code is needed. The client app in a browser (the phone-first web app, the test server and the demo) now has Face ID too, through a passkey (WebAuthn) on that device. FR-ACC-014 restated: an approval key may be a passkey made in the browser, platform authenticator only and user verification required; the browser signs the same kind of one-time challenge, checked against the origins Haily serves the app from, and the step-up is recorded as `device_biometric`. A passkey may be synced by the device's own keychain to the client's other devices; each still needs Face ID, a fingerprint or the device passcode. FR-APP-003 is unchanged. RUL-05, RUL-11 and RUL-28 are unchanged: every approval still needs a fresh step-up. |
 | 0.30 | 9 December 2026 | Founder decision `docs/decisions/2026-12-09-your-currency-from-configuration.md`. Adds FR-ACC-016: a client chooses the currency amounts are shown in as a guide beside the home currency: by default the one configured for their country of residence, another with a published guide rate, or none. FR-ADM-005 adds the currency for each country of residence. No money rule changes: a guide is never a quote or a conversion (RUL-35). |
@@ -724,7 +725,7 @@ Each requirement uses "shall". Priority and release follow the conventions above
 | FR-GEO-004 | The system shall let an administrator upload and version overlay layers. | Must | R1 | BR-04 |
 | FR-GEO-005 | The system shall check a new plot against all previously verified plots and flag overlaps. | Should | R1 | BR-04 |
 | FR-GEO-006 | The system shall attach a satellite image of the plot with the boundary drawn to each report. | Should | R1 | BR-02 |
-| FR-GEO-007 | The system shall compare new satellite imagery of listed and active plots on a schedule and alert when new structures or clearing appear. | Could | R2 | RUL-13 |
+| FR-GEO-007 | The system shall compare new satellite imagery of listed and active plots on a schedule and alert when new structures or clearing appear. Each new image is compared with the image taken when watching began, which moves only when a person resolves an alert, so a change made a little at a time still adds up. The change of the plot is measured against the change of a ring of land around it, so a change of season or haze across the whole area is not an alert. A plot has at most one open alert at a time. | Could | R2 | RUL-13 |
 | FR-GEO-008 | The system shall convert between Ghana Post GPS addresses and coordinates where the service allows `[TO VERIFY]`. | Could | R1 | BR-04 |
 
 ### C4.7 Escrow tracking (ESC)

@@ -22474,6 +22474,10 @@ export interface components {
             /** Format: decimal */
             readonly change_score: string;
             /** Format: decimal */
+            readonly plot_change: string | null;
+            /** Format: decimal */
+            readonly surroundings_change: string | null;
+            /** Format: decimal */
             readonly threshold: string;
             readonly change_kind: components["schemas"]["ChangeKindEnum"];
             readonly status: string;
@@ -28336,6 +28340,10 @@ export interface components {
             readonly built_up_index: string | null;
             /** Format: decimal */
             readonly vegetation_index: string | null;
+            /** Format: decimal */
+            readonly surroundings_built_up_index: string | null;
+            /** Format: decimal */
+            readonly surroundings_vegetation_index: string | null;
             /** Format: uuid */
             readonly evidence: string | null;
             readonly gap_reason: string;

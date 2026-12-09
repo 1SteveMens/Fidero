@@ -8,7 +8,7 @@ How Haily builds, ships, runs, watches, recovers and secures the platform. This 
 |---|---|
 | Document | 06 of 6 in `docs/specs/` |
 | Title | Deployment and Operations |
-| Version | 0.12 |
+| Version | 0.13 |
 | Date | 8 December 2026 |
 | Status | Draft. For review. Not yet baselined |
 | Owner | Product and engineering lead |
@@ -23,6 +23,7 @@ Every figure in this document is a working assumption, not verified data. Unknow
 
 | Version | Date | Author | Change |
 |---|---|---|---|
+| 0.13 | 9 December 2026 | Founder | Aligned to 01 v0.33: setting `geo.monitoring_surroundings_m` (width of the ring of land compared with a plot, `[100 m, TO VERIFY]`) beside `geo.imagery_max_cloud_pct` and `geo.monitoring_change_threshold`. Before `geo.satellite_monitoring` is switched on, the threshold and the ring width are set from a trial on plots where a field visit recorded a change and plots where nothing changed. |
 | 0.12 | 9 December 2026 | Founder | Founder decision `docs/decisions/2026-12-09-name-haily.md` (01 v0.32): the name is Haily. The test server keeps its names on Render (`tenmina-test`, its database and disk) and its `TENMINA_*` settings until it is rebuilt; app store listings will use Haily and Haily Field. |
 | 0.11 | 8 December 2026 | Product and engineering lead (draft) | Founder decision: a test server on Render for testing on a phone before the AWS environments exist (2.1a, `render.yaml`, `docs/operations/test-server.md`). Synthetic data only. It does not replace dev or staging on AWS. |
 | 0.10 | 3 December 2026 | Product and engineering lead (draft) | Aligned to 01 v0.25, founder decision `docs/decisions/2026-12-03-travel-allowance.md`: travel allowances from a fare table (FR-PRO-011 to FR-PRO-013, RUL-38). Payment runs (6.7) add a travel row: the operations lead reviews the fare table each quarter and whenever official fares change, and flagged travel is cleared before the cut-off. |
@@ -272,7 +273,7 @@ Flags let code ship before a business dependency is met. A flag is a switch, not
 | `listings.family_and_stool` | Off | R3 gate | Founder plus one other administrator | FR-LST-009 |
 | `payments.mobile_money` | Off until the provider is live | Provider contract and test transactions pass (AS-04, Q-02) | Administrator | FR-PAY-001 |
 | `identity.provider_check` | Off until the provider is live; manual check otherwise, for the client's own check only | Provider contract signed (AS-05, Q-03). Checks of sellers, grantors, consenting parties and individual payees against the national identity system (FR-ACC-013, RUL-31) have no manual fallback: while they cannot run, report release and payee verification wait (RB-45) | Administrator | FR-ACC-004, FR-ACC-013 |
-| `geo.satellite_monitoring` | Off | R2, provider contract signed | Administrator | FR-GEO-007 |
+| `geo.satellite_monitoring` | Off | R2, provider contract signed, and the threshold (`geo.monitoring_change_threshold`) and ring width (`geo.monitoring_surroundings_m`) set from a trial on plots with known changes `[TO VERIFY]` | Administrator | FR-GEO-007 |
 | `geo.ghana_post_gps` | Off | Service access confirmed (IF-06) | Administrator | FR-GEO-008 |
 | `partner_api.enabled` | Off | R2, first partner contract and consent flow tested | Founder plus one other administrator | FR-PTR-001 to FR-PTR-004 |
 | `mobile.capture` | Off | R2 field app goes live on both stores | Two administrators | FR-MOB-001 to FR-MOB-012 |

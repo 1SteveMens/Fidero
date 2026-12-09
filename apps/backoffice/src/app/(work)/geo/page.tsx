@@ -12,7 +12,7 @@ import { CountryPick, useWorkCountry } from '@/components/core/country';
 
 type Layer = { id: string; code: string; name: string; kind: string; description: string; buffer_m: string | null; effective_buffer_m: string; status: string; is_sample: boolean; current_version: { id: string; version: number; status: string; source: string; valid_from: string | null; feature_count: number; created_at: string } | null };
 type Overlap = { id: string; asset: string; asset_reference: string; other_asset: { id: string; reference: string; locality: string; plot_number: string; owner_name: string } | null; other_kind: string; overlap_area_sqm: string; overlap_share: string; other_overlap_share: string; status: string; resolution: string; resolution_note: string; resolved_by_name: string | null; created_at: string };
-type Alert = { id: string; asset: string; asset_reference: string; previous_date: string | null; new_date: string | null; change_score: string; threshold: string; change_kind: string; status: string; assigned_to_name: string; resolution: string; resolution_note: string; created_at: string; previous_image: { content_url: string } | null; new_image: { content_url: string } | null };
+type Alert = { id: string; asset: string; asset_reference: string; previous_date: string | null; new_date: string | null; change_score: string; plot_change: string | null; surroundings_change: string | null; threshold: string; change_kind: string; status: string; assigned_to_name: string; resolution: string; resolution_note: string; created_at: string; previous_image: { content_url: string } | null; new_image: { content_url: string } | null };
 
 const LAYER_KINDS = ['government_acquisition', 'forest_reserve', 'road_reserve', 'waterway', 'wetland', 'flood_zone', 'known_dispute', 'planning_zone', 'other'];
 
@@ -152,7 +152,7 @@ function Alerts() {
             <div key={a.id} className="rowlink">
               <div className="main">
                 <div className="title"><Link href={`/geo/assets/${a.asset}`}>{a.asset_reference}</Link>: {words(a.change_kind)}</div>
-                <div className="meta">Change score {a.change_score} (threshold {a.threshold}) · {day(a.previous_date)} → {day(a.new_date)}{a.assigned_to_name ? ` · ${a.assigned_to_name}` : ''}{a.resolution_note ? ` · ${words(a.resolution)}: ${a.resolution_note}` : ''}</div>
+                <div className="meta">Change score {a.change_score} (threshold {a.threshold}){a.surroundings_change != null ? ` · plot ${a.plot_change}, land around it ${a.surroundings_change}` : ''} · {day(a.previous_date)} → {day(a.new_date)}{a.assigned_to_name ? ` · ${a.assigned_to_name}` : ''}{a.resolution_note ? ` · ${words(a.resolution)}: ${a.resolution_note}` : ''}</div>
               </div>
               <div className="row" style={{ gap: 6 }}>
                 <span className="chip">{words(a.status)}</span>

@@ -277,6 +277,10 @@ class SatelliteImage(CountryScopedModel):
     resolution_m = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
     built_up_index = models.DecimalField(max_digits=6, decimal_places=4, null=True, blank=True)
     vegetation_index = models.DecimalField(max_digits=6, decimal_places=4, null=True, blank=True)
+    # The same two indices for a ring of land around the plot (geo.monitoring_surroundings_m), so a change
+    # everywhere (a dry season, haze) can be told from a change on the plot alone (FR-GEO-007).
+    surroundings_built_up_index = models.DecimalField(max_digits=6, decimal_places=4, null=True, blank=True)
+    surroundings_vegetation_index = models.DecimalField(max_digits=6, decimal_places=4, null=True, blank=True)
     evidence = models.ForeignKey("evidence.Evidence", null=True, blank=True, on_delete=models.PROTECT,
                                  related_name="+")
     gap_reason = models.TextField(blank=True, default="")
@@ -296,8 +300,12 @@ class MonitoringEnrolment(CountryScopedModel):
     reason = models.TextField(choices=[(r, r) for r in REASONS])
     source_id = models.UUIDField(null=True, blank=True)  # listing, project or land watch id
     status = models.TextField(default="active")
+    # The image every new one is compared with. It stays fixed while nothing is found, so a change made a
+    # little at a time still adds up, and moves only when a person resolves an alert (FR-GEO-007).
     baseline_image = models.ForeignKey(SatelliteImage, null=True, blank=True, on_delete=models.PROTECT,
                                        related_name="+")
+    last_image = models.ForeignKey(SatelliteImage, null=True, blank=True, on_delete=models.PROTECT,
+                                   related_name="+")  # the newest image compared, so a scene is fetched once
     last_checked_at = models.DateTimeField(null=True, blank=True)
     ended_at = models.DateTimeField(null=True, blank=True)
     ended_reason = models.TextField(blank=True, default="")
@@ -327,6 +335,8 @@ class MonitoringAlert(CountryScopedModel):
     previous_date = models.DateField(null=True)
     new_date = models.DateField(null=True)
     change_score = models.DecimalField(max_digits=6, decimal_places=4)
+    plot_change = models.DecimalField(max_digits=6, decimal_places=4, null=True, blank=True)
+    surroundings_change = models.DecimalField(max_digits=6, decimal_places=4, null=True, blank=True)
     threshold = models.DecimalField(max_digits=6, decimal_places=4)
     change_kind = models.TextField(choices=[(k, k) for k in CHANGE_KINDS])
     status = models.TextField(default="open")

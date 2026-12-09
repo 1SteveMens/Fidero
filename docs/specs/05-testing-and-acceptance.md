@@ -8,7 +8,7 @@ Test strategy, test cases, acceptance criteria and traceability for the Haily pl
 |---|---|
 | Document | 05 of 6 in `docs/specs/` |
 | Title | Testing and acceptance |
-| Version | 0.19 |
+| Version | 0.20 |
 | Date | 3 December 2026 |
 | Status | Draft. For review. Not yet baselined |
 | Owner | QA and test lead (role to be filled), for the founder as product owner |
@@ -38,6 +38,7 @@ Test strategy, test cases, acceptance criteria and traceability for the Haily pl
 | 0.17 | 3 December 2026 | QA and test architect | Aligned to 01 v0.28: TC-CHT-003-05 covers Ga and Ewe, and Ewe letters typed without them. |
 | 0.18 | 4 December 2026 | QA and test architect | Aligned to 02 v0.15: TC-ESC-014-05, the client's activity lines are bank-confirmed only. |
 | 0.19 | 9 December 2026 | Founder | Founder decision `docs/decisions/2026-12-09-name-haily.md` (01 v0.32): the name is Haily and references start HLY- and HLR-. Text only; no test changes. |
+| 0.20 | 9 December 2026 | Founder | Aligned to 01 v0.33: TC-GEO-007-02 (slow clearing adds up against a fixed baseline) and TC-GEO-007-03 (a change of the plot and the land around it alike is not an alert). |
 
 Every figure in this document is a working assumption, not verified data. Unknown numbers are marked `[TO VERIFY]`. Test tooling named here is a proposal. The engineering lead confirms it before R1 build starts.
 
@@ -730,6 +731,8 @@ Each test case also verifies the acceptance criteria of the user story with the 
 | TC-GEO-005-01 | FR-GEO-005 | Overlap with verified plots | Verified plot A | Save overlapping plot B | Overlap flagged with area | P2 | Y | R1 |
 | TC-GEO-006-01 | FR-GEO-006 | Satellite image in report | Imagery fixture | Build report | Image with boundary in section 4 | P2 | Y | R1 |
 | TC-GEO-007-01 | FR-GEO-007 | Change detection alert | Two imagery fixtures, new structure | Run schedule | Alert raised; listing follows RUL-13 | P3 | Y | R2 |
+| TC-GEO-007-02 | FR-GEO-007 | Slow clearing adds up | Imagery fixtures with vegetation falling a little each week, each step under the threshold | Run schedule each week | The baseline stays the first image; an alert is raised once the total passes the threshold, against the first image | P2 | Y | R2 |
+| TC-GEO-007-03 | FR-GEO-007 | Change everywhere is not an alert | Imagery fixtures where the plot and the land around it lose vegetation alike, then the plot alone loses more | Run schedule | No alert for the change everywhere; an alert for the plot alone, with plot and surroundings change shown | P2 | Y | R2 |
 | TC-GEO-008-01 | FR-GEO-008 | GPS address conversion | Service sandbox `[TO VERIFY]` | Convert known address | Coordinates returned; unavailable service shows manual entry | P3 | P | R1 |
 
 ### 4.7 Escrow tracking (ESC)
@@ -2331,7 +2334,7 @@ Read each row left to right: business requirement, feature, functional requireme
 | BR-04 | BR-04 | F-05 | FR-GEO-004 | Must | R1 | US-GEO-004 | TC-GEO-004-01, TC-GEO-004-02 | — |
 | BR-04 | BR-04 | F-05 | FR-GEO-005 | Should | R1 | US-GEO-005 | TC-GEO-005-01 | — |
 | BR-02 | BR-02 | F-05 | FR-GEO-006 | Should | R1 | US-GEO-006 | TC-GEO-006-01 | — |
-| BR-10 | RUL-13 | F-24 | FR-GEO-007 | Could | R2 | US-GEO-007 | TC-GEO-007-01 | TC-RUL-13-01, TC-RUL-13-02, TC-RUL-13-03 |
+| BR-10 | RUL-13 | F-24 | FR-GEO-007 | Could | R2 | US-GEO-007 | TC-GEO-007-01, TC-GEO-007-02, TC-GEO-007-03 | TC-RUL-13-01, TC-RUL-13-02, TC-RUL-13-03 |
 | BR-04 | BR-04 | F-05 | FR-GEO-008 | Could | R1 | US-GEO-008 | TC-GEO-008-01 | — |
 
 **ESC — Escrow tracking**
