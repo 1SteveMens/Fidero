@@ -61,6 +61,18 @@ const routes = [...new Set(audit.results.filter((x) => x.app === 'client').map((
     await p.goto(base + '/statement').catch(() => {}); await p.waitForTimeout(2500);
     await p.getByRole('button', { name: /^[A-Z][a-z]+ \d{4}\./ }).nth(i).click().catch(() => {}); await p.waitForTimeout(4000);
   }
+  // A PDF in a frame downloads in headless Chromium, so its body is never seen: fetch every linked file not yet
+  // recorded straight from its signed link.
+  for (const [k, v] of Object.entries({ ...rec })) {
+    if (!/^GET \/v1\/(evidence\/[^/]+\/link|reports\/[^/]+\/pdf)/.test(k) || v.status !== 200) continue;
+    let u; try { u = new URL(JSON.parse(v.body).url, API); } catch { continue; }
+    const key = `GET ${u.pathname}${u.search}`;
+    if (rec[key]) continue;
+    const r = await fetch(API + u.pathname + u.search).catch(() => null);
+    if (!r || !r.ok) continue;
+    const type = r.headers.get('content-type') || 'application/octet-stream';
+    rec[key] = { status: 200, type, body: Buffer.from(await r.arrayBuffer()).toString('base64'), b64: true };
+  }
   fs.writeFileSync(out, JSON.stringify(rec));
   console.log('done', all.length, 'screens', Object.keys(rec).length, 'replies');
   await b.close(); srv.close();
