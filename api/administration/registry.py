@@ -126,6 +126,11 @@ DEFS = [
       "without a new verification", "days", 30, 1825, to_verify=True, source="FR-WCH-001"),
     S("watch.period_months", "int", 12, "Months one land watch fee covers", "months", 1, 24, to_verify=True,
       source="Q-40"),
+    S("watch.check_overdue_working_days", "int", 5, "Working days after its due date that an open land watch "
+      "search or visit is reported to the case manager as overdue", "working days", 1, 30, to_verify=True,
+      source="AL-65, FR-WCH-002, FR-WCH-003"),
+    S("watch.expiry_notice_days", "int", 30, "Days before a land watch's paid period ends that it is listed for "
+      "the case managers", "days", 1, 90, to_verify=True, source="AL-65, FR-WCH-008"),
     S("display.residence_currencies", "json", {
         "GB": "GBP", "US": "USD", "CA": "CAD", "AU": "AUD", "NZ": "NZD", "CH": "CHF", "ZA": "ZAR", "AE": "AED",
         "NG": "NGN", "NO": "NOK", "SE": "SEK", "DK": "DKK",

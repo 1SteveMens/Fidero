@@ -92,6 +92,9 @@ class LandWatch(CountryScopedModel):
     next_visit_on = models.DateField(null=True, blank=True)
     ended_at = models.DateTimeField(null=True, blank=True)
     end_notice_sent_at = models.DateTimeField(null=True, blank=True)  # FR-WCH-008
+    # AL-65: the paid-until date staff were last told is coming up, and when staff were told it lapsed unpaid.
+    expiry_listed_for = models.DateField(null=True, blank=True)
+    lapse_listed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "own_land_watch"
@@ -133,6 +136,7 @@ class WatchCheck(CountryScopedModel):
     decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT,
                                    related_name="+")
     decided_at = models.DateTimeField(null=True, blank=True)
+    late_alerted_at = models.DateTimeField(null=True, blank=True)  # AL-65: still open well after its due date
 
     class Meta:
         db_table = "own_watch_check"

@@ -17,3 +17,8 @@ def watch_schedule():
 @shared_task(name="ownership.watch_incidents_overdue")
 def watch_incidents_overdue():
     return services.incident_overdue()
+
+
+@shared_task(name="ownership.watch_followups")
+def watch_followups():
+    return services.watch_followups()

@@ -339,6 +339,48 @@ def test_unpaid_watch_lapses_with_a_notice(seeded, unlocked):
     assert w.status == "active"
 
 
+def test_overdue_check_is_reported_once(seeded, unlocked):
+    """AL-65: a search or visit still open some working days after its due date is reported once."""
+    from notifications.models import Message
+
+    client, asset = _owned(seeded)
+    w = _active(client, asset)
+    c = services.open_check(w, "search", reason="scheduled")
+    today = timezone.localdate()
+    WatchCheck.objects.filter(pk=c.pk).update(due_on=today - timedelta(days=2))
+    assert services.watch_followups(today=today)["overdue_checks"] == 0  # not yet past the working days
+    WatchCheck.objects.filter(pk=c.pk).update(due_on=today - timedelta(days=20))
+    assert services.watch_followups(today=today)["overdue_checks"] == 1
+    assert Message.objects.filter(subject__startswith=f"Overdue land watch search: {w.reference}").exists()
+    assert services.watch_followups(today=today)["overdue_checks"] == 0
+
+
+def test_watches_ending_or_lapsed_are_listed_once(seeded, unlocked):
+    """AL-65: watches whose paid period ends soon, and watches lapsed unpaid, are listed once each."""
+    from notifications.models import Message
+
+    client, asset = _owned(seeded)
+    w = _active(client, asset)
+    today = timezone.localdate()
+    LandWatch.objects.filter(pk=w.pk).update(paid_until=today + timedelta(days=200))
+    assert services.watch_followups(today=today)["expiring"] == 0
+    LandWatch.objects.filter(pk=w.pk).update(paid_until=today + timedelta(days=10))
+    assert services.watch_followups(today=today)["expiring"] == 1
+    assert Message.objects.filter(subject__startswith="Land watch: 1 ending soon").exists()
+    assert services.watch_followups(today=today)["expiring"] == 0  # listed once for this paid date
+    LandWatch.objects.filter(pk=w.pk).update(paid_until=today - timedelta(days=1))
+    services.run_schedule(today=today)
+    assert services.watch_followups(today=today)["lapsed"] == 1
+    assert services.watch_followups(today=today)["lapsed"] == 0
+    # Renewed, then lapsed again: listed again.
+    w.refresh_from_db()
+    services.renew(w, client)
+    services.on_order_paid({"kind": "land_watch", "subject_id": str(w.pk), "order_id": str(w.order_id)})
+    LandWatch.objects.filter(pk=w.pk).update(paid_until=today - timedelta(days=1))
+    services.run_schedule(today=today)
+    assert services.watch_followups(today=today)["lapsed"] == 1
+
+
 def test_home_shows_registration_and_watch_not_their_cases(b, monkeypatch):
     from accounts import home
 

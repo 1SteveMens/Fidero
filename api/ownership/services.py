@@ -692,6 +692,64 @@ def run_schedule(today=None) -> dict:
     return out
 
 
+def watch_followups(today=None) -> dict:
+    """AL-65, daily after the schedule: searches and visits still open well after their due date, and the
+    watches whose paid period ends soon or that lapsed unpaid. Each item is reported once."""
+    today = today or _today()
+    out = {"overdue_checks": 0, "expiring": 0, "lapsed": 0}
+    for c in WatchCheck.objects.filter(status="open", kind__in=["search", "visit"], late_alerted_at__isnull=True,
+                                       due_on__lt=today).select_related("watch", "watch__asset", "country", "case"):
+        if not flags.enabled(FLAG, c.country):
+            continue
+        n = int(_setting("watch.check_overdue_working_days", c.country, 5))
+        if _working_days(c.country, c.due_on, n) >= today:
+            continue
+        c.late_alerted_at = _now()
+        c.save(update_fields=["late_alerted_at"])
+        what = "search" if c.kind == "search" else "visit"
+        subject = f"Overdue land watch {what}: {c.watch.reference}"
+        body = (f"The {what} of {_place(c.watch.asset)} was due on {c.due_on:%d %B %Y} and is still open (AL-65)."
+                + (" If the registry result cannot be obtained, follow RB-44." if c.kind == "search" else ""))
+        link = f"/land-watch/{c.watch_id}"
+        cm = getattr(c.case, "case_manager", None) if c.case_id else None
+        if cm is not None:
+            _notify(cm, "generic", subject=subject, body=body, link=link, obj=c)
+        else:
+            _alert(c.country, ("CM",), subject=subject, body=body, link=link, obj=c)
+        out["overdue_checks"] += 1
+
+    by_country = {}
+    for w in LandWatch.objects.filter(status="active", paid_until__isnull=False).select_related("asset", "country"):
+        if not flags.enabled(FLAG, w.country) or w.expiry_listed_for == w.paid_until:
+            continue
+        days = int(_setting("watch.expiry_notice_days", w.country, 30))
+        if w.paid_until <= today + timedelta(days=days):
+            by_country.setdefault(w.country, ([], []))[0].append(w)
+    for w in LandWatch.objects.filter(status="lapsed", lapse_listed_at__isnull=True).select_related("asset",
+                                                                                                    "country"):
+        if flags.enabled(FLAG, w.country):
+            by_country.setdefault(w.country, ([], []))[1].append(w)
+    for country, (expiring, lapsed) in by_country.items():
+        lines = []
+        if expiring:
+            lines.append("Paid period ending soon:")
+            lines += [f"- {w.reference}, {_place(w.asset)}: paid until {w.paid_until:%d %B %Y}" for w in expiring]
+        if lapsed:
+            lines.append("Lapsed unpaid, so no longer watched:")
+            lines += [f"- {w.reference}, {_place(w.asset)}: paid until {w.paid_until:%d %B %Y}" for w in lapsed]
+        with transaction.atomic():
+            _alert(country, ("CM",), subject=f"Land watch: {len(expiring)} ending soon, {len(lapsed)} lapsed",
+                   body="\n".join(lines), link="/land-watch")
+            for w in expiring:
+                w.expiry_listed_for = w.paid_until
+                w.save(update_fields=["expiry_listed_for"])
+            if lapsed:
+                LandWatch.objects.filter(pk__in=[w.pk for w in lapsed]).update(lapse_listed_at=_now())
+        out["expiring"] += len(expiring)
+        out["lapsed"] += len(lapsed)
+    return out
+
+
 def _last_done(w, kind):
     c = w.checks.filter(kind=kind, status__in=["no_change", "change_found"]).order_by("-decided_at").first()
     return c.decided_at if c else None
@@ -708,9 +766,10 @@ def lapse(w: LandWatch, *, ended=False, actor=None):
         return w
     w.ended_at = _now() if ended else w.ended_at
     w.end_notice_sent_at = _now()
+    w.lapse_listed_at = None  # AL-65 lists each lapse, also after a renewal that lapses again
     state.transition(w, "own_land_watch", to, actor=actor, event=f"watch.{to}",
                      payload={"watch_id": w.pk, "asset_id": w.asset_id, "client_id": w.client_id},
-                     extra_fields=["ended_at", "end_notice_sent_at"])
+                     extra_fields=["ended_at", "end_notice_sent_at", "lapse_listed_at"])
     _end_satellite(w, "Land watch " + to)
     s, v = _last_done(w, "search"), _last_done(w, "visit")
 

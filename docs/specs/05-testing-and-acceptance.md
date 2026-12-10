@@ -8,7 +8,7 @@ Test strategy, test cases, acceptance criteria and traceability for the Haily pl
 |---|---|
 | Document | 05 of 6 in `docs/specs/` |
 | Title | Testing and acceptance |
-| Version | 0.21 |
+| Version | 0.22 |
 | Date | 10 December 2026 |
 | Status | Draft. For review. Not yet baselined |
 | Owner | QA and test lead (role to be filled), for the founder as product owner |
@@ -40,6 +40,7 @@ Test strategy, test cases, acceptance criteria and traceability for the Haily pl
 | 0.19 | 9 December 2026 | Founder | Founder decision `docs/decisions/2026-12-09-name-haily.md` (01 v0.32): the name is Haily and references start HLY- and HLR-. Text only; no test changes. |
 | 0.20 | 9 December 2026 | Founder | Aligned to 01 v0.33: TC-GEO-007-02 (slow clearing adds up against a fixed baseline) and TC-GEO-007-03 (a change of the plot and the land around it alike is not an alert). |
 | 0.21 | 10 December 2026 | Founder | Aligned to 01 v0.29 to v0.33: registration after purchase, land watch and the client's guide currency. New functional tests TC-ACC-016-01 to -05, TC-CASE-017-01 to -08, TC-CASE-018-01 and -02, TC-ESC-030-01 to -05, and new section 4.29 for module WCH (TC-WCH-001-01 to TC-WCH-008-02, 22); rule tests TC-RUL-39-01 to -08 and TC-RUL-40-01 to -07 in new section 3.10; state tests TC-STM-REG-01 to -12 (section 5.7) and TC-STM-WCH-01 to -15 (section 5.8); journey tests TC-E2E-J02-15 to -19 (J-02 step 7) and TC-E2E-J13-01 to -07; UAT-52 and UAT-53; a risk row, test data, R1 and R2 release criteria and the go/no-go checklist updated. Traceability rows for BR-24, BR-25, F-38 (FR-CHT-001 to FR-CHT-006), F-39, F-40, FR-ESC-029, RUL-37 to RUL-40 and J-13. Auto Y only where a test exists in `api/ownership/tests`, `api/accounts/tests` or `api/geo/tests`. Coverage counts regenerated: 1,317 test cases. Issues 55 to 58 added. |
+| 0.22 | 10 December 2026 | Founder | Land watch follow-ups built (06 AL-65): TC-WCH-002-04 and TC-WCH-008-03, automated. TC-RUL-40-07 now automated: a visit after an alert needs two people without the plot being flagged by hand. |
 
 Every figure in this document is a working assumption, not verified data. Unknown numbers are marked `[TO VERIFY]`. Test tooling named here is a proposal. The engineering lead confirms it before R1 build starts.
 
@@ -1387,6 +1388,7 @@ From 01 v0.29 (F-40, RUL-40, J-13). Auto Y marks tests automated in `api/ownersh
 | TC-WCH-002-01 | FR-WCH-002, RUL-30 | Scheduled search through the official channel | Active watch with its search due today | Run the schedule | A search check opens as a case on the `watch_search` line; the search is lodged from Haily's registry account and the result recorded as received from the channel (TC-CASE-016-01); the next search date moves on by the interval | P1 | Y | R2 |
 | TC-WCH-002-02 | FR-WCH-002, RUL-40 | A new dealing raises an alert | Last search clean; the new result shows a new application, then a registration, a caveat and a dealing (one fixture each) | A reviewer compares the result with the last one and records "Change found" with the finding | For each, an alert opens with the search as evidence (TC-WCH-005-01) | P1 | N | R2 |
 | TC-WCH-002-03 | FR-WCH-002, FR-CASE-016 | A search handed in is not evidence | Open search check | A runner or the client uploads a search result | Refused as evidence; kept unverified; the check stays open until the official result is recorded | P1 | N | R2 |
+| TC-WCH-002-04 | FR-WCH-002, FR-WCH-003 | An overdue search or visit is reported once (06 AL-65) | Open search due 2 days ago, then 20 days ago | Run the follow-up job; run it again | Nothing within the working-day margin; the case manager told once when past it | P3 | Y | R2 |
 | TC-WCH-003-01 | FR-WCH-003, RUL-17 | A visit is booked after a risk screen | Active watch with its visit due today | Run the schedule; assign a field professional with and without a risk screen | A visit check opens as a case on the `watch_visit` line with a site-visit task; assignment blocked without the risk screen, and with one person on a disputed plot (FR-CASE-009) | P1 | Y | R2 |
 | TC-WCH-003-02 | FR-WCH-003, RUL-08 | Captured in Haily Field | Visit assigned | Capture in Haily Field; try a gallery upload | Photos at each pillar and from the fixed points, whether each pillar is present and in place, and any new building, clearing, digging, materials or people, each sealed with time and place; the gallery upload refused | P1 | N | R2 |
 | TC-WCH-003-03 | FR-WCH-003, RUL-40 | A reviewer decides only after the visit | Open visit check | A case manager records a finding; a reviewer records one before the visit is done; after it, "Change found" with no finding; then with "Two pillars are missing on the east side" | The case manager refused (403); the reviewer blocked until the visit is done; the empty finding rejected; then Change found, the visit case completed and an alert opened | P1 | Y | R2 |
@@ -1403,6 +1405,7 @@ From 01 v0.29 (F-40, RUL-40, J-13). Auto Y marks tests automated in `api/ownersh
 | TC-WCH-007-02 | FR-WCH-007, RUL-22 | No unlicensed surveyor, no relative | As above | Name an unlicensed person for the pillars; name the client's cousin as the payee for the fence | Both refused; nothing payable (RUL-22) | P3 | N | R2 |
 | TC-WCH-008-01 | FR-WCH-008 | A watch lapses unpaid | Active watch paid until yesterday | Run the schedule; then renew and pay | Lapsed; the client told the plot is no longer watched, with the date of the last search and the last visit ("none yet" where none); after paying, Active again | P2 | Y | R2 |
 | TC-WCH-008-02 | FR-WCH-008 | The client ends a watch | Active watch with an open visit check; another client | The other client tries to end it; the owner ends it | The other client refused; Ended; the open check cancelled; the notice sent with the dates of the last search and visit | P2 | N | R2 |
+| TC-WCH-008-03 | FR-WCH-008 | Watches ending soon or lapsed are listed for staff (06 AL-65) | Active watch paid until 200 days, then 10 days ahead; later past its paid date; then renewed and lapsed again | Run the follow-up job each time, twice | Not listed at 200 days; listed once at 10 days; listed once when it lapses; listed again after a renewal lapses | P3 | Y | R2 |
 
 ---
 
@@ -2775,13 +2778,13 @@ Read each row left to right: business requirement, feature, functional requireme
 | BR | Source in 01 | F | FR | Pri | Rel | US | Test cases | Rule and security tests |
 |---|---|---|---|---|---|---|---|---|
 | BR-25 | BR-25 | F-40 | FR-WCH-001 | Should | R2 | US-WCH-001 | TC-WCH-001-01, TC-WCH-001-02, TC-WCH-001-03 | TC-STM-WCH-01, TC-STM-WCH-07, TC-E2E-J13-01, TC-E2E-J13-06, UAT-53 |
-| BR-25 | RUL-40, RUL-30 | F-40 | FR-WCH-002 | Must | R2 | US-WCH-002 | TC-WCH-002-01, TC-WCH-002-02, TC-WCH-002-03 | TC-RUL-40-01, TC-RUL-40-03, TC-E2E-J13-02 |
+| BR-25 | RUL-40, RUL-30 | F-40 | FR-WCH-002 | Must | R2 | US-WCH-002 | TC-WCH-002-01, TC-WCH-002-02, TC-WCH-002-03, TC-WCH-002-04 | TC-RUL-40-01, TC-RUL-40-03, TC-E2E-J13-02 |
 | BR-25 | RUL-40, RUL-08, RUL-17 | F-40 | FR-WCH-003 | Must | R2 | US-WCH-003 | TC-WCH-003-01, TC-WCH-003-02, TC-WCH-003-03, TC-WCH-003-04 | TC-RUL-40-01, TC-RUL-40-03, TC-RUL-40-07, TC-STM-WCH-08, TC-STM-WCH-09, TC-E2E-J13-03 |
 | BR-25 | RUL-40 | F-40 | FR-WCH-004 | Could | R2 | US-WCH-004 | TC-WCH-004-01, TC-WCH-004-02 | TC-RUL-40-01, TC-GEO-007-01, TC-E2E-J13-04 |
 | BR-25 | RUL-40 | F-40 | FR-WCH-005 | Must | R2 | US-WCH-005 | TC-WCH-005-01, TC-WCH-005-02, TC-WCH-005-03, TC-WCH-005-04 | TC-RUL-40-01, TC-RUL-40-02, TC-RUL-40-04, TC-RUL-40-05, TC-RUL-40-06, TC-STM-WCH-10 to TC-STM-WCH-15, TC-E2E-J13-02, TC-E2E-J13-05, UAT-53 |
 | BR-25 | BR-25 | F-40 | FR-WCH-006 | Should | R2 | US-WCH-006 | TC-WCH-006-01, TC-WCH-006-02 | TC-E2E-J13-01, UAT-53 |
 | BR-25 | BR-25, RUL-22 | F-40 | FR-WCH-007 | Could | R2 | US-WCH-007 | TC-WCH-007-01, TC-WCH-007-02 | TC-E2E-J13-03 |
-| BR-25 | BR-25 | F-40 | FR-WCH-008 | Should | R2 | US-WCH-008 | TC-WCH-008-01, TC-WCH-008-02 | TC-STM-WCH-02 to TC-STM-WCH-06, TC-E2E-J13-07 |
+| BR-25 | BR-25 | F-40 | FR-WCH-008 | Should | R2 | US-WCH-008 | TC-WCH-008-01, TC-WCH-008-02, TC-WCH-008-03 | TC-STM-WCH-02 to TC-STM-WCH-06, TC-E2E-J13-07 |
 
 ### 14.2 Business rules
 
@@ -2893,7 +2896,7 @@ Counts are of test cases written in this version of the document. They were rege
 
 | Test type | Count |
 |---|---|
-| Functional (`TC-<MODULE>-nnn-xx`) | 667 |
+| Functional (`TC-<MODULE>-nnn-xx`) | 669 |
 | Business rule (`TC-RUL-nn-xx`) | 193 |
 | State transition (`TC-STM-…`) | 138 |
 | End-to-end journey (`TC-E2E-Jnn-xx`) | 90 |
@@ -2904,9 +2907,9 @@ Counts are of test cases written in this version of the document. They were rege
 | User acceptance (`UAT-nn`) | 53 |
 | Operational acceptance (`OAT-nn`) | 19 |
 | Partner acceptance (`PAT-nn`) | 37 |
-| **Total** | **1,317** |
+| **Total** | **1,319** |
 
-Functional test cases by release: R1 384, R2 271, R3 12.
+Functional test cases by release: R1 384, R2 273, R3 12.
 
 Functional coverage by module:
 
@@ -2943,8 +2946,8 @@ Functional coverage by module:
 | REC | 4 | 0 | 4 | 5 | 5 |
 | CTY | 4 | 4 | 4 | 12 | 10 |
 | CHT | 6 | 3 | 6 | 11 | 11 |
-| WCH | 8 | 3 | 8 | 22 | 11 |
-| **Total** | **252** | **163** | **252** | **667** | **631** |
+| WCH | 8 | 3 | 8 | 24 | 13 |
+| **Total** | **252** | **163** | **252** | **669** | **633** |
 
 "Automated (Y)" counts the Auto column. Rows added in version 0.21 are Y only where the automated test exists (`api/ownership/tests/test_ownership.py`, `api/accounts/tests/test_display_currency.py`, `api/geo/tests/test_monitoring.py`); N marks the ones still to automate.
 

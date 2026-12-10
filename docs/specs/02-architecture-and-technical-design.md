@@ -5,7 +5,7 @@ System, database, API, security and infrastructure design for the Haily platform
 | Item | Value |
 |---|---|
 | Document | 02 of 6 in `docs/specs/` |
-| Version | 0.22, working draft |
+| Version | 0.23, working draft |
 | Date | 9 December 2026 |
 | Owner | Product and engineering lead (to be hired; founder acts until then) `[TO VERIFY]` |
 | Status | Draft. For review. Not yet baselined |
@@ -49,6 +49,7 @@ Every figure in this document is a working assumption, not verified data. Unknow
 | 0.20 | 9 December 2026 | Aligned to 01 v0.31 (`docs/decisions/2026-12-09-face-id-in-the-browser.md`): in a browser the approval key is a passkey (WebAuthn). `acc_approval_key.platform` may be `web`, `key_alg` `COSE`, with `credential_id`, `rp_id` and `sign_count`. `POST /v1/auth/approval-keys` takes `platform: "web"`, the `challenge` from `POST /v1/auth/mfa/challenge` and the `credential` from `navigator.credentials.create()`; `POST /v1/auth/mfa/step-up` takes `key_id`, `challenge` and the `assertion` from `navigator.credentials.get()`. Platform authenticator, user verification required, origin in `TENMINA_WEBAUTHN_ORIGINS` (default the CORS list) or the API's own host over HTTPS; the `webauthn` library checks registration and assertions. The step-up is recorded as `device_biometric`. | Product and engineering lead (acting) |
 | 0.21 | 9 December 2026 | Founder decision `docs/decisions/2026-12-09-name-haily.md` (01 v0.32): the name is Haily. App identifiers `com.haily.client` and `com.haily.field`, links `haily://` and `hailyfield://`, reference prefixes HLY- and HLR-. Names only the code sees stay `tenmina`: the `@tenmina/*` packages, the `api/tenmina` settings package, `TENMINA_*` settings, database and API field names, the `Tenmina-App`, `Tenmina-Signature` and `Tenmina-Export-Id` headers, and signing formats such as `tenmina.evidence.v1`, so evidence sealed earlier still checks. | Founder |
 | 0.22 | 9 December 2026 | Aligned to 01 v0.33: satellite change detection (FR-GEO-007). `geo_satellite_image` also stores the built-up and vegetation index of a ring of land around the plot, measured in metres on the ground (`ST_Buffer` on geography) so no country projection is needed. `geo_monitoring_enrolment` gains `last_image`; the baseline stays fixed while nothing is found. `geo_monitoring_alert` gains `plot_change` and `surroundings_change`; its change score is the plot's change less the surroundings' change. New setting `geo.monitoring_surroundings_m` `[100, TO VERIFY]`. The imagery port takes the area (`plot` or `surroundings`) and its polygon. | Product and engineering lead (acting) |
+| 0.23 | 10 December 2026 | Land watch follow-ups (06 AL-65): job `ownership.watch_followups`, settings `watch.check_overdue_working_days` and `watch.expiry_notice_days`, `own_watch_check.late_alerted_at`, and `own_land_watch.expiry_listed_for` and `lapse_listed_at` (cleared on each lapse). A visit opened on a watch that has had an alert sets the case's `risk_flag`, so RUL-17 asks for two people (RUL-40). | Product and engineering lead (acting) |
 
 ### Release staging of the architecture
 
@@ -4437,6 +4438,7 @@ The `pay_to` block is read from the bank partner's record only (FR-ESC-003). Pay
 | `reports.recheck_due` | default | Daily | Alert a reviewer to re-checks with no unlinked professional or past `due_at`; summary of the month's results to the founder | FR-RPT-012 |
 | `ownership.registration_delays` | default | Weekdays 07:10 GMT | Alert the case managers and lawyers once when a registration is not lodged, or not acknowledged, by its lodge-by date, and tell the client plainly through the case status (FR-CASE-018) | FR-CASE-018 |
 | `ownership.watch_schedule` | default | Daily 05:40 GMT | Open the due searches and visits as cases; lapse watches past their paid date | FR-WCH-002, FR-WCH-003, FR-WCH-008 |
+| `ownership.watch_followups` | default | Daily 06:10 GMT | Report a search or visit still open `watch.check_overdue_working_days` after its due date to its case manager, once (`own_watch_check.late_alerted_at`); list for the case managers the watches whose paid period ends within `watch.expiry_notice_days` and those lapsed unpaid, once per paid period (`own_land_watch.expiry_listed_for`, `lapse_listed_at`) | FR-WCH-002, FR-WCH-003, FR-WCH-008 |
 | `ownership.watch_incidents_overdue` | default | Hourly at :25 | Alert the case managers and reviewers again when no incident was opened on an alert by its due time (RUL-40) | FR-WCH-005 |
 | `core.purge_idempotency` | default | Daily | Remove expired keys | 7.1 |
 
