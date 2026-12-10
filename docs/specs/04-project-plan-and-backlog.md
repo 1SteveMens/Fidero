@@ -9,18 +9,19 @@ Every figure in this document is a working assumption, not verified data. That i
 | Item | Value |
 |---|---|
 | Document | 04 of 6 in `docs/specs/` |
-| Version | 0.20 |
+| Version | 0.21 |
 | Date | 10 December 2026 |
 | Status | Draft. For review by the founder as product owner |
 | Owner | Product and engineering lead (once hired). Until then, the founder |
 | Approver | Founder, acting as product owner |
-| Source of truth | [01 Requirements and Product Specification](01-requirements-and-product-specification.md), version 0.33, and the decision record [`docs/decisions/2026-11-01-diaspora-platform.md`](../decisions/2026-11-01-diaspora-platform.md) |
+| Source of truth | [01 Requirements and Product Specification](01-requirements-and-product-specification.md), version 0.34, and the decision record [`docs/decisions/2026-11-01-diaspora-platform.md`](../decisions/2026-11-01-diaspora-platform.md) |
 | Related | [02 Architecture](02-architecture-and-technical-design.md), [03 UI/UX](03-ui-ux-design.md), [05 Testing and Acceptance](05-testing-and-acceptance.md), [06 Deployment and Operations](06-deployment-and-operations.md), [`docs/proposal.md`](../proposal.md), [`docs/validation-plan.md`](../validation-plan.md), [`docs/partners.md`](../partners.md), [`docs/product/architecture.md`](../product/architecture.md) |
 
 ### Change log
 
 | Version | Date | Change | By |
 |---|---|---|---|
+| 0.21 | 10 December 2026 | Aligned to 01 v0.34: US-WCH-009, the client is reminded before a watch's paid period ends and can renew without a gap (FR-WCH-009; 2 points, Should R2). EP-WCH now 9 stories, 33 points. Totals: 270 stories for 253 FRs; R2 Should 45 stories, 190 points; 1,116 story points, 1,296 in all. | Founder |
 | 0.20 | 10 December 2026 | Aligned to 01 v0.33, catching up 01 v0.19 to v0.31. EP-ACC adds US-ACC-014 (approval keys: Face ID or a fingerprint in the apps, a passkey in the browser; 8, Should R2), US-ACC-015 (SMS codes for clients; 5, Must R1) and US-ACC-016 (guide currency; 2, Should R1). Registration after purchase (01 v0.29: BR-24, F-39, RUL-39): US-CASE-017 (registration case, 5), US-CASE-018 (delay alerts, 2) and US-ESC-030 (purchase release conditions, 3), all Must R1. New epic EP-WCH, Land watch (BR-25, F-40, RUL-40): US-WCH-001 to US-WCH-008, 31 points in R2 (Must 15, Should 10, Could 6). New enablers EN-85 (availability, NFR-AVL-01, 3), EN-86 (audit retention, NFR-AUD-01, 2) and EN-87 (land watch spike: registry alerts, schedule and price, Q-39, Q-40, IF-09; not pointed). EN-80 adds Q-38 (a caveat for the buyer), and Q-30 is now needed before purchase escrows go live; EN-55 now traces IF-11 and EN-78 IF-13. Risks DR-52 and DR-53. Roadmap labels, M-10, sections 5.1 and 5.2, WSJF (EP-ACC is now XL, so its rank falls), epic dependencies, go/no-go and traceability updated. Section 7.2 recounted from the backlog rows: it now also counts the stories of versions 0.13 to 0.16 and EN-83 and EN-84, which were not counted before; the EP-ESC and EP-PLAT counts in section 6 are corrected the same way. Also fixed: EP-CHT added to WSJF (8.2), epic dependencies (8.3) and traceability (13); US-ESC-025 to US-ESC-029 and US-PRO-011 to US-PRO-013 added to traceability; US-APP-003 brought in line with FR-APP-003 (01 v0.19 to v0.31): an approval in the app takes Face ID or a fingerprint through the phone's approval key, with a code only as the fallback, and a passkey in the browser. No points change. The capacity tables in sections 5 and 11 are not recounted, per the 12 November note on building with Claude. | Founder |
 | 0.19 | 9 December 2026 | Aligned to 01 v0.33: two acceptance criteria on US-GEO-007 (slow clearing adds up; a change everywhere is not an alert). No estimate change. | Founder |
 | 0.18 | 9 December 2026 | Founder decision `docs/decisions/2026-12-09-name-haily.md` (01 v0.32): the name is Haily. Text only; no story or estimate changes. | Founder |
@@ -433,7 +434,7 @@ US-CASE-013 (building verification) drops last among Shoulds because it opens th
 
 **Scope.** 99 stories in 19 epics (EP-ACC, EP-ORD, EP-PAY, EP-GEO, EP-ESC, EP-EVD, EP-MOB, EP-APP, EP-BLD, EP-PRJ, EP-LST, EP-RAT, EP-DSP, EP-PTR, EP-CARE, EP-PMG, EP-TSK, EP-INS, EP-CTY), plus enablers EN-33 to EN-43 (EN-41 superseded), EN-45, EN-54 to EN-56, EN-58 to EN-61, EN-64 to EN-77 and EN-87. Totals: 464 story points (Must 292, Should 145, Could 27) and 75 enabler points.
 
-Version 0.20 adds EP-WCH, land watch (01 v0.29: BR-25, F-40, RUL-40): US-WCH-001 to US-WCH-008, 31 points (Must 15, Should 10, Could 6). It also adds US-ACC-014 (approval keys with Face ID, a fingerprint or a passkey, 8, Should), which goes with the client app. Land watch is planned in R2-C after care visits and errands, because it reuses Haily Field check-in and capture (US-MOB-002, US-MOB-012), official searches from Haily's own account (US-CASE-016) and the satellite comparison (US-GEO-007). The scope count above and the phase and capacity tables are not recounted, per the 12 November note on building with Claude. Section 7.2 has the totals counted from the backlog rows.
+Version 0.20 adds EP-WCH, land watch (01 v0.29: BR-25, F-40, RUL-40): US-WCH-001 to US-WCH-008, 31 points (Must 15, Should 10, Could 6); version 0.21 adds US-WCH-009 (renewal reminders, 2 points, Should), so 33 points (Should 12). It also adds US-ACC-014 (approval keys with Face ID, a fingerprint or a passkey, 8, Should), which goes with the client app. Land watch is planned in R2-C after care visits and errands, because it reuses Haily Field check-in and capture (US-MOB-002, US-MOB-012), official searches from Haily's own account (US-CASE-016) and the satellite comparison (US-GEO-007). The scope count above and the phase and capacity tables are not recounted, per the 12 November note on building with Claude. Section 7.2 has the totals counted from the backlog rows.
 
 **Team.** R1 team plus a mobile developer (React Native, building both apps for iOS and Android, with native module experience on both platforms) and a QA engineer `[TO VERIFY]`. The recommendation below adds the contract developer through R2 (Option R2-A). The QA engineer adds no planned points. They own test automation, device testing and document 05 test runs, which lowers defect load on developers. The country 2 lead and field team are operations, outside this count.
 
@@ -538,7 +539,7 @@ Size: S up to 15 points, M 16 to 30, L 31 to 55, XL over 55.
 | EP-REC | Records programme | Digitise authority records and use them in searches | F-25 | FR-REC-001 to 004 | R3 | Should | 4 | 26 | M |
 | EP-CTY | Multi-country | Country as configuration from R1; data kept where each law requires and new countries by copying, in R2 | F-28 | FR-CTY-001 to 004 | R1 basic, R2 full | Must | 6 | 32 | L |
 | EP-PRO | Professional payments | Pay the professionals Haily contracts from its own account for accepted work, never from client money, with two-person payment runs and tax per country | F-37 | FR-PRO-001 to 013 | R1; 011 to 013 in R2 | Must | 13 | 53 | L |
-| EP-WCH | Land watch | Watch a plot the client owns with scheduled official searches, site visits and satellite checks, and alert the client and the case manager the same day when anything changes | F-40 | FR-WCH-001 to 008 | R2 | Should feature, Must rules | 8 | 31 | L |
+| EP-WCH | Land watch | Watch a plot the client owns with scheduled official searches, site visits and satellite checks, and alert the client and the case manager the same day when anything changes | F-40 | FR-WCH-001 to 009 | R2 | Should feature, Must rules | 9 | 33 | L |
 | EP-PLAT | Platform and enablers | Infrastructure, CI/CD, observability, security, performance, accessibility, spikes, R0 tooling, country field teams, app store set-up | NFRs | None (NFR-…, Q-…, AS-…) | R0 to R3 | Must | 87 items | 180 | XL |
 
 ## 7. Product backlog
@@ -558,11 +559,11 @@ Size: S up to 15 points, M 16 to 30, L 31 to 55, XL over 55.
 |---|---|---|---|---|---|---|
 | R0 | – | – | – | – | Not pointed (EN-01 to EN-08, EN-51, EN-83, EN-84) | – |
 | R1 | 111 stories, 413 points | 27 stories, 90 points | 4 stories, 12 points | 515 | 99 | 614 |
-| R2 | 67 stories, 318 points | 44 stories, 188 points | 7 stories, 33 points | 539 | 75 | 614 |
+| R2 | 67 stories, 318 points | 45 stories, 190 points | 7 stories, 33 points | 541 | 75 | 616 |
 | R3 | – | 4 stories, 26 points | 5 stories, 34 points | 60 | 6 | 66 |
-| **All** | **178 stories, 731 points** | **75 stories, 304 points** | **16 stories, 79 points** | **1,114** | **180** | **1,294** |
+| **All** | **178 stories, 731 points** | **76 stories, 306 points** | **16 stories, 79 points** | **1,116** | **180** | **1,296** |
 
-These totals are counted from the story and enabler rows in this section (version 0.20). 269 user stories cover all 252 FRs in 01 version 0.33: 238 FRs have one story each, and 14 large FRs are split into lettered sub-stories (US-ACC-004a/b, US-PAY-001a/b, US-ESC-008a/b, US-MOB-004a/b, US-MOB-005a/b, US-MOB-011a/b, US-BLD-005a/b, US-BLD-011a/b, US-LST-004a/b, US-DPR-004a/b, US-NTF-001a/b, US-CTY-001a/b, US-CTY-002a/b, and US-APP-001a to US-APP-001e). There are 87 enabler items, one of them superseded (EN-41). Version 0.11 had 241 stories for 224 FRs and 82 enablers. Versions 0.12 to 0.19 kept those figures, although they added 14 stories (US-ESC-025 to US-ESC-029, EP-CHT and US-PRO-011 to US-PRO-013) and two enablers (EN-83, EN-84); version 0.20 counts them. Versions 0.9 and 0.10 had 237 stories for 220 FRs and 81 enablers. Version 0.8 had 234 stories for 217 FRs. Versions 0.5 to 0.7 had 228 stories for 211 FRs and 79 enablers. Version 0.4 had 218 stories for 201 FRs and 77 enablers. Version 0.3 had 207 stories for 195 FRs and 63 enablers; version 0.1 had 170 stories for 159 FRs and 46 enablers.
+These totals are counted from the story and enabler rows in this section (version 0.21). 270 user stories cover all 253 FRs in 01 version 0.34: 239 FRs have one story each, and 14 large FRs are split into lettered sub-stories (US-ACC-004a/b, US-PAY-001a/b, US-ESC-008a/b, US-MOB-004a/b, US-MOB-005a/b, US-MOB-011a/b, US-BLD-005a/b, US-BLD-011a/b, US-LST-004a/b, US-DPR-004a/b, US-NTF-001a/b, US-CTY-001a/b, US-CTY-002a/b, and US-APP-001a to US-APP-001e). There are 87 enabler items, one of them superseded (EN-41). Version 0.11 had 241 stories for 224 FRs and 82 enablers. Versions 0.12 to 0.19 kept those figures, although they added 14 stories (US-ESC-025 to US-ESC-029, EP-CHT and US-PRO-011 to US-PRO-013) and two enablers (EN-83, EN-84); version 0.20 counts them. Versions 0.9 and 0.10 had 237 stories for 220 FRs and 81 enablers. Version 0.8 had 234 stories for 217 FRs. Versions 0.5 to 0.7 had 228 stories for 211 FRs and 79 enablers. Version 0.4 had 218 stories for 201 FRs and 77 enablers. Version 0.3 had 207 stories for 195 FRs and 63 enablers; version 0.1 had 170 stories for 159 FRs and 46 enablers.
 
 ### EP-ACC: Accounts and identity
 
@@ -2029,6 +2030,7 @@ Acceptance criteria:
 | US-WCH-001 | As a diaspora buyer (P-01), I want to put a plot or building I own on watch when it was bought through Haily or verified by a recent Haily report, with its starting point recorded (the last official search, the boundary and photos of each pillar and of the land), so that every later check is compared with something (FR-WCH-001). | Should | R2 | 5 | US-CASE-016, US-GEO-001, US-PAY-001a, EN-87 |
 | US-WCH-006 | As a property owner abroad (P-16), I want a timeline of my plot's searches, visits and photos, each with its date, the next check due and a plain status, so that I know when my land was last checked and what was found (FR-WCH-006). | Should | R2 | 3 | US-WCH-002, US-WCH-003 |
 | US-WCH-008 | As a property owner abroad (P-16), I want to be told when my watch ends or lapses unpaid that the plot is no longer watched, with the date of its last search and visit, so that I never assume it is still being checked (FR-WCH-008). | Should | R2 | 2 | US-WCH-001, US-NTF-002 |
+| US-WCH-009 | As a property owner abroad (P-16), I want to be reminded before my watch's paid period ends, with the date it stops and a way to renew that runs on from that date, so that my plot is never left unwatched by mistake (FR-WCH-009). | Should | R2 | 2 | US-WCH-008, US-NTF-002 |
 | US-WCH-004 | As a case manager (P-03), I want watched plots included in the satellite comparison, with an alert when new structures or clearing appear, so that changes between visits are found (FR-WCH-004, RUL-40). | Could | R2 | 3 | US-WCH-001, US-GEO-007 |
 | US-WCH-007 | As a property owner abroad (P-16), I want to order protective work on my watched plot as an errand or a small build (pillars replaced by a licensed surveyor, a signboard with my name, a wall or fence), paid against evidence to a verified payee, so that my land is clearly marked as mine (FR-WCH-007, RUL-22). | Could | R2 | 3 | US-WCH-001, US-TSK-002, US-ESC-010 |
 
@@ -2055,6 +2057,10 @@ Acceptance criteria:
   2. Given a change was found, when the timeline is shown, then the entry links to the alert and its evidence (US-WCH-005).
 - **US-WCH-008** (implements FR-WCH-008)
   1. Given a watch ends or lapses unpaid, when it stops, then the client is told the plot is no longer watched, with the date of its last search and its last visit, and no new check is scheduled.
+- **US-WCH-009** (implements FR-WCH-009)
+  1. Given an active watch, when its paid date is `[30 and 7 days, TO VERIFY]` away (setting `watch.renewal_reminder_days`), then the client is reminded once at each step, with the date the plot stops being watched, and the watch shows Renew.
+  2. Given the client renews and pays before the paid date, when the renewal is paid, then the new period starts on the old paid date, with no gap, and no further reminder is sent until the new end comes near.
+  3. Given a renewal fee is unpaid, when the client opens the watch, then they are taken to the same order rather than a second one.
 - **US-WCH-004** (implements FR-WCH-004)
   1. Given a watched plot, when satellite imagery is compared (US-GEO-007), then it is compared with the image taken when watching began, and new structures or clearing above the threshold raise an alert (US-WCH-005).
   2. Given the watch ends, when the next comparison runs, then the plot is no longer included.
@@ -2559,7 +2565,7 @@ How business requirements in 01 flow to features, epics and stories. F-37 (profe
 | BR-22 | F-34 | EP-EVT | US-EVT-001, US-EVT-003 |
 | BR-23 | F-37 | EP-PRO | US-PRO-001, US-PRO-002, US-PRO-004, US-PRO-005, US-PRO-007, US-PRO-008, US-PRO-009, US-PRO-011, US-PRO-012, US-PRO-013 |
 | BR-24 | F-39 | EP-CASE, EP-ESC | US-CASE-017, US-CASE-018, US-ESC-030 |
-| BR-25 | F-40 | EP-WCH | US-WCH-001, US-WCH-006, US-WCH-007, US-WCH-008 |
+| BR-25 | F-40 | EP-WCH | US-WCH-001, US-WCH-006, US-WCH-007, US-WCH-008, US-WCH-009 |
 
 Stories whose source in 01 is a business rule, constraint or assumption rather than a BR:
 

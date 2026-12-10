@@ -29,6 +29,7 @@ interface Watch {
   order_id: string | null;
   order_status: string;
   paid_until: string | null;
+  renewal_due: boolean;
   next_search_on: string | null;
   next_visit_on: string | null;
   search_every_days: number;
@@ -82,6 +83,17 @@ export default function LandWatchScreen() {
             <Panel style={{ gap: space[2] }}>
               <T v="callout">The watch starts when the fee is paid.</T>
               <Button title="Pay the fee" variant="primary" onPress={() => router.push(`/pay-fee/${d.order_id}`)} />
+            </Panel>
+          ) : null}
+          {d.status === 'active' && d.renewal_due ? (
+            <Panel tone="gold" style={{ gap: space[2] }}>
+              <T v="callout">{`Watched until ${d.paid_until ? day(d.paid_until) : ''}. Renew now and the new period starts on that date, so there is no gap.`}</T>
+              {d.order_id && (d.order_status === 'draft' || d.order_status === 'awaiting_payment') ? (
+                <Button title="Pay the renewal fee" variant="primary" onPress={() => router.push(`/pay-fee/${d.order_id}`)} />
+              ) : (
+                <Button title="Renew land watch" variant="primary" loading={act.busy} onPress={() => void renew()} />
+              )}
+              <ProblemBox problem={act.problem} />
             </Panel>
           ) : null}
           {d.status === 'lapsed' ? (

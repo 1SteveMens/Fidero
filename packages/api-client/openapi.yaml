@@ -47982,6 +47982,9 @@ components:
         alerts:
           type: string
           readOnly: true
+        renewal_due:
+          type: boolean
+          readOnly: true
         created_at:
           type: string
           format: date-time
@@ -47998,6 +48001,7 @@ components:
       - order_status
       - place
       - reference
+      - renewal_due
       - search_every_days
       - timeline
       - visit_every_days

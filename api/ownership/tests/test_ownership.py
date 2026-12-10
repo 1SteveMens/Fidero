@@ -412,3 +412,41 @@ def test_api_lists_and_acts(b):
                    format="json", HTTP_IDEMPOTENCY_KEY="own-t-2")
     assert r.status_code == 200, r.content
     assert r.json()["status"] == "lodged"
+
+
+def test_client_reminded_before_the_watch_ends(seeded, unlocked):
+    """FR-WCH-009: the client is reminded once at each step before the paid date, and not after a renewal."""
+    from administration.registry import validate
+    from notifications.models import Message
+
+    client, asset = _owned(seeded)
+    w = _active(client, asset)
+    today = timezone.localdate()
+    sent = lambda: Message.objects.filter(template="watch_renewal_due").count()  # noqa: E731
+    LandWatch.objects.filter(pk=w.pk).update(paid_until=today + timedelta(days=45))
+    assert services.renewal_reminders(today=today) == 0
+    w.refresh_from_db()
+    assert not services.renewal_due(w, today=today)
+    LandWatch.objects.filter(pk=w.pk).update(paid_until=today + timedelta(days=30))
+    assert services.renewal_reminders(today=today) == 1
+    assert services.renewal_reminders(today=today + timedelta(days=1)) == 0  # once for the 30-day step
+    w.refresh_from_db()
+    assert services.renewal_due(w, today=today)
+    assert services.renewal_reminders(today=today + timedelta(days=23)) == 1  # 7 days left
+    assert services.renewal_reminders(today=today + timedelta(days=24)) == 0
+    assert sent() == 2
+    m = Message.objects.filter(template="watch_renewal_due").latest("created_at")
+    assert "ends in 7 days" in m.subject and "no gap" in m.body
+    # Renewed: the paid date moves on from the old end, and the reminders stop until near the new end.
+    old_end = w.paid_until
+    services.renew(w, client)
+    services.on_order_paid({"kind": "land_watch", "subject_id": str(w.pk), "order_id": str(w.order_id)})
+    w.refresh_from_db()
+    assert w.paid_until > old_end
+    assert services.renewal_reminders(today=today + timedelta(days=25)) == 0
+    assert not services.renewal_due(w, today=today + timedelta(days=25))
+    # The steps come from the setting, which accepts only whole days from 1 to 90.
+    assert validate("watch.renewal_reminder_days", [7, 30, 7]) == [30, 7]
+    for bad in ([], [0], [91], ["30"], [7.5], [True]):
+        with pytest.raises(Invalid):
+            validate("watch.renewal_reminder_days", bad)

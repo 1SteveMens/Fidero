@@ -8,12 +8,12 @@ Test strategy, test cases, acceptance criteria and traceability for the Haily pl
 |---|---|
 | Document | 05 of 6 in `docs/specs/` |
 | Title | Testing and acceptance |
-| Version | 0.22 |
+| Version | 0.23 |
 | Date | 10 December 2026 |
 | Status | Draft. For review. Not yet baselined |
 | Owner | QA and test lead (role to be filled), for the founder as product owner |
 | Approver | Founder, acting as product owner |
-| Source of truth | `docs/specs/01-requirements-and-product-specification.md` (document 01), version 0.33 |
+| Source of truth | `docs/specs/01-requirements-and-product-specification.md` (document 01), version 0.34 |
 | Other sources | `docs/decisions/2026-11-01-diaspora-platform.md`, `docs/operations/verification-report-template.md`, `docs/operations/milestone-schedule.md`, `docs/validation-plan.md`, `docs/product/architecture.md` |
 | Related documents | Document 02 (architecture), document 04 (epics `EP-<MODULE>` and user stories `US-<MODULE>-nnn`), document 06 (operations, runbooks, backup and restore) |
 
@@ -41,6 +41,7 @@ Test strategy, test cases, acceptance criteria and traceability for the Haily pl
 | 0.20 | 9 December 2026 | Founder | Aligned to 01 v0.33: TC-GEO-007-02 (slow clearing adds up against a fixed baseline) and TC-GEO-007-03 (a change of the plot and the land around it alike is not an alert). |
 | 0.21 | 10 December 2026 | Founder | Aligned to 01 v0.29 to v0.33: registration after purchase, land watch and the client's guide currency. New functional tests TC-ACC-016-01 to -05, TC-CASE-017-01 to -08, TC-CASE-018-01 and -02, TC-ESC-030-01 to -05, and new section 4.29 for module WCH (TC-WCH-001-01 to TC-WCH-008-02, 22); rule tests TC-RUL-39-01 to -08 and TC-RUL-40-01 to -07 in new section 3.10; state tests TC-STM-REG-01 to -12 (section 5.7) and TC-STM-WCH-01 to -15 (section 5.8); journey tests TC-E2E-J02-15 to -19 (J-02 step 7) and TC-E2E-J13-01 to -07; UAT-52 and UAT-53; a risk row, test data, R1 and R2 release criteria and the go/no-go checklist updated. Traceability rows for BR-24, BR-25, F-38 (FR-CHT-001 to FR-CHT-006), F-39, F-40, FR-ESC-029, RUL-37 to RUL-40 and J-13. Auto Y only where a test exists in `api/ownership/tests`, `api/accounts/tests` or `api/geo/tests`. Coverage counts regenerated: 1,317 test cases. Issues 55 to 58 added. |
 | 0.22 | 10 December 2026 | Founder | Land watch follow-ups built (06 AL-65): TC-WCH-002-04 and TC-WCH-008-03, automated. TC-RUL-40-07 now automated: a visit after an alert needs two people without the plot being flagged by hand. |
+| 0.23 | 10 December 2026 | Founder | Aligned to 01 v0.34: TC-WCH-009-01 and TC-WCH-009-02 (renewal reminders, FR-WCH-009), automated. Functional 671, total 1,321, R2 275. |
 
 Every figure in this document is a working assumption, not verified data. Unknown numbers are marked `[TO VERIFY]`. Test tooling named here is a proposal. The engineering lead confirms it before R1 build starts.
 
@@ -1406,6 +1407,8 @@ From 01 v0.29 (F-40, RUL-40, J-13). Auto Y marks tests automated in `api/ownersh
 | TC-WCH-008-01 | FR-WCH-008 | A watch lapses unpaid | Active watch paid until yesterday | Run the schedule; then renew and pay | Lapsed; the client told the plot is no longer watched, with the date of the last search and the last visit ("none yet" where none); after paying, Active again | P2 | Y | R2 |
 | TC-WCH-008-02 | FR-WCH-008 | The client ends a watch | Active watch with an open visit check; another client | The other client tries to end it; the owner ends it | The other client refused; Ended; the open check cancelled; the notice sent with the dates of the last search and visit | P2 | N | R2 |
 | TC-WCH-008-03 | FR-WCH-008 | Watches ending soon or lapsed are listed for staff (06 AL-65) | Active watch paid until 200 days, then 10 days ahead; later past its paid date; then renewed and lapsed again | Run the follow-up job each time, twice | Not listed at 200 days; listed once at 10 days; listed once when it lapses; listed again after a renewal lapses | P3 | Y | R2 |
+| TC-WCH-009-01 | FR-WCH-009 | The client is reminded before the watch ends, once at each step | Active watch paid until 45 days ahead, then 30; setting `watch.renewal_reminder_days` [30, 7] | Run the follow-up job at 45, 30, 29, 7 and 6 days before the paid date | No reminder at 45 days; one at 30 days and one at 7 days, each with the end date and a way to renew; none on the days after; the watch shows Renew from 30 days | P2 | Y | R2 |
+| TC-WCH-009-02 | FR-WCH-009 | A renewal runs on without a gap and stops the reminders; the setting is checked | Active watch reminded at 30 and 7 days | Renew and pay; run the follow-up job; then set `watch.renewal_reminder_days` to [], [0], [91], ["30"], [7.5] | The new period starts on the old paid date; no reminder and no Renew prompt until the new end is near; each invalid setting refused | P2 | Y | R2 |
 
 ---
 
@@ -2785,6 +2788,7 @@ Read each row left to right: business requirement, feature, functional requireme
 | BR-25 | BR-25 | F-40 | FR-WCH-006 | Should | R2 | US-WCH-006 | TC-WCH-006-01, TC-WCH-006-02 | TC-E2E-J13-01, UAT-53 |
 | BR-25 | BR-25, RUL-22 | F-40 | FR-WCH-007 | Could | R2 | US-WCH-007 | TC-WCH-007-01, TC-WCH-007-02 | TC-E2E-J13-03 |
 | BR-25 | BR-25 | F-40 | FR-WCH-008 | Should | R2 | US-WCH-008 | TC-WCH-008-01, TC-WCH-008-02, TC-WCH-008-03 | TC-STM-WCH-02 to TC-STM-WCH-06, TC-E2E-J13-07 |
+| BR-25 | BR-25 | F-40 | FR-WCH-009 | Should | R2 | US-WCH-009 | TC-WCH-009-01, TC-WCH-009-02 | TC-E2E-J13-07 |
 
 ### 14.2 Business rules
 
@@ -2885,9 +2889,9 @@ Read each row left to right: business requirement, feature, functional requireme
 
 Counts are of test cases written in this version of the document. They were regenerated for version 0.21 by a script that counts the rows of each test table.
 
-| Item | In document 01 version 0.33 | Covered by at least one test | Notes |
+| Item | In document 01 version 0.34 | Covered by at least one test | Notes |
 |---|---|---|---|
-| Functional requirements | 252 (163 Must, 73 Should, 16 Could) | 252 | Every Must FR has at least one positive and one negative test |
+| Functional requirements | 253 (163 Must, 74 Should, 16 Could) | 253 | Every Must FR has at least one positive and one negative test |
 | Business rules | 40 | 40 | RUL-01 to RUL-36, RUL-39 and RUL-40 have 2 to 8 rule tests each; 193 in total. RUL-37 and RUL-38 are covered by functional tests only (TC-CHT-003-03, TC-PRO-011-01, -02); their rule tests are still to write |
 | Non-functional requirements | 27 | 27 | 38 tests |
 | State models | 6 | 6 | 138 named tests plus the generated matrix test per model. The count includes the land watch model from document 02 (section 5.8), which 01 does not have (section 16, item 55) |
@@ -2896,7 +2900,7 @@ Counts are of test cases written in this version of the document. They were rege
 
 | Test type | Count |
 |---|---|
-| Functional (`TC-<MODULE>-nnn-xx`) | 669 |
+| Functional (`TC-<MODULE>-nnn-xx`) | 671 |
 | Business rule (`TC-RUL-nn-xx`) | 193 |
 | State transition (`TC-STM-…`) | 138 |
 | End-to-end journey (`TC-E2E-Jnn-xx`) | 90 |
@@ -2907,9 +2911,9 @@ Counts are of test cases written in this version of the document. They were rege
 | User acceptance (`UAT-nn`) | 53 |
 | Operational acceptance (`OAT-nn`) | 19 |
 | Partner acceptance (`PAT-nn`) | 37 |
-| **Total** | **1,319** |
+| **Total** | **1,321** |
 
-Functional test cases by release: R1 384, R2 273, R3 12.
+Functional test cases by release: R1 384, R2 275, R3 12.
 
 Functional coverage by module:
 
@@ -2946,12 +2950,12 @@ Functional coverage by module:
 | REC | 4 | 0 | 4 | 5 | 5 |
 | CTY | 4 | 4 | 4 | 12 | 10 |
 | CHT | 6 | 3 | 6 | 11 | 11 |
-| WCH | 8 | 3 | 8 | 24 | 13 |
-| **Total** | **252** | **163** | **252** | **669** | **633** |
+| WCH | 9 | 3 | 9 | 26 | 15 |
+| **Total** | **253** | **163** | **253** | **671** | **635** |
 
 "Automated (Y)" counts the Auto column. Rows added in version 0.21 are Y only where the automated test exists (`api/ownership/tests/test_ownership.py`, `api/accounts/tests/test_display_currency.py`, `api/geo/tests/test_monitoring.py`); N marks the ones still to automate.
 
-Verification of this version: a script compared every `FR-`, `RUL-` and `BR-` ID in document 01 version 0.33 with this document. Every one appears here, and every test ID referenced in a table is defined in a table. The `TC-CHT` rows sit in section 4.24 with the errands they belong to.
+Verification of this version: a script compared every `FR-`, `RUL-` and `BR-` ID in document 01 version 0.34 with this document. Every one appears here, and every test ID referenced in a table is defined in a table. The `TC-CHT` rows sit in section 4.24 with the errands they belong to.
 
 ### 14.6 Keeping traceability current
 

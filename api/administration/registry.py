@@ -129,6 +129,8 @@ DEFS = [
     S("watch.check_overdue_working_days", "int", 5, "Working days after its due date that an open land watch "
       "search or visit is reported to the case manager as overdue", "working days", 1, 30, to_verify=True,
       source="AL-65, FR-WCH-002, FR-WCH-003"),
+    S("watch.renewal_reminder_days", "list", [30, 7], "Days before a land watch's paid period ends that the client "
+      "is reminded to renew, one reminder for each", "days", to_verify=True, source="FR-WCH-009"),
     S("watch.expiry_notice_days", "int", 30, "Days before a land watch's paid period ends that it is listed for "
       "the case managers", "days", 1, 90, to_verify=True, source="AL-65, FR-WCH-008"),
     S("display.residence_currencies", "json", {
@@ -228,6 +230,13 @@ def validate(key: str, value):
     if d.type == "list":
         if not isinstance(value, list):
             raise Invalid(f"{key} must be a list.", code="setting-out-of-range", extra=err)
+        if key == "watch.renewal_reminder_days":
+            whole = all(isinstance(v, int) and not isinstance(v, bool) for v in value)
+            days = sorted(set(value), reverse=True) if whole else []
+            if not days or not all(1 <= v <= 90 for v in days):
+                raise Invalid(f"{key} is a list of whole days from 1 to 90, such as [30, 7].",
+                              code="setting-out-of-range", extra=err)
+            return days
         return value
     if d.type == "json":
         if not isinstance(value, dict):

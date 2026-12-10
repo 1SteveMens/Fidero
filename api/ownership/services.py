@@ -692,11 +692,56 @@ def run_schedule(today=None) -> dict:
     return out
 
 
+def renewal_steps(country) -> list[int]:
+    """FR-WCH-009: days before the paid date that the client is reminded, largest first."""
+    raw = _setting("watch.renewal_reminder_days", country, [30, 7])
+    try:
+        return sorted({int(v) for v in raw if int(v) > 0}, reverse=True) or [30, 7]
+    except (TypeError, ValueError):
+        return [30, 7]
+
+
+def renewal_due(w: LandWatch, today=None) -> bool:
+    """The client should renew now: an active watch whose paid date is within the first reminder step."""
+    today = today or _today()
+    return bool(w.status == "active" and w.paid_until
+                and (w.paid_until - today).days <= renewal_steps(w.country)[0])
+
+
+def renewal_reminders(today=None) -> int:
+    """FR-WCH-009: remind the client before the paid period ends, once for each step crossed. A paid renewal
+    moves the paid date, so the reminders start again only near the new end."""
+    today = today or _today()
+    n = 0
+    for w in LandWatch.objects.filter(status="active", paid_until__isnull=False, paid_until__gte=today) \
+            .select_related("asset", "country", "client"):
+        if not flags.enabled(FLAG, w.country):
+            continue
+        left = (w.paid_until - today).days
+        crossed = [d for d in renewal_steps(w.country) if left <= d]
+        if not crossed:
+            continue
+        step = min(crossed)
+        last = w.renewal_reminded_days if w.renewal_reminded_for == w.paid_until else None
+        if last is not None and step >= last:
+            continue
+        w.renewal_reminded_for, w.renewal_reminded_days = w.paid_until, step
+        w.save(update_fields=["renewal_reminded_for", "renewal_reminded_days"])
+        when = "tomorrow" if left == 1 else "today" if left == 0 else f"in {left} days"
+        _notify(w.client, "watch_renewal_due", subject=f"Land watch on {_place(w.asset)} ends {when}",
+                body=f"{_place(w.asset)} is watched until {w.paid_until:%d %B %Y}. After that date no searches or "
+                     "visits are made. Renew now and the new period starts on that date, so there is no gap.",
+                link=f"/land-watch/{w.pk}", obj=w, needs_action=True)
+        n += 1
+    return n
+
+
 def watch_followups(today=None) -> dict:
     """AL-65, daily after the schedule: searches and visits still open well after their due date, and the
-    watches whose paid period ends soon or that lapsed unpaid. Each item is reported once."""
+    watches whose paid period ends soon or that lapsed unpaid. Each item is reported once. Also the clients'
+    renewal reminders (FR-WCH-009)."""
     today = today or _today()
-    out = {"overdue_checks": 0, "expiring": 0, "lapsed": 0}
+    out = {"overdue_checks": 0, "expiring": 0, "lapsed": 0, "reminders": renewal_reminders(today)}
     for c in WatchCheck.objects.filter(status="open", kind__in=["search", "visit"], late_alerted_at__isnull=True,
                                        due_on__lt=today).select_related("watch", "watch__asset", "country", "case"):
         if not flags.enabled(FLAG, c.country):

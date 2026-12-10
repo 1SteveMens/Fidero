@@ -95,6 +95,9 @@ class LandWatch(CountryScopedModel):
     # AL-65: the paid-until date staff were last told is coming up, and when staff were told it lapsed unpaid.
     expiry_listed_for = models.DateField(null=True, blank=True)
     lapse_listed_at = models.DateTimeField(null=True, blank=True)
+    # FR-WCH-009: the paid-until date the client was last reminded about, and the smallest step sent for it.
+    renewal_reminded_for = models.DateField(null=True, blank=True)
+    renewal_reminded_days = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
         db_table = "own_land_watch"

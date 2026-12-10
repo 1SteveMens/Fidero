@@ -21704,6 +21704,7 @@ export interface components {
             ended_at?: string | null;
             readonly timeline: string;
             readonly alerts: string;
+            readonly renewal_due: boolean;
             /** Format: date-time */
             readonly created_at: string;
         };

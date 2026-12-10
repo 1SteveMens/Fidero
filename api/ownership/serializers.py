@@ -162,13 +162,14 @@ class LandWatchSerializer(serializers.ModelSerializer):
     alerts = serializers.SerializerMethodField()
     order_status = serializers.SerializerMethodField()
     client_name = serializers.SerializerMethodField()
+    renewal_due = serializers.SerializerMethodField()
 
     class Meta:
         model = LandWatch
         fields = ["id", "reference", "country", "client", "client_name", "asset", "place", "status", "eligibility",
                   "order_id", "order_status", "started_at", "paid_until", "baseline", "search_every_days",
                   "visit_every_days", "next_search_on", "next_visit_on", "ended_at", "timeline", "alerts",
-                  "created_at"]
+                  "renewal_due", "created_at"]
 
     def get_place(self, obj):
         return _place(obj.asset)
@@ -189,6 +190,12 @@ class LandWatchSerializer(serializers.ModelSerializer):
 
     def get_client_name(self, obj):
         return obj.client.full_name
+
+    def get_renewal_due(self, obj) -> bool:
+        from .services import renewal_due
+
+        return renewal_due(obj)
+
 
 
 class TermsIn(serializers.Serializer):
