@@ -204,7 +204,7 @@ def unlocked(db):
     yield
 
 
-def test_watch_needs_ownership_through_tenmina(seeded, b):
+def test_watch_needs_ownership_through_haily(seeded, b):
     """FR-WCH-001: a plot with no Haily purchase or recent report needs a verification first."""
     from cases.models import Case
     from geo.models import Asset
@@ -282,6 +282,24 @@ def test_action_on_the_land_needs_the_clients_instruction_and_a_lawyer(seeded, b
     assert a.status == "instructed" and a.lawyer_advice_evidence_id is not None
     a = services.close_alert(a, b.cm, note="Police report filed; the clearing stopped.")
     assert a.status == "closed"
+
+
+def test_visits_after_an_alert_need_two_people(seeded, b, unlocked):
+    """RUL-40, RUL-17: once a change was found, every later visit needs a risk screen and two people."""
+    from cases import services as cs
+
+    client, asset = _owned(seeded)
+    w = _active(client, asset)
+    first = services.open_check(w, "visit", reason="scheduled")
+    assert first.case.risk_flag is False
+    WatchCheck.objects.filter(pk=first.pk).update(status="cancelled")
+    a = services.raise_alert(w, source="staff", summary="New foundation.")
+    services.close_alert(services.open_incident(a, b.cm, note="Called the client."), b.cm, note="Owner's builder.")
+    later = services.open_check(w, "visit", reason="scheduled")
+    assert later.case.risk_flag is True
+    task = later.case.tasks.filter(site_visit=True).first()
+    with pytest.raises(RuleBlocked):
+        cs.record_risk_screen(later.case, b.cm, task=task, outcome="proceed", people_required=1)
 
 
 def test_lawyer_rule_holds_in_the_database(seeded, b, unlocked):

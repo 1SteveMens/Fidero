@@ -9,18 +9,19 @@ Every figure in this document is a working assumption, not verified data. That i
 | Item | Value |
 |---|---|
 | Document | 04 of 6 in `docs/specs/` |
-| Version | 0.19 |
-| Date | 3 December 2026 |
+| Version | 0.20 |
+| Date | 10 December 2026 |
 | Status | Draft. For review by the founder as product owner |
 | Owner | Product and engineering lead (once hired). Until then, the founder |
 | Approver | Founder, acting as product owner |
-| Source of truth | [01 Requirements and Product Specification](01-requirements-and-product-specification.md), version 0.15, and the decision record [`docs/decisions/2026-11-01-diaspora-platform.md`](../decisions/2026-11-01-diaspora-platform.md) |
+| Source of truth | [01 Requirements and Product Specification](01-requirements-and-product-specification.md), version 0.33, and the decision record [`docs/decisions/2026-11-01-diaspora-platform.md`](../decisions/2026-11-01-diaspora-platform.md) |
 | Related | [02 Architecture](02-architecture-and-technical-design.md), [03 UI/UX](03-ui-ux-design.md), [05 Testing and Acceptance](05-testing-and-acceptance.md), [06 Deployment and Operations](06-deployment-and-operations.md), [`docs/proposal.md`](../proposal.md), [`docs/validation-plan.md`](../validation-plan.md), [`docs/partners.md`](../partners.md), [`docs/product/architecture.md`](../product/architecture.md) |
 
 ### Change log
 
 | Version | Date | Change | By |
 |---|---|---|---|
+| 0.20 | 10 December 2026 | Aligned to 01 v0.33, catching up 01 v0.19 to v0.31. EP-ACC adds US-ACC-014 (approval keys: Face ID or a fingerprint in the apps, a passkey in the browser; 8, Should R2), US-ACC-015 (SMS codes for clients; 5, Must R1) and US-ACC-016 (guide currency; 2, Should R1). Registration after purchase (01 v0.29: BR-24, F-39, RUL-39): US-CASE-017 (registration case, 5), US-CASE-018 (delay alerts, 2) and US-ESC-030 (purchase release conditions, 3), all Must R1. New epic EP-WCH, Land watch (BR-25, F-40, RUL-40): US-WCH-001 to US-WCH-008, 31 points in R2 (Must 15, Should 10, Could 6). New enablers EN-85 (availability, NFR-AVL-01, 3), EN-86 (audit retention, NFR-AUD-01, 2) and EN-87 (land watch spike: registry alerts, schedule and price, Q-39, Q-40, IF-09; not pointed). EN-80 adds Q-38 (a caveat for the buyer), and Q-30 is now needed before purchase escrows go live; EN-55 now traces IF-11 and EN-78 IF-13. Risks DR-52 and DR-53. Roadmap labels, M-10, sections 5.1 and 5.2, WSJF (EP-ACC is now XL, so its rank falls), epic dependencies, go/no-go and traceability updated. Section 7.2 recounted from the backlog rows: it now also counts the stories of versions 0.13 to 0.16 and EN-83 and EN-84, which were not counted before; the EP-ESC and EP-PLAT counts in section 6 are corrected the same way. Also fixed: EP-CHT added to WSJF (8.2), epic dependencies (8.3) and traceability (13); US-ESC-025 to US-ESC-029 and US-PRO-011 to US-PRO-013 added to traceability; US-APP-003 brought in line with FR-APP-003 (01 v0.19 to v0.31): an approval in the app takes Face ID or a fingerprint through the phone's approval key, with a code only as the fallback, and a passkey in the browser. No points change. The capacity tables in sections 5 and 11 are not recounted, per the 12 November note on building with Claude. | Founder |
 | 0.19 | 9 December 2026 | Aligned to 01 v0.33: two acceptance criteria on US-GEO-007 (slow clearing adds up; a change everywhere is not an alert). No estimate change. | Founder |
 | 0.18 | 9 December 2026 | Founder decision `docs/decisions/2026-12-09-name-haily.md` (01 v0.32): the name is Haily. Text only; no story or estimate changes. | Founder |
 | 0.17 | 3 December 2026 | 01 v0.26: US-CHT-003 acceptance adds disguised offensive words and messages that must still be sent. No points change. | Founder |
@@ -140,7 +141,7 @@ gantt
     section R1 Escrow, portal, fees
     Sprint 0 and foundations                       :r1a, 3, 4
     Accounts, orders, payments, case workflow      :r1b, 4, 7
-    Reports, escrow, fees to institutions          :r1c, 7, 9
+    Reports, escrow and registration, fees to institutions :r1c, 7, 9
     R1 completion, overlay checks, data rights     :r1d, 9, 10
     section Country 2
     Lead and field team set-up                     :c2a, 5, 6
@@ -155,7 +156,7 @@ gantt
     Mobile set-up, store accounts, native-module spikes, legal, bank and partner spikes :r2a, 9, 10
     Haily Field and construction core             :r2b, 10, 13
     Store review buffer, Haily Field              :r2s1, 12, 13
-    Care, errands, property, off-plan, funds, listings, API :r2c, 13, 16
+    Care, errands, land watch, property, off-plan, funds, listings, API :r2c, 13, 16
     Haily client app                              :r2app, 13, 16
     Store review buffer, Haily client app         :r2s2, 16, 17
     Insurer lines, track records, hardening        :r2d, 16, 18
@@ -205,7 +206,7 @@ Months follow the approved plan in section 5.1 (contract developer S3 to S14, th
 | M-07 | Month 6 | Escrow partner signed | Agreement with a bank or licensed agent (AS-02), on the legal basis the lawyer confirms in writing (Q-28, EN-80). Release instruction format and channel agreed (EN-17); account structure agreed: one escrow account per currency and country held by the bank as escrow agent, with a virtual account number or reference and a daily balance for each escrow and held amount, or one account per escrow in a pilot (EN-53, Q-29); payment time within NFR-PERF-06 written into the agreement; the bank's programme rate for Haily deals in writing, as a margin over the reference rate per currency and amount band (EN-53, Q-33) | Founder |
 | M-08 | Month 7 | Internal alpha | Staff run new cases in the back office alongside the spreadsheet. Access limited to staff. Backup restore drill passed (EN-15) | Engineering lead, with operations |
 | M-09 | Month 8 | Client beta | Penetration test 1 passed (EN-28), accessibility audit (EN-25) and usability test (EN-24) done. Official searches recorded as received from Haily's own registry account (US-CASE-016). New clients order and track in the portal | Product owner |
-| M-10 | Month 8 | Escrow tracker live | First escrow tracked on the platform with client approval, two-person release, payee name check and payee lock (US-ESC-006, US-ESC-007, US-ESC-015, US-ESC-016), on its own virtual account number or reference, with releases and refunds only from its bank-confirmed balance (US-ESC-019). The client chose how to pay in from routes showing the rate, margin, fees and cedis delivered, and the accepted quote was recorded and checked against the bank's conversion (US-ESC-021, US-ESC-023). Seller identity checked against the national identity system (US-ACC-013). Legal basis for escrow on file (EN-80) | Product owner |
+| M-10 | Month 8 | Escrow tracker live | First escrow tracked on the platform with client approval, two-person release, payee name check and payee lock (US-ESC-006, US-ESC-007, US-ESC-015, US-ESC-016), on its own virtual account number or reference, with releases and refunds only from its bank-confirmed balance (US-ESC-019). The client chose how to pay in from routes showing the rate, margin, fees and cedis delivered, and the accepted quote was recorded and checked against the bank's conversion (US-ESC-021, US-ESC-023). Seller identity checked against the national identity system (US-ACC-013). Every purchase escrow carries the signed-indenture and originals-held conditions (US-ESC-030), and a registration case opens on the bank's release confirmation (US-CASE-017). Legal basis for escrow and the lawyer's answers to Q-30 and Q-38 on file (EN-80) | Product owner |
 | M-11 | Month 9 | Gate G1 review | Business targets reviewed. Insurer approval recorded (EN-31) | Founder |
 | M-12 | Month 10 | R1 complete | All R1 Must stories accepted per document 05. Penetration retest passed (EN-29). Overlay checks automatic. Metrics by country live. Professional payment runs live on the platform (S14). The version 0.8 tail done in S15 | Engineering lead |
 | M-13 | Month 11 | Field app beta | Haily Field on TestFlight and Play internal testing, on 2 GB Android test devices and the oldest supported iPhone. First contractors and inspectors vetted on the panel. Check-in and check-out working (US-MOB-012) | Engineering lead |
@@ -275,11 +276,11 @@ R0 cases that are still open when the portal opens finish in the spreadsheet. Cl
 
 ### 5.1 R1: Escrow, portal and fees to institutions (months 3 to 9)
 
-**Goal.** Clients order, pay for and track reports online. Staff run every case through a tracked workflow. Reports are built from the template, reviewed by two people and hashed. Escrows are tracked with client approval and two-person release. Clients pay school fees and hospital bills direct to verified institutions and get the receipt back. Haily pays its lawyers, surveyors and runners from its own account for accepted work, through two-person payment runs. Country is configuration from the first release. Overlay checks run from plot coordinates.
+**Goal.** Clients order, pay for and track reports online. Staff run every case through a tracked workflow. Reports are built from the template, reviewed by two people and hashed. Escrows are tracked with client approval and two-person release. Clients pay school fees and hospital bills direct to verified institutions and get the receipt back. Haily pays its lawyers, surveyors and runners from its own account for accepted work, through two-person payment runs. Each land, building or listing purchase ends with the buyer's documents lodged and the registry's acknowledgement in hand (registration after purchase, F-39). Country is configuration from the first release. Overlay checks run from plot coordinates.
 
-**Objectives served.** BO-01, BO-02, BO-03, BO-07, BO-08, BO-09, BO-10. Business requirements BR-01 to BR-07, BR-14, BR-15, BR-16, BR-17, BR-23.
+**Objectives served.** BO-01, BO-02, BO-03, BO-07, BO-08, BO-09, BO-10. Business requirements BR-01 to BR-07, BR-14, BR-15, BR-16, BR-17, BR-23, BR-24.
 
-**Scope.** 133 stories in 16 epics (EP-ACC, EP-ORD, EP-PAY, EP-CASE, EP-RPT, EP-GEO, EP-ESC, EP-EVD, EP-NTF, EP-ADM, EP-AUD, EP-ANL, EP-DPR, EP-FEE, EP-CTY, EP-PRO), plus enablers EN-09 to EN-32, EN-44, EN-47 to EN-50, EN-52, EN-53, EN-57 and EN-78 to EN-82.
+**Scope.** 133 stories in 16 epics (EP-ACC, EP-ORD, EP-PAY, EP-CASE, EP-RPT, EP-GEO, EP-ESC, EP-EVD, EP-NTF, EP-ADM, EP-AUD, EP-ANL, EP-DPR, EP-FEE, EP-CTY, EP-PRO), plus enablers EN-09 to EN-32, EN-44, EN-47 to EN-50, EN-52, EN-53, EN-57, EN-78 to EN-82, EN-85 and EN-86.
 
 | R1 scope | Stories | Points |
 |---|---|---|
@@ -291,6 +292,8 @@ R0 cases that are still open when the portal opens finish in the spreadsheet. Cl
 | **Total** | **170** | **576** |
 
 Version 0.1 had 97 stories and 421 points. The growth is EP-FEE (25 points), US-ESC-014 and US-ESC-015 (7), EP-CTY in R1 (14), US-ACC-012 (5), US-ESC-006 re-estimated for client approval (2), and spikes EN-52 and EN-53 (4). Version 0.5 adds EP-PRO (42: 28 Must, 14 Should) and EN-78 (2) for professional payments in 01 v0.8. Version 0.8 adds US-ACC-013, US-PAY-008, US-CASE-016, US-ESC-016 and US-ESC-017 (18 Must) and US-RPT-012 (5 Should) for fund and evidence protection in 01 v0.12, with two unpointed enablers, EN-80 and EN-81. Version 0.9 adds US-ESC-018 and US-ESC-019 (8 Must) and US-ESC-020 (3 Could) for release timing and escrow accounts in 01 v0.13. Version 0.11 adds US-ESC-021, US-ESC-022 and US-ESC-023 (13 Must), US-ESC-024 (5 Should) and the spike EN-82 (2) for exchange rates and deposit routes in 01 v0.15.
+
+Version 0.20 adds registration after purchase (01 v0.29: BR-24, F-39, RUL-39): US-CASE-017, US-CASE-018 and US-ESC-030, 10 points, all Must. They come after the escrow release path, because the registration case opens on the bank's release confirmation. It also adds US-ACC-015 (SMS codes for clients, 5, Must) and US-ACC-016 (guide currency, 2, Should) from 01 v0.20 and v0.30, and the enablers EN-85 (availability, 3) and EN-86 (audit retention, 2). Registration after purchase was built with 01 v0.29 (02 v0.16). The table above and the sprint plan are not recounted, per the 12 November note on building with Claude. Section 7.2 has the totals counted from the backlog rows.
 
 #### Sprint plan for the recommended team
 
@@ -415,20 +418,22 @@ Under the decision of 12 November 2026, these figures do not plan the work eithe
 If R1 runs late, items drop in this order. Nothing below the line is cut without change control.
 
 1. Coulds: US-ESC-020 (while Q-30 is open), US-GEO-008, US-RPT-011, US-ORD-006.
-2. Shoulds, lowest value first: US-AUD-004, US-AUD-003, US-PRO-010, US-PRO-008, US-NTF-005, US-ACC-010, US-CASE-015, US-RPT-008, US-GEO-005, US-PAY-006, US-ANL-002, US-ESC-024, US-GEO-006 with EN-21, US-PAY-004, US-PRO-009, US-CASE-012, US-CASE-011, US-FEE-006, US-ACC-008, US-ORD-005, EN-30, US-PRO-004, US-RPT-012, US-FEE-005, US-ACC-012, US-CASE-013.
+2. Shoulds, lowest value first: US-ACC-016, US-AUD-004, US-AUD-003, US-PRO-010, US-PRO-008, US-NTF-005, US-ACC-010, US-CASE-015, US-RPT-008, US-GEO-005, US-PAY-006, US-ANL-002, US-ESC-024, US-GEO-006 with EN-21, US-PAY-004, US-PRO-009, US-CASE-012, US-CASE-011, US-FEE-006, US-ACC-008, US-ORD-005, EN-30, US-PRO-004, US-RPT-012, US-FEE-005, US-ACC-012, US-CASE-013.
 3. **Cut line.** Musts below this line are cut only with change control, in the Option C order above.
 
 US-CASE-013 (building verification) drops last among Shoulds because it opens the second property line (F-09). US-ACC-012 (home dashboard) and US-FEE-005 (recurring fees) drop just before it because they carry BO-09, the monthly contact target. US-ANL-001 is a Should but sits in the Must plan because US-CTY-003 needs it (issue I-19). In the baseline plan, all R1 Shoulds and Coulds move to R2 phases R2-A to R2-D.
 
 ### 5.2 R2: Construction and family (months 9 to 18)
 
-**Goal.** Release construction money only against app evidence and an inspector's pass. Put country 2 on the platform by month 12. Open care visits, paperwork and errands, property management, off-plan escrow, project funds, verified listings for developers, the partner API, track records and disputes. Open insurer partner lines only if the licence position allows.
+**Goal.** Release construction money only against app evidence and an inspector's pass. Put country 2 on the platform by month 12. Open care visits, paperwork and errands, property management, off-plan escrow, project funds, verified listings for developers, the partner API, track records and disputes. Open insurer partner lines only if the licence position allows. Watch land for owners abroad.
 
-**Objectives served.** BO-04, BO-05, BO-06, BO-08, BO-09, BO-10. Business requirements BR-08 to BR-12, BR-14, BR-18 to BR-21.
+**Objectives served.** BO-04, BO-05, BO-06, BO-08, BO-09, BO-10. Business requirements BR-08 to BR-12, BR-14, BR-18 to BR-21, BR-25.
 
-**Start conditions.** Gate G1 passed and a bank agreement signed. Country 2 configuration work starts only after G-C2 (EN-44). Listings work starts only after the Act 1047 position (EN-39). Off-plan and project funds go live only with the insurer's extension (EN-40). Care visits need the vetting standard (EN-54). Property management and errands need the licence view (EN-56). Insurer lines need an insurer agreement and the licence view (EN-55). Each app goes live only after both stores approve it (C-14); store accounts (EN-64) are opened at the start of R2 because Apple's organisation enrolment can take weeks `[TO VERIFY]`.
+**Start conditions.** Gate G1 passed and a bank agreement signed. Country 2 configuration work starts only after G-C2 (EN-44). Listings work starts only after the Act 1047 position (EN-39). Off-plan and project funds go live only with the insurer's extension (EN-40). Care visits need the vetting standard (EN-54). Property management and errands need the licence view (EN-56). Insurer lines need an insurer agreement and the licence view (EN-55). Land watch needs the answers to Q-39 and Q-40 (EN-87). Each app goes live only after both stores approve it (C-14); store accounts (EN-64) are opened at the start of R2 because Apple's organisation enrolment can take weeks `[TO VERIFY]`.
 
-**Scope.** 99 stories in 19 epics (EP-ACC, EP-ORD, EP-PAY, EP-GEO, EP-ESC, EP-EVD, EP-MOB, EP-APP, EP-BLD, EP-PRJ, EP-LST, EP-RAT, EP-DSP, EP-PTR, EP-CARE, EP-PMG, EP-TSK, EP-INS, EP-CTY), plus enablers EN-33 to EN-43 (EN-41 superseded), EN-45, EN-54 to EN-56, EN-58 to EN-61 and EN-64 to EN-77. Totals: 464 story points (Must 292, Should 145, Could 27) and 75 enabler points.
+**Scope.** 99 stories in 19 epics (EP-ACC, EP-ORD, EP-PAY, EP-GEO, EP-ESC, EP-EVD, EP-MOB, EP-APP, EP-BLD, EP-PRJ, EP-LST, EP-RAT, EP-DSP, EP-PTR, EP-CARE, EP-PMG, EP-TSK, EP-INS, EP-CTY), plus enablers EN-33 to EN-43 (EN-41 superseded), EN-45, EN-54 to EN-56, EN-58 to EN-61, EN-64 to EN-77 and EN-87. Totals: 464 story points (Must 292, Should 145, Could 27) and 75 enabler points.
+
+Version 0.20 adds EP-WCH, land watch (01 v0.29: BR-25, F-40, RUL-40): US-WCH-001 to US-WCH-008, 31 points (Must 15, Should 10, Could 6). It also adds US-ACC-014 (approval keys with Face ID, a fingerprint or a passkey, 8, Should), which goes with the client app. Land watch is planned in R2-C after care visits and errands, because it reuses Haily Field check-in and capture (US-MOB-002, US-MOB-012), official searches from Haily's own account (US-CASE-016) and the satellite comparison (US-GEO-007). The scope count above and the phase and capacity tables are not recounted, per the 12 November note on building with Claude. Section 7.2 has the totals counted from the backlog rows.
 
 **Team.** R1 team plus a mobile developer (React Native, building both apps for iOS and Android, with native module experience on both platforms) and a QA engineer `[TO VERIFY]`. The recommendation below adds the contract developer through R2 (Option R2-A). The QA engineer adds no planned points. They own test automation, device testing and document 05 test runs, which lowers defect load on developers. The country 2 lead and field team are operations, outside this count.
 
@@ -462,7 +467,7 @@ All figures are assumptions. Version 0.3 left 114 points (18%) unplanned under t
 
 R2 still has the most outside dependencies: the bank's file or API, the Act 1047 position, the insurer's extension, the carer vetting standard, the insurer partner and licence, store review and the store payment position (Q-23), contractor uptake and field defects on low-end phones.
 
-**Cut line for R2.** Coulds first (US-INS-001, US-INS-004, US-ESC-012, US-GEO-007, US-PTR-003, the R1 Coulds), then Shoulds from the lines that are blocked or late: EP-INS if EN-55 fails (the whole line stays off by configuration, including its Must), EP-LST Shoulds if Act 1047 is unclear, off-plan and project funds (US-BLD-011a/b, EP-PRJ) if the insurer will not extend cover, EP-PMG if Q-18 shows a licence is needed, then EP-RAT and EP-PTR Shoulds, then the Should parts of the family lines (US-CARE-001, US-TSK-001, US-TSK-005, US-PMG-001, US-PMG-004, US-PMG-006), then the client app's Shoulds (US-APP-002, US-APP-003). If the client app itself slips past month 17, clients keep using the phone-first portal, which already offers every client feature; F-36 then moves to R3 by change control. Never cut: the construction Must path (EP-MOB, EP-BLD Musts, US-ESC-010, EP-DSP Musts) because gate G2 depends on it; store approval of Haily Field and the store-rule stories in both apps (US-APP-004, US-APP-006), without which neither app can be published; country 2 on the platform (US-CTY-002a, US-CTY-002b, US-CTY-004, EN-59) because BO-08 and G2 depend on it; and the EP-CARE and EP-TSK Musts because the G2 recurring-line target depends on them.
+**Cut line for R2.** Coulds first (US-INS-001, US-INS-004, US-ESC-012, US-GEO-007, US-PTR-003, US-WCH-004, US-WCH-007, the R1 Coulds), then Shoulds from the lines that are blocked or late: EP-INS if EN-55 fails (the whole line stays off by configuration, including its Must), EP-LST Shoulds if Act 1047 is unclear, off-plan and project funds (US-BLD-011a/b, EP-PRJ) if the insurer will not extend cover, EP-PMG if Q-18 shows a licence is needed, EP-WCH if Q-39 or Q-40 is open (the whole line waits, including its Musts), then EP-RAT and EP-PTR Shoulds, then the Should parts of the family lines (US-CARE-001, US-TSK-001, US-TSK-005, US-PMG-001, US-PMG-004, US-PMG-006), then the client app's Shoulds (US-APP-002, US-APP-003). If the client app itself slips past month 17, clients keep using the phone-first portal, which already offers every client feature; F-36 then moves to R3 by change control. Never cut: the construction Must path (EP-MOB, EP-BLD Musts, US-ESC-010, EP-DSP Musts) because gate G2 depends on it; store approval of Haily Field and the store-rule stories in both apps (US-APP-004, US-APP-006), without which neither app can be published; country 2 on the platform (US-CTY-002a, US-CTY-002b, US-CTY-004, EN-59) because BO-08 and G2 depend on it; and the EP-CARE and EP-TSK Musts because the G2 recurring-line target depends on them.
 
 ### 5.3 R3: Scale (months 18 to 36)
 
@@ -502,13 +507,13 @@ Size: S up to 15 points, M 16 to 30, L 31 to 55, XL over 55.
 
 | Epic | Name | Goal | Features | FR range | Release | Priority | Stories | Points | Size |
 |---|---|---|---|---|---|---|---|---|---|
-| EP-ACC | Accounts and identity | Safe sign-up, sign-in, MFA, identity checks, role-based access and the client's home dashboard | F-01, F-35 | FR-ACC-001 to 013 | R1, R2 | Must | 14 | 55 | L |
+| EP-ACC | Accounts and identity | Safe sign-up, sign-in, MFA (with SMS codes for clients and Face ID approvals), identity checks, role-based access, the client's home dashboard and guide currency | F-01, F-35 | FR-ACC-001 to 016 | R1, R2 | Must | 17 | 70 | XL |
 | EP-ORD | Orders and leads | Clients order a report or an extra inspection online | F-02 | FR-ORD-001 to 007 | R1, R2 | Must | 7 | 19 | M |
 | EP-PAY | Payments for Haily fees | Take Haily's own fees by card and mobile money; never take client money | F-02 | FR-PAY-001 to 008 | R1, R2 | Must | 9 | 27 | M |
-| EP-CASE | Verification case workflow | Run every case through owned, dated tasks with required evidence | F-03, F-06, F-09 | FR-CASE-001 to 016 | R1 | Must | 16 | 59 | XL |
+| EP-CASE | Verification case workflow | Run every case through owned, dated tasks with required evidence, and follow each purchase's registration to the certificate | F-03, F-06, F-09, F-39 | FR-CASE-001 to 018 | R1 | Must | 18 | 66 | XL |
 | EP-RPT | Report builder | Build, sign, review, hash and version reports from the template | F-04, F-09 | FR-RPT-001 to 012 | R1 | Must | 12 | 44 | L |
 | EP-GEO | Geospatial checks and monitoring | Automatic overlay checks, images and later change detection | F-05, F-24 | FR-GEO-001 to 008 | R1, R2 | Must | 8 | 40 | L |
-| EP-ESC | Escrow tracking | Mirror the bank's escrows and amounts held at the bank, each with its own balance; control every release instruction, payee and refund, and its timing; show every rate, margin and fee before money converts | F-08, F-17, F-23, F-29 | FR-ESC-001 to 024 | R1, R2 | Must | 25 | 97 | XL |
+| EP-ESC | Escrow tracking | Mirror the bank's escrows and amounts held at the bank, each with its own balance; control every release instruction, payee and refund, and its timing; show every rate, margin and fee before money converts; one account per client with commitments inside it; release a purchase only once the lawyer holds the originals | F-08, F-17, F-23, F-29, F-39 | FR-ESC-001 to 030 | R1, R2 | Must | 31 | 119 | XL |
 | EP-EVD | Evidence store | Tamper-evident, never-overwritten evidence served safely | F-07 | FR-EVD-001 to 006 | R1, R2 | Must | 6 | 21 | M |
 | EP-MOB | Field app, Haily Field (iOS and Android) | Offline, signed, in-app capture, check-in and check-out for all field roles | F-15, F-30 | FR-MOB-001 to 012 | R2 | Must | 15 | 78 | XL |
 | EP-APP | Client mobile app, Haily (iOS and Android) | The portal's client features on the App Store and Google Play, with push, biometric unlock, in-app account deletion, fees by store rules and a minimum version | F-36 | FR-APP-001 to 006 | R2 | Must | 10 | 61 | XL |
@@ -533,7 +538,8 @@ Size: S up to 15 points, M 16 to 30, L 31 to 55, XL over 55.
 | EP-REC | Records programme | Digitise authority records and use them in searches | F-25 | FR-REC-001 to 004 | R3 | Should | 4 | 26 | M |
 | EP-CTY | Multi-country | Country as configuration from R1; data kept where each law requires and new countries by copying, in R2 | F-28 | FR-CTY-001 to 004 | R1 basic, R2 full | Must | 6 | 32 | L |
 | EP-PRO | Professional payments | Pay the professionals Haily contracts from its own account for accepted work, never from client money, with two-person payment runs and tax per country | F-37 | FR-PRO-001 to 013 | R1; 011 to 013 in R2 | Must | 13 | 53 | L |
-| EP-PLAT | Platform and enablers | Infrastructure, CI/CD, observability, security, performance, accessibility, spikes, R0 tooling, country field teams, app store set-up | NFRs | None (NFR-…, Q-…, AS-…) | R0 to R3 | Must | 82 items | 175 | XL |
+| EP-WCH | Land watch | Watch a plot the client owns with scheduled official searches, site visits and satellite checks, and alert the client and the case manager the same day when anything changes | F-40 | FR-WCH-001 to 008 | R2 | Should feature, Must rules | 8 | 31 | L |
+| EP-PLAT | Platform and enablers | Infrastructure, CI/CD, observability, security, performance, accessibility, spikes, R0 tooling, country field teams, app store set-up | NFRs | None (NFR-…, Q-…, AS-…) | R0 to R3 | Must | 87 items | 180 | XL |
 
 ## 7. Product backlog
 
@@ -550,17 +556,17 @@ Size: S up to 15 points, M 16 to 30, L 31 to 55, XL over 55.
 
 | Release | Must | Should | Could | Story points | Enabler points | Total points |
 |---|---|---|---|---|---|---|
-| R0 | – | – | – | – | Not pointed (EN-01 to EN-08, EN-51) | – |
-| R1 | 103 stories, 382 points | 26 stories, 88 points | 4 stories, 12 points | 482 | 94 | 576 |
-| R2 | 61 stories, 292 points | 33 stories, 145 points | 5 stories, 27 points | 464 | 75 | 539 |
+| R0 | – | – | – | – | Not pointed (EN-01 to EN-08, EN-51, EN-83, EN-84) | – |
+| R1 | 111 stories, 413 points | 27 stories, 90 points | 4 stories, 12 points | 515 | 99 | 614 |
+| R2 | 67 stories, 318 points | 44 stories, 188 points | 7 stories, 33 points | 539 | 75 | 614 |
 | R3 | – | 4 stories, 26 points | 5 stories, 34 points | 60 | 6 | 66 |
-| **All** | **164 stories, 674 points** | **63 stories, 259 points** | **14 stories, 73 points** | **1,006** | **175** | **1,181** |
+| **All** | **178 stories, 731 points** | **75 stories, 304 points** | **16 stories, 79 points** | **1,114** | **180** | **1,294** |
 
-241 user stories cover all 224 FRs in 01 version 0.15: 210 FRs have one story each, and 14 large FRs are split into lettered sub-stories (US-ACC-004a/b, US-PAY-001a/b, US-ESC-008a/b, US-MOB-004a/b, US-MOB-005a/b, US-MOB-011a/b, US-BLD-005a/b, US-BLD-011a/b, US-LST-004a/b, US-DPR-004a/b, US-NTF-001a/b, US-CTY-001a/b, US-CTY-002a/b, and US-APP-001a to US-APP-001e). There are 82 enabler items, one of them superseded (EN-41). Versions 0.9 and 0.10 had 237 stories for 220 FRs and 81 enablers. Version 0.8 had 234 stories for 217 FRs. Versions 0.5 to 0.7 had 228 stories for 211 FRs and 79 enablers. Version 0.4 had 218 stories for 201 FRs and 77 enablers. Version 0.3 had 207 stories for 195 FRs and 63 enablers; version 0.1 had 170 stories for 159 FRs and 46 enablers.
+These totals are counted from the story and enabler rows in this section (version 0.20). 269 user stories cover all 252 FRs in 01 version 0.33: 238 FRs have one story each, and 14 large FRs are split into lettered sub-stories (US-ACC-004a/b, US-PAY-001a/b, US-ESC-008a/b, US-MOB-004a/b, US-MOB-005a/b, US-MOB-011a/b, US-BLD-005a/b, US-BLD-011a/b, US-LST-004a/b, US-DPR-004a/b, US-NTF-001a/b, US-CTY-001a/b, US-CTY-002a/b, and US-APP-001a to US-APP-001e). There are 87 enabler items, one of them superseded (EN-41). Version 0.11 had 241 stories for 224 FRs and 82 enablers. Versions 0.12 to 0.19 kept those figures, although they added 14 stories (US-ESC-025 to US-ESC-029, EP-CHT and US-PRO-011 to US-PRO-013) and two enablers (EN-83, EN-84); version 0.20 counts them. Versions 0.9 and 0.10 had 237 stories for 220 FRs and 81 enablers. Version 0.8 had 234 stories for 217 FRs. Versions 0.5 to 0.7 had 228 stories for 211 FRs and 79 enablers. Version 0.4 had 218 stories for 201 FRs and 77 enablers. Version 0.3 had 207 stories for 195 FRs and 63 enablers; version 0.1 had 170 stories for 159 FRs and 46 enablers.
 
 ### EP-ACC: Accounts and identity
 
-14 stories, 55 points.
+17 stories, 70 points.
 
 | Story | As a … I want … so that … | Priority | Release | Points | Depends on |
 |---|---|---|---|---|---|
@@ -574,10 +580,13 @@ Size: S up to 15 points, M 16 to 30, L 31 to 55, XL over 55.
 | US-ACC-007 | As a reviewer (P-04), I want each user to see only the cases, projects and listings assigned to them, owned by them or within their operational scope, with staff seeing only their own country and team, so that client and seller data stays private (Act 843). | Must | R1 | 8 | US-ACC-006, EN-32 |
 | US-ACC-009 | As a client (P-01, P-02), I want my account locked after 5 failed sign-in attempts for 15 minutes, and to be told, so that someone guessing my password is stopped. | Must | R1 | 2 | US-ACC-002, US-NTF-001a |
 | US-ACC-013 | As a reviewer (P-04), I want every seller, grantor, consenting party and individual payee checked against the national identity system through the approved channel, never from a copy of their card, so that no report is released and no payee verified on a borrowed or forged identity (RUL-31). | Must | R1 | 5 | EN-19, EN-81, US-ACC-006, US-EVD-001 |
+| US-ACC-015 | As a diaspora buyer (P-01), I want a 6-digit code sent by SMS as my second factor at sign-in and for an approval on the website, so that I can approve safely without installing an authenticator app (FR-ACC-015). | Must | R1 | 5 | US-ACC-002, US-ACC-003, EN-22 |
 | US-ACC-008 | As a diaspora buyer (P-01), I want to name a representative in the home country with read-only access to one case or project, so that a relative can follow progress without being able to act for me. | Should | R1 | 3 | US-ACC-007 |
 | US-ACC-010 | As a client (P-01, P-02), I want to choose my notification preferences and preferred channel, so that I hear about my case where I actually read messages. | Should | R1 | 2 | US-NTF-001a, US-NTF-001b |
 | US-ACC-012 | As a family supporter (P-15), I want to add family members, properties and institutions to my account and see everything running at home in one dashboard, so that I manage my mother's care, the school fees and the house from one place (F-35). | Should | R1 | 5 | US-ACC-007, US-FEE-001 |
+| US-ACC-016 | As a family supporter (P-15), I want to choose the currency amounts are shown in as a guide beside the home currency (by default the one for my country of residence, another with a published guide rate, or none), so that I understand amounts at a glance and never mistake a guide for a quote (FR-ACC-016, RUL-35). | Should | R1 | 2 | US-ADM-002, US-ADM-005, US-ACC-012 |
 | US-ACC-011 | As a developer, seller, institution or insurer (P-10, roles in 01 C2), I want an organisation account with several users, so that my sales team, bursar's office or claims team can work on our account together. | Should | R2 | 3 | US-ACC-007, US-FEE-001 |
+| US-ACC-014 | As a diaspora buyer (P-01), I want to approve with Face ID or a fingerprint through an approval key on my phone, or a passkey in the browser, instead of typing a code, so that each approval is quick and still needs a fresh step-up that only I can give (FR-ACC-014). | Should | R2 | 8 | US-ACC-003, US-ACC-015, EN-34, EN-71 |
 
 Acceptance criteria:
 
@@ -621,6 +630,12 @@ Acceptance criteria:
   2. Given the national identity system confirms a match through the approved channel (IF-03), when the result arrives, then the result, its reference and time are stored with the person's record, and no biometric data is kept.
   3. Given a photocopy, scan or photo of an identity card, when a staff member tries to mark a check passed from it, then the system refuses; only a result from the approved channel passes (RUL-31).
   4. Given the identity service is down or returns no match, when a check is needed, then it stays pending or failed, the case manager is alerted, release and payee verification stay blocked, and no user can override it.
+- **US-ACC-015** (implements FR-ACC-015)
+  1. Given a client with a confirmed mobile number, when they sign in or step up for an approval on the website, then a random 6-digit code is sent by SMS; it works once and for 5 minutes, is stored only as a hash, and the step-up is recorded as `sms_code`.
+  2. Given 5 wrong tries, or more than 3 sends in 10 minutes or 10 in a day `[TO VERIFY]`, when another try or send is asked for, then it is refused and the client is told when they can try again.
+  3. Abuse: given a staff member (CM, RV, AD, AN, DPO, SUP) or anyone holding RR or PY, when an SMS code is requested or presented, then the service and the database both refuse it.
+  4. Given the mobile number changed, or the network's SIM-swap check reports a recent swap `[TO VERIFY provider]`, when the client tries to approve by SMS within 72 hours, then it is refused with the reason and the end time; Face ID or an authenticator still work.
+  5. Given a client whose second factor is SMS, when they reset their password, then both the email code and an SMS code are needed. The SMS text holds no amount and no account number, and says "Do not share this code. Haily will never call you for it."
 - **US-ACC-008** (implements FR-ACC-008)
   1. Given a client invites a representative to a case, when the representative signs in, then they see status and documents for that case only.
   2. Given a representative, when they try to approve, pay or change anything, then the action is refused.
@@ -632,10 +647,20 @@ Acceptance criteria:
   1. Given my account, when I add a family member with name, relationship, address and whether they may confirm visits, then they appear on my dashboard with the lines linked to them.
   2. Given cases, payments and escrows, and from R2 visits, repairs and errands, when I open the home dashboard, then each shows its latest plain-language status and next expected date.
   3. Given a family member I remove, when I confirm, then their record is kept under retention rules and no new line can be linked to them.
+- **US-ACC-016** (implements FR-ACC-016)
+  1. Given a client with no choice saved, when amounts are shown, then the guide currency is the one configured for their country of residence (FR-ADM-005).
+  2. Given the client picks another currency with a published guide rate, or none, when they save, then every screen shows that guide or no guide. A currency with no published guide rate is not offered.
+  3. Abuse: given any approval, quote or payment, when it is shown, then the home currency comes first and the guide is marked as a guide; no payee is paid and no money converts at the guide rate (RUL-35).
 - **US-ACC-011** (implements FR-ACC-011)
   1. Given an organisation administrator, when they invite a colleague, then the colleague sees the organisation's listings, estates, invoices or policies and nothing else.
   2. Given an institution's organisation account, when a user confirms an invoice, then the confirmation records both the organisation and the person.
   3. Given a user is removed from the organisation, when they next make a request, then access to its data is refused.
+- **US-ACC-014** (implements FR-ACC-014)
+  1. Given a person who entered their authenticator code or an SMS code in the last 5 minutes, when they register a phone or a passkey, then Haily stores only the public key, never biometric data, and the registration is audited. An SMS code is refused while SMS approvals are paused.
+  2. Given an approval, when the person confirms with Face ID or a fingerprint, then the key signs a random one-time challenge that expires after 2 minutes; the step-up counts for that approval as a code step-up does, is recorded as `device_biometric`, and no code is asked for.
+  3. Abuse: given a wrong signature, a used or expired challenge, a revoked key or another person's key, when it is presented, then the step-up is refused and audited.
+  4. Given a password reset, a suspension, an account closure, a new mobile number or the authenticator switched off, when it happens, then every key is revoked. An account lock alone revokes none.
+  5. Given a passkey in the browser, when it is made or used, then it must be a platform authenticator with user verification, on an origin Haily serves the app from. Given the biometric is unavailable, not set up or cancelled three times, then the app falls back to the authenticator code, or else an SMS code.
 
 ### EP-ORD: Orders and leads
 
@@ -729,7 +754,7 @@ Acceptance criteria:
 
 ### EP-CASE: Verification case workflow
 
-16 stories, 59 points.
+18 stories, 66 points.
 
 | Story | As a … I want … so that … | Priority | Release | Points | Depends on |
 |---|---|---|---|---|---|
@@ -745,6 +770,8 @@ Acceptance criteria:
 | US-CASE-010 | As a runner (P-07), I want to log a safety incident from the case, so that threats are recorded and acted on. | Must | R1 | 3 | US-CASE-002, US-ACC-007 |
 | US-CASE-014 | As a case manager (P-03), I want a fresh-search case type that repeats the search and a site check on a verified asset, so that no purchase money is released on stale checks (RUL-07). | Must | R1 | 3 | US-CASE-002 |
 | US-CASE-016 | As a reviewer (P-04), I want every official search requested from Haily's own registry account and its result recorded as received from the official channel, with results handed in by a runner, seller, agent or client refused as evidence, so that no forged or borrowed search result reaches a report (RUL-30). | Must | R1 | 3 | US-CASE-004, US-EVD-001 |
+| US-CASE-017 | As a diaspora buyer (P-01), I want a registration case opened when the bank confirms the main release of my purchase, with Haily's lawyer lodging my documents, the registry's acknowledgement received through its official channel and each step to the certificate shown to me, so that the seller cannot sell my plot again and have it registered first (FR-CASE-017, RUL-39). | Must | R1 | 5 | US-CASE-002, US-CASE-016, US-ESC-009, US-ESC-030, EN-80 |
+| US-CASE-018 | As a case manager (P-03), I want an alert when a lodgement is not acknowledged within `[5 working days, TO VERIFY]` of the release confirmation, or a registration step passes its target duration, with the client told about the delay in plain language, so that no registration stalls unseen (FR-CASE-018, RUL-39). | Must | R1 | 2 | US-CASE-017, US-NTF-003, US-ADM-005 |
 | US-CASE-011 | As a case manager (P-03), I want to record the cost of each case by item, so that the founder can see cost per report (BO-02). | Should | R1 | 3 | US-CASE-002 |
 | US-CASE-012 | As a case manager (P-03), I want to pause, cancel or refund a case with a reason, so that exceptions are handled the same way every time. | Should | R1 | 3 | US-CASE-002, US-PAY-004 |
 | US-CASE-013 | As a diaspora buyer (P-01), I want a building case with permit, structural, occupancy and rates checks, so that I can buy an existing house safely (J-08). | Should | R1 | 3 | US-CASE-002, US-ADM-001 |
@@ -794,6 +821,17 @@ Acceptance criteria:
   2. Given a search result uploaded by a runner, seller, agent or client, when it is offered as the evidence for the search task, then it is refused; it may be kept only marked "not evidence" until Haily obtains the same result from the official channel.
   3. Given a result received by Haily from the official channel, when a staff member records it, then it is stored with the channel, reference and time, and the task can close.
   4. Given a registry with no remote channel in the country's configuration, when a result is recorded, then the Haily staff member who confirmed it with the registry, and the date, are required.
+- **US-CASE-017** (implements FR-CASE-017)
+  1. Given a land, building or listing purchase, when the bank confirms the main release, then a registration case opens with these steps: originals complete and held by Haily's lawyer, lodged for stamping and registration, registry acknowledgement, registry queries answered, certificate issued, certificate handed over. An off-plan purchase opens one on its last stage release. The case never waits for a held-back share.
+  2. Given the lawyer lodges the originals, when the step is recorded, then the registry's reference and the date are required. The lawyer lodges within `[5 working days, TO VERIFY]` of the bank's confirmation of the release (RUL-39).
+  3. Abuse: given an acknowledgement, a query answer or a certificate handed in by the seller, an agent, a runner or the client, when it is offered as evidence, then it is refused. Only a result Haily receives through the registry's official channel closes the step (US-CASE-016, RUL-30, IF-09).
+  4. Given the escrow terms hold back a share (RUL-39, US-ESC-020), when the acknowledgement is recorded, then the held-back share's condition closes. Its release still needs the client's approval and then two staff approvals.
+  5. Given the registry raises a query or refuses, when it is recorded, then the client sees it in plain language. A refusal is told to the client the same day, and the case manager and the lawyer open an incident.
+  6. Given the certificate is handed to the client or their representative, when the hand-over is recorded with a signature or photo, then the registration closes and, from R2, the client is offered land watch (US-WCH-001).
+  7. Given stamp duty or a registration fee, when it is paid, then it goes only to the official body that charges it (RUL-22).
+- **US-CASE-018** (implements FR-CASE-018)
+  1. Given a lodgement with no acknowledgement `[5 working days, TO VERIFY]` after the release confirmation, when that day passes, then the case manager is alerted and the client gets a plain-language message about the delay.
+  2. Given a registration step past its target duration, when the check runs, then the case manager is alerted and the client is told which step is late, in plain language (NFR-USE-02).
 - **US-CASE-011** (implements FR-CASE-011)
   1. Given a case, when I add a cost for lawyer, surveyor, runner, fees or travel, then it is saved with amount, currency and date.
   2. Given a closed case, when costs are totalled, then the total feeds the cost-per-report metric.
@@ -915,7 +953,7 @@ Acceptance criteria:
 
 ### EP-ESC: Escrow tracking
 
-25 stories, 97 points.
+31 stories, 119 points.
 
 | Story | As a … I want … so that … | Priority | Release | Points | Depends on |
 |---|---|---|---|---|---|
@@ -944,6 +982,7 @@ Acceptance criteria:
 | US-ESC-026 | As a client (P-01), I want each purchase, build, event or repair shown as a commitment inside my account, with what is set aside, paid out and still to set aside, so that I see one account and the bank still keeps each deal's money apart (FR-ESC-026, RUL-34). AC: a release uses only that commitment's money and pays only its locked payee. | Must | R1 | 3 | US-ESC-025 |
 | US-ESC-027 | As a client (P-01), I want to set money aside for a commitment from my free balance with press and hold and my second factor, so that the deal's money is held for it, and I want it to count only when the bank confirms it (FR-ESC-027). AC: no staff approval; never more than the free balance or what the deal still needs; refused for a deal not agreed or being cancelled. | Must | R1 | 5 | US-ESC-025, US-ESC-026 |
 | US-ESC-028 | As a client (P-01), I want a cancelled commitment's money to go back to the account it came from, unless I choose to keep it in my Haily account, so that it is never lost or moved without me (FR-ESC-028, RUL-29). AC: only the client can choose, with a second factor; refunds not yet sent are withdrawn; the money returns when the bank confirms it. | Must | R1 | 3 | US-ESC-013, US-ESC-017, US-ESC-027 |
+| US-ESC-030 | As a diaspora buyer (P-01), I want every purchase escrow to carry release conditions that the indenture is signed by every party and consenting party and that Haily's lawyer holds the original documents, and the buyer's caveat once the law allows it, so that no price is released on papers the seller still controls (FR-ESC-030, RUL-39). | Must | R1 | 3 | US-ESC-001, US-ESC-005, US-ESC-006, EN-80 |
 | US-ESC-029 | As a client (P-01, P-15), I want to create my own commitment with a name, a purpose and an optional target and date, set money aside for it and add verified payees later, so that money I put aside for my family is kept apart from my free balance (FR-ESC-029). AC: starts with no payee; pays only payees added to it, each verified and locked; every release needs the client then two staff; moving money back to the free balance needs the client's second factor and is refused while a release from it is waiting. | Should | R2 | 3 | US-ESC-026, US-ESC-027 |
 | US-ESC-020 | As a diaspora buyer (P-01), I want part of the price held back after the main release, where the escrow terms set it, and paid only when its own later condition closes (for example my registration lodged at the Lands Commission), so that the seller still has a reason to finish the paperwork (RUL-33, Q-30). | Could | R1 | 3 | US-ESC-007, US-ESC-009, US-ESC-018, US-ESC-019, EN-80 |
 | US-ESC-010 | As a contractor, carer, agent or supplier (P-08, P-17, roles in 01 C2), I want partial releases against milestones, stages, visits or tasks for construction, off-plan, project fund, care, errand, property repair and event escrows, so that every line pays for work as it is proven, not at the end. | Must | R2 | 8 | US-ESC-007, US-ESC-014, US-BLD-005a |
@@ -1043,6 +1082,11 @@ Acceptance criteria:
   2. Given the stored comparison, when a client or staff member opens it, then each provider's rate, margin, fees, source and collection time are shown with the amount the payee receives after all fees, ranked by that amount.
   3. Abuse, "best rate" shown when another provider beat it: given another provider delivered more local currency after all fees than the bank's programme rate that day, when any screen, message or receipt is generated, then it does not say "best rate" about the bank's route; given any provider in the comparison was not collected that day, then no "best rate" claim appears anywhere.
   4. Given a collection fails, when the working day ends, then staff are alerted and the comparison shows the time of the last successful collection.
+- **US-ESC-030** (implements FR-ESC-030)
+  1. Given a land, building, off-plan or listing purchase escrow, when it is created, then the conditions "indenture signed by every party and consenting party" and "original documents held by Haily's lawyer" are added, and no one can remove them.
+  2. Abuse: given the originals are held by the seller or an agent, when anyone asks for the release, then it is blocked (RUL-06) until the lawyer's receipt of the originals is recorded as evidence.
+  3. Given the lawyer's answer to Q-38 is recorded and says a caveat is allowed, when a purchase escrow is created, then "buyer's caveat on record" is added as a condition. Until then, it is not added.
+  4. Given the escrow terms set a held-back share (RUL-39, US-ESC-020), when the escrow is created, then the share's release condition is the registry's acknowledgement of the lodgement (US-CASE-017).
 - **US-ESC-020** (implements FR-ESC-020)
   1. Given escrow terms that set a held-back share and its condition, when the main release is approved, then the share's open condition does not block it (RUL-06), the instruction is for the price less the share, the share stays in the escrow's balance, and the escrow moves to Partly released when the bank confirms.
   2. Given the held-back share's condition is closed with evidence, when its release is requested, then it needs the client's approval and two staff approvals like any release, and the release clock starts again (US-ESC-018).
@@ -1188,7 +1232,7 @@ Acceptance criteria:
 | US-APP-001d | As a family supporter (P-15) or property owner (P-16), I want statements, held amounts, receipts, care visits and property records in the app, so that I see who was paid and what was done. | Must | R2 | 8 | US-APP-001a, US-FEE-007, US-ESC-014, US-CARE-003, US-PMG-003 |
 | US-APP-001e | As a client (P-01, P-13), I want messages, document uploads, settings, projects, errands and disputes in the app, so that I never have to switch to the website for my own things. | Must | R2 | 8 | US-APP-001a, US-CASE-015, US-PRJ-002, US-TSK-002, US-DSP-001 |
 | US-APP-002 | As a client (P-01, P-15), I want push notifications for status changes, requests and approvals, following my channel choices and never showing amounts or names on the lock screen, so that I hear at once without exposing my family's details. | Should | R2 | 5 | US-APP-001a, US-NTF-001b, US-NTF-004, EN-65 |
-| US-APP-003 | As a client (P-01), I want to unlock the app with Face ID, Touch ID or my fingerprint, while approvals still ask for my second factor, so that the app is quick to open and still safe. | Should | R2 | 3 | US-APP-001a, US-ACC-003 |
+| US-APP-003 | As a client (P-01), I want to unlock the app with Face ID, Touch ID or my fingerprint, and to confirm each approval with Face ID or a fingerprint through this phone's approval key, so that the app is quick to open and every approval still needs a fresh step-up (FR-APP-003, FR-ACC-014). | Should | R2 | 3 | US-APP-001a, US-ACC-003, US-ACC-014 |
 | US-APP-004 | As any app user (clients, family members, tenants and field users), I want to delete my account from inside either app and be told plainly what is kept and why, so that I control my data as the stores and the law require. | Must | R2 | 5 | US-DPR-004a, US-MOB-001 |
 | US-APP-005 | As a client (P-01, P-02), I want to pay Haily's fees inside the app through the payment provider, by card or mobile money, without going to the website, and never pay purchase, construction or project money in the app, so that payment is clear and allowed. | Must | R2 | 5 | US-APP-001b, US-PAY-001a, US-PAY-005, EN-76 |
 | US-APP-006 | As any app user, I want the app to tell me when my version is too old and send me to the store, without losing evidence waiting to upload, so that I always run a safe version. | Must | R2 | 3 | EN-33, US-MOB-005a |
@@ -1219,7 +1263,10 @@ Acceptance criteria:
 - **US-APP-003** (implements FR-APP-003)
   1. Given biometric unlock is set up, when the client returns to the app, then Face ID, Touch ID or the fingerprint opens it.
   2. Given a new fingerprint or face is added to the phone, when the client next opens the app, then biometric unlock is off and they must sign in.
-  3. Given an approval, when the client unlocked with biometrics, then the second factor is still required.
+  3. Given an approval, when the client unlocked with biometrics, then unlocking does not count as the second factor: the approval still needs a fresh step-up.
+  4. Given the phone has an approval key, when the client approves, then Face ID or a fingerprint lets the key sign the step-up (US-ACC-014); it is recorded as `device_biometric` and no code is asked for.
+  5. Given the phone has no approval key, or the biometric is unavailable, not set up or cancelled three times, when the client approves, then the app asks for the authenticator code if the client has one, else an SMS code (US-ACC-015).
+  6. Given the client app in a browser, when the client approves, then the same step-up uses a passkey on that device, as US-ACC-014 sets out.
 - **US-APP-004** (implements FR-APP-004)
   1. Given a user in either app, when they choose to delete their account, then the app lists what will be deleted, what is kept, why and for how long, before they confirm.
   2. Given a confirmed deletion with nothing open, when it is processed, then sign-in, sessions, push tokens and device keys are revoked at once and personal data is deleted or anonymised under the retention rules.
@@ -1970,9 +2017,54 @@ Acceptance criteria:
   1. Given travel well above others' for the same bands, a base moved further from the jobs, a full trip from base for jobs next to each other, or a check-in outside the radius, then the item is flagged.
   2. Given a flagged item, then it does not join a run until a staff member clears it.
 
+### EP-WCH: Land watch
+
+8 stories, 31 points, all R2. From F-40 and journey J-13 in 01 v0.29. A watched plot is searched at the registry, visited and compared by satellite on a schedule. Any change is shown to the client and the case manager the same day (RUL-40). Haily does not act against anyone on the land without the client's instruction and a lawyer's advice. The line starts only after the spike on registry alerts and the watch schedule and price (EN-87: Q-39, Q-40).
+
+| Story | As a … I want … so that … | Priority | Release | Points | Depends on |
+|---|---|---|---|---|---|
+| US-WCH-002 | As a property owner abroad (P-16), I want each watched plot searched at the registry on its schedule, through Haily's own account on the official channel, and compared with the last search, so that a new application, registration, caveat or dealing is found early (FR-WCH-002, RUL-40). | Must | R2 | 5 | US-WCH-001, US-CASE-016, EN-87 |
+| US-WCH-003 | As a property owner abroad (P-16), I want a field professional to visit my watched plot on its schedule, after the risk screen, and capture each pillar and fixed-point views in Haily Field, compared with the starting point and the last visit, so that a missing pillar or a new building is seen although I cannot visit (FR-WCH-003, RUL-08, RUL-17). | Must | R2 | 5 | US-WCH-001, US-CASE-009, US-MOB-002, US-MOB-012 |
+| US-WCH-005 | As a diaspora buyer (P-01), I want to be told the same day when anything changes on my watched plot, with the evidence, what it means and what I can do, and an incident opened by the case manager, so that I can act before a second sale or a building is finished (FR-WCH-005, RUL-40). | Must | R2 | 5 | US-WCH-002, US-WCH-003, US-CASE-010, US-NTF-003 |
+| US-WCH-001 | As a diaspora buyer (P-01), I want to put a plot or building I own on watch when it was bought through Haily or verified by a recent Haily report, with its starting point recorded (the last official search, the boundary and photos of each pillar and of the land), so that every later check is compared with something (FR-WCH-001). | Should | R2 | 5 | US-CASE-016, US-GEO-001, US-PAY-001a, EN-87 |
+| US-WCH-006 | As a property owner abroad (P-16), I want a timeline of my plot's searches, visits and photos, each with its date, the next check due and a plain status, so that I know when my land was last checked and what was found (FR-WCH-006). | Should | R2 | 3 | US-WCH-002, US-WCH-003 |
+| US-WCH-008 | As a property owner abroad (P-16), I want to be told when my watch ends or lapses unpaid that the plot is no longer watched, with the date of its last search and visit, so that I never assume it is still being checked (FR-WCH-008). | Should | R2 | 2 | US-WCH-001, US-NTF-002 |
+| US-WCH-004 | As a case manager (P-03), I want watched plots included in the satellite comparison, with an alert when new structures or clearing appear, so that changes between visits are found (FR-WCH-004, RUL-40). | Could | R2 | 3 | US-WCH-001, US-GEO-007 |
+| US-WCH-007 | As a property owner abroad (P-16), I want to order protective work on my watched plot as an errand or a small build (pillars replaced by a licensed surveyor, a signboard with my name, a wall or fence), paid against evidence to a verified payee, so that my land is clearly marked as mine (FR-WCH-007, RUL-22). | Could | R2 | 3 | US-WCH-001, US-TSK-002, US-ESC-010 |
+
+Acceptance criteria:
+
+- **US-WCH-002** (implements FR-WCH-002)
+  1. Given a watched plot whose search is due, when the schedule runs, then a search task is created for Haily's own registry account (US-CASE-016, IF-09). A result handed in by anyone else is refused as evidence (RUL-30).
+  2. Given a result, when it is recorded, then it is compared with the last one, and any new application, registration, caveat or dealing raises an alert (US-WCH-005).
+  3. Given no change, when the result is recorded, then the client sees the date and "No change found", and the next search is set from the country's schedule (`[6 months, TO VERIFY]`, Q-40).
+- **US-WCH-003** (implements FR-WCH-003)
+  1. Given a visit is due, when it is scheduled, then it cannot be assigned until the risk screen is recorded (US-CASE-009), and every visit after an alert follows RUL-17.
+  2. Given the professional is at the plot, when they record the visit, then each photo at each pillar and from the fixed points is taken with the app's own camera after check-in (RUL-08), with whether each pillar is present and in place, and any new building, clearing, digging, materials or people.
+  3. Given the visit is submitted, when it is compared with the starting point and the last visit, then a missing or moved pillar, or anything new on the land, raises an alert (US-WCH-005).
+- **US-WCH-005** (implements FR-WCH-005)
+  1. Given an alert from a search, a visit or a satellite comparison, when it is raised, then the client and the case manager are told the same day, and the case manager opens an incident with the evidence within `[1 working day, TO VERIFY]` (RUL-40).
+  2. Given the client opens the alert, when it is shown, then it says in plain language what was found and what they can do (a lawyer's letter, a police report, a caveat, court action, a visit with their representative), with a way to engage a lawyer.
+  3. Abuse: given an alert about people on the land, when anyone at Haily proposes action against them, then it is refused until the client's instruction and a lawyer's advice are recorded.
+- **US-WCH-001** (implements FR-WCH-001)
+  1. Given a plot bought through Haily, or verified by a Haily report not older than `[TO VERIFY]` days, when the client puts it on watch and pays Haily's watch fee through the payment provider, then the watch starts and the starting point is recorded: the last official search, the boundary polygon and photos of each pillar and of the land.
+  2. Given any other plot, when the client asks to watch it, then they are offered a verification case first and the watch does not start.
+  3. Given the watch starts, when it is saved, then the first search and visit are scheduled from the country's configuration (Q-40).
+- **US-WCH-006** (implements FR-WCH-006)
+  1. Given a watched plot, when the client opens it, then each search, visit and photo is listed with its date, with the next check due and the status "No change found" or "Change found".
+  2. Given a change was found, when the timeline is shown, then the entry links to the alert and its evidence (US-WCH-005).
+- **US-WCH-008** (implements FR-WCH-008)
+  1. Given a watch ends or lapses unpaid, when it stops, then the client is told the plot is no longer watched, with the date of its last search and its last visit, and no new check is scheduled.
+- **US-WCH-004** (implements FR-WCH-004)
+  1. Given a watched plot, when satellite imagery is compared (US-GEO-007), then it is compared with the image taken when watching began, and new structures or clearing above the threshold raise an alert (US-WCH-005).
+  2. Given the watch ends, when the next comparison runs, then the plot is no longer included.
+- **US-WCH-007** (implements FR-WCH-007)
+  1. Given a watched plot, when the client orders protective work, then it runs as an errand or a small build, and money is released only to a verified payee against evidence, after the client's approval and then two staff approvals (RUL-22).
+  2. Given pillars are to be replaced, when the job is assigned, then only a licensed surveyor can take it.
+
 ### EP-PLAT: Platform and enablers
 
-82 enabler items, 175 points. Items marked "not pointed" are operations, legal or bought services. They sit in the backlog so their dates are tracked, but they use no engineering capacity.
+87 enabler items, 180 points. Items marked "not pointed" are operations, legal or bought services. They sit in the backlog so their dates are tracked, but they use no engineering capacity.
 
 | Item | What | Release | Priority | Points | Depends on | Done when | Traces to |
 |---|---|---|---|---|---|---|---|
@@ -2032,7 +2124,7 @@ Acceptance criteria:
 | EN-52 | Spike: institution invoice references and receipt formats with three institutions (a school, a hospital, an agency) | R1 | Must | 2 | - | Reference and receipt formats known for three institutions (Q-16), or the runner path (FR-FEE-006) confirmed as the R1 default | IF-10, AS-10, Q-16 |
 | EN-53 | Spike: account structure with the bank (Q-29, version 0.9): one escrow account per currency and country held by the bank as escrow agent; a virtual account number or unique reference and a daily balance for each escrow and held amount, or one bank account per escrow in a pilot; holding dollars or pounds until release; who receives any interest; how deposit insurance applies to each client's money; held balances with several small releases and a running statement. From version 0.11 also the first part of Q-33: the bank's written programme rate for Haily deals (margin over the reference rate per currency and amount band), its fees, when it converts on arrival and at release, and how it reports each conversion | R1 | Must | 2 | EN-17 | Bank confirms in writing how each escrow's and held amount's balance and releases are reported, and answers Q-29 and the programme rate part of Q-33 before M-07 | FR-ESC-014, FR-ESC-019, FR-ESC-021, FR-ESC-023, RUL-34, RUL-35, Q-29, Q-33, IF-01 |
 | EN-54 | Carer and errand agent vetting standard and care plan content (Q-19), with the lawyer's view on background checks | R2 | Must | not pointed | - | Standard approved by the founder and lawyer before the first carer is vetted | FR-CARE-002, Q-19, AS-12 |
-| EN-55 | Insurer partner selection and intermediary licence position per country (Q-17, C-11) | R2 | Must | not pointed | - | Insurer agreement signed and the lawyer's written view on the licence. The INS line stays off until both exist | C-11, AS-11, Q-17 |
+| EN-55 | Insurer partner selection and intermediary licence position per country (Q-17, C-11) | R2 | Must | not pointed | - | Insurer agreement signed and the lawyer's written view on the licence. The INS line stays off until both exist | C-11, AS-11, Q-17, IF-11 |
 | EN-56 | Legal view on licences for property management and errand work (Q-18), including whether Act 1047 covers property management | R2 | Must | not pointed | - | Lawyer's written view before PMG and TSK go live | Q-18, C-04 |
 | EN-57 | Pricing for each new line (Q-20), loaded as configuration | R1 | Must | not pointed | US-ADM-002 | Prices for fees to institutions set before US-FEE-003 goes live; R2 lines priced before their pilots | Q-20, FR-ADM-002 |
 | EN-58 | Configuration-only check: open the care, errand and property management lines through configuration | R2 | Should | 3 | US-ADM-001, US-CTY-001a | No code change was needed beyond new integrations, or the gap is logged | NFR-MNT-02 |
@@ -2055,11 +2147,14 @@ Acceptance criteria:
 | EN-75 | First store submission rehearsal: early internal builds of both apps through App Store review and Google Play review, with review notes and a demo account | R2 | Must | 3 | EN-66, EN-67, EN-68, EN-69 | Both stores have reviewed a build; findings are logged; the measured review time is in the release calendar (document 06) | C-14, NFR-STORE-01 |
 | EN-76 | Store payment position (Q-23): ask both stores, with the payment provider, whether Haily's fees for real-world services can be paid in the app | R2 | Must | not pointed | EN-64 | Written answer for each store, or the web route in FR-APP-005 confirmed as the default | Q-23, AS-14 |
 | EN-77 | Client app usability test with 5 diaspora users, at least 2 on iPhones and 2 on Android phones | R2 | Should | 2 | US-APP-001e, EN-24 | 4 of 5 testers find a report and approve an invoice in the app without help | NFR-USE-01, F-36 |
-| EN-78 | Spike: bulk payment file of Haily's operating bank and, if runners need it, one mobile money provider: format, channel, cut-off times, dual authorisation and confirmation file (Q-26) | R1 | Must | 2 | - | A sample file accepted on the bank's test or pilot channel, or a manual-entry fallback agreed in writing | Q-26, FR-PRO-005, FR-PRO-009 |
+| EN-78 | Spike: bulk payment file of Haily's operating bank and, if runners need it, one mobile money provider: format, channel, cut-off times, dual authorisation and confirmation file (Q-26) | R1 | Must | 2 | - | A sample file accepted on the bank's test or pilot channel, or a manual-entry fallback agreed in writing | Q-26, IF-13, FR-PRO-005, FR-PRO-009 |
 | EN-79 | Tax set-up per country with an accountant: withholding rates by role and tax status, registration, filing and remittance deadlines, treatment of reimbursed expenses; loaded as country configuration (Q-25). Repeated in each country's manual phase | R1 | Must | not pointed | - | The accountant's written rules for Ghana before US-PRO-007 goes live; each new country's before its first payment run | Q-25, FR-PRO-007, BR-23 |
-| EN-80 | Legal basis for escrow in each country (Q-28): whether the partner bank acts as escrow agent under a three-party agreement with the client and Haily, and whether Haily's role as condition monitor needs a payments licence. From version 0.9 also Q-30: whether part of a land price may be held back after release until the buyer's registration is lodged, what share and for how long. From version 0.11 also Q-32: whether, under the Foreign Exchange Act 2006 (Act 723) and the Bank of Ghana's notice on foreign currency invoicing, a seller may price a plot in foreign currency for a non-resident buyer and be paid into a foreign currency account. Repeated in each country's manual phase | R1 | Must | not pointed | - | The lawyer's written view, and the bank's agreement to the structure, before the first escrow on the platform (M-07, M-10). Q-30 answered before US-ESC-020 is switched on. Until Q-32 is answered, prices and payments to sellers are in cedis | Q-28, Q-30, Q-32, C-01, AS-02 |
+| EN-80 | Legal basis for escrow in each country (Q-28): whether the partner bank acts as escrow agent under a three-party agreement with the client and Haily, and whether Haily's role as condition monitor needs a payments licence. From version 0.9 also Q-30: whether part of a land price may be held back after release until the buyer's registration is lodged, what share and for how long. From version 0.11 also Q-32: whether, under the Foreign Exchange Act 2006 (Act 723) and the Bank of Ghana's notice on foreign currency invoicing, a seller may price a plot in foreign currency for a non-resident buyer and be paid into a foreign currency account. From version 0.20 also Q-38: whether, under the Land Act 2020 (Act 1036), a buyer may lodge a caveat or caution against a plot once the escrow terms are agreed, whether through the Lands Commission's online portal, its cost, and how it is removed if the purchase is cancelled; and Q-30 is now needed before purchase escrows go live, because RUL-39 uses it. Repeated in each country's manual phase | R1 | Must | not pointed | - | The lawyer's written view, and the bank's agreement to the structure, before the first escrow on the platform (M-07, M-10). Q-30 and Q-38 answered before the first purchase escrow (M-10); US-ESC-020 stays off and no caveat condition is added (US-ESC-030) until they allow it. Until Q-32 is answered, prices and payments to sellers are in cedis | Q-28, Q-30, Q-32, Q-38, RUL-39, C-01, AS-02 |
 | EN-81 | Access to the national identity system for checks of sellers, grantors, consenting parties and payees: in Ghana, the National Identification Authority's verification platform, directly or through a licensed provider. Agreement, access terms, consent wording and cost per check `[TO VERIFY]`. Each new country names its channel in its manual phase | R1 | Must | not pointed | EN-19 | Written access terms and test credentials before US-ACC-013 is built (S9) | RUL-31, IF-03, FR-ACC-013 |
 | EN-82 | Spike: licensed money transfer partners and rate sources (version 0.11). Which transfer services can deliver into the escrow's cedi account with its reference, their limits per transfer, fees, margins, source-of-funds checks and confirmation evidence, and whether they pay Haily anything (the second part of Q-33, IF-15); the published reference rate and the providers for the daily comparison, with terms of use and any cost (IF-14) | R1 | Must | 2 | EN-17 | At least one transfer partner confirms in writing that it can deliver into the escrow's cedi account with the reference, with its limits and checks; the reference rate source and `[3, TO VERIFY]` comparison providers chosen, or the gap logged and the transfer route left off | Q-33, IF-14, IF-15, FR-ESC-021, FR-ESC-024, RUL-35 |
+| EN-85 | Availability (version 0.20): synthetic uptime checks of the portal, back office and API from outside, at least two instances of each web service across two zones, health checks and deploys without downtime, and maintenance announced 48 hours ahead and logged against the 4-hour monthly cap; a monthly availability report | R1 | Must | 3 | EN-12, EN-13 | A failed uptime check raises an alert, and the monthly report shows availability against 99.5% and the maintenance hours used | NFR-AVL-01 |
+| EN-86 | Audit retention (version 0.20): audit entries kept and readable for the full retention period of the data they describe, through archiving and partitions, with an automated test | R1 | Must | 2 | US-AUD-001, US-DPR-004a | A test reads the audit entries of records at the end of their retention period, and no audit entry is deleted before the data it describes | NFR-AUD-01 |
+| EN-87 | Spike: land watch (version 0.20), with the lawyer and the operations lead. Whether the Lands Commission can tell an owner when a search, application or dealing is made on their parcel, and how soon a dealing shows in a search (Q-39); how often to search and visit a watched plot, and the price (Q-40); how scheduled searches are submitted and received through Haily's account on the official portal, with no API known (IF-09) | R2 | Must | not pointed | - | Written answers before EP-WCH starts, with the schedule and price loaded as country configuration. Until Q-39 is answered, land watch relies on scheduled searches | Q-39, Q-40, IF-09, FR-WCH-002, BR-25 |
 
 ## 8. Prioritisation
 
@@ -2087,12 +2182,12 @@ Scores use the relative scale 1, 2, 3, 5, 8, 13, 20. They are the delivery lead'
 | EP-FEE | R1 | 13 | 13 | 5 | 31 | 3 | 10.3 | 8 |
 | EP-NTF | R1 | 8 | 8 | 3 | 19 | 2 | 9.5 | 9 |
 | EP-RPT | R1 | 20 | 13 | 13 | 46 | 5 | 9.2 | 10 |
-| EP-ACC | R1 | 8 | 13 | 13 | 34 | 5 | 6.8 | 11 |
-| EP-CTY | R1, R2 | 8 | 8 | 13 | 29 | 5 | 5.8 | 12 |
-| EP-PRO | R1 | 8 | 8 | 13 | 29 | 5 | 5.8 | 12 |
-| EP-PLAT | R1 | 3 | 20 | 20 | 43 | 8 | 5.4 | 14 (enabler) |
-| EP-ESC | R1 | 20 | 8 | 13 | 41 | 8 | 5.1 | 15 |
-| EP-CASE | R1 | 20 | 13 | 8 | 41 | 8 | 5.1 | 15 |
+| EP-CTY | R1, R2 | 8 | 8 | 13 | 29 | 5 | 5.8 | 11 |
+| EP-PRO | R1 | 8 | 8 | 13 | 29 | 5 | 5.8 | 11 |
+| EP-PLAT | R1 | 3 | 20 | 20 | 43 | 8 | 5.4 | 13 (enabler) |
+| EP-ESC | R1 | 20 | 8 | 13 | 41 | 8 | 5.1 | 14 |
+| EP-CASE | R1 | 20 | 13 | 8 | 41 | 8 | 5.1 | 14 |
+| EP-ACC | R1 | 8 | 13 | 13 | 34 | 8 | 4.3 | 16 |
 | EP-GEO | R1 | 8 | 5 | 8 | 21 | 5 | 4.2 | 17 |
 | EP-DSP | R2 | 8 | 8 | 13 | 29 | 2 | 14.5 | 1 |
 | EP-CARE | R2 | 13 | 8 | 5 | 26 | 3 | 8.7 | 2 |
@@ -2105,7 +2200,9 @@ Scores use the relative scale 1, 2, 3, 5, 8, 13, 20. They are the delivery lead'
 | EP-PRJ | R2 | 8 | 3 | 3 | 14 | 3 | 4.7 | 9 |
 | EP-BLD | R2 | 20 | 8 | 8 | 36 | 8 | 4.5 | 10 |
 | EP-MOB | R2 | 13 | 8 | 13 | 34 | 8 | 4.3 | 11 |
-| EP-APP | R2 | 13 | 5 | 8 | 26 | 8 | 3.3 | 12 |
+| EP-CHT | R2 | 5 | 2 | 5 | 12 | 3 | 4.0 | 12 |
+| EP-WCH | R2 | 8 | 3 | 8 | 19 | 5 | 3.8 | 13 |
+| EP-APP | R2 | 13 | 5 | 8 | 26 | 8 | 3.3 | 14 |
 | EP-EVT | R3 | 5 | 1 | 1 | 7 | 1 | 7.0 | 1 (Could) |
 | EP-REC | R3 | 8 | 2 | 5 | 15 | 3 | 5.0 | 2 |
 
@@ -2116,6 +2213,9 @@ How the scores shape the plan:
 - EP-PRO scores in the middle, with high risk reduction (money and tax). It is built last in R1, in S14, because it needs signed and reviewed sections (EP-RPT) and the payee registry (US-ESC-015). Professionals are paid by hand, two-person, until then.
 - EP-CTY scores in the middle. It is built in S4 anyway, because every later table carries a country and retrofitting would cost more than the epic.
 - In R2, EP-MOB and EP-BLD score lowest but carry gate G2 (40 active builds). They are planned first because they are Must and on the gate's critical path. EP-DSP is built with them because F-21 is "Must with F-16".
+- EP-ACC fell from 11th to 16th in R1 in version 0.20 only because SMS codes, approval keys and the guide currency made it XL. Its R1 Musts still come first by dependency.
+- EP-WCH ranks low in R2 because it is a Should feature and waits on Q-39 and Q-40 (EN-87). It is planned in R2-C after care visits and errands, because it reuses Haily Field check-in and capture, official searches from Haily's own account (US-CASE-016) and the satellite comparison (US-GEO-007).
+- EP-CHT ranks low in R2 because it is a Should feature with little time pressure. It is built with care visits and errands, because the chat opens on their check-in (US-CHT-001); its Must stories are the message check, reports and the sealed record.
 - EP-APP ranks last in R2 because it is large and the portal already serves clients on phones. It is planned in R2-C, after Haily Field, because it reuses that codebase and its store set-up, and it holds a store review buffer before month 17. Its store-rule stories that both apps need (US-APP-004, US-APP-006) come earlier, in R2-B, because Haily Field cannot be published without them.
 - EP-CARE and EP-TSK rank second and third in R2 and are planned first in R2-C: they reuse the field app and case workflow, and they carry the G2 recurring-line target.
 - EP-INS scores above EP-PMG only because it is small. It is planned last in R2 because it waits on EN-55 (Q-17, C-11) and adds no engine.
@@ -2160,6 +2260,8 @@ flowchart LR
         PMG["EP-PMG"]
         INS["EP-INS"]
         APP["EP-APP"]
+        WCH["EP-WCH"]
+        CHT["EP-CHT"]
     end
     subgraph R3
         REC["EP-REC"]
@@ -2235,9 +2337,20 @@ flowchart LR
     PRO --> EVD
     TSK --> PRO
     BLD --> PRO
+    CASE --> ESC
+    WCH --> CASE
+    WCH --> GEO
+    WCH --> MOB
+    WCH --> PAY
+    WCH --> NTF
+    WCH --> TSK
+    CHT --> TSK
+    CHT --> CARE
+    CHT --> CTY
+    CHT --> EVD
 ```
 
-The dotted arrow from EP-ESC to EP-DSP marks FR-ESC-006 (R1), which blocks release while a dispute is open, although disputes arrive in R2; 01 version 0.3 now says "from R2" for that clause. EP-PRO needs EP-ESC only for the payee registry (US-ESC-015), never for escrow money (RUL-27). EP-RPT needs EP-ACC because no report is released until the parties' identities are checked (US-ACC-013). EP-TSK and EP-BLD need EP-PRO to pay errand agents, inspectors and quantity surveyors. EP-ANL needs EP-CTY because every metric is reported by country (FR-CTY-003, Must) through the dashboard in FR-ANL-001 (Should); see issue I-19. EP-EVT needs EP-FEE because vendors are verified the way institutions are. EP-APP needs EP-MOB for the shared React Native codebase and store set-up, and the R1 epics whose screens it shows.
+The dotted arrow from EP-ESC to EP-DSP marks FR-ESC-006 (R1), which blocks release while a dispute is open, although disputes arrive in R2; 01 version 0.3 now says "from R2" for that clause. EP-PRO needs EP-ESC only for the payee registry (US-ESC-015), never for escrow money (RUL-27). EP-RPT needs EP-ACC because no report is released until the parties' identities are checked (US-ACC-013). EP-TSK and EP-BLD need EP-PRO to pay errand agents, inspectors and quantity surveyors. EP-ANL needs EP-CTY because every metric is reported by country (FR-CTY-003, Must) through the dashboard in FR-ANL-001 (Should); see issue I-19. EP-EVT needs EP-FEE because vendors are verified the way institutions are. EP-APP needs EP-MOB for the shared React Native codebase and store set-up, and the R1 epics whose screens it shows. EP-CASE needs EP-ESC only for registration after purchase: the registration case opens on the bank's release confirmation (US-CASE-017), so those stories come after the escrow release path. EP-CHT needs EP-TSK and EP-CARE because a chat opens on an errand agent's or carer's check-in, EP-CTY for the country's word and pattern lists, and EP-EVD to seal the record. EP-WCH needs EP-CASE for official searches and incidents, EP-GEO for the boundary and satellite comparison, EP-MOB for site visits, EP-PAY for the watch fee and EP-TSK for protective work.
 
 ## 9. RACI
 
@@ -2330,6 +2443,8 @@ Likelihood and impact are H (high), M (medium) or L (low). They are assumptions,
 | DR-49 | The lawyer's answer to Q-32 (Act 723) does not settle how sellers are paid: sellers who price in dollars refuse cedis and take the sale outside escrow, or the answer allows foreign currency only with conditions the bank cannot meet | M | M | EN-80 with the lawyer before M-07. Until Q-32 is answered, prices and payments to sellers are in cedis (RUL-35), and US-ESC-021 shows the seller's cedi amount for any dollar deposit. Country is configuration, so a later answer changes the currency rule, not the code. R0 and the escrow pilot record how often a seller asks for dollars `[TO VERIFY]` | Founder, with the lawyer |
 | DR-50 | The bank will not give a written programme rate, or its margin is high or varies from deal to deal, so Haily cannot show a reliable rate before deposit or check the conversion afterwards (Q-33) | M | H | EN-53 asks for the programme rate in writing before M-07, as part of the escrow agreement. US-ESC-023 checks every conversion against the accepted quote and alerts outside the margin. US-ESC-021 shows the bank's margin even when it is high; a transfer partner into the cedi account gives the client another route. No escrow goes live without a written rate | Founder, engineering lead |
 | DR-51 | No licensed transfer service can deliver into the escrow's cedi account with its reference, or limits per transfer and source-of-funds checks are too low or slow for land prices; or the reference rate and comparison sources cost more than planned or forbid display (Q-33, IF-14, IF-15) | M | M | EN-82 in S2. The bank transfer route to the escrow's own foreign currency account works without a partner, so FR-ESC-021 can go live with one route. Limits show on each route card. Without comparison sources, US-ESC-024 (Should) waits and no screen says "best rate" | Founder, engineering lead |
+| DR-52 | The lawyer's answers to Q-30 (a held-back share) and Q-38 (a caveat for the buyer) are not ready before purchase escrows go live, or the registry is slow to acknowledge lodgements, so a plot can still be sold again before the buyer's registration (RUL-39) | M | H | EN-80 asks both questions before M-10. US-ESC-030 always requires the signed indenture and the originals held by Haily's lawyer; the caveat condition and the held-back share are added only once the answers allow. US-CASE-018 alerts on a slow acknowledgement and tells the client | Founder, with the lawyer |
+| DR-53 | The Lands Commission offers owners no alert and a new dealing shows in a search only after a delay (Q-39), or searches and visits cost so much that land watch is too dear for clients (Q-40) | M | M | EN-87 before EP-WCH starts. Scheduled searches, site visits and satellite checks together, so a change on the land is found even when the registry is slow. The schedule and the price are configuration and change with the answers | Founder, with the operations lead |
 | DR-40 | React Native misses the start time or size target on 2 GB Android phones (NFR-PERF-05) | M | M | EN-74 spike before feature work. Hermes, lazy screens, no heavy SDKs, size and start checks in CI. A slow screen can move to a native view | Mobile developer |
 
 ## 11. Budget view
@@ -2406,21 +2521,21 @@ A release go-live is R1, R2 or R3, and also any increment that opens the platfor
 
 Go needs all of these:
 
-1. **Acceptance (document 05).** All Must stories in scope pass their acceptance tests. Every business rule in scope passes its test, including RUL-22 to RUL-25 for the new lines, RUL-28 to RUL-32 for money and evidence protection, RUL-33 and RUL-34 for release timing and escrow accounts, and RUL-35 and RUL-36 for exchange rates and deposit routes. No open critical or high defects. The product owner signs off, as 01 section C9 requires.
-2. **Non-functional evidence.** Penetration test with no open high or critical findings (NFR-SEC-03). Accessibility audit (NFR-A11Y-01). Performance results (NFR-PERF-01 to 06; for NFR-PERF-06, the bank's payment time and the median come from the first live months). Restore drill within RPO and RTO (NFR-AVL-02).
+1. **Acceptance (document 05).** All Must stories in scope pass their acceptance tests. Every business rule in scope passes its test, including RUL-22 to RUL-25 for the new lines, RUL-28 to RUL-32 for money and evidence protection, RUL-33 and RUL-34 for release timing and escrow accounts, RUL-35 and RUL-36 for exchange rates and deposit routes, RUL-39 for registration after purchase and RUL-40 for land watch. No open critical or high defects. The product owner signs off, as 01 section C9 requires.
+2. **Non-functional evidence.** Penetration test with no open high or critical findings (NFR-SEC-03). Accessibility audit (NFR-A11Y-01). Performance results (NFR-PERF-01 to 06; for NFR-PERF-06, the bank's payment time and the median come from the first live months). Restore drill within RPO and RTO (NFR-AVL-02). Uptime checks and the maintenance log live (NFR-AVL-01, EN-85). Audit entries readable for the full retention period (NFR-AUD-01, EN-86).
 3. **Operations (document 06).** Deployment runbook rehearsed on staging. Rollback tested. Monitoring and alerts live (NFR-OBS-01). Support and on-call rota agreed. Data location register updated (NFR-PRIV-01), including the new country's location.
 4. **App stores (each app go-live from R2).** The build is approved by both Apple App Store review and Google Play review; privacy labels and the Data safety form match the data catalogue; in-app account deletion and the minimum-version check pass their tests; the financial declaration is filed (C-14, NFR-STORE-01, NFR-STORE-02). The R2 go-live needs both stores' approval of both apps.
-5. **Partners and legal.** Where in scope: the legal basis for escrow is confirmed in writing (Q-28, EN-80); access to the national identity system is in place (EN-81); bank agrees the release instruction format, channel and held-balance reporting, a virtual account and daily balance for each escrow and held amount or one account per escrow (Q-29), the payment time in NFR-PERF-06, and its programme rate in writing (Q-33); any transfer partner offered as a route has confirmed delivery into the escrow's cedi account with its limits (EN-82); the lawyer's view on foreign currency pricing is on file, or prices and payments to sellers stay in cedis (Q-32); insurer approves the report process; Act 1047 position cleared for listings; licence views for property management, errands and insurer lines on file (EN-55, EN-56); the country's own 90-day gate passed (C-13); configurable values marked `[TO VERIFY]` in 01 are set (US-ADM-005); prices for the line set (EN-57).
+5. **Partners and legal.** Where in scope: the legal basis for escrow is confirmed in writing (Q-28, EN-80); access to the national identity system is in place (EN-81); bank agrees the release instruction format, channel and held-balance reporting, a virtual account and daily balance for each escrow and held amount or one account per escrow (Q-29), the payment time in NFR-PERF-06, and its programme rate in writing (Q-33); any transfer partner offered as a route has confirmed delivery into the escrow's cedi account with its limits (EN-82); the lawyer's view on foreign currency pricing is on file, or prices and payments to sellers stay in cedis (Q-32); the lawyer's answers to Q-30 and Q-38 are on file before purchase escrows go live (EN-80); the answers to Q-39 and Q-40 are on file before land watch (EN-87); insurer approves the report process; Act 1047 position cleared for listings; licence views for property management, errands and insurer lines on file (EN-55, EN-56); the country's own 90-day gate passed (C-13); configurable values marked `[TO VERIFY]` in 01 are set (US-ADM-005); prices for the line set (EN-57).
 
 A no-go names what is missing, who fixes it and the new decision date.
 
 ## 13. Traceability summary
 
-How business requirements in 01 flow to features, epics and stories. F-37 (professional payments) serves BR-23 through EP-PRO, and FR-PRO-010 serves BR-16. Version 0.8 adds six stories to existing epics: US-ACC-013 (BR-05), US-CASE-016 (BR-06) and US-RPT-012 (BR-02) appear below; US-ESC-016, US-ESC-017 and US-PAY-008 trace to rules (RUL-28, RUL-29) in the second table. Version 0.9 adds US-ESC-018, US-ESC-019 and US-ESC-020, which trace to RUL-33, RUL-34, NFR-PERF-06 and Q-30 in the second table. Version 0.11 adds US-ESC-021 to US-ESC-024, which trace to RUL-35 and RUL-36 in the second table. F-36 (client mobile app) serves BR-01 through EP-APP; its own FR sources are F-36, BR-01, FR-ACC-003, C-14 and AS-14, listed in the second table. Each story implements the FR with the same number, and the FR's source in 01 decides the row. Document 05 extends this table to test cases.
+How business requirements in 01 flow to features, epics and stories. F-37 (professional payments) serves BR-23 through EP-PRO, and FR-PRO-010 serves BR-16. Version 0.8 adds six stories to existing epics: US-ACC-013 (BR-05), US-CASE-016 (BR-06) and US-RPT-012 (BR-02) appear below; US-ESC-016, US-ESC-017 and US-PAY-008 trace to rules (RUL-28, RUL-29) in the second table. Version 0.9 adds US-ESC-018, US-ESC-019 and US-ESC-020, which trace to RUL-33, RUL-34, NFR-PERF-06 and Q-30 in the second table. Version 0.11 adds US-ESC-021 to US-ESC-024, which trace to RUL-35 and RUL-36 in the second table. Version 0.20 adds US-ACC-014 and US-ACC-015 (BR-15, and FR-ACC-003 in the second table) and US-ACC-016 (BR-01, RUL-35); registration after purchase, F-39, which serves BR-24 through EP-CASE and EP-ESC; and land watch, F-40, which serves BR-25 through EP-WCH. Their rules, RUL-39 and RUL-40, are in the second table. Version 0.20 also adds stories left out of this section until now: US-ESC-025 to US-ESC-029 (RUL-34 and the rules they enforce), US-PRO-011 to US-PRO-013 (BR-23, RUL-38) and EP-CHT (F-38, RUL-37), all in the second table except the BR-23 row. F-36 (client mobile app) serves BR-01 through EP-APP; its own FR sources are F-36, BR-01, FR-ACC-003, C-14 and AS-14, listed in the second table. Each story implements the FR with the same number, and the FR's source in 01 decides the row. Document 05 extends this table to test cases.
 
 | BR | Features | Epics | User stories |
 |---|---|---|---|
-| BR-01 | F-01, F-02, F-06, F-10, F-36 | EP-ACC, EP-ADM, EP-APP, EP-CASE, EP-NTF, EP-ORD, EP-PAY | US-ACC-001, US-ACC-002, US-ACC-008, US-ACC-010, US-ADM-002, US-CASE-007, US-CASE-015, US-NTF-001a, US-NTF-001b, US-NTF-002, US-ORD-001, US-ORD-002, US-ORD-004, US-PAY-001a, US-PAY-001b, US-PAY-003, US-PAY-004, US-APP-002 |
+| BR-01 | F-01, F-02, F-06, F-10, F-36 | EP-ACC, EP-ADM, EP-APP, EP-CASE, EP-NTF, EP-ORD, EP-PAY | US-ACC-001, US-ACC-002, US-ACC-008, US-ACC-010, US-ADM-002, US-CASE-007, US-CASE-015, US-NTF-001a, US-NTF-001b, US-NTF-002, US-ORD-001, US-ORD-002, US-ORD-004, US-PAY-001a, US-PAY-001b, US-PAY-003, US-PAY-004, US-APP-002, US-ACC-016 |
 | BR-02 | F-04 | EP-GEO, EP-RPT | US-GEO-006, US-RPT-001, US-RPT-002, US-RPT-010, US-RPT-012 |
 | BR-03 | F-03, F-11 | EP-ACC, EP-ADM, EP-CASE, EP-NTF | US-ACC-006, US-ADM-001, US-ADM-003, US-CASE-001, US-CASE-002, US-CASE-003, US-CASE-005, US-CASE-006, US-CASE-008, US-CASE-012, US-NTF-003 |
 | BR-04 | F-05 | EP-GEO | US-GEO-001, US-GEO-002, US-GEO-003, US-GEO-004, US-GEO-005, US-GEO-008 |
@@ -2434,7 +2549,7 @@ How business requirements in 01 flow to features, epics and stories. F-37 (profe
 | BR-12 | F-20, F-21 | EP-BLD, EP-DSP, EP-LST, EP-RAT | US-BLD-010, US-DSP-001, US-DSP-003, US-DSP-004, US-DSP-005, US-LST-008, US-RAT-001, US-RAT-002, US-RAT-003, US-RAT-004 |
 | BR-13 | F-25, F-26 | EP-LST, EP-REC | US-LST-009, US-REC-001, US-REC-002, US-REC-003, US-REC-004 |
 | BR-14 | F-28 | EP-CTY | US-CTY-001a, US-CTY-001b, US-CTY-002a, US-CTY-002b, US-CTY-003, US-CTY-004 |
-| BR-15 | F-12, F-14 | EP-ACC, EP-ANL, EP-AUD, EP-EVD, EP-MOB, EP-NTF, EP-PAY, EP-RPT | US-ACC-003, US-ACC-007, US-ACC-009, US-ANL-003, US-AUD-001, US-AUD-002, US-AUD-003, US-AUD-004, US-EVD-003, US-EVD-005, US-MOB-009, US-NTF-004, US-NTF-005, US-PAY-002, US-RPT-011 |
+| BR-15 | F-01, F-12, F-14 | EP-ACC, EP-ANL, EP-AUD, EP-EVD, EP-MOB, EP-NTF, EP-PAY, EP-RPT | US-ACC-003, US-ACC-007, US-ACC-009, US-ACC-014, US-ACC-015, US-ANL-003, US-AUD-001, US-AUD-002, US-AUD-003, US-AUD-004, US-EVD-003, US-EVD-005, US-MOB-009, US-NTF-004, US-NTF-005, US-PAY-002, US-RPT-011 |
 | BR-16 | F-13, F-37 | EP-ANL, EP-CASE, EP-ORD, EP-PAY, EP-PRO | US-ANL-001, US-ANL-002, US-CASE-011, US-ORD-005, US-ORD-006, US-PAY-006, US-PRO-010 |
 | BR-17 | F-29, F-35 | EP-ACC, EP-ESC, EP-FEE | US-ACC-011, US-ACC-012, US-ESC-014, US-FEE-001, US-FEE-002, US-FEE-004, US-FEE-005, US-FEE-007 |
 | BR-18 | F-30 | EP-CARE, EP-ESC, EP-MOB | US-CARE-001, US-CARE-002, US-CARE-005, US-CARE-006, US-ESC-010, US-MOB-010 |
@@ -2442,27 +2557,33 @@ How business requirements in 01 flow to features, epics and stories. F-37 (profe
 | BR-20 | F-32 | EP-ESC, EP-MOB, EP-TSK | US-ESC-010, US-MOB-010, US-TSK-001, US-TSK-002, US-TSK-005 |
 | BR-21 | F-33 | EP-INS | US-INS-001, US-INS-003 |
 | BR-22 | F-34 | EP-EVT | US-EVT-001, US-EVT-003 |
-| BR-23 | F-37 | EP-PRO | US-PRO-001, US-PRO-002, US-PRO-004, US-PRO-005, US-PRO-007, US-PRO-008, US-PRO-009 |
+| BR-23 | F-37 | EP-PRO | US-PRO-001, US-PRO-002, US-PRO-004, US-PRO-005, US-PRO-007, US-PRO-008, US-PRO-009, US-PRO-011, US-PRO-012, US-PRO-013 |
+| BR-24 | F-39 | EP-CASE, EP-ESC | US-CASE-017, US-CASE-018, US-ESC-030 |
+| BR-25 | F-40 | EP-WCH | US-WCH-001, US-WCH-006, US-WCH-007, US-WCH-008 |
 
 Stories whose source in 01 is a business rule, constraint or assumption rather than a BR:
 
 | Source | User stories |
 |---|---|
+| F-38 (feature as source) | US-CHT-001, US-CHT-002, US-CHT-006 |
 | F-36 (feature as source) | US-APP-001a, US-APP-001b, US-APP-001c, US-APP-001d, US-APP-001e |
 | AS-10 | US-FEE-006 |
 | AS-14 | US-APP-005 |
 | C-14 | US-APP-004, US-APP-006 |
-| FR-ACC-003 (requirement as source) | US-APP-003 |
+| FR-ACC-003 (requirement as source) | US-APP-003, US-ACC-014, US-ACC-015 |
+| FR-ACC-014, FR-ACC-015 (requirements as source) | US-APP-003 |
+| FR-CTY-001 (requirement as source) | US-CHT-003 |
 | C-02 | US-DPR-001, US-DPR-002, US-DPR-003, US-DPR-004a, US-DPR-004b, US-DPR-005 |
 | C-08 | US-EVD-004, US-MOB-005a, US-MOB-005b, US-MOB-008 |
-| RUL-01 | US-ESC-003, US-ESC-019, US-PAY-005, US-APP-005 |
+| RUL-01 | US-ESC-003, US-ESC-019, US-ESC-025, US-PAY-005, US-APP-005 |
 | RUL-02 | US-RPT-003 |
 | RUL-03 | US-RPT-006 |
 | RUL-04 | US-ADM-004, US-ORD-003, US-RPT-004 |
 | RUL-05 | US-ESC-007, US-ESC-013 |
-| RUL-06 | US-ESC-006 |
+| RUL-06 | US-ESC-006, US-ESC-030 |
 | RUL-07 | US-ADM-005, US-CASE-014, US-ESC-006 |
-| RUL-08 | US-EVD-006, US-MOB-002 |
+| RUL-08 | US-EVD-006, US-MOB-002, US-WCH-003, US-CHT-006 |
+| RUL-11 | US-ESC-027, US-ESC-029 |
 | RUL-09 | US-BLD-006, US-MOB-007 |
 | RUL-10 | US-BLD-004 |
 | RUL-12 | US-LST-002 |
@@ -2470,26 +2591,30 @@ Stories whose source in 01 is a business rule, constraint or assumption rather t
 | RUL-14 | US-LST-003 |
 | RUL-15 | US-DSP-002, US-ESC-006 |
 | RUL-16 | US-PTR-002 |
-| RUL-17 | US-CASE-009, US-CASE-010 |
+| RUL-17 | US-CASE-009, US-CASE-010, US-WCH-003 |
 | RUL-18 | US-BLD-007 |
 | RUL-19 | US-BLD-008 |
 | RUL-20 | US-ACC-005, US-RPT-005 |
 | RUL-21 | US-PRJ-003 |
-| RUL-22 | US-ESC-015, US-ESC-016, US-EVT-002, US-FEE-001, US-FEE-003, US-FEE-006, US-PMG-005, US-TSK-003, US-PRO-006 |
+| RUL-22 | US-ESC-015, US-ESC-016, US-EVT-002, US-FEE-001, US-FEE-003, US-FEE-006, US-PMG-005, US-TSK-003, US-PRO-006, US-WCH-007, US-ESC-029, US-CHT-003 |
 | RUL-23 | US-CARE-003, US-CARE-004, US-MOB-012, US-TSK-003, US-TSK-004 |
 | RUL-24 | US-PMG-002 |
 | RUL-25 | US-INS-001, US-INS-002, US-INS-004 |
 | RUL-26 | US-PRO-002, US-PRO-003 |
 | RUL-27 | US-PRO-005, US-PRO-006 |
-| RUL-28 | US-ESC-016 |
-| RUL-29 | US-ESC-017, US-ESC-022, US-PAY-008 |
-| RUL-30 | US-CASE-016 |
+| RUL-28 | US-ESC-016, US-ESC-026 |
+| RUL-29 | US-ESC-017, US-ESC-022, US-PAY-008, US-ESC-028 |
+| RUL-30 | US-CASE-016, US-WCH-002 |
 | RUL-31 | US-ACC-013 |
 | RUL-32 | US-RPT-012 |
 | RUL-33 | US-ESC-018, US-ESC-020 |
-| RUL-34 | US-ESC-019 |
-| RUL-35 | US-ESC-021, US-ESC-023, US-ESC-024 |
+| RUL-34 | US-ESC-019, US-ESC-025, US-ESC-026, US-ESC-027, US-ESC-028, US-ESC-029 |
+| RUL-35 | US-ESC-021, US-ESC-023, US-ESC-024, US-ACC-016 |
 | RUL-36 | US-ESC-022, US-ADM-005 |
+| RUL-37 | US-CHT-001, US-CHT-002, US-CHT-003, US-CHT-004, US-CHT-005 |
+| RUL-38 | US-PRO-011, US-PRO-012, US-PRO-013 |
+| RUL-39 | US-CASE-017, US-CASE-018, US-ESC-030 |
+| RUL-40 | US-WCH-002, US-WCH-003, US-WCH-004, US-WCH-005 |
 | NFR-PERF-06 (requirement as source) | US-ESC-018 |
 | Q-25 (question as source) | US-PRO-007 |
 | Q-30 (question as source) | US-ESC-020 |

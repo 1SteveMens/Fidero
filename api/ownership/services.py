@@ -655,6 +655,11 @@ def open_check(w: LandWatch, kind, *, actor=None, reason="") -> WatchCheck:
                         title=f"Land watch {what.lower()}: {_place(w.asset)}", origin="line", origin_ref=w.pk)
     check.case = case
     check.save(update_fields=["case"])
+    if kind == "visit" and not case.risk_flag and WatchAlert.objects.filter(watch=w).exists():
+        # RUL-40: every visit after a change was found follows RUL-17 as on a disputed plot: a risk screen and
+        # at least two people, whatever the alert's status now.
+        case.risk_flag = True
+        case.save(update_fields=["risk_flag"])
     record(actor=actor, action="watch.check_opened", entity="land_watch", entity_id=w.pk, country=w.country,
            data={"check_id": str(check.pk), "kind": kind, "case_id": str(case.pk), "reason": reason})
     return check

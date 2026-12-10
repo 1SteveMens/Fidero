@@ -8,12 +8,12 @@ Test strategy, test cases, acceptance criteria and traceability for the Haily pl
 |---|---|
 | Document | 05 of 6 in `docs/specs/` |
 | Title | Testing and acceptance |
-| Version | 0.20 |
-| Date | 3 December 2026 |
+| Version | 0.21 |
+| Date | 10 December 2026 |
 | Status | Draft. For review. Not yet baselined |
 | Owner | QA and test lead (role to be filled), for the founder as product owner |
 | Approver | Founder, acting as product owner |
-| Source of truth | `docs/specs/01-requirements-and-product-specification.md` (document 01), version 0.20 |
+| Source of truth | `docs/specs/01-requirements-and-product-specification.md` (document 01), version 0.33 |
 | Other sources | `docs/decisions/2026-11-01-diaspora-platform.md`, `docs/operations/verification-report-template.md`, `docs/operations/milestone-schedule.md`, `docs/validation-plan.md`, `docs/product/architecture.md` |
 | Related documents | Document 02 (architecture), document 04 (epics `EP-<MODULE>` and user stories `US-<MODULE>-nnn`), document 06 (operations, runbooks, backup and restore) |
 
@@ -39,6 +39,7 @@ Test strategy, test cases, acceptance criteria and traceability for the Haily pl
 | 0.18 | 4 December 2026 | QA and test architect | Aligned to 02 v0.15: TC-ESC-014-05, the client's activity lines are bank-confirmed only. |
 | 0.19 | 9 December 2026 | Founder | Founder decision `docs/decisions/2026-12-09-name-haily.md` (01 v0.32): the name is Haily and references start HLY- and HLR-. Text only; no test changes. |
 | 0.20 | 9 December 2026 | Founder | Aligned to 01 v0.33: TC-GEO-007-02 (slow clearing adds up against a fixed baseline) and TC-GEO-007-03 (a change of the plot and the land around it alike is not an alert). |
+| 0.21 | 10 December 2026 | Founder | Aligned to 01 v0.29 to v0.33: registration after purchase, land watch and the client's guide currency. New functional tests TC-ACC-016-01 to -05, TC-CASE-017-01 to -08, TC-CASE-018-01 and -02, TC-ESC-030-01 to -05, and new section 4.29 for module WCH (TC-WCH-001-01 to TC-WCH-008-02, 22); rule tests TC-RUL-39-01 to -08 and TC-RUL-40-01 to -07 in new section 3.10; state tests TC-STM-REG-01 to -12 (section 5.7) and TC-STM-WCH-01 to -15 (section 5.8); journey tests TC-E2E-J02-15 to -19 (J-02 step 7) and TC-E2E-J13-01 to -07; UAT-52 and UAT-53; a risk row, test data, R1 and R2 release criteria and the go/no-go checklist updated. Traceability rows for BR-24, BR-25, F-38 (FR-CHT-001 to FR-CHT-006), F-39, F-40, FR-ESC-029, RUL-37 to RUL-40 and J-13. Auto Y only where a test exists in `api/ownership/tests`, `api/accounts/tests` or `api/geo/tests`. Coverage counts regenerated: 1,317 test cases. Issues 55 to 58 added. |
 
 Every figure in this document is a working assumption, not verified data. Unknown numbers are marked `[TO VERIFY]`. Test tooling named here is a proposal. The engineering lead confirms it before R1 build starts.
 
@@ -59,7 +60,7 @@ Shared conventions (used by other documents):
 | `TC-<MODULE>-nnn-xx` | Functional test for `FR-<MODULE>-nnn` | TC-ESC-006-01 tests FR-ESC-006 |
 | `TC-RUL-nn-xx` | Business-rule test for `RUL-nn` | TC-RUL-05-02 |
 | `TC-NFR-<AREA>-nn-xx` | Non-functional test for `NFR-<AREA>-nn` | TC-NFR-PERF-03-01 |
-| `TC-E2E-J0n-xx` | End-to-end journey test for `J-0n` | TC-E2E-J02-03 |
+| `TC-E2E-Jnn-xx` | End-to-end journey test for `J-nn` | TC-E2E-J02-03 |
 | `UAT-nn` | User acceptance scenario | UAT-07 |
 | `US-<MODULE>-nnn` | User story in document 04. `nnn` equals the FR number | US-ESC-007 implements FR-ESC-007 |
 | `S1` to `S4` | Defect severity | S1 critical |
@@ -123,6 +124,7 @@ Testing depth follows risk. Risk is the likelihood of failure times the impact o
 | PTR Partner API | Verdict or report shared without consent; enumeration | Medium | High | High | Deep: contract, authorisation, rate limit |
 | DSP Disputes | Release not frozen; deadlines wrong | Medium | High | High | Deep: integration, state tests |
 | CASE Case workflow | Task closed without evidence; unsafe visit assignment; a search result handed in by a runner, seller or agent accepted as evidence | Medium | High | High | Standard plus RUL-17 safety cases and RUL-30 abuse cases |
+| OWN and WCH Registration and land watch | A purchase closed before the buyer's documents are lodged and acknowledged; originals left with the seller or an agent; an acknowledgement handed in by the lawyer or a runner accepted; a held-back share paid before the acknowledgement; a late lodgement not alerted; a change on a watched plot not told the same day; Haily acting against people on the land without the client's instruction and a lawyer's advice; a watch lapsing with no notice | Medium | Critical (a plot sold twice) | Very high | Deep: integration, state tests, RUL-39 and RUL-40 abuse cases, E2E for J-02 step 7 and J-13 |
 | GEO Geospatial | Wrong inside, near or clear result; stale layer used | Medium | High | High | Standard plus geometry fixtures and property tests |
 | LST Listings | Listing live without a green, in-date report; badge not expired | Medium | Medium | Medium | Standard plus RUL-12 to RUL-14 |
 | NTF Notifications | Report content or money amounts in SMS or WhatsApp | Medium | Medium | Medium | Standard plus content-leak tests |
@@ -241,6 +243,8 @@ Rules:
 **Identity provider sandbox.** Pass, fail, manual review, provider down. If no sandbox exists, a fake service with the same contract is used `[TO VERIFY]`. For party checks against the national identity system (RUL-31, IF-03): match, no match, name differs, card number not found, timeout and service down, plus a response replayed for another person. Photocopy, scan and phone-photo fixtures of synthetic identity cards marked "SYNTHETIC TEST DOCUMENT" are used only to prove they are refused as proof.
 
 **Registry results.** Official search results as received from the registry's channel by a Haily account, with a registry reference; the same result as a PDF uploaded by a runner, a seller, an agent and a client; an edited copy with a changed owner name; a result lodged from a runner's personal portal account. Testland has a registry with no remote channel.
+
+**Registration and land watch.** Synthetic lodgement references, registry acknowledgements, a registry query, a certificate and a refusal, each as received by a Haily account through the registry's channel; the same acknowledgement as a photo handed in by the lawyer and by a runner. Purchase escrows for land, a building, an off-plan home and a listing, with and without a held-back share. Watched plots with a starting point (last search, boundary, pillar photos), later searches that show a new application, registration, caveat or dealing, visits with a missing or moved pillar, new building, clearing, digging, materials or people, and satellite fixtures from the GEO set. The report age for a watch, the lodgement window and the search and visit intervals are read from configuration (`[TO VERIFY]`, Q-40).
 
 **Deposit sources.** Bank deposit confirmations that name the source account, one with two deposits from two source accounts, one with no source account, and a source account that the bank later reports closed.
 
@@ -538,6 +542,28 @@ From 01 v0.15. The threats are a hidden margin on the exchange, a quote built on
 | TC-RUL-36-06 | RUL-36 | USD held until release; the client tops up in GHS through the cedi account | Bank confirms the top-up; re-check the shortfall | Both currency balances counted from bank confirmations only, the USD at the current quote; the block clears only after the confirmation (section 16, item 52) | A | Y | R1 |
 | TC-RUL-36-07 | RUL-36 | Escrow converted to GHS on deposit is cancelled; the source account is in USD | Prepare the refund; then the client asks to be paid in GHS instead | The refund converts back only at a quote the client accepts; the GHS option goes only to an account in the client's own name through the RUL-29 exception path; any other account refused | A | Y | R1 |
 
+### 3.10 Registration and land watch rules (RUL-39, RUL-40)
+
+From 01 v0.29. The threats are a plot sold twice before the buyer's registration, originals left with the seller or an agent, an acknowledgement that did not come from the registry, a held-back share paid too early, a change on a watched plot that nobody hears about, and Haily acting against people on the land on its own. The lodgement window, the held-back share, the incident deadline and the watch schedule are read from configuration (`[TO VERIFY]`). Auto Y marks tests automated in `api/ownership/tests/test_ownership.py`; N marks tests not yet automated.
+
+| ID | Rule | Preconditions | Steps | Expected result | Level | Auto | Rel |
+|---|---|---|---|---|---|---|---|
+| TC-RUL-39-01 | RUL-39 | Land purchase escrow; the bank confirms the main release | Open the client's home, the tracker and the escrow before and after the registry's acknowledgement is recorded | Before it: the purchase shows "Registration in progress", never complete. After it: the lodgement and acknowledgement are shown with dates, and the registration is followed to the certificate | A/E | N | R1 |
+| TC-RUL-39-02 | RUL-39 | Abuse, originals not with Haily's lawyer: a funded purchase escrow where a consenting party has not signed the indenture, then where the seller or an agent keeps the originals | Request the release in each case | Blocked with the open condition named (FR-ESC-030); only the lawyer's record that they hold the originals closes it; nothing is lodged before the originals are held | A | Y | R1 |
+| TC-RUL-39-03 | RUL-39 | Release confirmed on a known day; lodgement window read from configuration (`[5 working days, TO VERIFY]`), counted with the country's holiday calendar | Move the clock to one working day inside, exactly on, and one working day past the window, with no acknowledgement | No alert inside or on the limit; past it, one alert to the case manager and lawyer and one plain message to the client; a second run raises no second alert (FR-CASE-018) | A | Y | R1 |
+| TC-RUL-39-04 | RUL-39 | Abuse, an acknowledgement not from the registry: a lodged registration | The lawyer, a runner and the seller each record or upload the acknowledgement; then Haily staff record it from the official channel | The first three refused (403, or kept as unverified copies, FR-CASE-016); only Haily staff can record it, with the channel's evidence | A/S | Y | R1 |
+| TC-RUL-39-05 | RUL-39 | Held-back share allowed (Q-30 answered); terms hold back `[TO VERIFY]`% of the price | Confirm the main release; request the share's release before and after the acknowledgement | Before: blocked by its open condition. After: the condition closes on the acknowledgement and the share can be requested, then needs the client's approval and two staff approvals. With Q-30 unanswered, no held-back share can be set | A | Y | R1 |
+| TC-RUL-39-06 | RUL-39 | Abuse, fees to a middleman: stamp duty and registration fees due | Set the lawyer, a runner or an agent as the payee for the fees | Refused; the fees are paid only to the official body that charges them (RUL-22) | A | N | R1 |
+| TC-RUL-39-07 | RUL-39 | Q-38 answered yes: setting `registration.caveat_allowed` on | Create a purchase escrow; try to release with the caveat condition open | The condition "the buyer's caveat is on record" is added and blocks the release until closed with evidence; with the setting off, no caveat condition exists | A | Y | R1 |
+| TC-RUL-39-08 | RUL-39 | Registration in any state before Registered | The registry refuses; record the refusal with no reason, then with a reason | No reason refused; then Refused, the client told the same day, and an incident opened for the case manager and the lawyer | A | Y | R1 |
+| TC-RUL-40-01 | RUL-40 | Active watch; a change found by a search, by a visit and by a satellite comparison | Record each change | For each: the client and the case manager are told on the day it is found; an alert is opened with the evidence and an incident due within `[1 working day, TO VERIFY]`; the client sees what was found and what they can do | A | Y | R2 |
+| TC-RUL-40-02 | RUL-40 | Alert raised late on the last working day before a public holiday in the country's calendar | Move the clock across the holiday with no incident opened | The incident falls due at the end of the next working day, not on the holiday; once past due it shows as overdue on the case manager's list | A | N | R2 |
+| TC-RUL-40-03 | RUL-40 | Table of findings: a new application, registration, caveat or dealing at the registry; a missing or moved pillar, new building, clearing, digging, materials or people on the land; and "nothing new" | Record each as a finding | Each change raises an alert; "nothing new" raises none and shows "No change found" | U/A | N | R2 |
+| TC-RUL-40-04 | RUL-40 | Abuse, staff act for the client: an alert with an incident opened | The case manager records the client's choice; then the client chooses a police report | The case manager's choice refused; only the client instructs; the client's choice recorded with their words | A | Y | R2 |
+| TC-RUL-40-05 | RUL-40 | Abuse, no lawyer's advice: the client has instructed a lawyer's letter, a caveat, a police report or court action | Proceed with no lawyer's advice; write the Instructed state straight into the database; then proceed with the advice as evidence | Refused (`lawyer-advice-missing`) in the service and by the database; with the advice, Instructed | A/S | Y | R2 |
+| TC-RUL-40-06 | RUL-40 | Abuse, removing people from the land: an alert about people building on the plot | Look for any action that sends Haily staff or a field professional to remove people or materials | No such action exists in the service, the API or the back office; the options are a lawyer's letter, a police report, a caveat, court action and a visit with the client's representative | U/A | N | R2 |
+| TC-RUL-40-07 | RUL-40 | A change was found on the watched plot; its alert may since be closed | Open the next visit; record a risk screen for one person, then for two | The visit's case is marked as needing two people without anyone flagging the plot by hand; a risk screen for one person is refused and two people after the screen are allowed (RUL-17) | A | Y | R2 |
+
 ---
 
 ## 4. Functional test cases
@@ -605,6 +631,11 @@ Each test case also verifies the acceptance criteria of the user story with the 
 | TC-ACC-015-08 | FR-ACC-015, FR-ACC-014 | Face ID turned on with an SMS code | Client with no authenticator | Turn on Face ID with no code; with an SMS code; with an SMS code during the pause | Refused, then enrolled (audited "with sms_code"), then refused (`sms-paused`) | P1 | Y | R2 |
 | TC-ACC-015-09 | FR-ACC-015, FR-ACC-002 | Password reset needs the email and the SMS code | Client whose second factor is SMS | Ask for a reset by email; confirm with the email code only; with both codes; sign in by a phone one-time code without a password | Both codes are sent; the email code alone is refused (`sms-code-required`); both change the password and revoke approval keys; the phone code alone never signs in (`password-required`) | P1 | Y | R1 |
 | TC-ACC-015-10 | FR-ACC-015 | The authenticator stays available | Client who set up an authenticator | Sign in; approve on the web; ask for an SMS step-up | Sign-in asks for the authenticator code (`method: totp`); the web shows the authenticator's boxes; an SMS step-up still works when asked for | P2 | Y | R1 |
+| TC-ACC-016-01 | FR-ACC-016, FR-ADM-005 | The guide follows where the client lives | GBP and USD guide rates published against GHS (synthetic); one client living in the UK and one in the US; no currency chosen | Open the account (`GET /v1/me`) for each | The UK client's guide is in GBP and the US client's in USD; GBP and USD are both offered; no chosen currency is stored | P2 | Y | R1 |
+| TC-ACC-016-02 | FR-ACC-016 | The client chooses another currency, the home currency or none | The UK client above | Choose USD; choose GHS; clear the choice; choose JPY, which has no published guide rate | USD guide shown; choosing GHS turns the guide off; a cleared choice follows where they live again (GBP); JPY refused (422, pointer `/display_currency`) | P2 | Y | R1 |
+| TC-ACC-016-03 | FR-ACC-016 | A currency with no guide rate is not offered | No EUR guide rate published | The client changes their country of residence to Germany | The residence currency is EUR; no guide is shown and EUR is not offered | P2 | Y | R1 |
+| TC-ACC-016-04 | FR-ACC-016, FR-ADM-005 | The currency for each country of residence is configuration | Administrator | Set `display.residence_currencies` so the UK maps to USD; then send a three-letter country code, and a value that is not a map; send the map as JSON text from the back office form | The UK client's guide becomes USD with no code change; the bad values refused; the JSON text accepted and stored with upper-case codes | P2 | Y | R1 |
+| TC-ACC-016-05 | FR-ACC-016, RUL-35 | A guide is never a quote | Client with a GBP guide; a release waiting for approval; a foreign currency deposit route | Open the approval, the payee's page and the deposit routes | The approval and the payee are shown first in GHS, with the guide marked "≈"; the guide is never called a quote, a rate offered or a conversion; the deposit routes still show the full quote (FR-ESC-023) | P2 | N | R1 |
 
 ### 4.2 Orders and leads (ORD)
 
@@ -683,6 +714,16 @@ Each test case also verifies the acceptance criteria of the user story with the 
 | TC-CASE-016-03 | FR-CASE-016 | Lodging details missing or a personal account | Search task | Record lodging with no registry reference; with a runner's personal portal account | Both rejected (TC-RUL-30-03) | P1 | Y | R1 |
 | TC-CASE-016-04 | FR-CASE-016 | Registry with no remote channel | Testland registry configured with no remote channel | Record the result without, then with, the confirming staff member and date | First rejected; second accepted (TC-RUL-30-04) | P1 | Y | R1 |
 | TC-CASE-016-05 | FR-CASE-016 | Fresh search follows the same rule | Fresh-search case (FR-CASE-014) | Runner uploads the result | Refused as in TC-CASE-016-02; the release check sees no fresh search until the official result is recorded | P1 | Y | R1 |
+| TC-CASE-017-01 | FR-CASE-017 | Registration opens on the main release | Land purchase escrow with a held-back share; the originals recorded on the escrow's condition before the release | The bank confirms the main release | One registration in Documents held, with a case on the registration line in progress; steps in order: originals held by Haily's lawyer, lodged, registry acknowledgement, queries answered, certificate issued, handed over; the first step already done; a lodge-by date set from the confirmation (`[5 working days, TO VERIFY]`) | P1 | Y | R1 |
+| TC-CASE-017-02 | FR-CASE-017 | Opens once, and only for a purchase | Confirmed purchase; an amount held for school fees | Start the registration for the purchase again; start one for the held amount | The same registration returned; none for the held amount | P1 | Y | R1 |
+| TC-CASE-017-03 | FR-CASE-017, RUL-39 | Lodgement needs the originals, a registry reference and evidence | Registration whose originals step is still open | The lawyer records the lodgement; records the originals; lodges with a blank reference; with no evidence; with both; a direct database update to Lodged with no reference | Blocked until the originals are recorded; the blank reference and the missing evidence rejected; then Lodged with the reference; the database refuses the update | P1 | Y | R1 |
+| TC-CASE-017-04 | FR-CASE-017, FR-CASE-016 | Acknowledgement received by Haily | Lodged registration with a held-back share | The lawyer records the acknowledgement; a case manager records it with the evidence from the registry's channel | The lawyer refused (403); the case manager's record accepted; Acknowledged; the share's condition closes and its release can be requested | P1 | Y | R1 |
+| TC-CASE-017-05 | FR-CASE-017 | Query, certificate and handover | Acknowledged registration | The lawyer records a registry query; answers it with no note or evidence; answers with evidence; records the certificate; the lawyer then a case manager record the handover | Query; the empty answer rejected; back to Acknowledged; Registered with the certificate number; the lawyer's handover refused; the case manager's handover with the name and a signature or photo gives Handed over and completes the case | P1 | Y | R1 |
+| TC-CASE-017-06 | FR-CASE-017 | Off-plan: registration on the last stage release | Off-plan purchase with three stage releases | The bank confirms stages 1 and 2, then the last | No registration after stages 1 and 2; one opens on the last stage's confirmation, with no asset needed | P1 | N | R1 |
+| TC-CASE-017-07 | FR-CASE-017, RUL-39 | Registry refuses | Registration in Documents held | Record the refusal with no reason; with a reason; refuse again | The blank reason rejected; Refused; the client told the same day; the case completed as not verified; the second refusal rejected (state conflict) | P1 | Y | R1 |
+| TC-CASE-017-08 | FR-CASE-017, FR-CASE-007 | The client follows the registration | Confirmed purchase | The client opens home and the registration; tries to post a lodgement | The registration is on home, not its case; the steps are listed from "originals held"; the client's lodgement refused (403) | P2 | Y | R1 |
+| TC-CASE-018-01 | FR-CASE-018 | Late lodgement alerted once | Registration not acknowledged; clock one day past the lodge-by date | Run the delay job twice | The case manager and the lawyer alerted once; the client told in plain words that the documents are taking longer than planned and when they will hear next; the second run raises nothing new | P1 | Y | R1 |
+| TC-CASE-018-02 | FR-CASE-018 | A registration step passes its target | Acknowledged registration; the target for the certificate read from configuration (`[TO VERIFY]`) | Move the clock one day inside, on, and one day past the target | An alert to the case manager only once past the target; the client told about the delay in plain language, with no registry jargon | P1 | N | R1 |
 
 ### 4.5 Report builder (RPT)
 
@@ -851,6 +892,11 @@ Each test case also verifies the acceptance criteria of the user story with the 
 | TC-ESC-029-02 | FR-ESC-029 | A payee added later is verified and locked | The commitment above | Add ECG as a payee; release a bill to it; then try a release to an unverified payee | ECG is paid only after verification and the client then two staff; the unverified payee is refused (RUL-22) | P1 | Y | R2 |
 | TC-ESC-029-03 | FR-ESC-029 | Money moves back to the free balance | The commitment with GHS 5,000; then with a release waiting | Move GHS 2,000 back with the second factor; move again without it; move while the release waits | First move sent with no staff approval and counted when the bank confirms; the others refused | P1 | Y | R2 |
 | TC-ESC-029-04 | FR-ESC-029 | Never more than the target | A commitment with a target of GHS 10,000 and GHS 9,000 set aside | Set aside GHS 2,000 | commitment-overfunded | P2 | Y | R2 |
+| TC-ESC-030-01 | FR-ESC-030 | Every purchase carries the registration conditions | Land purchase escrow created from a report; Q-38 not answered | Inspect the conditions | "The indenture is signed by every party and consenting party" and "Haily's lawyer holds the original documents" are added and open; no caveat condition | P1 | Y | R1 |
+| TC-ESC-030-02 | FR-ESC-030, RUL-06 | Release blocked until both close | Funded purchase escrow; a consenting party has not signed; then the seller keeps the originals | Request the release in each case | Blocked with the open condition named; closing them needs the signed indenture and the lawyer's record that they hold the originals | P1 | N | R1 |
+| TC-ESC-030-03 | FR-ESC-030 | The caveat condition once Q-38 allows it | Setting `registration.caveat_allowed` on | Create a purchase escrow | "The buyer's caveat is on record" added and open | P1 | Y | R1 |
+| TC-ESC-030-04 | FR-ESC-030, FR-ESC-020 | The held-back share waits for the acknowledgement | Held-back share allowed (Q-30 answered); terms hold back GHS 10,000.00 (sample) | Create the escrow; inspect the share's condition | Its release condition is the registry's acknowledgement of the lodgement; it closes only when the registration reaches Acknowledged | P1 | Y | R1 |
+| TC-ESC-030-05 | FR-ESC-030 | Every kind of purchase, and only purchases | Building, off-plan and listing purchase escrows; an amount held for school fees | Create each | The three purchases carry the conditions; the held amount does not | P1 | N | R1 |
 | TC-ESC-027-05 | FR-ESC-027 | The credit leg is never typed | Agreed commitment | Record commitment_credit by hand | Refused; only the bank's confirmation of the debit records it | P2 | Y | R1 |
 | TC-ESC-028-01 | FR-ESC-028 | Cancelled commitment goes back to source | Commitment set aside from a deposit into the account | Cancel; two staff approve the refund; the bank confirms | The refund names the client's deposit into the account and goes to its source; the commitment closes as cancelled | P1 | Y | R1 |
 | TC-ESC-028-02 | FR-ESC-028 | The client keeps it in the account | As above, before staff approve the refund | Client chooses "Keep it in my account" with a second factor; the bank confirms | Refund withdrawn; the money returns to the free balance; no staff approval; without a step-up, refused | P1 | Y | R1 |
@@ -1329,6 +1375,35 @@ Country is configuration from R1 (BR-14, FR-CTY-001). Tests use the synthetic te
 | TC-CTY-004-02 | FR-CTY-004 | Country cannot open before its gate | New country configured | Set to open without the gate record (manual phase and 90-day validation, C-13) | Blocked; needs two administrators and the founder's recorded gate decision | P1 | Y | R2 |
 | TC-CTY-004-03 | FR-CTY-004 | Copy does not carry Ghana data or partners' bank details | Copy made | Inspect new country | Templates and settings copied; no cases, users, bank accounts or licence records copied; bank details must be re-entered and approved (FR-ADM-003) | P1 | Y | R2 |
 
+### 4.29 Land watch (WCH)
+
+From 01 v0.29 (F-40, RUL-40, J-13). Auto Y marks tests automated in `api/ownership/tests/test_ownership.py`; N marks tests not yet automated. The report age for a watch, the search and visit intervals and the price are not set (Q-40): proposed an official search every `[6 months, TO VERIFY]` and a site visit every `[3 months, TO VERIFY]`. Tests read the configured values.
+
+| TC ID | FR | Title | Preconditions | Steps | Expected result | Pri | Auto | Rel |
+|---|---|---|---|---|---|---|---|---|
+| TC-WCH-001-01 | FR-WCH-001 | Watch a plot verified through Haily | Client with a released Haily land report on the plot, not older than `[TO VERIFY]` days | Put the plot on watch; ask again; pay the fee order | Awaiting payment with a fee order; asking again returns the same watch (one live watch per client and plot); once paid, Active with a paid-until date; the starting point records the last official search, the boundary polygon and photos of each pillar and of the land | P2 | Y | R2 |
+| TC-WCH-001-02 | FR-WCH-001 | A plot Haily has not verified | A plot with no Haily purchase, registration or report for this client | Put it on watch | Refused (`watch-not-eligible`); the client is offered a verification case first | P2 | Y | R2 |
+| TC-WCH-001-03 | FR-WCH-001 | Report too old; plot bought through Haily | A report one day older than the configured age; a plot whose registration came from a Haily purchase | Put each on watch | The old report refused with the verification offer; the purchased plot accepted, its starting point taken from the registration | P2 | N | R2 |
+| TC-WCH-002-01 | FR-WCH-002, RUL-30 | Scheduled search through the official channel | Active watch with its search due today | Run the schedule | A search check opens as a case on the `watch_search` line; the search is lodged from Haily's registry account and the result recorded as received from the channel (TC-CASE-016-01); the next search date moves on by the interval | P1 | Y | R2 |
+| TC-WCH-002-02 | FR-WCH-002, RUL-40 | A new dealing raises an alert | Last search clean; the new result shows a new application, then a registration, a caveat and a dealing (one fixture each) | A reviewer compares the result with the last one and records "Change found" with the finding | For each, an alert opens with the search as evidence (TC-WCH-005-01) | P1 | N | R2 |
+| TC-WCH-002-03 | FR-WCH-002, FR-CASE-016 | A search handed in is not evidence | Open search check | A runner or the client uploads a search result | Refused as evidence; kept unverified; the check stays open until the official result is recorded | P1 | N | R2 |
+| TC-WCH-003-01 | FR-WCH-003, RUL-17 | A visit is booked after a risk screen | Active watch with its visit due today | Run the schedule; assign a field professional with and without a risk screen | A visit check opens as a case on the `watch_visit` line with a site-visit task; assignment blocked without the risk screen, and with one person on a disputed plot (FR-CASE-009) | P1 | Y | R2 |
+| TC-WCH-003-02 | FR-WCH-003, RUL-08 | Captured in Haily Field | Visit assigned | Capture in Haily Field; try a gallery upload | Photos at each pillar and from the fixed points, whether each pillar is present and in place, and any new building, clearing, digging, materials or people, each sealed with time and place; the gallery upload refused | P1 | N | R2 |
+| TC-WCH-003-03 | FR-WCH-003, RUL-40 | A reviewer decides only after the visit | Open visit check | A case manager records a finding; a reviewer records one before the visit is done; after it, "Change found" with no finding; then with "Two pillars are missing on the east side" | The case manager refused (403); the reviewer blocked until the visit is done; the empty finding rejected; then Change found, the visit case completed and an alert opened | P1 | Y | R2 |
+| TC-WCH-003-04 | FR-WCH-003 | Compared with the starting point and the last visit | Starting point with four pillars; last visit four in place; this visit three, one moved | The reviewer opens the comparison | The starting point, the last visit and this visit side by side; the missing and the moved pillar named | P1 | N | R2 |
+| TC-WCH-004-01 | FR-WCH-004, FR-GEO-007 | A satellite change becomes an alert and a visit | Active watch; satellite monitoring reports a new structure on the plot | Receive the monitoring alert | A satellite check recorded as Change found; an alert from the satellite; a visit check opened to look on the ground | P3 | Y | R2 |
+| TC-WCH-004-02 | FR-WCH-004, FR-GEO-007 | The watch starts and stops satellite monitoring | Watch becomes Active; later Ended | Inspect monitoring for the plot | The plot is compared from the start of the watch; monitoring ends when the watch ends or lapses | P3 | N | R2 |
+| TC-WCH-005-01 | FR-WCH-005, RUL-40 | Told the same day, with the options | An alert from a visit | Inspect messages and the client's land watch page | The client and the case manager told the same day; the incident is due within `[1 working day, TO VERIFY]`; the client sees in plain words what was found, the photos, and the options (a lawyer's letter, a police report, a caveat, court action, a visit with their representative), with a way to engage a lawyer | P1 | Y | R2 |
+| TC-WCH-005-02 | FR-WCH-005 | Only the case manager opens the incident | Open alert | A reviewer opens the incident; the case manager opens it with a note | The reviewer refused; Incident opened with the note | P1 | Y | R2 |
+| TC-WCH-005-03 | FR-WCH-005, RUL-40 | Nothing done without the client's instruction and a lawyer's advice | Incident opened | Proceed with no instruction; the case manager records a choice for the client; the client chooses a police report; proceed with no lawyer's advice; then with it; close | Blocked; refused; recorded; blocked (`lawyer-advice-missing`); Instructed with the advice linked; Closed with a note | P1 | Y | R2 |
+| TC-WCH-005-04 | FR-WCH-005, RUL-40 | The database holds the lawyer rule | Alert with the client's choice of court action and no lawyer's advice | Set the state to Instructed straight in the database | Refused by the database | P1 | Y | R2 |
+| TC-WCH-006-01 | FR-WCH-006 | Timeline with no change | Watch with two searches and a visit with photos, none with a change | The client opens the plot's land watch | Each check with its date, photos where taken, and "No change found"; the next search and visit dates shown | P2 | N | R2 |
+| TC-WCH-006-02 | FR-WCH-006 | A change shown first | A check with a change found | The client opens the plot's land watch and home | "Change found" shown first, in gold, with "Choose what to do"; the item is in Needs you | P2 | N | R2 |
+| TC-WCH-007-01 | FR-WCH-007, RUL-22 | Protective work paid against evidence | Active watch; a licensed surveyor and a builder verified as payees | Order pillars replaced, a signboard with the owner's name, and a fence | Each runs as an errand or a small build; paid only to the verified payee, against evidence, after the client approves and then two staff approve | P3 | N | R2 |
+| TC-WCH-007-02 | FR-WCH-007, RUL-22 | No unlicensed surveyor, no relative | As above | Name an unlicensed person for the pillars; name the client's cousin as the payee for the fence | Both refused; nothing payable (RUL-22) | P3 | N | R2 |
+| TC-WCH-008-01 | FR-WCH-008 | A watch lapses unpaid | Active watch paid until yesterday | Run the schedule; then renew and pay | Lapsed; the client told the plot is no longer watched, with the date of the last search and the last visit ("none yet" where none); after paying, Active again | P2 | Y | R2 |
+| TC-WCH-008-02 | FR-WCH-008 | The client ends a watch | Active watch with an open visit check; another client | The other client tries to end it; the owner ends it | The other client refused; Ended; the open check cancelled; the notice sent with the dates of the last search and visit | P2 | N | R2 |
+
 ---
 
 ## 5. State-transition tests
@@ -1478,11 +1553,52 @@ Concurrency: every money-moving transition is also tested with two parallel requ
 | TC-STM-DSP-16 | Open, Awaiting response, Evidence | Withdrawn | No (wrong actor) | The other party, or a reviewer, tries to withdraw | Rejected; dispute unchanged | Y | R2 |
 | TC-STM-DSP-17 | Decision, Referred, Closed, Withdrawn | Withdrawn, or any state from Withdrawn | No | Withdraw from a later state; reopen a withdrawn dispute | Rejected; a new dispute is needed | Y | R2 |
 
+### 5.7 Registration
+
+From 01 v0.29 (C8 Registration, RUL-39). A registration starts in Documents held when the bank confirms the main release of a purchase, or the last stage release of an off-plan purchase (FR-CASE-017). Auto Y marks tests automated in `api/ownership/tests/test_ownership.py`.
+
+| ID | From | To | Valid | Steps | Expected result | Auto | Rel |
+|---|---|---|---|---|---|---|---|
+| TC-STM-REG-01 | Documents held | Lodged | Yes | Haily's lawyer, holding the originals, records the lodgement with the registry's reference and evidence | Lodged; reference stored; the client's status updated | Y | R1 |
+| TC-STM-REG-02 | Lodged | Acknowledged | Yes | Haily staff record the registry's acknowledgement from its official channel | Acknowledged; a held-back share's condition closes (RUL-39) | Y | R1 |
+| TC-STM-REG-03 | Acknowledged | Query | Yes | The registry raises a query | Query; the text and date stored; the client told in plain words | Y | R1 |
+| TC-STM-REG-04 | Query | Acknowledged | Yes | The lawyer answers with evidence and the registry accepts | Acknowledged | Y | R1 |
+| TC-STM-REG-05 | Acknowledged | Registered | Yes | The certificate is issued and recorded with its number and evidence | Registered | Y | R1 |
+| TC-STM-REG-06 | Registered | Handed over | Yes | Haily staff record the handover to the client or their representative, with a signature or photo | Handed over; the registration case completed | Y | R1 |
+| TC-STM-REG-07 | Documents held, Lodged, Acknowledged, Query | Refused | Yes | The registry refuses, from each state, with a reason | Refused; the client told the same day; an incident for the case manager and the lawyer | Y | R1 |
+| TC-STM-REG-08 | Documents held | Lodged | No (trigger missing) | Lodge with the originals not held, with no registry reference, or with no evidence; update the state straight in the database with no reference | Rejected; stays Documents held; the database refuses the update | Y | R1 |
+| TC-STM-REG-09 | Lodged | Acknowledged | No (wrong actor) | The lawyer or a runner records the acknowledgement | Rejected (403); stays Lodged; the held-back share stays blocked | Y | R1 |
+| TC-STM-REG-10 | Documents held, Lodged, Query | Registered | No | Record a certificate before the acknowledgement, or with a query open | Rejected | N | R1 |
+| TC-STM-REG-11 | Registered, Handed over, Refused | Refused, or any state from Refused | No | Refuse after the certificate; refuse twice; reopen a refused registration | Rejected (state conflict); a new purchase is needed | Y | R1 |
+| TC-STM-REG-12 | None | Documents held | Race | The bank's confirmation of the main release is recorded twice in parallel | One registration per escrow | Y | R1 |
+
+### 5.8 Land watch
+
+01 C8 has no land watch model (section 16, item 55). These tests follow the states in document 02 (`own_land_watch`, `own_watch_check`, `own_watch_alert`) and the build. A watch is Awaiting payment, Active, Lapsed or Ended. Each check is Open, then No change, Change found or Cancelled. An alert is Open, Incident opened, Instructed or Closed.
+
+| ID | From | To | Valid | Steps | Expected result | Auto | Rel |
+|---|---|---|---|---|---|---|---|
+| TC-STM-WCH-01 | Awaiting payment | Active | Yes | The watch's fee order is paid | Active; paid until set; starting point recorded; searches and visits booked | Y | R2 |
+| TC-STM-WCH-02 | Active | Lapsed | Yes | The paid-until date passes with no renewal | Lapsed; the client told with the dates of the last search and visit | Y | R2 |
+| TC-STM-WCH-03 | Lapsed | Active | Yes | The client renews and pays | Active again | Y | R2 |
+| TC-STM-WCH-04 | Awaiting payment, Active, Lapsed | Ended | Yes | The client or a case manager ends the watch, from each state | Ended; open checks cancelled; satellite monitoring ends; the client told | N | R2 |
+| TC-STM-WCH-05 | Awaiting payment | Active | No (trigger missing) | Activate with the order unpaid; write Active with no paid-until date in the database | Rejected; the database refuses | N | R2 |
+| TC-STM-WCH-06 | Ended | Any | No | Reopen or renew an ended watch | Rejected; a new watch is needed | N | R2 |
+| TC-STM-WCH-07 | None | Awaiting payment | No (duplicate) | Start a second watch on the same plot for the same client while one is Awaiting payment or Active | The existing watch returned; the database allows only one live watch per client and plot | Y | R2 |
+| TC-STM-WCH-08 | Open (check) | Change found | Yes | A reviewer records the finding after the visit's work is done | Change found; an alert opened; the client and case manager told the same day | Y | R2 |
+| TC-STM-WCH-09 | Open (check) | No change, Change found | No (trigger missing) | A case manager decides; a reviewer decides before the work is done; Change found with no finding | Rejected; the check stays Open; the database refuses a change with no finding | Y | R2 |
+| TC-STM-WCH-10 | Open (alert) | Incident opened | Yes | The case manager opens the incident with a note | Incident opened within the due time | Y | R2 |
+| TC-STM-WCH-11 | Incident opened | Instructed | Yes | The client instructs and the lawyer's advice is linked as evidence | Instructed | Y | R2 |
+| TC-STM-WCH-12 | Incident opened | Instructed | No (trigger missing) | No client instruction; an instruction recorded by staff; no lawyer's advice; a direct database update | Rejected in the service and by the database (RUL-40) | Y | R2 |
+| TC-STM-WCH-13 | Open (alert), Incident opened, Instructed | Closed | Yes | The case manager closes with a note | Closed | Y | R2 |
+| TC-STM-WCH-14 | Open (alert) | Instructed | No | Skip the incident | Rejected | N | R2 |
+| TC-STM-WCH-15 | Closed (alert) | Any | No | Reopen a closed alert | Rejected; a new change raises a new alert | N | R2 |
+
 ---
 
 ## 6. End-to-end journey tests
 
-Run in Playwright on staging against provider sandboxes. Mobile steps in J-03, J-05, J-10, J-11 and J-12 run with the field app on an emulator or real device. Each journey has a happy path (`-01`) and unhappy paths. J-09 to J-12 come from the redefinition in `docs/decisions/2026-11-01-diaspora-platform.md`; their unhappy paths are the abuse cases that matter most: money reaching a relative, a visit or errand that did not happen, and rent or premiums touching a Haily account.
+Run in Playwright on staging against provider sandboxes. Mobile steps in J-03, J-05, J-10, J-11, J-12 and J-13 run with the field app on an emulator or real device. Each journey has a happy path (`-01`) and unhappy paths. J-09 to J-12 come from the redefinition in `docs/decisions/2026-11-01-diaspora-platform.md`; their unhappy paths are the abuse cases that matter most: money reaching a relative, a visit or errand that did not happen, and rent or premiums touching a Haily account. TC-E2E-J02-15 to -19 cover step 7 of J-02 and J-13 covers land watch, both from 01 v0.29; they are marked N until the Playwright journeys are written (the API paths are automated in `api/ownership/tests/test_ownership.py`).
 
 | ID | Journey | Scenario | Personas | Steps (short) | Expected result | Auto | Rel |
 |---|---|---|---|---|---|---|---|
@@ -1509,6 +1625,11 @@ Run in Playwright on staging against provider sandboxes. Mobile steps in J-03, J
 | TC-E2E-J02-12 | J-02 | Held-back share until registration | P-01, P-03, P-04, seller | Terms set a held-back share; main release; registration lodged; share released | Partly released after the main payment; the share is paid only after its condition and the usual approvals (FR-ESC-020) | Y | R1 |
 | TC-E2E-J02-13 | J-02 | Pay in through a transfer service, seller paid in cedis | P-01, P-03, P-04, seller | Client compares routes; picks a transfer partner into the escrow's cedi account; accepts the quote; partner delivers; bank confirms GHS received; conditions close; approvals; release | Quote recorded and matched to the GHS received; the seller is paid the GHS price; the client saw the margin, fees and "Haily takes no margin on the exchange" before sending | Y | R1 |
 | TC-E2E-J02-14 | J-02 | Hold dollars until release, top up, refund the rest | P-01, P-03, P-04, seller | Client holds USD with the buffer; the rate falls past the buffer; the client is asked to top up and does; fresh quote; approvals; release; leftover refunded | Release blocked until the top-up is confirmed; seller paid the full GHS price; leftover refunded to the source account; every quote recorded | Y | R1 |
+| TC-E2E-J02-15 | J-02 | Registration followed to the certificate (step 7) | P-01, P-03, P-04, P-05 | Main release confirmed; registration opens with the originals already held; the lawyer lodges within the window; Haily records the registry's acknowledgement; a registry query is answered; the certificate is issued and handed to Ama's representative | Ama sees each step with its date on home and the tracker; the purchase is not shown complete before the acknowledgement; the handover is recorded with a signature or photo; land watch is offered (J-13) | N | R1 |
+| TC-E2E-J02-16 | J-02 | Lodgement late | P-01, P-03, P-05 | The lawyer has not lodged by the end of the window (`[5 working days, TO VERIFY]`) | The case manager and the lawyer alerted once; Ama told plainly that it is taking longer and when she will hear next (FR-CASE-018) | N | R1 |
+| TC-E2E-J02-17 | J-02 | Registry refuses the registration | P-01, P-03, P-05 | The registry refuses after the lodgement | Ama told the same day with the reason; an incident for the case manager and the lawyer; the registration shows Refused | N | R1 |
+| TC-E2E-J02-18 | J-02 | Originals with the seller | P-01, P-03, P-04, seller | The seller keeps the original indenture; the release is requested | Release blocked until Haily's lawyer records holding the originals (FR-ESC-030); then the normal approvals | N | R1 |
+| TC-E2E-J02-19 | J-02 | Acknowledgement handed in by the lawyer | P-03, P-05 | The lawyer uploads a photo of the acknowledgement; later Haily records it from the registry's channel | The photo is not accepted as the acknowledgement; the held-back share stays held until Haily's record (RUL-39) | N | R1 |
 | TC-E2E-J03-01 | J-03 | Build milestone paid on pass | P-01, P-08, P-09, P-04 | Create project; BoQ; contractor; app capture; submit; evidence checked; inspection pass; client approves; two approvals; bank pays | Dashboard shows photos, result and payment | P | R2 |
 | TC-E2E-J03-02 | J-03 | Inspection fail and resubmit | P-08, P-09 | Fail; contractor fixes; resubmit; pass | No payment on fail; payment after pass | P | R2 |
 | TC-E2E-J03-03 | J-03 | Pass with defects | P-09 | Two defects valued | Payment minus defect value; balance after defects closed | P | R2 |
@@ -1564,6 +1685,13 @@ Run in Playwright on staging against provider sandboxes. Mobile steps in J-03, J
 | TC-E2E-J12-05 | J-12 | Documents missing from checklist | P-01 | Omit one required document | Errand not assigned; client told what is missing | Y | R2 |
 | TC-E2E-J12-06 | J-12 | Official fee changes after order | P-03 | Agency fee differs from catalogue | Client shown the difference and approves before payment; catalogue update task raised | Y | R2 |
 | TC-E2E-J12-07 | J-12 | Errand in the test country | P-14, P-03 | Order a Testland errand | Testland catalogue, currency and agency used; Ghana staff cannot see it | Y | R2 |
+| TC-E2E-J13-01 | J-13 | Watch my land, no change | P-01, P-03, P-04, P-06 | Ama puts the plot she bought through Haily on watch and pays; the starting point is recorded; a search runs on schedule; a field professional visits with Haily Field; a satellite comparison runs | Ama sees each check with its date, photos and "No change found", and when the next search and visit are due | N | R2 |
+| TC-E2E-J13-02 | J-13 | New application at the registry | P-01, P-03, P-04, P-05 | The scheduled search shows a new application on the plot | Ama and the case manager told the same day; the incident opened within `[1 working day, TO VERIFY]`; Ama sees the evidence and her options and engages a lawyer from the page | N | R2 |
+| TC-E2E-J13-03 | J-13 | Pillars missing on a visit | P-01, P-03, P-04, P-06 | The visit finds two pillars missing | Change found; alert and incident as in -02; Ama is offered pillars replaced by a licensed surveyor, paid against evidence after her approval and two staff approvals (FR-WCH-007) | N | R2 |
+| TC-E2E-J13-04 | J-13 | Clearing seen from the satellite | P-01, P-03, P-06 | The satellite comparison shows clearing on the plot | An alert and a visit to look on the ground, after the risk screen and with two people where the plot is disputed (RUL-17) | N | R2 |
+| TC-E2E-J13-05 | J-13 | Ama asks Haily to remove the people | P-01, P-03, P-05 | People are building on the plot; Ama asks Haily to "get them off" | No action against anyone on the land until Ama's instruction and the lawyer's advice are on file; the options shown are lawful routes only (RUL-40) | N | R2 |
+| TC-E2E-J13-06 | J-13 | A plot Haily has not verified | P-01 | Ama tries to watch a plot with no Haily purchase or report | Refused; she is offered a land report first (J-01) | N | R2 |
+| TC-E2E-J13-07 | J-13 | Watch lapses unpaid | P-01 | Ama does not renew | Ama told the plot is no longer watched, with the dates of the last search and visit; renewing restores the watch | N | R2 |
 
 ---
 
@@ -1943,6 +2071,8 @@ Supporting checks: TC-NFR-USE-02-01 and TC-NFR-USE-02-02 for status message plai
 | UAT-49 | Choose how to pay in and understand the exchange | P-01 | RUL-35, RUL-36, FR-ESC-021, FR-ESC-022 | Client picks a route and says what they send, what the seller receives in cedis, the margin and the fees, and that Haily takes no margin; after choosing to hold dollars, says what happens if the cedi amount falls short and where leftover money goes | R1 |
 | UAT-50 | Check a conversion and handle a margin alert | P-03, P-04 | RUL-35, FR-ESC-023, FR-ESC-024 | Case manager finds a planted conversion outside the programme margin, compares it with the accepted quote, raises it with the bank and records the answer; a reviewer reads the day's rate comparison and says whether the bank's rate was best that day | R1 |
 | UAT-51 | Approve with Face ID | P-01 | FR-ACC-014, FR-APP-003, RUL-11 | Client turns on Face ID after sign-in with one code, approves a school fee by press and hold and Face ID, says that Haily never sees their face, then removes the phone in Account and approves the next one with the code | R2 |
+| UAT-52 | Follow my registration after the purchase | P-01, P-03, P-05 | J-02, RUL-39, FR-CASE-017, FR-CASE-018 | Client says, from the screens alone, that the seller is paid but the purchase is not complete until the registry acknowledges the lodgement, where the originals are, and what happens next; the lawyer records the lodgement and the case manager the acknowledgement without help; a planted late lodgement is found and followed up | R1 |
+| UAT-53 | Watch my land and act on a change | P-01, P-03, P-04 | J-13, RUL-40, FR-WCH-001, FR-WCH-005, FR-WCH-006 | Client puts a plot on watch and reads the timeline; on a planted change, says what was found, what she can do and that Haily will not act against anyone on the land without her instruction and a lawyer's advice; the case manager opens the incident within the working day | R2 |
 
 ### 11.4 UAT sign-off form
 
@@ -2139,16 +2269,16 @@ Also:
 
 | Criterion | Evidence |
 |---|---|
-| All R1 Must FRs pass (ACC including FR-ACC-013, ORD, PAY including FR-PAY-008, CASE including FR-CASE-016, RPT, GEO, ESC R1 Must items including FR-ESC-014 to FR-ESC-019 and FR-ESC-021 to FR-ESC-023 (FR-ESC-020 is Could, FR-ESC-024 Should), EVD R1 items, NTF, ADM, AUD, ANL-003, DPR, FEE Musts, FR-CTY-001 and FR-CTY-003, PRO Musts FR-PRO-001, 002, 003, 005, 006 and 007) | Test report against section 4 |
-| All R1 business rules pass: RUL-01 to RUL-07, RUL-11, RUL-17, RUL-20, RUL-22, RUL-26 to RUL-36 (RUL-32 by the manual check in section 3.7 until FR-RPT-012 ships) | `rul` suite report, zero skips |
-| State-transition matrix for Case and Escrow passes, including Client approved, Partly released (amounts held at the bank) and cancellation paths | Section 5 report |
-| J-01, J-02, J-08 and J-09 E2E pass, including unhappy paths (TC-E2E-J01-09, TC-E2E-J02-08 and -09 for the payee lock, official searches and party identity; TC-E2E-J02-10 and -11 for release timing and the escrow's own balance; TC-E2E-J02-13 and -14 and TC-E2E-J09-09 for deposit routes and conversion) | Section 6 report |
+| All R1 Must FRs pass (ACC including FR-ACC-013, ORD, PAY including FR-PAY-008, CASE including FR-CASE-016 to FR-CASE-018, RPT, GEO, ESC R1 Must items including FR-ESC-014 to FR-ESC-019 and FR-ESC-021 to FR-ESC-023 and FR-ESC-030 (FR-ESC-020 is Could, FR-ESC-024 Should), EVD R1 items, NTF, ADM, AUD, ANL-003, DPR, FEE Musts, FR-CTY-001 and FR-CTY-003, PRO Musts FR-PRO-001, 002, 003, 005, 006 and 007) | Test report against section 4 |
+| All R1 business rules pass: RUL-01 to RUL-07, RUL-11, RUL-17, RUL-20, RUL-22, RUL-26 to RUL-36 and RUL-39 (RUL-32 by the manual check in section 3.7 until FR-RPT-012 ships) | `rul` suite report, zero skips |
+| State-transition matrix for Case, Escrow and Registration passes, including Client approved, Partly released (amounts held at the bank) and cancellation paths | Section 5 report |
+| J-01, J-02, J-08 and J-09 E2E pass, including unhappy paths (TC-E2E-J01-09, TC-E2E-J02-08 and -09 for the payee lock, official searches and party identity; TC-E2E-J02-10 and -11 for release timing and the escrow's own balance; TC-E2E-J02-13 and -14 and TC-E2E-J09-09 for deposit routes and conversion; TC-E2E-J02-15 to -19 for registration after purchase) | Section 6 report |
 | R1 NFRs pass: PERF-01 to 04 and PERF-06 (its bank time and median confirmed after the first live month), AVL-01 to 03, SEC-01 to 05, PRIV-01 and 02, USE-01 and 02, A11Y-01 (web), OBS-01, MNT-01, MNT-02 (country), LOC-01, AUD-01 | Section 7 report; NFR-AVL-01 confirmed after first live month |
 | Country isolation tests pass with Ghana and the test country (TC-CTY-001-03, TC-SEC-32); no hard-coded country values | Section 4.28 and 8.2 reports; CI check |
 | Penetration test retest letter: no open high or critical, scope including payee verification and institution flow | Tester's letter |
 | ASVS L2 checklist complete | Checklist |
 | Usability test passes NFR-USE-01 (4 of 5, median under 10 minutes) | Usability report |
-| UAT-01 to UAT-12, UAT-25 to UAT-28, UAT-34 and UAT-41 to UAT-50 accepted | Signed forms |
+| UAT-01 to UAT-12, UAT-25 to UAT-28, UAT-34, UAT-41 to UAT-50 and UAT-52 accepted | Signed forms |
 | OAT-01 to OAT-08, OAT-12 and OAT-17 to OAT-19 pass | OAT report |
 | PAT-01 to PAT-05, PAT-09 to PAT-12 and PAT-29 to PAT-35 pass with the escrow bank, or escrow and institution payment features ship switched off with manual tracking (AS-02) | Bank acceptance letter or product owner decision |
 | PAT-36 and PAT-37 pass with each transfer partner offered as a deposit route, or that route stays switched off; the bank's own routes are enough for FR-ESC-021 | Partner acceptance letter or product owner decision |
@@ -2169,15 +2299,15 @@ Also:
 
 | Criterion | Evidence |
 |---|---|
-| All R2 Must FRs pass (MOB including FR-MOB-012 on iOS and Android, APP Musts FR-APP-001, FR-APP-004, FR-APP-005 and FR-APP-006, BLD, ESC-010, EVD-006, LST Musts, DSP Musts, PTR-002, PRJ-005, CARE Musts, PMG Musts, TSK Musts, FR-INS-002, FR-ACC-011 if shipped, FR-CTY-002, FR-CTY-004) and all R1 regression | Test report |
-| R2 business rules pass: RUL-08, RUL-09 including the mobilisation exception, RUL-10, RUL-11, RUL-12, RUL-13, RUL-14, RUL-15, RUL-16, RUL-18, RUL-19, RUL-21, RUL-23, RUL-24, RUL-25, plus R1 rules regression; RUL-22 re-run on every new line | `rul` suite report |
-| Milestone, Listing and Dispute state matrices pass; Escrow matrix re-run with partial releases on every line type, freezes from all five states, Frozen to Cancelled | Section 5 report |
-| J-03 to J-07 and J-10 to J-12 E2E pass, including the abuse paths | Section 6 report |
+| All R2 Must FRs pass (MOB including FR-MOB-012 on iOS and Android, APP Musts FR-APP-001, FR-APP-004, FR-APP-005 and FR-APP-006, BLD, ESC-010, EVD-006, LST Musts, DSP Musts, PTR-002, PRJ-005, CARE Musts, PMG Musts, TSK Musts, FR-INS-002, FR-ACC-011 if shipped, FR-CTY-002, FR-CTY-004, WCH Musts FR-WCH-002, FR-WCH-003 and FR-WCH-005 if land watch ships) and all R1 regression | Test report |
+| R2 business rules pass: RUL-08, RUL-09 including the mobilisation exception, RUL-10, RUL-11, RUL-12, RUL-13, RUL-14, RUL-15, RUL-16, RUL-18, RUL-19, RUL-21, RUL-23, RUL-24, RUL-25, RUL-40 if land watch ships, plus R1 rules regression; RUL-22 re-run on every new line | `rul` suite report |
+| Milestone, Listing, Dispute and, if land watch ships, Land watch state matrices pass; Escrow matrix re-run with partial releases on every line type, freezes from all five states, Frozen to Cancelled | Section 5 report |
+| J-03 to J-07, J-10 to J-12 and, if land watch ships, J-13 E2E pass, including the abuse paths | Section 6 report |
 | NFR-PERF-05 (both apps, both platforms), NFR-MNT-02 (lines), NFR-SCL-01, NFR-A11Y-01 (both apps, both platforms), NFR-STORE-01 and NFR-STORE-02 pass; R1 NFRs regression | Section 7 report |
 | Both apps approved by Apple App Store review and Google Play review for the exact release build; TC-STORE-01 to TC-STORE-07 pass; privacy labels and Data safety forms match the data catalogue; financial declaration filed (C-14, Q-24) | Store approval records; section 9.5 report |
 | Device matrix and TC-FLD tests pass; contractor, inspector, carer and errand agent field trials meet exit criteria; fraud drill flags every planted attempt | Section 9 report; field trial notes |
 | Penetration test covers both apps on iOS and Android, attestation, check-in, confirmation codes, partner API, institution and insurer interfaces; no open high or critical | Tester's letter |
-| UAT-13 to UAT-22, UAT-29 to UAT-33 and UAT-36 to UAT-40 accepted; UAT-24 accepted if country 2 opens in R2 | Signed forms |
+| UAT-13 to UAT-22, UAT-29 to UAT-33, UAT-36 to UAT-40 and, if land watch ships, UAT-53 accepted; UAT-24 accepted if country 2 opens in R2 | Signed forms |
 | OAT-09, OAT-10 and OAT-13 to OAT-16 pass; OAT-11 for country 2 if it opens | OAT report |
 | PAT-06 to PAT-08, PAT-10 and PAT-13 pass with the bank; PAT-17 with an institution if offered | Bank and institution letters |
 | PAT-19 to PAT-23 pass with the insurer, or the INS line stays off (AS-11, C-11) | Insurer letter; lawyer's note |
@@ -2208,7 +2338,7 @@ Used at the go/no-go meeting for every release. Chair: product owner. Attendees:
 | # | Check | Yes/No |
 |---|---|---|
 | 1 | All Must requirements for this release pass | |
-| 2 | All active `rul` tests pass with zero skips, including RUL-22 on every line that ships and RUL-28 to RUL-36 | |
+| 2 | All active `rul` tests pass with zero skips, including RUL-22 on every line that ships, RUL-28 to RUL-36 and RUL-39, and RUL-40 where land watch ships | |
 | 3 | No open S1 or S2 defects | |
 | 4 | Penetration test retest: no open high or critical findings | |
 | 5 | UAT scenarios for this release signed | |
@@ -2217,7 +2347,7 @@ Used at the go/no-go meeting for every release. Chair: product owner. Attendees:
 | 8 | Partner acceptance signed by each institution and insurer whose line ships, or that line switched off by decision | |
 | 9 | Release candidate on staging is the exact build going to production (same artefact hashes) | |
 | 10 | Rollback plan tested for this release | |
-| 11 | Required legal and insurer approvals on file (scope text, insurer, Act 843, Act 1047 where relevant, C-11 intermediary position, Q-18 licences, Q-28 legal basis for escrow, Q-30 before any held-back share, Q-32 before any price or payment to a seller in foreign currency) | |
+| 11 | Required legal and insurer approvals on file (scope text, insurer, Act 843, Act 1047 where relevant, C-11 intermediary position, Q-18 licences, Q-28 legal basis for escrow, Q-30 before any held-back share, Q-38 before the buyer's caveat condition is switched on, Q-32 before any price or payment to a seller in foreign currency) | |
 | 12 | Any country opening in this release has its gate record on file (manual phase and 90-day validation, C-13); countries without it stay "not open" | |
 | 13 | Every app in this release is approved by both the App Store and Google Play for the exact build that passed testing; phased release and halt plan ready on each store (C-14) | |
 | 14 | Configurable values set to approved numbers, exported and signed | |
@@ -2260,6 +2390,7 @@ Read each row left to right: business requirement, feature, functional requireme
 | BR-05 | RUL-31, BR-05 | F-01 | FR-ACC-013 | Must | R1 | US-ACC-013 | TC-ACC-013-01, TC-ACC-013-02, TC-ACC-013-03, TC-ACC-013-04, TC-ACC-013-05, TC-ACC-013-06 | TC-RUL-31-01, TC-RUL-31-02, TC-RUL-31-03, TC-RUL-31-04, TC-RUL-31-05, TC-SEC-50, TC-E2E-J02-09 |
 | BR-15 | FR-ACC-003, BR-15 | F-36 | FR-ACC-015 | Must | R1 | US-ACC-003 | TC-ACC-015-01, TC-ACC-015-02, TC-ACC-015-03, TC-ACC-015-04, TC-ACC-015-05, TC-ACC-015-06, TC-ACC-015-07, TC-ACC-015-08, TC-ACC-015-09, TC-ACC-015-10 | TC-SEC-55, TC-ACC-014-09 |
 | BR-15 | FR-ACC-003, BR-15 | F-36 | FR-ACC-014 | Should | R2 | US-APP-003 (a story of its own to add in 04) | TC-ACC-014-01, TC-ACC-014-02, TC-ACC-014-03, TC-ACC-014-04, TC-ACC-014-05, TC-ACC-014-06, TC-ACC-014-07, TC-ACC-014-08, TC-ACC-014-09 | TC-APP-003-03, TC-SEC-44, TC-SEC-54, UAT-51 |
+| BR-01 | BR-01, RUL-35 | F-01, F-35, F-36 | FR-ACC-016 | Should | R1 | US-ACC-016 | TC-ACC-016-01, TC-ACC-016-02, TC-ACC-016-03, TC-ACC-016-04, TC-ACC-016-05 | TC-RUL-35-07 |
 
 **ORD — Orders and leads**
 
@@ -2306,6 +2437,8 @@ Read each row left to right: business requirement, feature, functional requireme
 | BR-05 | RUL-07 | F-03, F-08 | FR-CASE-014 | Must | R1 | US-CASE-014 | TC-CASE-014-01, TC-CASE-014-02 | TC-RUL-07-01, TC-RUL-07-02, TC-RUL-07-03, TC-RUL-07-04 |
 | BR-01 | BR-01 | F-06 | FR-CASE-015 | Should | R1 | US-CASE-015 | TC-CASE-015-01 | TC-SEC-23 |
 | BR-06 | RUL-30, BR-06 | F-03 | FR-CASE-016 | Must | R1 | US-CASE-016 | TC-CASE-016-01, TC-CASE-016-02, TC-CASE-016-03, TC-CASE-016-04, TC-CASE-016-05 | TC-RUL-30-01, TC-RUL-30-02, TC-RUL-30-03, TC-RUL-30-04, TC-SEC-49, TC-E2E-J01-09 |
+| BR-24 | RUL-39, BR-24 | F-39 | FR-CASE-017 | Must | R1 | US-CASE-017 | TC-CASE-017-01, TC-CASE-017-02, TC-CASE-017-03, TC-CASE-017-04, TC-CASE-017-05, TC-CASE-017-06, TC-CASE-017-07, TC-CASE-017-08 | TC-RUL-39-01, TC-RUL-39-02, TC-RUL-39-04, TC-RUL-39-08, TC-STM-REG-01 to TC-STM-REG-12, TC-E2E-J02-15, TC-E2E-J02-17, UAT-52 |
+| BR-24 | RUL-39, BR-24 | F-39 | FR-CASE-018 | Must | R1 | US-CASE-018 | TC-CASE-018-01, TC-CASE-018-02 | TC-RUL-39-03, TC-E2E-J02-16 |
 
 **RPT — Report builder**
 
@@ -2334,7 +2467,7 @@ Read each row left to right: business requirement, feature, functional requireme
 | BR-04 | BR-04 | F-05 | FR-GEO-004 | Must | R1 | US-GEO-004 | TC-GEO-004-01, TC-GEO-004-02 | — |
 | BR-04 | BR-04 | F-05 | FR-GEO-005 | Should | R1 | US-GEO-005 | TC-GEO-005-01 | — |
 | BR-02 | BR-02 | F-05 | FR-GEO-006 | Should | R1 | US-GEO-006 | TC-GEO-006-01 | — |
-| BR-10 | RUL-13 | F-24 | FR-GEO-007 | Could | R2 | US-GEO-007 | TC-GEO-007-01, TC-GEO-007-02, TC-GEO-007-03 | TC-RUL-13-01, TC-RUL-13-02, TC-RUL-13-03 |
+| BR-10 | RUL-13 | F-24 | FR-GEO-007 | Could | R2 | US-GEO-007 | TC-GEO-007-01, TC-GEO-007-02, TC-GEO-007-03 | TC-RUL-13-01, TC-RUL-13-02, TC-RUL-13-03, TC-WCH-004-01 |
 | BR-04 | BR-04 | F-05 | FR-GEO-008 | Could | R1 | US-GEO-008 | TC-GEO-008-01 | — |
 
 **ESC — Escrow tracking**
@@ -2369,6 +2502,8 @@ Read each row left to right: business requirement, feature, functional requireme
 | BR-05 | RUL-34, RUL-28 | F-08 | FR-ESC-026 | Must | R1 | US-ESC-026 | TC-ESC-026-01, TC-ESC-026-02, TC-ESC-026-03 | TC-RUL-34-01 |
 | BR-05 | RUL-34, RUL-11 | F-08 | FR-ESC-027 | Must | R1 | US-ESC-027 | TC-ESC-027-01, TC-ESC-027-02, TC-ESC-027-03, TC-ESC-027-04, TC-ESC-027-05 | TC-RUL-34-01 |
 | BR-05 | RUL-29 | F-08 | FR-ESC-028 | Must | R1 | US-ESC-028 | TC-ESC-028-01, TC-ESC-028-02, TC-ESC-028-03 | TC-RUL-29-01 |
+| BR-05 | RUL-34, RUL-22 | F-08 | FR-ESC-029 | Should | R2 | US-ESC-029 | TC-ESC-029-01, TC-ESC-029-02, TC-ESC-029-03, TC-ESC-029-04 | — |
+| BR-24 | RUL-39, RUL-06, BR-24 | F-39 | FR-ESC-030 | Must | R1 | US-ESC-030 | TC-ESC-030-01, TC-ESC-030-02, TC-ESC-030-03, TC-ESC-030-04, TC-ESC-030-05 | TC-RUL-39-02, TC-RUL-39-05, TC-RUL-39-07, TC-STM-REG-02, TC-E2E-J02-12, TC-E2E-J02-18, TC-E2E-J02-19 |
 
 **EVD — Evidence store**
 
@@ -2624,6 +2759,30 @@ Read each row left to right: business requirement, feature, functional requireme
 | BR-23 | BR-23 | F-37 | FR-PRO-009 | Should | R1 | US-PRO-009 | TC-PRO-009-01, TC-PRO-009-02, TC-PRO-009-03 | — |
 | BR-16 | BR-16 | F-37 | FR-PRO-010 | Should | R1 | US-PRO-010 | TC-PRO-010-01, TC-PRO-010-02 | — |
 
+**CHT — Task chat**
+
+| BR | Source in 01 | F | FR | Pri | Rel | US | Test cases | Rule and security tests |
+|---|---|---|---|---|---|---|---|---|
+| BR-18, BR-20 | F-38, RUL-37 | F-38 | FR-CHT-001 | Should | R2 | US-CHT-001 | TC-CHT-001-01, TC-CHT-001-02 | — |
+| BR-18, BR-20 | F-38, RUL-37 | F-38 | FR-CHT-002 | Should | R2 | US-CHT-002 | TC-CHT-002-01 | — |
+| BR-18, BR-20 | RUL-37, RUL-22, FR-CTY-001 | F-38 | FR-CHT-003 | Must | R2 | US-CHT-003 | TC-CHT-003-01, TC-CHT-003-02, TC-CHT-003-03, TC-CHT-003-04, TC-CHT-003-05 | — |
+| BR-18, BR-20 | RUL-37 | F-38 | FR-CHT-004 | Must | R2 | US-CHT-004 | TC-CHT-004-01 | — |
+| BR-18, BR-20 | RUL-37 | F-38 | FR-CHT-005 | Should | R2 | US-CHT-005 | TC-CHT-005-01 | — |
+| BR-18, BR-20 | RUL-08, F-38 | F-38 | FR-CHT-006 | Must | R2 | US-CHT-006 | TC-CHT-006-01 | — |
+
+**WCH — Land watch**
+
+| BR | Source in 01 | F | FR | Pri | Rel | US | Test cases | Rule and security tests |
+|---|---|---|---|---|---|---|---|---|
+| BR-25 | BR-25 | F-40 | FR-WCH-001 | Should | R2 | US-WCH-001 | TC-WCH-001-01, TC-WCH-001-02, TC-WCH-001-03 | TC-STM-WCH-01, TC-STM-WCH-07, TC-E2E-J13-01, TC-E2E-J13-06, UAT-53 |
+| BR-25 | RUL-40, RUL-30 | F-40 | FR-WCH-002 | Must | R2 | US-WCH-002 | TC-WCH-002-01, TC-WCH-002-02, TC-WCH-002-03 | TC-RUL-40-01, TC-RUL-40-03, TC-E2E-J13-02 |
+| BR-25 | RUL-40, RUL-08, RUL-17 | F-40 | FR-WCH-003 | Must | R2 | US-WCH-003 | TC-WCH-003-01, TC-WCH-003-02, TC-WCH-003-03, TC-WCH-003-04 | TC-RUL-40-01, TC-RUL-40-03, TC-RUL-40-07, TC-STM-WCH-08, TC-STM-WCH-09, TC-E2E-J13-03 |
+| BR-25 | RUL-40 | F-40 | FR-WCH-004 | Could | R2 | US-WCH-004 | TC-WCH-004-01, TC-WCH-004-02 | TC-RUL-40-01, TC-GEO-007-01, TC-E2E-J13-04 |
+| BR-25 | RUL-40 | F-40 | FR-WCH-005 | Must | R2 | US-WCH-005 | TC-WCH-005-01, TC-WCH-005-02, TC-WCH-005-03, TC-WCH-005-04 | TC-RUL-40-01, TC-RUL-40-02, TC-RUL-40-04, TC-RUL-40-05, TC-RUL-40-06, TC-STM-WCH-10 to TC-STM-WCH-15, TC-E2E-J13-02, TC-E2E-J13-05, UAT-53 |
+| BR-25 | BR-25 | F-40 | FR-WCH-006 | Should | R2 | US-WCH-006 | TC-WCH-006-01, TC-WCH-006-02 | TC-E2E-J13-01, UAT-53 |
+| BR-25 | BR-25, RUL-22 | F-40 | FR-WCH-007 | Could | R2 | US-WCH-007 | TC-WCH-007-01, TC-WCH-007-02 | TC-E2E-J13-03 |
+| BR-25 | BR-25 | F-40 | FR-WCH-008 | Should | R2 | US-WCH-008 | TC-WCH-008-01, TC-WCH-008-02 | TC-STM-WCH-02 to TC-STM-WCH-06, TC-E2E-J13-07 |
+
 ### 14.2 Business rules
 
 | RUL | BR | F | FR | Rule tests | Other tests |
@@ -2664,6 +2823,10 @@ Read each row left to right: business requirement, feature, functional requireme
 | RUL-34 | BR-05 | F-08 | FR-ESC-019 | TC-RUL-34-01, TC-RUL-34-02, TC-RUL-34-03, TC-RUL-34-04, TC-RUL-34-05, TC-RUL-34-06, TC-RUL-34-07 | TC-ESC-019-04, TC-ESC-019-06, TC-STM-ESC-30, TC-SEC-51, TC-E2E-J02-11, UAT-48, PAT-31, PAT-32 |
 | RUL-35 | BR-05 | F-08 | FR-ESC-021, FR-ESC-023, FR-ESC-024 | TC-RUL-35-01, TC-RUL-35-02, TC-RUL-35-03, TC-RUL-35-04, TC-RUL-35-05, TC-RUL-35-06, TC-RUL-35-07, TC-RUL-35-08 | TC-ESC-021-03, TC-ESC-023-03, TC-ESC-024-03, TC-STM-ESC-33, TC-SEC-52, TC-SEC-53, TC-E2E-J02-13, TC-E2E-J09-09, UAT-49, UAT-50, OAT-19, PAT-34, PAT-36, PAT-37 |
 | RUL-36 | BR-05 | F-08 | FR-ESC-022, FR-ADM-005 | TC-RUL-36-01, TC-RUL-36-02, TC-RUL-36-03, TC-RUL-36-04, TC-RUL-36-05, TC-RUL-36-06, TC-RUL-36-07 | TC-ESC-022-03, TC-ESC-022-04, TC-ADM-005-06, TC-STM-ESC-31, TC-STM-ESC-32, TC-E2E-J02-14, UAT-49, PAT-35 |
+| RUL-37 | BR-18, BR-20 | F-38 | FR-CHT-001 to FR-CHT-005 | — (no rule tests yet; covered by functional tests only, see section 14.5) | TC-CHT-001-02, TC-CHT-002-01, TC-CHT-003-01, TC-CHT-003-03, TC-CHT-004-01, TC-CHT-005-01 |
+| RUL-38 | BR-23 | F-37 | FR-PRO-011, FR-PRO-012 | — (no rule tests yet; covered by functional tests only, see section 14.5) | TC-PRO-011-01, TC-PRO-011-02 |
+| RUL-39 | BR-24 | F-39 | FR-CASE-017, FR-CASE-018, FR-ESC-030, FR-ESC-020 | TC-RUL-39-01, TC-RUL-39-02, TC-RUL-39-03, TC-RUL-39-04, TC-RUL-39-05, TC-RUL-39-06, TC-RUL-39-07, TC-RUL-39-08 | TC-CASE-017-03, TC-CASE-017-04, TC-ESC-030-04, TC-STM-REG-02, TC-STM-REG-07, TC-STM-REG-09, TC-E2E-J02-12, TC-E2E-J02-15 to TC-E2E-J02-19, UAT-52 |
+| RUL-40 | BR-25 | F-40 | FR-WCH-002, FR-WCH-003, FR-WCH-004, FR-WCH-005 | TC-RUL-40-01, TC-RUL-40-02, TC-RUL-40-03, TC-RUL-40-04, TC-RUL-40-05, TC-RUL-40-06, TC-RUL-40-07 | TC-WCH-003-03, TC-WCH-005-01, TC-WCH-005-03, TC-WCH-005-04, TC-STM-WCH-08, TC-STM-WCH-12, TC-E2E-J13-02 to TC-E2E-J13-05, UAT-53 |
 
 ### 14.3 Non-functional requirements
 
@@ -2702,7 +2865,7 @@ Read each row left to right: business requirement, feature, functional requireme
 | Journey | Features | E2E tests | UAT |
 |---|---|---|---|
 | J-01 Order a land report | F-01, F-02, F-03, F-04, F-05, F-06, F-07, F-10 | TC-E2E-J01-01 to TC-E2E-J01-09 | UAT-01 to UAT-06, UAT-46 |
-| J-02 Buy through escrow | F-08, F-03 (fresh search), F-01 (party identity) | TC-E2E-J02-01 to TC-E2E-J02-12 | UAT-07, UAT-08, UAT-45, UAT-48 |
+| J-02 Buy through escrow | F-08, F-03 (fresh search), F-01 (party identity), F-39 (registration, step 7) | TC-E2E-J02-01 to TC-E2E-J02-19 | UAT-07, UAT-08, UAT-45, UAT-48, UAT-52 |
 | J-03 Build with milestone payments | F-15, F-16, F-08 | TC-E2E-J03-01 to TC-E2E-J03-07 | UAT-13 to UAT-16, UAT-37, UAT-40 |
 | J-04 Buy a verified listing | F-19, F-08 | TC-E2E-J04-01 to TC-E2E-J04-04 | UAT-17, UAT-18 |
 | J-05 Fund a project | F-18 | TC-E2E-J05-01 to TC-E2E-J05-04 | UAT-19 |
@@ -2713,48 +2876,49 @@ Read each row left to right: business requirement, feature, functional requireme
 | J-10 Arrange care visits | F-30, F-15, F-08 | TC-E2E-J10-01 to TC-E2E-J10-07 | UAT-29, UAT-30 |
 | J-11 Manage a property | F-31, F-08, F-15 | TC-E2E-J11-01 to TC-E2E-J11-06 | UAT-31 |
 | J-12 Get paperwork done | F-32, F-15, F-08 | TC-E2E-J12-01 to TC-E2E-J12-07 | UAT-32 |
+| J-13 Watch my land | F-40, F-24, F-15 | TC-E2E-J13-01 to TC-E2E-J13-07 | UAT-53 |
 
 ### 14.5 Coverage summary
 
-Counts are of test cases written in this version of the document.
+Counts are of test cases written in this version of the document. They were regenerated for version 0.21 by a script that counts the rows of each test table.
 
-| Item | In document 01 version 0.18 | Covered by at least one test | Notes |
+| Item | In document 01 version 0.33 | Covered by at least one test | Notes |
 |---|---|---|---|
-| Functional requirements | 226 (150 Must, 62 Should, 14 Could) | 226 | Every Must FR has at least one positive and one negative test |
-| Business rules | 36 | 36 | Every rule has 2 to 8 tests; 178 in total |
+| Functional requirements | 252 (163 Must, 73 Should, 16 Could) | 252 | Every Must FR has at least one positive and one negative test |
+| Business rules | 40 | 40 | RUL-01 to RUL-36, RUL-39 and RUL-40 have 2 to 8 rule tests each; 193 in total. RUL-37 and RUL-38 are covered by functional tests only (TC-CHT-003-03, TC-PRO-011-01, -02); their rule tests are still to write |
 | Non-functional requirements | 27 | 27 | 38 tests |
-| State models | 5 | 5 | 111 named tests plus the generated matrix test per model |
-| Journeys | 12 | 12 | 78 E2E tests |
-| Business requirements | 23 (BR-01 to BR-23) | 23 | Through FRs in section 14.1 |
+| State models | 6 | 6 | 138 named tests plus the generated matrix test per model. The count includes the land watch model from document 02 (section 5.8), which 01 does not have (section 16, item 55) |
+| Journeys | 13 | 13 | 90 E2E tests |
+| Business requirements | 25 (BR-01 to BR-25) | 25 | Through FRs in section 14.1 |
 
 | Test type | Count |
 |---|---|
-| Functional (`TC-<MODULE>-nnn-xx`) | 585 |
-| Business rule (`TC-RUL-nn-xx`) | 178 |
-| State transition (`TC-STM-…`) | 111 |
-| End-to-end journey (`TC-E2E-J0n-xx`) | 78 |
+| Functional (`TC-<MODULE>-nnn-xx`) | 667 |
+| Business rule (`TC-RUL-nn-xx`) | 193 |
+| State transition (`TC-STM-…`) | 138 |
+| End-to-end journey (`TC-E2E-Jnn-xx`) | 90 |
 | Non-functional (`TC-NFR-…`) | 38 |
 | Security threat (`TC-SEC-nn`) | 55 |
 | Mobile and field (`TC-FLD-nn`) | 20 |
 | App store acceptance (`TC-STORE-nn`) | 7 |
-| User acceptance (`UAT-nn`) | 51 |
+| User acceptance (`UAT-nn`) | 53 |
 | Operational acceptance (`OAT-nn`) | 19 |
 | Partner acceptance (`PAT-nn`) | 37 |
-| **Total** | **1,179** |
+| **Total** | **1,317** |
 
-Functional test cases by release: R1 350, R2 223, R3 12.
+Functional test cases by release: R1 384, R2 271, R3 12.
 
 Functional coverage by module:
 
 | Module | FRs | Must FRs | FRs with a test | Functional test cases | Automated (Y) |
 |---|---|---|---|---|---|
-| ACC | 15 | 10 | 15 | 55 | 53 |
+| ACC | 16 | 10 | 16 | 60 | 57 |
 | ORD | 7 | 4 | 7 | 14 | 14 |
 | PAY | 8 | 5 | 8 | 16 | 16 |
-| CASE | 16 | 12 | 16 | 33 | 33 |
+| CASE | 18 | 14 | 18 | 43 | 41 |
 | RPT | 12 | 9 | 12 | 27 | 26 |
-| GEO | 8 | 4 | 8 | 12 | 11 |
-| ESC | 24 | 20 | 24 | 102 | 102 |
+| GEO | 8 | 4 | 8 | 14 | 13 |
+| ESC | 30 | 25 | 30 | 126 | 124 |
 | EVD | 6 | 6 | 6 | 13 | 13 |
 | MOB | 12 | 11 | 12 | 37 | 30 |
 | APP | 6 | 4 | 6 | 22 | 16 |
@@ -2769,7 +2933,7 @@ Functional coverage by module:
 | AUD | 4 | 2 | 4 | 7 | 7 |
 | ANL | 3 | 1 | 3 | 4 | 4 |
 | DPR | 5 | 5 | 5 | 11 | 11 |
-| PRO | 10 | 6 | 10 | 31 | 31 |
+| PRO | 13 | 6 | 13 | 39 | 39 |
 | FEE | 7 | 5 | 7 | 22 | 22 |
 | CARE | 6 | 5 | 6 | 18 | 18 |
 | PMG | 6 | 3 | 6 | 15 | 14 |
@@ -2778,15 +2942,19 @@ Functional coverage by module:
 | EVT | 3 | 0 | 3 | 5 | 5 |
 | REC | 4 | 0 | 4 | 5 | 5 |
 | CTY | 4 | 4 | 4 | 12 | 10 |
-| **Total** | **226** | **150** | **226** | **585** | **565** |
+| CHT | 6 | 3 | 6 | 11 | 11 |
+| WCH | 8 | 3 | 8 | 22 | 11 |
+| **Total** | **252** | **163** | **252** | **667** | **631** |
 
-Verification of this version: a script compared every `FR-`, `RUL-` and `NFR-` ID in document 01 version 0.18 with this document. Every ID in 01 appears here, no ID here is absent from 01, and every test ID referenced in a table is defined in a table.
+"Automated (Y)" counts the Auto column. Rows added in version 0.21 are Y only where the automated test exists (`api/ownership/tests/test_ownership.py`, `api/accounts/tests/test_display_currency.py`, `api/geo/tests/test_monitoring.py`); N marks the ones still to automate.
+
+Verification of this version: a script compared every `FR-`, `RUL-` and `BR-` ID in document 01 version 0.33 with this document. Every one appears here, and every test ID referenced in a table is defined in a table. The `TC-CHT` rows sit in section 4.24 with the errands they belong to.
 
 ### 14.6 Keeping traceability current
 
 - Each automated test carries markers for its TC ID and the FR, RUL or NFR it covers (for example `@pytest.mark.req("FR-ESC-006")`).
 - A CI script builds this matrix from the markers and from document 01. It fails when an FR or RUL in 01 has no test, or when a test points to an ID that does not exist.
-- When document 01 or document 04 changes, the QA lead updates this document in the same pull request. Version 0.3 of document 01 added 36 FRs and 4 rules; version 0.2 of document 05 was that update. Version 0.6 of document 01 added 6 FRs (FR-APP-001 to FR-APP-006) and 2 NFRs (NFR-STORE-01, NFR-STORE-02); version 0.4 of document 05 is that update. Version 0.8 of document 01 added 10 FRs (FR-PRO-001 to FR-PRO-010) and 2 rules (RUL-26, RUL-27); version 0.5 of document 05 is that update. Version 0.12 of document 01 added 6 FRs (FR-ACC-013, FR-PAY-008, FR-CASE-016, FR-RPT-012, FR-ESC-016, FR-ESC-017) and 5 rules (RUL-28 to RUL-32); version 0.6 of document 05 is that update. Version 0.13 of document 01 added 3 FRs (FR-ESC-018 to FR-ESC-020) and 2 rules (RUL-33, RUL-34); version 0.7 of document 05 is that update. Version 0.15 of document 01 added 4 FRs (FR-ESC-021 to FR-ESC-024) and 2 rules (RUL-35, RUL-36); version 0.8 of document 05 is that update.
+- When document 01 or document 04 changes, the QA lead updates this document in the same pull request. Version 0.3 of document 01 added 36 FRs and 4 rules; version 0.2 of document 05 was that update. Version 0.6 of document 01 added 6 FRs (FR-APP-001 to FR-APP-006) and 2 NFRs (NFR-STORE-01, NFR-STORE-02); version 0.4 of document 05 is that update. Version 0.8 of document 01 added 10 FRs (FR-PRO-001 to FR-PRO-010) and 2 rules (RUL-26, RUL-27); version 0.5 of document 05 is that update. Version 0.12 of document 01 added 6 FRs (FR-ACC-013, FR-PAY-008, FR-CASE-016, FR-RPT-012, FR-ESC-016, FR-ESC-017) and 5 rules (RUL-28 to RUL-32); version 0.6 of document 05 is that update. Version 0.13 of document 01 added 3 FRs (FR-ESC-018 to FR-ESC-020) and 2 rules (RUL-33, RUL-34); version 0.7 of document 05 is that update. Version 0.15 of document 01 added 4 FRs (FR-ESC-021 to FR-ESC-024) and 2 rules (RUL-35, RUL-36); version 0.8 of document 05 is that update. Version 0.29 of document 01 added 2 business requirements (BR-24, BR-25), 11 FRs (FR-CASE-017, FR-CASE-018, FR-ESC-030, FR-WCH-001 to FR-WCH-008), 2 rules (RUL-39, RUL-40), journey J-13 and the Registration state model, and version 0.30 added FR-ACC-016; version 0.21 of document 05 is that update.
 
 ---
 
@@ -2866,7 +3034,7 @@ Version 0.1 of this document raised 36 issues. Each was checked against 01 versi
 
 ### 16.2 Open issues
 
-Items 1 to 14 were raised in version 0.1. Items 15 to 30 were added in version 0.2. Items 31 to 35 were added in version 0.4 for the app store decision. Items 36 to 41 were added in version 0.5 for professional payments. Items 42 to 48 were added in version 0.6 for fund and evidence protection. Items 49 and 50 were added in version 0.7 for release timing and escrow accounts. Items 51 to 54 were added in version 0.8 for exchange rates and deposit routes. Items resolved by 01 version 0.4 stay in this table, marked resolved, so their numbers remain traceable.
+Items 1 to 14 were raised in version 0.1. Items 15 to 30 were added in version 0.2. Items 31 to 35 were added in version 0.4 for the app store decision. Items 36 to 41 were added in version 0.5 for professional payments. Items 42 to 48 were added in version 0.6 for fund and evidence protection. Items 49 and 50 were added in version 0.7 for release timing and escrow accounts. Items 51 to 54 were added in version 0.8 for exchange rates and deposit routes. Items 55 to 58 were added in version 0.21 for registration after purchase and land watch. Items resolved by 01 version 0.4 stay in this table, marked resolved, so their numbers remain traceable.
 
 | # | Where in 01 | Issue | Effect on testing | Test assumption until resolved |
 |---|---|---|---|---|
@@ -2924,3 +3092,7 @@ Items 1 to 14 were raised in version 0.1. Items 15 to 30 were added in version 0
 | 52 | RUL-34, FR-ESC-019, FR-ESC-022 | 01 does not say whether an escrow that receives money in two currencies has a virtual account in each, or how its balances are added for the shortfall check. | TC-RUL-36-06 needs a stated outcome | One bank-confirmed balance per currency; the shortfall check adds them at the current quote (document 03 DA-17, document 04 I-46) **Closed** by 01 v0.15 review fixes: RUL-34 now gives each currency its own virtual account and balance, and checks a release against the local balance after conversion. |
 | 53 | RUL-29, FR-ESC-023, IF-15 | For a deposit through a transfer partner, 01 does not say whose account a refund returns to. | PAT-37 needs a stated outcome | The refund returns through the same partner to the sender's account it recorded (document 03 DA-18). **Partly closed** by 01 v0.15 review fixes: FR-ESC-023 now compares a partner's delivery with its quote (TC-ESC-023-05). **Closed** by 01 v0.15 review fixes: FR-ESC-017 now refunds transfer partner deposits back through the partner where possible, otherwise through the exception path. |
 | 54 | FR-ESC-022, NFR-PERF-06, FR-ESC-018 | A shortfall found when the instruction is sent blocks an approved release. 01 does not say whether the release clock keeps running or the approvals stand. | TC-ESC-022-04 and TC-STM-ESC-32 have no stated clock outcome | Approvals stand if no other gate changes; the clock shows "Waiting for the client's top-up" and raises no overdue alert **Closed** by 01 v0.15 review fixes: RUL-36 now pauses the clock and keeps approvals for a set time when a shortfall is found at sending. |
+| 55 | C8, FR-WCH-001 to FR-WCH-008, RUL-40 | 01 C8 has a Registration model but no model for a land watch or its alerts. Document 02 has one: a watch is Awaiting payment, Active, Lapsed or Ended; an alert is Open, Incident opened, Instructed or Closed. | Section 5.8 has no 01 model to trace to | Tests follow document 02 and the build until 01 adds the model |
+| 56 | FR-WCH-001, Q-40 | The age of a Haily report that makes a plot eligible for a watch is `[TO VERIFY]` days, and the search and visit intervals and the price are open (Q-40). | TC-WCH-001-03 and the schedule tests have no fixed boundary | Tests read the configured values and check one day inside, on and past each |
+| 57 | RUL-39, FR-CASE-017, C8 Escrow | RUL-39 says a purchase is complete only when the lodgement is acknowledged, but 01 does not say what the client sees, or what state the escrow is in, between the confirmed main release and the acknowledgement. | TC-RUL-39-01 and TC-E2E-J02-15 need a stated outcome | The escrow is Released, or Partly released with a held-back share; the purchase shows "Registration in progress" until the acknowledgement |
+| 58 | FR-CASE-018 | The target duration of each registration step after the lodgement (acknowledgement, query, certificate, handover) is not given. | TC-CASE-018-02 has no boundary | Tests read a configured target per step `[TO VERIFY]` |

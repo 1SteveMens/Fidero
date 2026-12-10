@@ -113,17 +113,18 @@ def test_slow_clearing_adds_up(watched, monkeypatch):
 
 def test_change_everywhere_is_not_an_alert(watched, monkeypatch):
     """TC-GEO-007-03: a dry season or haze changes the plot and the land around it alike: no alert. The same
-    season plus clearing on the plot alone still raises one."""
+    season plus clearing on the plot alone still raises one. The changes stay small enough that no index is
+    clipped at 0 or 1 for any plot, whatever its starting values."""
     asset, _, e = watched
-    monkeypatch.setitem(FakeSatellite.REGIONAL, str(asset.pk), (0.10, -0.30))
+    monkeypatch.setitem(FakeSatellite.REGIONAL, str(asset.pk), (0.10, -0.15))
     assert services.run_monitoring(before=LATER, asset_ids=[asset.pk])["alerts"] == 0
-    monkeypatch.setitem(FakeSatellite.CHANGES, str(asset.pk), (0.0, -0.25))
+    monkeypatch.setitem(FakeSatellite.CHANGES, str(asset.pk), (0.0, -0.20))
     out = services.run_monitoring(before=LATER + timedelta(days=10), asset_ids=[asset.pk])
     assert out["alerts"] == 1
     alert = MonitoringAlert.objects.get(asset=asset)
     assert alert.change_kind == "clearing"
     assert alert.plot_change > alert.change_score >= alert.threshold
-    assert alert.surroundings_change >= Decimal("0.29")
+    assert alert.surroundings_change >= Decimal("0.14")
 
 
 def test_one_open_alert_per_plot(watched, people, monkeypatch):
