@@ -7696,6 +7696,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/land-watches/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description FR-WCH-001: the monthly and yearly plans with their prices, and the setup fee on the first payment. */
+        get: operations["v1_land_watches_plans_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/legal-texts/{kind}/current": {
         parameters: {
             query?: never;
@@ -21689,6 +21706,7 @@ export interface components {
             /** Format: uuid */
             order_id?: string | null;
             readonly order_status: string;
+            plan?: components["schemas"]["PlanEnum"];
             /** Format: date-time */
             started_at?: string | null;
             /** Format: date */
@@ -24902,6 +24920,12 @@ export interface components {
             phone: string;
             password: string;
         };
+        /**
+         * @description * `monthly` - monthly
+         *     * `yearly` - yearly
+         * @enum {string}
+         */
+        PlanEnum: "monthly" | "yearly";
         PlanItem: {
             /** Format: uuid */
             readonly id: string;
@@ -27674,6 +27698,13 @@ export interface components {
             /** Format: uuid */
             replacement_id?: string | null;
         };
+        RenewInRequest: {
+            /** @default  */
+            terms_version: string;
+            /** @default  */
+            scope_version: string;
+            plan?: components["schemas"]["PlanEnum"] | components["schemas"]["NullEnum"];
+        };
         /**
          * @description * `sms` - sms
          *     * `whatsapp` - whatsapp
@@ -29830,12 +29861,6 @@ export interface components {
             terms_version: string;
             scope_version: string;
         };
-        TermsInRequest: {
-            /** @default  */
-            terms_version: string;
-            /** @default  */
-            scope_version: string;
-        };
         TermsVersionInRequest: {
             /** Format: uuid */
             terms_version_id: string;
@@ -30343,6 +30368,20 @@ export interface components {
             scope_version: string;
             /** Format: uuid */
             asset_id: string;
+            /** @default monthly */
+            plan: components["schemas"]["PlanEnum"];
+        };
+        WatchPlan: {
+            plan: components["schemas"]["PlanEnum"];
+            months: number;
+            price: components["schemas"]["_MoneyOut"];
+            local_price: components["schemas"]["_MoneyOut"] | null;
+            first_payment: components["schemas"]["_MoneyOut"];
+            first_local: components["schemas"]["_MoneyOut"] | null;
+        };
+        WatchPlans: {
+            plans: components["schemas"]["WatchPlan"][];
+            setup_fee: components["schemas"]["_MoneyOut"];
         };
         WebhookAck: {
             status: string;
@@ -30370,6 +30409,10 @@ export interface components {
          * @enum {string}
          */
         WorkKindEnum: "report_section" | "site_visit" | "inspection" | "bill_of_quantities" | "errand" | "care_visit" | "runner_month" | "recheck";
+        _MoneyOut: {
+            amount: string;
+            currency: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -44090,9 +44133,9 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json": components["schemas"]["TermsInRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["TermsInRequest"];
-                "multipart/form-data": components["schemas"]["TermsInRequest"];
+                "application/json": components["schemas"]["RenewInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RenewInRequest"];
+                "multipart/form-data": components["schemas"]["RenewInRequest"];
             };
         };
         responses: {
@@ -44121,6 +44164,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LandWatch"];
+                };
+            };
+        };
+    };
+    v1_land_watches_plans_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchPlans"];
                 };
             };
         };

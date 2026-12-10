@@ -124,13 +124,14 @@ DEFS = [
       "change is found on a watched plot", "working days", 1, 10, to_verify=True, source="RUL-40"),
     S("watch.report_max_age_days", "int", 365, "Oldest Haily report that lets a client put a plot on watch "
       "without a new verification", "days", 30, 1825, to_verify=True, source="FR-WCH-001"),
-    S("watch.period_months", "int", 12, "Months one land watch fee covers", "months", 1, 24, to_verify=True,
-      source="Q-40"),
     S("watch.check_overdue_working_days", "int", 5, "Working days after its due date that an open land watch "
       "search or visit is reported to the case manager as overdue", "working days", 1, 30, to_verify=True,
       source="AL-65, FR-WCH-002, FR-WCH-003"),
     S("watch.renewal_reminder_days", "list", [30, 7], "Days before a land watch's paid period ends that the client "
       "is reminded to renew, one reminder for each", "days", to_verify=True, source="FR-WCH-009"),
+    S("watch.monthly_reminder_days", "list", [5, 1], "Days before a monthly land watch's paid date that the "
+      "client is reminded to pay the next month, one reminder for each", "days", to_verify=True,
+      source="FR-WCH-009"),
     S("watch.expiry_notice_days", "int", 30, "Days before a land watch's paid period ends that it is listed for "
       "the case managers", "days", 1, 90, to_verify=True, source="AL-65, FR-WCH-008"),
     S("display.residence_currencies", "json", {
@@ -161,7 +162,8 @@ FLAG_REQUIRES = {
     "lines.pmg": ["rent_grace_days"],
     "lines.tsk": ["search_result_overdue_days"],
     "lines.watch": ["watch.search_every_days", "watch.visit_every_days", "watch.incident_working_days",
-                    "watch.report_max_age_days", "watch.period_months"],
+                    "watch.report_max_age_days", "watch.renewal_reminder_days",
+                    "watch.monthly_reminder_days"],
 }
 
 
@@ -230,7 +232,7 @@ def validate(key: str, value):
     if d.type == "list":
         if not isinstance(value, list):
             raise Invalid(f"{key} must be a list.", code="setting-out-of-range", extra=err)
-        if key == "watch.renewal_reminder_days":
+        if key in ("watch.renewal_reminder_days", "watch.monthly_reminder_days"):
             whole = all(isinstance(v, int) and not isinstance(v, bool) for v in value)
             days = sorted(set(value), reverse=True) if whole else []
             if not days or not all(1 <= v <= 90 for v in days):

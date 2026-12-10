@@ -9,18 +9,19 @@ Every figure in this document is a working assumption, not verified data. That i
 | Item | Value |
 |---|---|
 | Document | 04 of 6 in `docs/specs/` |
-| Version | 0.21 |
+| Version | 0.22 |
 | Date | 10 December 2026 |
 | Status | Draft. For review by the founder as product owner |
 | Owner | Product and engineering lead (once hired). Until then, the founder |
 | Approver | Founder, acting as product owner |
-| Source of truth | [01 Requirements and Product Specification](01-requirements-and-product-specification.md), version 0.34, and the decision record [`docs/decisions/2026-11-01-diaspora-platform.md`](../decisions/2026-11-01-diaspora-platform.md) |
+| Source of truth | [01 Requirements and Product Specification](01-requirements-and-product-specification.md), version 0.35, and the decision record [`docs/decisions/2026-11-01-diaspora-platform.md`](../decisions/2026-11-01-diaspora-platform.md) |
 | Related | [02 Architecture](02-architecture-and-technical-design.md), [03 UI/UX](03-ui-ux-design.md), [05 Testing and Acceptance](05-testing-and-acceptance.md), [06 Deployment and Operations](06-deployment-and-operations.md), [`docs/proposal.md`](../proposal.md), [`docs/validation-plan.md`](../validation-plan.md), [`docs/partners.md`](../partners.md), [`docs/product/architecture.md`](../product/architecture.md) |
 
 ### Change log
 
 | Version | Date | Change | By |
 |---|---|---|---|
+| 0.22 | 10 December 2026 | Aligned to 01 v0.35 (`docs/decisions/2026-12-10-land-watch-plans.md`): US-WCH-001 adds the monthly or yearly plan and the setup fee on the first payment; US-WCH-008 adds the lapse the day after an unpaid paid date; US-WCH-009 adds monthly reminders, switching plan and one waiting renewal order. Points unchanged. | Founder |
 | 0.21 | 10 December 2026 | Aligned to 01 v0.34: US-WCH-009, the client is reminded before a watch's paid period ends and can renew without a gap (FR-WCH-009; 2 points, Should R2). EP-WCH now 9 stories, 33 points. Totals: 270 stories for 253 FRs; R2 Should 45 stories, 190 points; 1,116 story points, 1,296 in all. | Founder |
 | 0.20 | 10 December 2026 | Aligned to 01 v0.33, catching up 01 v0.19 to v0.31. EP-ACC adds US-ACC-014 (approval keys: Face ID or a fingerprint in the apps, a passkey in the browser; 8, Should R2), US-ACC-015 (SMS codes for clients; 5, Must R1) and US-ACC-016 (guide currency; 2, Should R1). Registration after purchase (01 v0.29: BR-24, F-39, RUL-39): US-CASE-017 (registration case, 5), US-CASE-018 (delay alerts, 2) and US-ESC-030 (purchase release conditions, 3), all Must R1. New epic EP-WCH, Land watch (BR-25, F-40, RUL-40): US-WCH-001 to US-WCH-008, 31 points in R2 (Must 15, Should 10, Could 6). New enablers EN-85 (availability, NFR-AVL-01, 3), EN-86 (audit retention, NFR-AUD-01, 2) and EN-87 (land watch spike: registry alerts, schedule and price, Q-39, Q-40, IF-09; not pointed). EN-80 adds Q-38 (a caveat for the buyer), and Q-30 is now needed before purchase escrows go live; EN-55 now traces IF-11 and EN-78 IF-13. Risks DR-52 and DR-53. Roadmap labels, M-10, sections 5.1 and 5.2, WSJF (EP-ACC is now XL, so its rank falls), epic dependencies, go/no-go and traceability updated. Section 7.2 recounted from the backlog rows: it now also counts the stories of versions 0.13 to 0.16 and EN-83 and EN-84, which were not counted before; the EP-ESC and EP-PLAT counts in section 6 are corrected the same way. Also fixed: EP-CHT added to WSJF (8.2), epic dependencies (8.3) and traceability (13); US-ESC-025 to US-ESC-029 and US-PRO-011 to US-PRO-013 added to traceability; US-APP-003 brought in line with FR-APP-003 (01 v0.19 to v0.31): an approval in the app takes Face ID or a fingerprint through the phone's approval key, with a code only as the fallback, and a passkey in the browser. No points change. The capacity tables in sections 5 and 11 are not recounted, per the 12 November note on building with Claude. | Founder |
 | 0.19 | 9 December 2026 | Aligned to 01 v0.33: two acceptance criteria on US-GEO-007 (slow clearing adds up; a change everywhere is not an alert). No estimate change. | Founder |
@@ -2027,7 +2028,7 @@ Acceptance criteria:
 | US-WCH-002 | As a property owner abroad (P-16), I want each watched plot searched at the registry on its schedule, through Haily's own account on the official channel, and compared with the last search, so that a new application, registration, caveat or dealing is found early (FR-WCH-002, RUL-40). | Must | R2 | 5 | US-WCH-001, US-CASE-016, EN-87 |
 | US-WCH-003 | As a property owner abroad (P-16), I want a field professional to visit my watched plot on its schedule, after the risk screen, and capture each pillar and fixed-point views in Haily Field, compared with the starting point and the last visit, so that a missing pillar or a new building is seen although I cannot visit (FR-WCH-003, RUL-08, RUL-17). | Must | R2 | 5 | US-WCH-001, US-CASE-009, US-MOB-002, US-MOB-012 |
 | US-WCH-005 | As a diaspora buyer (P-01), I want to be told the same day when anything changes on my watched plot, with the evidence, what it means and what I can do, and an incident opened by the case manager, so that I can act before a second sale or a building is finished (FR-WCH-005, RUL-40). | Must | R2 | 5 | US-WCH-002, US-WCH-003, US-CASE-010, US-NTF-003 |
-| US-WCH-001 | As a diaspora buyer (P-01), I want to put a plot or building I own on watch when it was bought through Haily or verified by a recent Haily report, with its starting point recorded (the last official search, the boundary and photos of each pillar and of the land), so that every later check is compared with something (FR-WCH-001). | Should | R2 | 5 | US-CASE-016, US-GEO-001, US-PAY-001a, EN-87 |
+| US-WCH-001 | As a diaspora buyer (P-01), I want to put a plot or building I own on watch when it was bought through Haily or verified by a recent Haily report, with its starting point recorded (the last official search, the boundary and photos of each pillar and of the land), choosing a monthly or a yearly plan, so that every later check is compared with something (FR-WCH-001). | Should | R2 | 5 | US-CASE-016, US-GEO-001, US-PAY-001a, EN-87 |
 | US-WCH-006 | As a property owner abroad (P-16), I want a timeline of my plot's searches, visits and photos, each with its date, the next check due and a plain status, so that I know when my land was last checked and what was found (FR-WCH-006). | Should | R2 | 3 | US-WCH-002, US-WCH-003 |
 | US-WCH-008 | As a property owner abroad (P-16), I want to be told when my watch ends or lapses unpaid that the plot is no longer watched, with the date of its last search and visit, so that I never assume it is still being checked (FR-WCH-008). | Should | R2 | 2 | US-WCH-001, US-NTF-002 |
 | US-WCH-009 | As a property owner abroad (P-16), I want to be reminded before my watch's paid period ends, with the date it stops and a way to renew that runs on from that date, so that my plot is never left unwatched by mistake (FR-WCH-009). | Should | R2 | 2 | US-WCH-008, US-NTF-002 |
@@ -2049,18 +2050,21 @@ Acceptance criteria:
   2. Given the client opens the alert, when it is shown, then it says in plain language what was found and what they can do (a lawyer's letter, a police report, a caveat, court action, a visit with their representative), with a way to engage a lawyer.
   3. Abuse: given an alert about people on the land, when anyone at Haily proposes action against them, then it is refused until the client's instruction and a lawyer's advice are recorded.
 - **US-WCH-001** (implements FR-WCH-001)
-  1. Given a plot bought through Haily, or verified by a Haily report not older than `[TO VERIFY]` days, when the client puts it on watch and pays Haily's watch fee through the payment provider, then the watch starts and the starting point is recorded: the last official search, the boundary polygon and photos of each pillar and of the land.
+  1. Given a plot bought through Haily, or verified by a Haily report not older than `[TO VERIFY]` days, when the client puts it on watch with a monthly or yearly plan and pays the first month or year with the one-off setup fee through the payment provider, then the watch starts and the starting point is recorded: the last official search, the boundary polygon and photos of each pillar and of the land.
   2. Given any other plot, when the client asks to watch it, then they are offered a verification case first and the watch does not start.
   3. Given the watch starts, when it is saved, then the first search and visit are scheduled from the country's configuration (Q-40).
+  4. Given the plans, when the client compares them, then the yearly price is lower than twelve monthly payments, and only the first payment has the setup fee (prices `[TO VERIFY]`).
 - **US-WCH-006** (implements FR-WCH-006)
   1. Given a watched plot, when the client opens it, then each search, visit and photo is listed with its date, with the next check due and the status "No change found" or "Change found".
   2. Given a change was found, when the timeline is shown, then the entry links to the alert and its evidence (US-WCH-005).
 - **US-WCH-008** (implements FR-WCH-008)
   1. Given a watch ends or lapses unpaid, when it stops, then the client is told the plot is no longer watched, with the date of its last search and its last visit, and no new check is scheduled.
+  2. Given the paid date passes unpaid, when the daily schedule runs the next day, then the watch lapses at once, with no grace period.
 - **US-WCH-009** (implements FR-WCH-009)
   1. Given an active watch, when its paid date is `[30 and 7 days, TO VERIFY]` away (setting `watch.renewal_reminder_days`), then the client is reminded once at each step, with the date the plot stops being watched, and the watch shows Renew.
   2. Given the client renews and pays before the paid date, when the renewal is paid, then the new period starts on the old paid date, with no gap, and no further reminder is sent until the new end comes near.
   3. Given a renewal fee is unpaid, when the client opens the watch, then they are taken to the same order rather than a second one.
+  4. Given a monthly plan, when its paid date is `[5 days and 1 day, TO VERIFY]` away (setting `watch.monthly_reminder_days`), then the client is reminded once at each step and can pay next month or switch to a year; switching cancels the waiting monthly order.
 - **US-WCH-004** (implements FR-WCH-004)
   1. Given a watched plot, when satellite imagery is compared (US-GEO-007), then it is compared with the image taken when watching began, and new structures or clearing above the threshold raise an alert (US-WCH-005).
   2. Given the watch ends, when the next comparison runs, then the plot is no longer included.

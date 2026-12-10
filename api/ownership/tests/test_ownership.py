@@ -188,8 +188,8 @@ def _owned(seeded):
     return c.client, c.asset
 
 
-def _active(client, asset):
-    w = services.start_watch(client, asset)
+def _active(client, asset, plan="yearly"):
+    w = services.start_watch(client, asset, plan=plan)
     services.on_order_paid({"kind": "land_watch", "subject_id": str(w.pk), "order_id": str(w.order_id)})
     return LandWatch.objects.get(pk=w.pk)
 
@@ -450,3 +450,69 @@ def test_client_reminded_before_the_watch_ends(seeded, unlocked):
     for bad in ([], [0], [91], ["30"], [7.5], [True]):
         with pytest.raises(Invalid):
             validate("watch.renewal_reminder_days", bad)
+
+
+def test_monthly_plan_setup_fee_reminders_and_switch(seeded, unlocked):
+    """FR-WCH-001, FR-WCH-008, FR-WCH-009 (decision 2026-12-10): a monthly or yearly plan, the setup fee on the
+    first payment only, short reminders for a monthly plan, one waiting renewal order, and a lapse the day after
+    an unpaid month."""
+    from orders import legal, pricing
+    from orders.models import Order
+
+    client, asset = _owned(seeded)
+    gh = asset.country
+    cur = legal.current(gh)
+    terms = {"terms_version": cur["terms_version"], "scope_version": cur["scope_version"]}
+    p = services.plans(gh)
+    by = {x["plan"]: x for x in p["plans"]}
+    fee = Decimal(p["setup_fee"]["amount"])
+    assert set(by) == {"monthly", "yearly"} and by["monthly"]["months"] == 1 and by["yearly"]["months"] == 12
+    assert Decimal(by["monthly"]["first_payment"]["amount"]) == Decimal(by["monthly"]["price"]["amount"]) + fee
+    # The yearly plan costs less than twelve months.
+    assert Decimal(by["yearly"]["price"]["amount"]) < 12 * Decimal(by["monthly"]["price"]["amount"])
+    with pytest.raises(Invalid):
+        services.start_watch(client, asset, plan="weekly")
+
+    w = services.start_watch(client, asset, plan="monthly")
+    first = Order.objects.get(pk=w.order_id)
+    assert first.details["setup"] is True
+    assert pricing.quote(gh, "land_watch", details=first.details).price.amount == \
+        Decimal(by["monthly"]["price"]["amount"]) + fee
+    services.on_order_paid({"kind": "land_watch", "subject_id": str(w.pk), "order_id": str(w.order_id)})
+    w.refresh_from_db()
+    today = timezone.localdate()
+    assert w.plan == "monthly" and w.status == "active"
+    assert 28 <= (w.paid_until - today).days <= 31
+
+    # Reminders at 5 days and 1 day; staff are not told each month.
+    LandWatch.objects.filter(pk=w.pk).update(paid_until=today + timedelta(days=10))
+    assert services.renewal_reminders(today=today) == 0
+    assert services.renewal_reminders(today=today + timedelta(days=5)) == 1
+    assert services.renewal_reminders(today=today + timedelta(days=9)) == 1
+    assert services.renewal_reminders(today=today + timedelta(days=9)) == 0
+    assert services.watch_followups(today=today + timedelta(days=9))["expiring"] == 0
+
+    # One waiting renewal order per plan, with no setup fee; switching plan cancels the waiting one.
+    w.refresh_from_db()
+    services.renew(w, client, **terms)
+    w.refresh_from_db()
+    monthly_order = w.order_id
+    assert Order.objects.get(pk=monthly_order).status == "awaiting_payment"
+    assert Order.objects.get(pk=monthly_order).details.get("setup") is None
+    services.renew(w, client, **terms)
+    w.refresh_from_db()
+    assert w.order_id == monthly_order
+    services.renew(w, client, plan="yearly", **terms)
+    w.refresh_from_db()
+    assert w.order_id != monthly_order and Order.objects.get(pk=monthly_order).status == "cancelled"
+    end = w.paid_until
+    services.on_order_paid({"kind": "land_watch", "subject_id": str(w.pk), "order_id": str(w.order_id)})
+    w.refresh_from_db()
+    assert w.plan == "yearly" and w.paid_until == services._add_months(end, 12)
+
+    # A month that is not paid: the watch lapses the next day, with no grace period.
+    LandWatch.objects.filter(pk=w.pk).update(plan="monthly", paid_until=today)
+    assert services.run_schedule(today=today)["lapsed"] == 0
+    assert services.run_schedule(today=today + timedelta(days=1))["lapsed"] == 1
+    w.refresh_from_db()
+    assert w.status == "lapsed"

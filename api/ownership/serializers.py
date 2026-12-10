@@ -167,7 +167,7 @@ class LandWatchSerializer(serializers.ModelSerializer):
     class Meta:
         model = LandWatch
         fields = ["id", "reference", "country", "client", "client_name", "asset", "place", "status", "eligibility",
-                  "order_id", "order_status", "started_at", "paid_until", "baseline", "search_every_days",
+                  "order_id", "order_status", "plan", "started_at", "paid_until", "baseline", "search_every_days",
                   "visit_every_days", "next_search_on", "next_visit_on", "ended_at", "timeline", "alerts",
                   "renewal_due", "created_at"]
 
@@ -205,6 +205,30 @@ class TermsIn(serializers.Serializer):
 
 class WatchIn(TermsIn):
     asset_id = serializers.UUIDField()
+    plan = serializers.ChoiceField(choices=["monthly", "yearly"], default="monthly")
+
+
+class _MoneyOut(serializers.Serializer):
+    amount = serializers.CharField()
+    currency = serializers.CharField()
+
+
+class WatchPlanSerializer(serializers.Serializer):
+    plan = serializers.ChoiceField(choices=["monthly", "yearly"])
+    months = serializers.IntegerField()
+    price = _MoneyOut()
+    local_price = _MoneyOut(allow_null=True)
+    first_payment = _MoneyOut()
+    first_local = _MoneyOut(allow_null=True)
+
+
+class WatchPlansSerializer(serializers.Serializer):
+    plans = WatchPlanSerializer(many=True)
+    setup_fee = _MoneyOut()
+
+
+class RenewIn(TermsIn):
+    plan = serializers.ChoiceField(choices=["monthly", "yearly"], required=False, allow_null=True, default=None)
 
 
 class NoteIn(serializers.Serializer):

@@ -16807,13 +16807,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/TermsInRequest'
+              $ref: '#/components/schemas/RenewInRequest'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/TermsInRequest'
+              $ref: '#/components/schemas/RenewInRequest'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/TermsInRequest'
+              $ref: '#/components/schemas/RenewInRequest'
       security:
       - bearerAuth: []
       - cookieAuth: []
@@ -16839,6 +16839,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LandWatch'
+          description: ''
+  /v1/land-watches/plans:
+    get:
+      operationId: v1_land_watches_plans_retrieve
+      description: 'FR-WCH-001: the monthly and yearly plans with their prices, and
+        the setup fee on the first payment.'
+      tags:
+      - v1
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WatchPlans'
           description: ''
   /v1/legal-texts/{kind}/current:
     get:
@@ -47942,6 +47959,8 @@ components:
         order_status:
           type: string
           readOnly: true
+        plan:
+          $ref: '#/components/schemas/PlanEnum'
         started_at:
           type:
           - string
@@ -55793,6 +55812,14 @@ components:
       required:
       - password
       - phone
+    PlanEnum:
+      enum:
+      - monthly
+      - yearly
+      type: string
+      description: |-
+        * `monthly` - monthly
+        * `yearly` - yearly
     PlanItem:
       type: object
       properties:
@@ -62795,6 +62822,19 @@ components:
           format: uuid
       required:
       - reason
+    RenewInRequest:
+      type: object
+      properties:
+        terms_version:
+          type: string
+          default: ''
+        scope_version:
+          type: string
+          default: ''
+        plan:
+          oneOf:
+          - $ref: '#/components/schemas/PlanEnum'
+          - $ref: '#/components/schemas/NullEnum'
     ReplyHookChannelEnum:
       enum:
       - sms
@@ -67438,15 +67478,6 @@ components:
       required:
       - scope_version
       - terms_version
-    TermsInRequest:
-      type: object
-      properties:
-        terms_version:
-          type: string
-          default: ''
-        scope_version:
-          type: string
-          default: ''
     TermsVersionInRequest:
       type: object
       properties:
@@ -68616,8 +68647,50 @@ components:
         asset_id:
           type: string
           format: uuid
+        plan:
+          allOf:
+          - $ref: '#/components/schemas/PlanEnum'
+          default: monthly
       required:
       - asset_id
+    WatchPlan:
+      type: object
+      properties:
+        plan:
+          $ref: '#/components/schemas/PlanEnum'
+        months:
+          type: integer
+        price:
+          $ref: '#/components/schemas/_MoneyOut'
+        local_price:
+          oneOf:
+          - $ref: '#/components/schemas/_MoneyOut'
+          - type: 'null'
+        first_payment:
+          $ref: '#/components/schemas/_MoneyOut'
+        first_local:
+          oneOf:
+          - $ref: '#/components/schemas/_MoneyOut'
+          - type: 'null'
+      required:
+      - first_local
+      - first_payment
+      - local_price
+      - months
+      - plan
+      - price
+    WatchPlans:
+      type: object
+      properties:
+        plans:
+          type: array
+          items:
+            $ref: '#/components/schemas/WatchPlan'
+        setup_fee:
+          $ref: '#/components/schemas/_MoneyOut'
+      required:
+      - plans
+      - setup_fee
     WebhookAck:
       type: object
       properties:
@@ -68671,6 +68744,16 @@ components:
         * `care_visit` - care_visit
         * `runner_month` - runner_month
         * `recheck` - recheck
+    _MoneyOut:
+      type: object
+      properties:
+        amount:
+          type: string
+        currency:
+          type: string
+      required:
+      - amount
+      - currency
   securitySchemes:
     bearerAuth:
       type: http

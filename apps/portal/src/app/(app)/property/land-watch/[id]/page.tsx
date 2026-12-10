@@ -32,12 +32,15 @@ export default function LandWatchPage() {
       ) : null}
       {w.status === 'active' && w.renewal_due ? (
         <div className="card stack">
-          <span>Watched until <When value={w.paid_until} />. Renew now and the new period starts on that date, so there is no gap.</span>
+          {w.plan === 'monthly'
+            ? <span>Watched until <When value={w.paid_until} />. Pay next month by then or the watch stops that day. The new month starts on that date, so there is no gap.</span>
+            : <span>Watched until <When value={w.paid_until} />. Renew now and the new period starts on that date, so there is no gap.</span>}
           {w.order_id && (w.order_status === 'draft' || w.order_status === 'awaiting_payment') ? (
-            <Link className="btn btn-primary" href={`/property/orders/${w.order_id}`}>Pay the renewal fee</Link>
+            <Link className="btn btn-primary" href={`/property/orders/${w.order_id}`}>{w.plan === 'monthly' ? 'Pay next month' : 'Pay the renewal fee'}</Link>
           ) : (
-            <Button variant="primary" busy={a.busy === 'renew'} onClick={() => a.run('renew', () => a.post<Any>(`/v1/land-watches/${id}/renew`, { terms_version: terms.data?.terms_version, scope_version: terms.data?.scope_version }), undefined, (r) => router.push(`/property/orders/${r.order_id}`))}>Renew land watch</Button>
+            <Button variant="primary" busy={a.busy === 'renew'} onClick={() => a.run('renew', () => a.post<Any>(`/v1/land-watches/${id}/renew`, { terms_version: terms.data?.terms_version, scope_version: terms.data?.scope_version }), undefined, (r) => router.push(`/property/orders/${r.order_id}`))}>{w.plan === 'monthly' ? 'Pay next month' : 'Renew for a year'}</Button>
           )}
+          {w.plan === 'monthly' ? <Button variant="ghost" busy={a.busy === 'yearly'} onClick={() => a.run('yearly', () => a.post<Any>(`/v1/land-watches/${id}/renew`, { plan: 'yearly', terms_version: terms.data?.terms_version, scope_version: terms.data?.scope_version }), undefined, (r) => router.push(`/property/orders/${r.order_id}`))}>Pay a year instead</Button> : null}
           <ProblemBox error={a.error} />
         </div>
       ) : null}
@@ -54,6 +57,7 @@ export default function LandWatchPage() {
             <dt>Next search</dt><dd><When value={w.next_search_on} /> · {months(w.search_every_days)}</dd>
             <dt>Next visit</dt><dd><When value={w.next_visit_on} /> · {months(w.visit_every_days)}</dd>
             <dt>Satellite</dt><dd>Each month where images allow</dd>
+            <dt>Plan</dt><dd>{w.plan === 'monthly' ? 'Monthly' : 'Yearly'}</dd>
             <dt>Watched until</dt><dd><When value={w.paid_until} /></dd>
           </dl>
         </Section>

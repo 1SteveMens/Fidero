@@ -138,19 +138,28 @@ class LandWatchViewSet(Base):
         if asset is None:
             raise NotFound("Plot not found.")
         w = services.start_watch(request.user, asset, actor=request.user, terms_version=d["terms_version"],
-                                 scope_version=d["scope_version"])
+                                 scope_version=d["scope_version"], plan=d["plan"])
         return Response(S.LandWatchSerializer(w).data, status=201)
+
+    @extend_schema(responses=S.WatchPlansSerializer)
+    @action(detail=False, methods=["get"])
+    def plans(self, request):
+        """FR-WCH-001: the monthly and yearly plans with their prices, and the setup fee on the first payment."""
+        from orders.views import _country_param
+
+        country = _country_param(request)
+        return Response(services.plans(country, getattr(request.user, "residence_country", "")))
 
     @action(detail=False, methods=["get"], url_path="eligible-assets")
     def eligible_assets(self, request):
         """Plots the client can put on watch now (FR-WCH-001)."""
         return Response(services.eligible_assets(request.user))
 
-    @extend_schema(request=S.TermsIn, responses=S.LandWatchSerializer)
+    @extend_schema(request=S.RenewIn, responses=S.LandWatchSerializer)
     @action(detail=True, methods=["post"])
     @idempotent
     def renew(self, request, pk=None):
-        d = _valid(S.TermsIn, request)
+        d = _valid(S.RenewIn, request)
         return Response(S.LandWatchSerializer(services.renew(self.get_object(), request.user, **d)).data)
 
     @extend_schema(request=None, responses=S.LandWatchSerializer)

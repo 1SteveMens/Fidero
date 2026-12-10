@@ -70,6 +70,7 @@ REGISTRATION = state.register("own_registration", "own_registration", {
 })
 
 WATCH_STATUSES = ["awaiting_payment", "active", "lapsed", "ended"]
+WATCH_PLANS = ["monthly", "yearly"]  # FR-WCH-001, decision 2026-12-10
 
 
 class LandWatch(CountryScopedModel):
@@ -82,6 +83,8 @@ class LandWatch(CountryScopedModel):
     eligibility = models.TextField()  # how the client's ownership is known: registration, report or owner
     eligibility_ref = models.UUIDField(null=True, blank=True)
     order_id = models.UUIDField(null=True, blank=True)  # the current period's fee order
+    # Monthly or yearly: the plan of the last paid period, or of the first order until it is paid.
+    plan = models.TextField(default="monthly", choices=[(s, s) for s in WATCH_PLANS])
     started_at = models.DateTimeField(null=True, blank=True)
     paid_until = models.DateField(null=True, blank=True)
     # The starting point (FR-WCH-001): the last official search, the boundary and the pillar and land photos.
@@ -104,6 +107,7 @@ class LandWatch(CountryScopedModel):
         ordering = ["-created_at"]
         constraints = [
             models.CheckConstraint(condition=Q(status__in=WATCH_STATUSES), name="own_watch_status"),
+            models.CheckConstraint(condition=Q(plan__in=WATCH_PLANS), name="own_watch_plan"),
             models.UniqueConstraint(fields=["client", "asset"], condition=Q(status__in=["awaiting_payment", "active"]),
                                     name="own_one_live_watch_per_plot"),
             models.CheckConstraint(condition=~Q(status="active") | Q(paid_until__isnull=False),

@@ -15,6 +15,8 @@ function NewLandWatch() {
   const router = useRouter();
   const eligible = useGet<Any[]>('/v1/land-watches/eligible-assets');
   const products = useGet<Any[]>('/v1/catalogue/products');
+  const plans = useGet<Any>('/v1/land-watches/plans');
+  const [plan, setPlan] = useState<'monthly' | 'yearly'>('monthly');
   const terms = useGet<Any>('/v1/catalogue/terms');
   const [pick, setPick] = useState<string | null>(params.get('asset'));
   const a = useAction();
@@ -29,11 +31,18 @@ function NewLandWatch() {
         <ul style={{ margin: 0, paddingLeft: 18 }} className="stack">
           <li>Regular official searches at the registry, from Haily&apos;s own account</li>
           <li>Regular visits with photos of each pillar and of the land</li>
-          <li>A satellite comparison each month where images allow</li>
+          <li>Satellite images compared each month where images allow; you see them when something changes</li>
           <li>If anything changes: a call from your case manager and your options, with a lawyer</li>
         </ul>
-        {product?.price ? <div style={{ fontWeight: 700 }}><Money value={product.price} /> a year</div> : null}
-        {product?.local_price && product?.price && product.local_price.currency !== product.price.currency ? <div className="muted" style={{ fontSize: 14 }}>or <Money value={product.local_price} /> by mobile money</div> : null}
+      </Section>
+      <Section title="Your plan">
+        {(plans.data?.plans ?? []).map((p: Any) => (
+          <RadioCard key={p.plan} name="plan" checked={plan === p.plan} onChange={() => setPlan(p.plan)}>
+            <strong><Money value={p.price} /> {p.plan === 'monthly' ? 'a month' : 'a year'}</strong>
+            <div className="muted" style={{ fontSize: 14 }}>{p.plan === 'monthly' ? 'Pay each month. Stop when you like.' : '12 months at once, for less than paying monthly'}</div>
+          </RadioCard>
+        ))}
+        {plans.data ? <p className="muted" style={{ margin: 0, fontSize: 14 }}>The first payment adds a one-off setup fee of <Money value={plans.data.setup_fee} /> for the starting point: the search, boundary and photos the watch compares against. If a month is not paid by its date, the watch stops that day.</p> : null}
       </Section>
       <Section title="Your plot">
         {rows.length ? rows.map((e: Any) => (
@@ -45,8 +54,12 @@ function NewLandWatch() {
       </Section>
       {rows.length ? (
         <>
+          {(() => {
+            const p = (plans.data?.plans ?? []).find((x: Any) => x.plan === plan);
+            return p ? <div style={{ fontWeight: 700 }}>First payment <Money value={p.first_payment} />{p.first_local && p.first_local.currency !== p.first_payment.currency ? <span className="muted" style={{ fontWeight: 400 }}>, or <Money value={p.first_local} /> by mobile money</span> : null}</div> : null;
+          })()}
           <p className="muted" style={{ margin: 0 }}>By starting you accept {terms.data?.terms?.title ?? 'Haily\'s terms'}.</p>
-          <Button variant="primary" block disabled={!chosen || product?.available === false} busy={a.busy === 'start'} onClick={() => a.run('start', () => a.post<Any>('/v1/land-watches', { asset_id: chosen, terms_version: terms.data?.terms_version, scope_version: terms.data?.scope_version }), undefined, (r) => router.push(r.order_id ? `/property/orders/${r.order_id}` : `/property/land-watch/${r.id}`))}>Start and pay</Button>
+          <Button variant="primary" block disabled={!chosen || product?.available === false} busy={a.busy === 'start'} onClick={() => a.run('start', () => a.post<Any>('/v1/land-watches', { asset_id: chosen, plan, terms_version: terms.data?.terms_version, scope_version: terms.data?.scope_version }), undefined, (r) => router.push(r.order_id ? `/property/orders/${r.order_id}` : `/property/land-watch/${r.id}`))}>Start and pay</Button>
         </>
       ) : <Link className="btn btn-ghost" href="/property/order">Order a land check</Link>}
       <ProblemBox error={a.error} />

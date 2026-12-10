@@ -30,6 +30,7 @@ interface Watch {
   order_status: string;
   paid_until: string | null;
   renewal_due: boolean;
+  plan: 'monthly' | 'yearly';
   next_search_on: string | null;
   next_visit_on: string | null;
   search_every_days: number;
@@ -53,8 +54,8 @@ export default function LandWatchScreen() {
   const d = w.data;
   const open = (d?.alerts ?? []).filter((a) => a.status !== 'closed');
 
-  async function renew() {
-    const r = await act.run<Watch>('POST', `/v1/land-watches/${id}/renew`, { terms_version: terms.data?.terms_version, scope_version: terms.data?.scope_version });
+  async function renew(plan?: 'monthly' | 'yearly') {
+    const r = await act.run<Watch>('POST', `/v1/land-watches/${id}/renew`, { plan, terms_version: terms.data?.terms_version, scope_version: terms.data?.scope_version });
     if (r?.order_id) router.push(`/pay-fee/${r.order_id}`);
   }
 
@@ -87,12 +88,15 @@ export default function LandWatchScreen() {
           ) : null}
           {d.status === 'active' && d.renewal_due ? (
             <Panel tone="gold" style={{ gap: space[2] }}>
-              <T v="callout">{`Watched until ${d.paid_until ? day(d.paid_until) : ''}. Renew now and the new period starts on that date, so there is no gap.`}</T>
+              <T v="callout">{d.plan === 'monthly'
+                ? `Watched until ${d.paid_until ? day(d.paid_until) : ''}. Pay next month by then or the watch stops that day. The new month starts on that date, so there is no gap.`
+                : `Watched until ${d.paid_until ? day(d.paid_until) : ''}. Renew now and the new period starts on that date, so there is no gap.`}</T>
               {d.order_id && (d.order_status === 'draft' || d.order_status === 'awaiting_payment') ? (
-                <Button title="Pay the renewal fee" variant="primary" onPress={() => router.push(`/pay-fee/${d.order_id}`)} />
+                <Button title={d.plan === 'monthly' ? 'Pay next month' : 'Pay the renewal fee'} variant="primary" onPress={() => router.push(`/pay-fee/${d.order_id}`)} />
               ) : (
-                <Button title="Renew land watch" variant="primary" loading={act.busy} onPress={() => void renew()} />
+                <Button title={d.plan === 'monthly' ? 'Pay next month' : 'Renew for a year'} variant="primary" loading={act.busy} onPress={() => void renew()} />
               )}
+              {d.plan === 'monthly' ? <Button title="Pay a year instead" variant="soft" loading={act.busy} onPress={() => void renew('yearly')} /> : null}
               <ProblemBox problem={act.problem} />
             </Panel>
           ) : null}
@@ -110,6 +114,7 @@ export default function LandWatchScreen() {
                 ['Next search', d.next_search_on ? `${day(d.next_search_on)} · ${every(d.search_every_days)}` : 'Booked'],
                 ['Next visit', d.next_visit_on ? `${day(d.next_visit_on)} · ${every(d.visit_every_days)}` : 'Booked'],
                 ['Satellite', 'Compared each month where images allow'],
+                ['Plan', d.plan === 'monthly' ? 'Monthly' : 'Yearly'],
                 ['Watched until', d.paid_until ? day(d.paid_until) : ''],
               ]}
             />

@@ -42,11 +42,16 @@ DEFAULT_FLAT = {
     "errand": "40.00",
     "care_plan": "30.00",
     "event_service": "50.00",
-    "land_watch": "120.00",             # a year of searches and visits (Q-40)
     # Invoice-only products (PAY-007)
     "listing_fee": "100.00",
     "success_fee": "250.00",            # only if Q-31 allows; flat and disclosed
 }
+# Land watch (FR-WCH-001, decision 2026-12-10): a monthly or yearly plan, and a setup fee on the first payment
+# for the starting point. The yearly price is lower than twelve months. [TO VERIFY] every figure.
+DEFAULT_WATCH = {"plans": {"monthly": {"price": "12.00", "months": 1, "name": "Monthly"},
+                           "yearly": {"price": "120.00", "months": 12, "name": "Yearly"}},
+                 "setup_fee": "50.00"}
+WATCH_PLANS = ("monthly", "yearly")
 # Units of each currency per 1 USD. Guides only, never a charge rate [TO VERIFY].
 DEFAULT_FX_GUIDES = {"GHS": "15.50", "NGN": "1600.00", "GBP": "0.79", "EUR": "0.92", "CAD": "1.37"}
 GUIDE_CURRENCIES = ["GBP", "EUR", "CAD"]
@@ -133,7 +138,37 @@ def _tier_table(country: Country, kind: str, asset_type: str):
     return base, source
 
 
+def watch_prices(country: Country) -> dict:
+    """The land watch plans and setup fee: the country configuration `order_catalogue.land_watch` over the
+    defaults. Each plan has a price and the months it covers."""
+    own = _catalogue_entry(country, "land_watch") or {}
+    plans = {k: {**v, **((own.get("plans") or {}).get(k) or {})} for k, v in DEFAULT_WATCH["plans"].items()}
+    return {"plans": plans, "setup_fee": str(own.get("setup_fee", DEFAULT_WATCH["setup_fee"])),
+            "currency": own.get("currency"), "source": "country_config:land_watch" if own else "default"}
+
+
+def _watch_entry(country: Country, details: dict | None):
+    """One land watch payment: the plan's price, plus the setup fee on the first payment."""
+    w = watch_prices(country)
+    plan = (details or {}).get("plan") or "monthly"
+    if plan not in w["plans"]:
+        raise Invalid(f"'{plan}' is not a land watch plan.", code="validation-error",
+                      extra={"errors": [{"pointer": "/plan", "message": "Choose monthly or yearly."}]})
+    entry = w["plans"][plan]
+    amount = Decimal(str(entry["price"]))
+    name = f"Land watch, {entry.get('name', plan).lower()}"
+    if (details or {}).get("setup"):
+        amount += Decimal(w["setup_fee"])
+        name += ", with setup"
+    out = {"price": str(amount), "name": name}
+    if w["currency"]:
+        out["currency"] = w["currency"]
+    return out, w["source"]
+
+
 def _flat(country: Country, kind: str, details: dict | None):
+    if kind == "land_watch":
+        return _watch_entry(country, details)
     if kind == "errand" and details and details.get("errand_code"):
         for item in _config(country, "errand_catalogue", []) or []:
             if item.get("code") == details["errand_code"] and item.get("tenmina_charge"):

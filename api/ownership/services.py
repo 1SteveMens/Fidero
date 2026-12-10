@@ -26,7 +26,7 @@ from core.errors import Forbidden, Invalid, NotFound, RuleBlocked, StateConflict
 from core.events import publish
 from core.permissions import has_role
 
-from .models import CLIENT_OPTIONS, LandWatch, Registration, WatchAlert, WatchCheck
+from .models import CLIENT_OPTIONS, LandWatch, Registration, WATCH_PLANS, WatchAlert, WatchCheck
 
 log = logging.getLogger(__name__)
 
@@ -515,9 +515,34 @@ def _baseline(asset, kind, ref) -> dict:
 
 
 @transaction.atomic
-def start_watch(client, asset, *, actor=None, terms_version="", scope_version=""):
-    """FR-WCH-001: check the client may watch this plot, record the watch and its fee order. The watch starts
-    when the fee is paid (order.paid)."""
+def _plan(plan) -> str:
+    plan = plan or "monthly"
+    if plan not in WATCH_PLANS:
+        raise Invalid("Choose a monthly or a yearly plan.", code="validation-error",
+                      extra={"errors": [{"pointer": "/plan", "message": "Choose monthly or yearly."}]})
+    return plan
+
+
+def plans(country, residence="") -> dict:
+    """FR-WCH-001: the plans a client can choose, each with its price, and the setup fee added to the first
+    payment. Prices come from the country configuration; every default is [TO VERIFY]."""
+    from orders import pricing
+
+    out = []
+    for code in WATCH_PLANS:
+        q = pricing.quote(country, "land_watch", details={"plan": code}, residence=residence)
+        first = pricing.quote(country, "land_watch", details={"plan": code, "setup": True}, residence=residence)
+        out.append({"plan": code, "months": int(pricing.watch_prices(country)["plans"][code]["months"]),
+                    "price": q.price.as_dict(), "local_price": q.local_price.as_dict() if q.local_price else None,
+                    "first_payment": first.price.as_dict(),
+                    "first_local": first.local_price.as_dict() if first.local_price else None})
+    fee = pricing.watch_prices(country)["setup_fee"]
+    return {"plans": out, "setup_fee": {"amount": fee, "currency": out[0]["price"]["currency"]}}
+
+
+def start_watch(client, asset, *, actor=None, terms_version="", scope_version="", plan="monthly"):
+    """FR-WCH-001: check the client may watch this plot, record the watch and its fee order: the first month or
+    year of the chosen plan and the setup fee. The watch starts when the fee is paid (order.paid)."""
     from orders.services import create_line_order
 
     flags.read_only_guard()
@@ -525,6 +550,7 @@ def start_watch(client, asset, *, actor=None, terms_version="", scope_version=""
     actor = actor or client
     if actor.pk != client.pk and not has_role(actor, "CM", country=asset.country):
         raise Forbidden("A client puts their own plot on watch.")
+    plan = _plan(plan)
     live = LandWatch.objects.filter(client=client, asset=asset, status__in=["awaiting_payment", "active"]).first()
     if live is not None:
         return live
@@ -533,9 +559,10 @@ def start_watch(client, asset, *, actor=None, terms_version="", scope_version=""
     w = LandWatch.objects.create(
         country=country, reference=_reference("WCH", country), client=client, asset=asset, eligibility=kind,
         eligibility_ref=ref, search_every_days=int(_setting("watch.search_every_days", country, 182)),
-        visit_every_days=int(_setting("watch.visit_every_days", country, 91)))
+        visit_every_days=int(_setting("watch.visit_every_days", country, 91)), plan=plan)
     order = create_line_order(client=client, kind="land_watch", country=country, subject_type="land_watch",
-                              subject_id=w.pk, placed_by=actor, details={"asset_id": str(asset.pk)},
+                              subject_id=w.pk, placed_by=actor,
+                              details={"asset_id": str(asset.pk), "plan": plan, "setup": True},
                               accepted_terms=(terms_version, scope_version) if terms_version else None)
     w.order_id = order.pk
     w.save(update_fields=["order_id"])
@@ -545,8 +572,11 @@ def start_watch(client, asset, *, actor=None, terms_version="", scope_version=""
 
 
 @transaction.atomic
-def renew(w: LandWatch, actor, *, terms_version="", scope_version=""):
-    from orders.services import create_line_order
+def renew(w: LandWatch, actor, *, terms_version="", scope_version="", plan=None):
+    """The next month or year (FR-WCH-009). The client may switch plan here. A renewal fee already waiting for
+    the same plan is returned rather than a second order; a waiting one for the other plan is cancelled."""
+    from orders.models import Order
+    from orders.services import cancel, create_line_order
 
     flags.read_only_guard()
     flags.require(FLAG, w.country)
@@ -554,8 +584,17 @@ def renew(w: LandWatch, actor, *, terms_version="", scope_version=""):
         raise Forbidden("Only the client renews their watch.")
     if w.status not in ("active", "lapsed"):
         raise StateConflict("Only a watch that ran can be renewed.")
+    plan = _plan(plan or w.plan)
+    waiting = Order.objects.filter(pk=w.order_id, status__in=["draft", "awaiting_payment"],
+                                   details__renewal=True).first() if w.order_id else None
+    if waiting is not None:
+        if (waiting.details or {}).get("plan", "yearly") == plan:
+            return w
+        if waiting.status == "awaiting_payment":  # a draft was never offered for payment and stays a draft
+            cancel(waiting, actor, "The client chose the other plan.")
     order = create_line_order(client=w.client, kind="land_watch", country=w.country, subject_type="land_watch",
-                              subject_id=w.pk, placed_by=actor, details={"asset_id": str(w.asset_id), "renewal": True},
+                              subject_id=w.pk, placed_by=actor,
+                              details={"asset_id": str(w.asset_id), "renewal": True, "plan": plan},
                               accepted_terms=(terms_version, scope_version) if terms_version else None)
     w.order_id = order.pk
     w.save(update_fields=["order_id"])
@@ -571,8 +610,15 @@ def on_order_paid(payload: dict):
         pk=payload["subject_id"]).first()
     if w is None or w.status == "ended":
         return None
+    from orders import pricing
+    from orders.models import Order
+
     today = _today()
-    months = int(_setting("watch.period_months", w.country, 12))
+    order = Order.objects.filter(pk=payload.get("order_id")).only("details").first() \
+        if payload.get("order_id") else None
+    # Orders from before the plans (10 December 2026) carry no plan and paid for a year.
+    w.plan = ((order.details or {}).get("plan") if order else None) or "yearly"
+    months = int(pricing.watch_prices(w.country)["plans"][w.plan]["months"])
     start = max(today, w.paid_until or today) if w.status == "active" else today
     w.paid_until = _add_months(start, months)
     w.order_id = payload.get("order_id") or w.order_id
@@ -587,7 +633,7 @@ def on_order_paid(payload: dict):
         state.transition(w, "own_land_watch", "active", event="watch.started",
                          payload={"watch_id": w.pk, "asset_id": w.asset_id, "client_id": w.client_id,
                                   "country": w.country.code},
-                         extra_fields=["paid_until", "order_id", "baseline", "started_at", "next_search_on",
+                         extra_fields=["paid_until", "order_id", "plan", "baseline", "started_at", "next_search_on",
                                        "next_visit_on", "end_notice_sent_at"])
         _enrol_satellite(w)
         _notify(w.client, "watch_started", subject=f"{_place(w.asset)} is on watch",
@@ -595,7 +641,7 @@ def on_order_paid(payload: dict):
                      f"{w.next_visit_on:%d %B %Y}. We tell you the same day if anything changes.",
                 link=f"/land-watch/{w.pk}", obj=w)
     else:
-        w.save(update_fields=["paid_until", "order_id"])
+        w.save(update_fields=["paid_until", "order_id", "plan"])
     return w
 
 
@@ -692,20 +738,23 @@ def run_schedule(today=None) -> dict:
     return out
 
 
-def renewal_steps(country) -> list[int]:
-    """FR-WCH-009: days before the paid date that the client is reminded, largest first."""
-    raw = _setting("watch.renewal_reminder_days", country, [30, 7])
+def renewal_steps(country, plan="yearly") -> list[int]:
+    """FR-WCH-009: days before the paid date that the client is reminded, largest first. A monthly plan has its
+    own, shorter steps."""
+    key, default = ("watch.monthly_reminder_days", [5, 1]) if plan == "monthly" else \
+        ("watch.renewal_reminder_days", [30, 7])
+    raw = _setting(key, country, default)
     try:
-        return sorted({int(v) for v in raw if int(v) > 0}, reverse=True) or [30, 7]
+        return sorted({int(v) for v in raw if int(v) > 0}, reverse=True) or default
     except (TypeError, ValueError):
-        return [30, 7]
+        return default
 
 
 def renewal_due(w: LandWatch, today=None) -> bool:
     """The client should renew now: an active watch whose paid date is within the first reminder step."""
     today = today or _today()
     return bool(w.status == "active" and w.paid_until
-                and (w.paid_until - today).days <= renewal_steps(w.country)[0])
+                and (w.paid_until - today).days <= renewal_steps(w.country, w.plan)[0])
 
 
 def renewal_reminders(today=None) -> int:
@@ -718,7 +767,7 @@ def renewal_reminders(today=None) -> int:
         if not flags.enabled(FLAG, w.country):
             continue
         left = (w.paid_until - today).days
-        crossed = [d for d in renewal_steps(w.country) if left <= d]
+        crossed = [d for d in renewal_steps(w.country, w.plan) if left <= d]
         if not crossed:
             continue
         step = min(crossed)
@@ -728,9 +777,15 @@ def renewal_reminders(today=None) -> int:
         w.renewal_reminded_for, w.renewal_reminded_days = w.paid_until, step
         w.save(update_fields=["renewal_reminded_for", "renewal_reminded_days"])
         when = "tomorrow" if left == 1 else "today" if left == 0 else f"in {left} days"
-        _notify(w.client, "watch_renewal_due", subject=f"Land watch on {_place(w.asset)} ends {when}",
-                body=f"{_place(w.asset)} is watched until {w.paid_until:%d %B %Y}. After that date no searches or "
-                     "visits are made. Renew now and the new period starts on that date, so there is no gap.",
+        if w.plan == "monthly":
+            subject = f"Next month of land watch on {_place(w.asset)} is due {when}"
+            body = (f"{_place(w.asset)} is watched until {w.paid_until:%d %B %Y}. If next month is not paid by then, "
+                    "the watch stops that day. Pay now and the new month starts on that date, so there is no gap.")
+        else:
+            subject = f"Land watch on {_place(w.asset)} ends {when}"
+            body = (f"{_place(w.asset)} is watched until {w.paid_until:%d %B %Y}. After that date no searches or "
+                    "visits are made. Renew now and the new period starts on that date, so there is no gap.")
+        _notify(w.client, "watch_renewal_due", subject=subject, body=body,
                 link=f"/land-watch/{w.pk}", obj=w, needs_action=True)
         n += 1
     return n
@@ -765,8 +820,8 @@ def watch_followups(today=None) -> dict:
 
     by_country = {}
     for w in LandWatch.objects.filter(status="active", paid_until__isnull=False).select_related("asset", "country"):
-        if not flags.enabled(FLAG, w.country) or w.expiry_listed_for == w.paid_until:
-            continue
+        if not flags.enabled(FLAG, w.country) or w.expiry_listed_for == w.paid_until or w.plan == "monthly":
+            continue  # a monthly watch is always near its paid date: staff hear only if it lapses
         days = int(_setting("watch.expiry_notice_days", w.country, 30))
         if w.paid_until <= today + timedelta(days=days):
             by_country.setdefault(w.country, ([], []))[0].append(w)
