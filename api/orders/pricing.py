@@ -48,8 +48,8 @@ DEFAULT_FLAT = {
 }
 # Land watch (FR-WCH-001, decision 2026-12-10): a monthly or yearly plan, and a setup fee on the first payment
 # for the starting point. The founder set 18.99 a month and a year at 15% off twelve months (11 December 2026):
-# the yearly price follows the monthly one unless a country sets its own. Not yet tested with clients; the setup
-# fee is [TO VERIFY].
+# the yearly price follows the monthly one unless a country sets its own. The founder kept the 50.00 setup fee
+# (11 December 2026). Not yet tested with clients.
 DEFAULT_WATCH = {"plans": {"monthly": {"price": "18.99", "months": 1, "name": "Monthly"},
                            "yearly": {"discount_pct": "15", "months": 12, "name": "Yearly"}},
                  "setup_fee": "50.00"}
