@@ -468,8 +468,8 @@ def test_monthly_plan_setup_fee_reminders_and_switch(seeded, unlocked):
     fee = Decimal(p["setup_fee"]["amount"])
     assert set(by) == {"monthly", "yearly"} and by["monthly"]["months"] == 1 and by["yearly"]["months"] == 12
     assert Decimal(by["monthly"]["first_payment"]["amount"]) == Decimal(by["monthly"]["price"]["amount"]) + fee
-    # The yearly plan costs less than twelve months.
-    assert Decimal(by["yearly"]["price"]["amount"]) < 12 * Decimal(by["monthly"]["price"]["amount"])
+    # The founder's prices: 18.99 a month, a year at 15% off twelve months (227.88 less 15% = 193.70).
+    assert by["monthly"]["price"]["amount"] == "18.99" and by["yearly"]["price"]["amount"] == "193.70"
     with pytest.raises(Invalid):
         services.start_watch(client, asset, plan="weekly")
 

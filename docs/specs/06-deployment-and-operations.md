@@ -8,12 +8,12 @@ How Haily builds, ships, runs, watches, recovers and secures the platform. This 
 |---|---|
 | Document | 06 of 6 in `docs/specs/` |
 | Title | Deployment and Operations |
-| Version | 0.17 |
+| Version | 0.18 |
 | Date | 10 December 2026 |
 | Status | Draft. For review. Not yet baselined |
 | Owner | Product and engineering lead |
 | Approver | Founder, acting as product owner |
-| Source of truth | `docs/specs/01-requirements-and-product-specification.md` (document 01), version 0.35 |
+| Source of truth | `docs/specs/01-requirements-and-product-specification.md` (document 01), version 0.36 |
 | Other sources | `docs/decisions/2026-11-01-diaspora-platform.md`; `docs/product/architecture.md` sections 9 and 10; documents 02 to 05 of this set |
 | Review cycle | Before each release gate (R1, R2, R3) and after every SEV1 or SEV2 incident |
 
@@ -23,6 +23,7 @@ Every figure in this document is a working assumption, not verified data. Unknow
 
 | Version | Date | Author | Change |
 |---|---|---|---|
+| 0.18 | 11 December 2026 | Founder | Aligned to 01 v0.36: land watch prices set by the founder, 18.99 USD a month and a year at 15% off twelve months (193.70 USD), in 6.9; the setup fee stays `[TO VERIFY]`. |
 | 0.17 | 10 December 2026 | Founder | Aligned to 01 v0.35 (`docs/decisions/2026-12-10-land-watch-plans.md`): land watch is a monthly or yearly plan, with a setup fee on the first payment and no grace period. Prices in the country configuration `order_catalogue.land_watch` `[TO VERIFY]`. New setting `watch.monthly_reminder_days` (`[5 days and 1 day, TO VERIFY]`); `watch.period_months` removed; the settings `lines.watch` needs are now the search, visit, incident and report-age settings and the two reminder lists. AL-65 lists watches ending soon for yearly plans only. 6.9 and 2.6 updated. |
 | 0.16 | 10 December 2026 | Founder | Aligned to 01 v0.34: FR-WCH-009, clients reminded before a land watch's paid period ends, once at each step of the new setting `watch.renewal_reminder_days` (`[30 and 7 days, TO VERIFY]`, whole days 1 to 90), sent by `ownership.watch_followups`. 6.9 settings, end and lapse, and job rows updated. Source of truth now 01 v0.34. |
 | 0.15 | 10 December 2026 | Founder | AL-65 built: the daily job `ownership.watch_followups` (06:10) reports a land watch search or visit still open `watch.check_overdue_working_days` (`[5, TO VERIFY]`) after its due date to the case manager on its case, once; and sends the country's case managers one list of watches whose paid period ends within `watch.expiry_notice_days` (`[30, TO VERIFY]`) and of watches that lapsed unpaid, each listed once per paid period. The platform has no operations lead role yet, so the lead reads the case managers' list. |
@@ -1007,7 +1008,7 @@ A plot can still be sold twice after the seller is paid: sold again before the b
 | Lodgement | Haily's lawyer lodges the originals for stamping and registration within `registration_lodge_working_days` of the release confirmation and records the registry's reference. Stamp duty and registration fees are paid only to the body that charges them (RUL-22). A runner, seller or agent never lodges, collects or hands over anything |
 | Acknowledgement and later results | Received by Haily staff through the registry's official channel, from Haily's account or at the client service unit (RB-44), and recorded like a search result (FR-CASE-016). The acknowledgement closes a held-back share's condition; that release still needs the client's approval and two staff (RUL-05) |
 | Late, queried or refused | Not lodged, or not acknowledged, by the lodge-by date: AL-63 to the case manager and the lawyer once, and the client is told plainly with the next update date (FR-CASE-018). A query or a refusal follows RB-49. The weekly operations review lists every registration not yet handed over, with its age |
-| Putting a plot on watch (R2) | The plot was bought through Haily, or has a Haily report not older than `watch.report_max_age_days`; any other plot needs a verification case first (FR-WCH-001). The starting point (last official search, boundary, photos of each pillar and of the land) is recorded before the first check. The client chooses a monthly or yearly plan; the first payment adds a one-off setup fee; prices are the country configuration `order_catalogue.land_watch` `[TO VERIFY]` (Q-40). Automatic monthly charging waits on Q-41: until then the client pays each month in the app Haily does not sell a watch where no field professional covers the area |
+| Putting a plot on watch (R2) | The plot was bought through Haily, or has a Haily report not older than `watch.report_max_age_days`; any other plot needs a verification case first (FR-WCH-001). The starting point (last official search, boundary, photos of each pillar and of the land) is recorded before the first check. The client chooses a monthly or yearly plan; the first payment adds a one-off setup fee; prices are the country configuration `order_catalogue.land_watch`: by default 18.99 USD a month and a year at 15% off twelve months (193.70 USD), set by the founder; the setup fee `[TO VERIFY]` (Q-40). Automatic monthly charging waits on Q-41: until then the client pays each month in the app Haily does not sell a watch where no field professional covers the area |
 | Searches | Every `watch.search_every_days`. Submitted and received by Haily staff from the registry account, never by a runner (RUL-30, RB-44). A reviewer compares each result with the last one (FR-WCH-002). Until Q-39 shows the registry can tell an owner about new dealings, scheduled searches are the only registry signal |
 | Visits | Every `watch.visit_every_days`. A field professional visits after the risk screen (FR-CASE-009) and captures the visit in Haily Field (RUL-08): photos at each pillar and from fixed points, whether each pillar is in place, and anything new on the land (FR-WCH-003). A reviewer compares the visit with the starting point and the last visit. Field professionals record and photograph only; they never confront anyone |
 | Satellite | Watched plots with a boundary join the satellite comparison while `geo.satellite_monitoring` is on (FR-WCH-004, Could). A change raises an alert and opens a visit. If the provider is down, searches and visits carry on |

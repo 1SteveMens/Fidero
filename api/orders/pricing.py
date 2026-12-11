@@ -47,9 +47,11 @@ DEFAULT_FLAT = {
     "success_fee": "250.00",            # only if Q-31 allows; flat and disclosed
 }
 # Land watch (FR-WCH-001, decision 2026-12-10): a monthly or yearly plan, and a setup fee on the first payment
-# for the starting point. The yearly price is lower than twelve months. [TO VERIFY] every figure.
-DEFAULT_WATCH = {"plans": {"monthly": {"price": "12.00", "months": 1, "name": "Monthly"},
-                           "yearly": {"price": "120.00", "months": 12, "name": "Yearly"}},
+# for the starting point. The founder set 18.99 a month and a year at 15% off twelve months (11 December 2026):
+# the yearly price follows the monthly one unless a country sets its own. Not yet tested with clients; the setup
+# fee is [TO VERIFY].
+DEFAULT_WATCH = {"plans": {"monthly": {"price": "18.99", "months": 1, "name": "Monthly"},
+                           "yearly": {"discount_pct": "15", "months": 12, "name": "Yearly"}},
                  "setup_fee": "50.00"}
 WATCH_PLANS = ("monthly", "yearly")
 # Units of each currency per 1 USD. Guides only, never a charge rate [TO VERIFY].
@@ -143,6 +145,11 @@ def watch_prices(country: Country) -> dict:
     defaults. Each plan has a price and the months it covers."""
     own = _catalogue_entry(country, "land_watch") or {}
     plans = {k: {**v, **((own.get("plans") or {}).get(k) or {})} for k, v in DEFAULT_WATCH["plans"].items()}
+    monthly = Decimal(str(plans["monthly"]["price"]))
+    for p in plans.values():
+        if not p.get("price"):  # a plan priced as a discount on paying monthly for its months
+            off = (100 - Decimal(str(p.get("discount_pct", 0)))) / 100
+            p["price"] = str((monthly * int(p["months"]) * off).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
     return {"plans": plans, "setup_fee": str(own.get("setup_fee", DEFAULT_WATCH["setup_fee"])),
             "currency": own.get("currency"), "source": "country_config:land_watch" if own else "default"}
 

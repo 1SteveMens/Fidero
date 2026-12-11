@@ -8,12 +8,12 @@ Test strategy, test cases, acceptance criteria and traceability for the Haily pl
 |---|---|
 | Document | 05 of 6 in `docs/specs/` |
 | Title | Testing and acceptance |
-| Version | 0.24 |
+| Version | 0.25 |
 | Date | 10 December 2026 |
 | Status | Draft. For review. Not yet baselined |
 | Owner | QA and test lead (role to be filled), for the founder as product owner |
 | Approver | Founder, acting as product owner |
-| Source of truth | `docs/specs/01-requirements-and-product-specification.md` (document 01), version 0.35 |
+| Source of truth | `docs/specs/01-requirements-and-product-specification.md` (document 01), version 0.36 |
 | Other sources | `docs/decisions/2026-11-01-diaspora-platform.md`, `docs/operations/verification-report-template.md`, `docs/operations/milestone-schedule.md`, `docs/validation-plan.md`, `docs/product/architecture.md` |
 | Related documents | Document 02 (architecture), document 04 (epics `EP-<MODULE>` and user stories `US-<MODULE>-nnn`), document 06 (operations, runbooks, backup and restore) |
 
@@ -43,6 +43,7 @@ Test strategy, test cases, acceptance criteria and traceability for the Haily pl
 | 0.22 | 10 December 2026 | Founder | Land watch follow-ups built (06 AL-65): TC-WCH-002-04 and TC-WCH-008-03, automated. TC-RUL-40-07 now automated: a visit after an alert needs two people without the plot being flagged by hand. |
 | 0.23 | 10 December 2026 | Founder | Aligned to 01 v0.34: TC-WCH-009-01 and TC-WCH-009-02 (renewal reminders, FR-WCH-009), automated. Functional 671, total 1,321, R2 275. |
 | 0.24 | 10 December 2026 | Founder | Aligned to 01 v0.35 (`docs/decisions/2026-12-10-land-watch-plans.md`): TC-WCH-001-04 (plans and setup fee), TC-WCH-008-04 (lapse the day after, no grace) and TC-WCH-009-03 (monthly reminders, one waiting order, switching plan), automated. Functional 674, total 1,324, R2 278. |
+| 0.25 | 11 December 2026 | Founder | Aligned to 01 v0.36: TC-WCH-001-04 checks the founder's prices, 18.99 USD a month and 193.70 USD a year. |
 
 Every figure in this document is a working assumption, not verified data. Unknown numbers are marked `[TO VERIFY]`. Test tooling named here is a proposal. The engineering lead confirms it before R1 build starts.
 
@@ -1387,7 +1388,7 @@ From 01 v0.29 (F-40, RUL-40, J-13). Auto Y marks tests automated in `api/ownersh
 | TC-WCH-001-01 | FR-WCH-001 | Watch a plot verified through Haily | Client with a released Haily land report on the plot, not older than `[TO VERIFY]` days | Put the plot on watch; ask again; pay the fee order | Awaiting payment with a fee order; asking again returns the same watch (one live watch per client and plot); once paid, Active with a paid-until date; the starting point records the last official search, the boundary polygon and photos of each pillar and of the land | P2 | Y | R2 |
 | TC-WCH-001-02 | FR-WCH-001 | A plot Haily has not verified | A plot with no Haily purchase, registration or report for this client | Put it on watch | Refused (`watch-not-eligible`); the client is offered a verification case first | P2 | Y | R2 |
 | TC-WCH-001-03 | FR-WCH-001 | Report too old; plot bought through Haily | A report one day older than the configured age; a plot whose registration came from a Haily purchase | Put each on watch | The old report refused with the verification offer; the purchased plot accepted, its starting point taken from the registration | P2 | N | R2 |
-| TC-WCH-001-04 | FR-WCH-001 | Monthly and yearly plans with a setup fee on the first payment | Default prices `[TO VERIFY]` | Read the plans; start a monthly watch; try plan "weekly" | Two plans, 1 and 12 months; the yearly price below twelve months; the first order is the month plus the setup fee; "weekly" refused; once paid, watched for one month | P2 | Y | R2 |
+| TC-WCH-001-04 | FR-WCH-001 | Monthly and yearly plans with a setup fee on the first payment | Default prices: 18.99 USD a month, a year at 15% off twelve months; setup fee `[TO VERIFY]` | Read the plans; start a monthly watch; try plan "weekly" | Two plans, 1 and 12 months; 18.99 a month and 193.70 a year; the first order is the month plus the setup fee; "weekly" refused; once paid, watched for one month | P2 | Y | R2 |
 | TC-WCH-002-01 | FR-WCH-002, RUL-30 | Scheduled search through the official channel | Active watch with its search due today | Run the schedule | A search check opens as a case on the `watch_search` line; the search is lodged from Haily's registry account and the result recorded as received from the channel (TC-CASE-016-01); the next search date moves on by the interval | P1 | Y | R2 |
 | TC-WCH-002-02 | FR-WCH-002, RUL-40 | A new dealing raises an alert | Last search clean; the new result shows a new application, then a registration, a caveat and a dealing (one fixture each) | A reviewer compares the result with the last one and records "Change found" with the finding | For each, an alert opens with the search as evidence (TC-WCH-005-01) | P1 | N | R2 |
 | TC-WCH-002-03 | FR-WCH-002, FR-CASE-016 | A search handed in is not evidence | Open search check | A runner or the client uploads a search result | Refused as evidence; kept unverified; the check stays open until the official result is recorded | P1 | N | R2 |
@@ -2893,7 +2894,7 @@ Read each row left to right: business requirement, feature, functional requireme
 
 Counts are of test cases written in this version of the document. They were regenerated for version 0.21 by a script that counts the rows of each test table.
 
-| Item | In document 01 version 0.35 | Covered by at least one test | Notes |
+| Item | In document 01 version 0.36 | Covered by at least one test | Notes |
 |---|---|---|---|
 | Functional requirements | 253 (163 Must, 74 Should, 16 Could) | 253 | Every Must FR has at least one positive and one negative test |
 | Business rules | 40 | 40 | RUL-01 to RUL-36, RUL-39 and RUL-40 have 2 to 8 rule tests each; 193 in total. RUL-37 and RUL-38 are covered by functional tests only (TC-CHT-003-03, TC-PRO-011-01, -02); their rule tests are still to write |
@@ -2959,7 +2960,7 @@ Functional coverage by module:
 
 "Automated (Y)" counts the Auto column. Rows added in version 0.21 are Y only where the automated test exists (`api/ownership/tests/test_ownership.py`, `api/accounts/tests/test_display_currency.py`, `api/geo/tests/test_monitoring.py`); N marks the ones still to automate.
 
-Verification of this version: a script compared every `FR-`, `RUL-` and `BR-` ID in document 01 version 0.35 with this document. Every one appears here, and every test ID referenced in a table is defined in a table. The `TC-CHT` rows sit in section 4.24 with the errands they belong to.
+Verification of this version: a script compared every `FR-`, `RUL-` and `BR-` ID in document 01 version 0.36 with this document. Every one appears here, and every test ID referenced in a table is defined in a table. The `TC-CHT` rows sit in section 4.24 with the errands they belong to.
 
 ### 14.6 Keeping traceability current
 
